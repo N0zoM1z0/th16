@@ -87,19 +87,26 @@ trace JSONL, logs and source snapshots, `build/toolchain-smoke/` and the
 incremental `build/reference-candidate/` graph. Afterwards `.analysis/` is
 about 874 MiB and `build/reference-candidate/` about 102 MiB.
 
+## Third cleanup on 2026-11-28
+
+At the user's request all historical trial evidence was permanently deleted
+(5,742 paths, 703 MiB; list in `.analysis/cleanup-20261128c.txt.gz`): the
+top-level audit/variant JSON and `ecl-align-*.txt` reports, `archives/`,
+`oracle-follow-up/`, `th16-follow-up-evidence/`, `factory-native-ghidra/`
+call outputs, non-script files in `claude-tools/`, and everything in the
+`*-compiler/` directories except `.py`/`.sh` scripts, `step-back-compiler/c2.pdb`
+and `c2-publics.txt`, and the active-frontier `title-compiler` files
+(`radial*`, `float2*`, `ecl-601*`). Kept: `reference-audit.json`,
+`factory-registration.toml`, `factory-validation.toml`, `factory-runtime/`,
+`ghidra/`, `claude-tools/p/stub.obj` and the small `th16-pilot-*` and
+`th16-follow-up-state` receipts. `.analysis/` is now about 149 MiB.
+Knowledge notes still cite deleted report paths; those citations record past
+experiments, and their conclusions are in the notes themselves. Most kept
+comparison scripts need their inputs regenerated before they run again.
+
 ## Remaining archives
 
-Small historical payloads remain in `.analysis/archives/`, indexed by the
-remaining `cleanup-handoff-*.json` records. List what is actually available:
-
-```sh
-scripts/repo-python scripts/evidence-archive.py list
-scripts/repo-python scripts/evidence-archive.py show 20261123-enemy-step-interpolators-direct-assignment-shared-radial-strict.json
-scripts/repo-python scripts/evidence-archive.py restore 20261123-enemy-step-interpolators-direct-assignment-shared-radial-strict.json
-```
-
-The helper verifies checksums and refuses to overwrite an existing destination.
-Remove a temporary restored copy after use when it is no longer needed.
+None: `.analysis/archives/` was deleted in the third 2026-11-28 cleanup.
 
 ## Further cleanup
 

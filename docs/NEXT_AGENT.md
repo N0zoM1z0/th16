@@ -103,8 +103,10 @@ and the ECL dispatch owner (now 21,412 bytes against 21,408 with the dirty
 
 ## Storage
 
-The second 2026-11-28 cleanup removed 266 paths (196 MiB): completed trial
-EXE/PDB/OBJ payloads in `.analysis/*-compiler/` (kept: `step-back-compiler/c2.pdb`
-and the `title-compiler/ecl-601-*` and `radial-*` sets), probe outputs,
-superseded audit copies and loose `build/` diagnostics. The list is
-`.analysis/cleanup-20261128b.txt`. See [ARTIFACTS.md](ARTIFACTS.md).
+Historical trial evidence was permanently deleted on 2026-11-28 (two passes,
+~900 MiB). `.analysis/` now holds only tool inputs (`reference-audit.json`,
+Factory TOML files, `factory-runtime/`, `ghidra/`), the diagnostic scripts,
+the compiler PDB used by tracers and the active 2D-interpolation / ECL 601
+frontier files in `title-compiler/`. Knowledge notes that cite deleted reports
+keep their conclusions; regenerate inputs before rerunning old comparison
+scripts. Details: [ARTIFACTS.md](ARTIFACTS.md).
