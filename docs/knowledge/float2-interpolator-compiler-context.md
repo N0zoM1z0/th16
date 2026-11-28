@@ -1,106 +1,151 @@
-# Paired 2D interpolation returns and Hermite operands
+# Paired 2D interpolation and compiler input context
 
-The original `InterpFloat2::step` (`0x463d40`) and radial entry (`0x425570`)
-have the same complete 757-byte body after rebasing their one curve call.
-Each contains 207 reachable instructions, returns with `ret 4`, and ends
+The maintained `InterpFloat2::step` (`0x463d40`) and radial entry (`0x425570`)
+now generate complete 757-byte candidates matching 747 bytes each, with six
+independently bound linkages. All ten remaining differences are at
+`+0x145..+0x153`, in the constant-acceleration X addition. The Hermite branch
+and every other byte agree after replay. Neither complete owner passes yet.
+
+The incremental report
+`.analysis/title-compiler/float2-curve-inputs-related-strict.json` covers 203
+related owners: 180 local passes, 17 incomplete and six mismatches. Only these
+two owners improve from the preceding 603-byte result; no preceding pass is
+lost. Enemy interpolation retains all 1,692 bytes and 48 fields, Float3 step
+retains 906 bytes and six fields, and Int3 step retains 926 bytes and six fields.
+Factory acceptance remains unsubmitted; broad historical ledgers are unchanged.
+
+## Original pair and retained source
+
+The originals have the same complete 757-byte body after rebasing one curve
+call. Each has 207 reachable instructions, returns with `ret 4`, and ends
 before eleven INT3 padding bytes. Their only differing field is REL32 at
-`+0x29f`; both call `interp_common_methods` at `0x4033f0`.
-The original-only traversal and byte comparison are
-`.analysis/title-compiler/review-float2-original-clones.py` and
-`float2-original-clones.json`. Candidate sizes are not inputs to that review.
+`+0x29f`; both call `interp_common_methods` at `0x4033f0`. The original-only
+traversal is `review-float2-original-clones.py`, with results in
+`float2-original-clones.json` under `.analysis/title-compiler/`. Candidate sizes
+are not inputs to that review.
 
-The maintained-source result is
-`.analysis/title-compiler/float2-value-related-strict.json`: 203
-related owners, with 180 local passes, 17 incomplete and six mismatches.
-No preceding pass is lost and no new exact owner is claimed. The ordinary
-2D entry changes from a 758-byte incomplete candidate to a complete 757-byte
-mismatch; the radial entry recovers the fifteen output-copy bytes. Both now
-match 603 of 757 bytes with six independently bound linkages. Their replayed
-bodies are identical at one virtual base. All 154 differing bytes lie between
-`+0x1c5` and `+0x288`, inside the Hermite branch. The complete caller retains
-all 1,692 bytes and 48 linked fields, and integer RGB interpolation keeps
-its complete 926-byte pass. The build is incremental; Oracle rules and broad
-historical ledgers are unchanged. Factory acceptance remains unsubmitted.
-See `float2-value-remaining.json` for the full-body comparison and residual
-range.
+Both methods return `D3DXVECTOR2` values. Enemy interpolation initializes its
+radial-result locals from those values, then writes distance and speed. The
+ordinary 2D method uses the radial copy's nested timer branches and goal-first
+acceleration update. The target writes integer frame before fractional time;
+the nested timer preserves that source order.
 
-## Value return and complete caller
+The latest source names the three actual curve-call inputs in the ordinary
+branch: floating duration, fractional frame and interpolation mode. Its final
+return constructs the pair from current X and Y. The Hermite formula is
+unchanged. These source definitions alter the inlined vector operands in the
+other branch, recovering 144 matching bytes while leaving only the acceleration
+addition unresolved. No unused declarations or type-layout changes are involved.
 
-The old radial declaration used a void output parameter. Returning the vector
-by value restores EAX as the output address in all three copy exits, recovering
-15 bytes of the full comparison. An explicit pointer return generates the
-same code in a separate control, so these bytes do not uniquely identify the
-original source signature. The retained value-return form is consistent with
-the other vector step methods and the two original bodies.
+The preceding void-output declaration matched 588 bytes. A vector value return
+recovered fifteen output-copy bytes and retained the complete caller. An explicit
+pointer return generated the same code in a private control, so those exits do
+not uniquely identify the original source signature. The retained value return
+is consistent with the other step methods and the two identical original bodies.
+Copied-source controls reproduce all 67 complete Enemy/Interp owners after
+linked fields are excluded (`radial-return-baseline-owner-comparison.json`).
 
-Enemy interpolation now initializes each real radial-result local from the
-returned vector, then writes distance and speed to the motion fields. The
-paired ordinary 2D step uses the radial copy's nested timer branches and
-goal-first acceleration addition. No type layout changes. The target writes
-the integer frame before fractional time; the nested timer preserves that
-source order.
+## Operand definitions before Lower
 
-The private copied-source baseline reproduces all 67 complete Enemy/Interp
-owners after linked fields are excluded. Its direct complete comparisons are:
+Read-only `trace-radial-near-canonical.py` reproduces all 67 ordinary Enemy/Interp
+owners and exits normally. Its six complete phase walks contain 473 key
+observations. The paired methods have the same residual; the observer follows
+the radial copy. Preserve `radial-near-canonical.jsonl`, the guarded image/map
+and `radial-near-canonical-control.json`.
 
-| Source form | Radial owner | Enemy interpolation caller |
-| --- | --- | --- |
-| Void output parameter | 588/757 matching bytes | 1,692-byte pass |
-| Vector value return | 603/757 matching bytes | 1,692-byte pass |
-| Explicit pointer return | 603/757 matching bytes | 1,692-byte pass |
-| Same value-return body in both 2D entries | Both 603/757 | 1,692-byte pass |
+Earlier read-only observations of the 603/757 and void-source contexts also
+reproduce their 67-owner scopes. The current source changes the two Hermite
+receiver keys as follows:
 
-These controls use `radial-return-*` and `radial-clone-*` under
-`.analysis/title-compiler/`. Their private producers are diagnostic evidence;
-the maintained-source comparison is recorded in `float2-value-related-strict.json`.
-
-## Remaining multiplication order
-
-The value-return change leaves the Hermite machine bytes unchanged. The
-following keys belong to the preceding ordinary void-return baseline.
-The successful read-only `trace-radial-canonical.py` observation exits normally
-and reproduces all 67 ordinary owners. Six complete phase walks and 473
-key observations place the remaining X-component choices before native
-lowering. In the inlined SDK multiplications, the relevant keys are:
-
-| Product | Coefficient key | X memory key | Candidate first operand | Target first operand |
+| Product | Coefficient key | Earlier receiver / X memory key | Current receiver / X memory key | Current first operand |
 | --- | --- | --- | --- | --- |
-| First tangent | `0x10180` | `0x10008` | Coefficient | Vector component |
-| Final tangent | `0x101a0` | `0x1a008` | Vector component | Coefficient |
+| First tangent | `0x10180` | `0x128` / `0x10008` | `0x12b` / `0x16008` | Vector component |
+| Final tangent | `0x101a0` | `0x125` / `0x1a008` | `0x128` / `0x10008` | Coefficient |
 
-These operand orders are present before Lower. The native body loads the
-final tangent's X before DIVSS and folds the first tangent's X into coefficient
-multiplication; the target has the opposite choices. The later register
-allocation also differs throughout the Hermite calculation. The receiver-address
-ordinals for those two SDK products are `0x128` and `0x125`; they belong to
-this compiler observation, not to the reconstructed source.
+Both current roles agree with the target. The SDK receivers come from
+`self+0x10` and `self+0x18`; `radial-value-key-definitions.json` records those
+field definitions in the preceding context. These ordinals describe individual
+compiler observations, not identifiers to encode into source.
 
-Preserve `radial-canonical.jsonl` and the `radial-canonical` guarded image,
-map and receipt. The earlier two-entry phase observation also reproduces the
-67 owners and completes all sixteen walks (`float2-baseline-phases-*`). One
-debugger launch timed out before connecting; its separate
-`radial-canonical-start-failed-*` logs contain no operand evidence. The
-successful retry ran after this game's private compiler jobs finished.
+For these zero-offset reads, the [curve step-back hash derivation](curve-step-back-compiler-trace.md#closing-the-zero-offset-memory-hash-wrap)
+explains the period-eight keys. Only the address ordinal's low three bits
+survive the memory hash. Naming arbitrary declarations is not a source-recovery
+method; follow the real values, address definitions and complete consumers.
 
-## Rejected controls
+The remaining acceleration ADD has the copied initial-X field at key `0x131a0`
+and the indirect velocity-X read at `0x18008`, through SDK `_v` ordinal `0x124`.
+Descending sorting puts velocity first. The candidate loads `[self+0x18]` before
+the initial-X integer copy, then adds the stack field. The target copies initial
+X first, loads that stack field and adds velocity from memory. The resulting
+instruction sequences have the same extent. `radial-near-acceleration-x.json`
+retains the actual ADD tree; the strict report lists all ten differing offsets.
 
-A shared value-return helper generates 758-byte entries, whether its weighted
-vectors use scalar-first or vector-first multiplication. Explicit component
-construction in that helper gives 736 bytes. A reference to the final tangent
-gives 758; four input references keep 757 but fall to 593 matching bytes.
-Moving only the final scalar to the left keeps the 603-byte result.
+Keep the original whole-vector snapshot when following this field. Constructing
+the velocity branch's initial snapshot from components instead drops required
+integer stack copies and changes its frame from `0x10` to `0x14`.
 
-Naming three real Hermite basis values gives 760 bytes; naming four gives
-761. These are used arithmetic values, but their changed lifetimes also move
-the early 1.0f constant and alter earlier branches. They do not repair the
-complete owner and are not retained. Inputs and full private comparisons use
-the `radial-common`, `radial-value-expressions`, `radial-basis` and
-`radial-input` prefixes. Follow actual operand definitions and their surviving
-address symbols before trying further coefficient declarations; compare the
-whole owner and its caller together.
+## Repeated sorting and counterfactuals
 
-Using `D3DXVec2Scale` for the four weighted vectors gives 750-byte entries.
-Accumulating those terms through `D3DXVec2Add` gives 749 bytes. Both controls
-preserve the complete 1,692-byte caller, but neither reaches the independently
-recovered 757-byte extent. Their source, build inputs and comparisons use the
-`radial-sdk` prefix; neither form is retained.
+Changing just the two Hermite X-memory keys at `FactCanonSort`'s store
+(RVA `0xdd1f9`) changes that routine's resulting operand order. Both baseline
+orders are then restored before PreLower returns, leaving the complete radial
+body unchanged at 603 matching bytes. A single sorting hook therefore misses
+subsequent decisions.
+
+The `radial-key-watch` counterfactual observes both actual source-list heads.
+It completes six phase walks, twelve key changes and 41 head writes, while
+retaining the baseline body and the full enemy caller. The writers include:
+
+- `FactCanonSort`: store at `0xdd5c5`, observed at `0xdd5c8`.
+- `OptTree`: restoring store at `0xd70ba`, observed at `0xd70bd`.
+- `OptLeftWeightTree`: restoring store at `0xd6815`, observed at `0xd6818`.
+- `OptBuildTree` and `OptRebuildTuples`: further tree/list reconstruction.
+
+`radial-key-watch-writers.json` resolves the captured stacks using the pinned
+C2 symbol map. Follow all relevant sorters when testing an input-definition
+hypothesis; a FactCanonSort return does not fix the final order.
+
+Exchanging the two actual X input pairs at Lower entry improves the earlier
+radial body from 603 to 727 matching bytes. Thirty differences remain in the
+Hermite product schedule and Y/X allocation. Starting instead from the X/Y
+return-construction source control and exchanging those same pairs reproduces
+all 757 bytes, six linkages and 207 instructions. Its unchanged ordinary 2D
+control remains at 630 matching bytes; the caller still passes. Evidence uses
+`radial-lower-order-counterfactual*` and `radial-result-lower-counterfactual*`.
+These modified compiler processes are diagnostic evidence, not source matches.
+
+## Source controls not retained
+
+All rows below preserve the complete 1,692-byte enemy caller. Each candidate
+is compared with the independently recovered 757-byte target extent.
+
+| Source control | Complete 2D candidate | Result |
+| --- | ---: | --- |
+| Shared value-return step helper, either scalar/vector term order | 758 | Incomplete |
+| Component result construction inside that helper | 736 | Incomplete |
+| Reference to the final tangent | 758 | Incomplete |
+| Four input references | 757 | 593 matching bytes |
+| Move only the final scalar coefficient to the left | 757 | 603 matching bytes |
+| Three / four named Hermite basis values | 760 / 761 | Incomplete; earlier branches also change |
+| Four SDK scales / SDK accumulation | 750 / 749 | Incomplete |
+| Inline Hermite helper with four vector references and time | 742 | Incomplete |
+| Name the final returned vector copy | 758 | Incomplete |
+| Construct only the final return from current X/Y | 757 | 630 matching bytes |
+| Name the ordinary branch's vector delta | 757 | 603 matching bytes |
+| Put all four coefficients directly in the weighted expression | 756 | Incomplete |
+| Construct the velocity snapshot from components, on the X/Y-return base | 756 | Incomplete; snapshot copies and frame differ |
+| Reverse the acceleration position addition, on the 747/757 baseline | 757 | 743 matching bytes; velocity update also changes |
+| Bind velocity / position storage, with two named floating call inputs | 759 | Incomplete |
+| SDK addition into a real next-position temporary, on the 747/757 baseline | 757 | 743 matching bytes |
+
+Inputs, source snapshots and complete comparisons use the `radial-common`,
+`radial-value-expressions`, `radial-basis`, `radial-input`, `radial-sdk`,
+`radial-hermite`, `radial-result`, `radial-branch`, `radial-inline`, `radial-copy`,
+`radial-call`, `radial-acceleration`, `radial-velocity`, `radial-position` and
+`radial-add` prefixes under `.analysis/title-compiler/`. The combined curve-input
+and X/Y-return form is retained in ordinary source; the standalone return
+control is not its complete result.
+
+Continue from the acceleration ADD's actual temporary field and SDK receiver.
+Compare both complete paired owners and their related callers after a retained
+change, including any alias or allocation effects in the other branches.

@@ -1,10 +1,9 @@
 # TH16 next-agent handoff
 
-Updated 2026-11-28 after adopting vector-value returns for the paired 2D
-interpolation entries. Both now have complete 757-byte candidates and the same
-603 matching bytes. Their remaining differences are in the Hermite branch;
-this batch adds no exact owner. The earlier complete 926-byte integer RGB
-interpolator remains exact.
+Updated 2026-11-28 after recovering the paired 2D interpolators' Hermite
+code through real curve-call inputs and returned-pair construction. Both
+complete 757-byte owners now match 747 bytes. Only the constant-acceleration
+X addition remains; this batch adds no exact owner.
 
 ## Current state
 
@@ -15,11 +14,10 @@ interpolator remains exact.
 - Keep `build/reference-candidate/` and its incremental object/dependency graph.
   The current image has 1,166 annotated functions.
 - Latest focused report:
-  `.analysis/title-compiler/float2-value-related-strict.json` compares 203
+  `.analysis/title-compiler/float2-curve-inputs-related-strict.json` compares 203
   complete owners: 180 local passes, 17 incomplete and six mismatches. No
-  preceding pass is lost. The ordinary 2D entry changes from a 758-byte
-  incomplete candidate to a complete mismatch; radial step recovers fifteen
-  matching bytes in its output-copy exits.
+  preceding pass is lost. Only the two paired entries change, from 603 to
+  747 matching bytes; all ten differences are at `+0x145..+0x153`.
 - The broad `.analysis/reference-audit.json` and `resources/progress.svg` are
   historical and were not refreshed for these focused iterations.
 - Factory acceptance remains `not-submitted`. The shared accepted snapshot
@@ -34,24 +32,31 @@ reaches all 207 instructions in each owner. Both maintained methods now return
 `D3DXVECTOR2` values; Enemy interpolation initializes each radial-result local
 from the returned pair before writing distance and speed.
 
-The ordinary 2D method uses the radial copy's nested timer branches and
-goal-first acceleration addition. Their maintained replayed bodies are also
-identical. All 154 differing bytes lie at `+0x1c5..+0x288`, inside Hermite
-interpolation. The complete enemy caller retains 1,692 bytes and 48 fields.
+Both methods name floating duration, fractional frame and mode for their
+ordinary curve call, then construct the final return from current X/Y. The
+Hermite formula is unchanged. This repairs the two tangent operand roles in
+another branch; all remaining differences belong to acceleration's X ADD.
+The complete enemy caller retains 1,692 bytes and 48 fields.
 
-The preceding void-return baseline's canonical trace locates two wrong
-X-component operand orders before Lower. First tangent has coefficient/memory
-keys `0x10180/0x10008`; final tangent has `0x101a0/0x1a008`. Follow the SDK
-receiver-address definitions. The guarded observer reproduces 67 complete
-ordinary owners, six full phase walks and 473 key observations. The earlier
-paired observer completes all sixteen walks. The value-return change leaves
-the Hermite machine bytes unchanged.
+The guarded `radial-near-canonical` observer reproduces 67 complete ordinary
+owners and finishes six phase walks with 473 key observations. The remaining
+ADD sorts velocity X (`0x18008`, SDK `_v` ordinal `0x124`) before the copied
+initial-X field (`0x131a0`). The target wants the copied field first. Preserve
+`radial-near-acceleration-x.json` and follow both the temporary field and the
+receiver definition, including other branches.
 
-Shared return helpers, scalar-first terms, component results, input references
-and named basis values have not closed these owners. SDK scale/add controls
-give 750/749-byte entries and fail the complete extent. Basis-value controls
-also change earlier branches and the 1.0f register. Do not repeat them without a
-new input-definition finding. Evidence uses `radial-*` and `float2-*` under
+`radial-key-watch` shows why the earlier key-only counterfactual was byte-neutral:
+OptTree and OptLeftWeightTree restore operand order after FactCanonSort;
+OptBuildTree/OptRebuildTuples also rewrite the list. The combined X/Y-return
+and two-Lower-input counterfactual reproduces the entire original 757-byte
+body, but uses a modified compiler process and grants no source exactness.
+
+Shared helpers, basis values, input/storage references and SDK arithmetic
+controls remain rejected in the knowledge note. Reversing the acceleration
+sum or using an SDK output temporary falls to 743 matching bytes. Constructing
+the velocity snapshot from components deletes required integer copies and
+changes its frame. Do not repeat those controls without a new definition
+finding. Evidence uses `radial-*` and `float2-*` under
 `.analysis/title-compiler/`. Compare complete Interp, Enemy and AnmVmRun scopes
 for kernel changes; widen when declarations, ABI or alignment summaries change.
 

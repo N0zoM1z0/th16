@@ -324,10 +324,13 @@ HARNESS_CALLED D3DXVECTOR2 InterpFloat2::step()
     }
     else
     {
-        f32 x = interp_common_methods(self->method, self->time.current_f, (f32)self->end_time);
+        f32 duration = (f32)self->end_time;
+        f32 frame = self->time.current_f;
+        InterpMode method = self->method;
+        f32 x = interp_common_methods(method, frame, duration);
         self->current = (self->goal - self->initial) * x + self->initial;
     }
-    return self->current;
+    return D3DXVECTOR2(self->current.x, self->current.y);
 }
 
 // Advance the integer frame and return fractional time for one caller writeback.
@@ -472,10 +475,13 @@ HARNESS_CALLED D3DXVECTOR2 InterpFloat2::step_radial_dist()
     }
     else
     {
-        f32 x = interp_common_methods(self->method, self->time.current_f, (f32)self->end_time);
+        f32 duration = (f32)self->end_time;
+        f32 frame = self->time.current_f;
+        InterpMode method = self->method;
+        f32 x = interp_common_methods(method, frame, duration);
         self->current = (self->goal - self->initial) * x + self->initial;
     }
-    return self->current;
+    return D3DXVECTOR2(self->current.x, self->current.y);
 }
 
 // The per-axis loop is a do-while: as a for loop the constant acceleration

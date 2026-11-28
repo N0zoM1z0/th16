@@ -28,8 +28,10 @@ rewrites did not repair it. Preserve this shared implementation and read
 The two original 2D interpolation entries (`0x425570` and `0x463d40`) have
 identical 757-byte bodies after rebasing their curve call. Both maintained
 value-return implementations now occupy that complete extent and match
-603 bytes; no exact credit is added. Their common residual is entirely in
-the Hermite branch. Preserve the 1,692-byte enemy caller and follow
+747 bytes; no exact credit is added. Naming the actual inputs to the later
+curve call and constructing the returned pair recover the Hermite branch.
+Only ten bytes in the acceleration X addition remain. Preserve the 1,692-byte
+enemy caller and follow
 [the paired 2D context](knowledge/float2-interpolator-compiler-context.md).
 The ECL extent and Fog slot come from the existing dirty opcode 601 vector
 assignment, not the absolute-value helper change; isolated whole-graph
@@ -55,13 +57,14 @@ apply that method to Bullet tick's remaining movement branches.
    result construction can determine a distant operand order even when its
    consumer's formula is unchanged. Check the relevant vector implementation
    alongside those input lifetimes before further expression substitutions.
-   Treat the two 2D interpolation entries as one arithmetic question. Their
-   first and final tangent X multiplications choose the opposite operand roles
-   from the target. Baseline tracing already locates those choices before
-   Lower. Shared return helpers, staged component results, input references,
-   named basis values and SDK scale/add calls have not closed them. Keep the
-   value-return bodies and inspect the surviving SDK
-   receiver-address definitions before further source controls.
+   Keep the two 2D interpolation entries together. Their Hermite code now
+   agrees after recovering real curve-call inputs and returned-pair
+   construction. The remaining acceleration X ADD sorts a copied initial
+   field (`0x131a0`) behind its velocity read (`0x18008`). Follow that field
+   and SDK receiver in the current source context. Source ordering is
+   rebuilt by OptTree and OptLeftWeightTree after FactCanonSort; observing
+   just one sorter misses later decisions. Preserve the whole-vector
+   snapshot and compare the complete pair and caller together.
 2. **Menu control flow and real local lifetimes.** Follow the remaining
    temporary/rectangle stack placement in `PauseMenu::take_snapshot`
    (`0x43ef20`, 443/464 bytes) alongside the Bullet collision packing question.
