@@ -19,6 +19,12 @@ through a real double intermediate. Its ECL caller's cleanup pointer is
 rechecked at EBP-`0x418`; the complete dispatch owner is 21,396/21,408
 bytes (candidate/target), still incomplete. See
 [the math context](knowledge/math-runtime-identities.md).
+The shared integer-vector addition now constructs its result through X/Y/Z
+assignments. This closes `InterpInt3::step` (`0x464590`) at all 926 bytes and
+six linked fields, with its interpolation source unchanged. The previous LEA
+SIB difference was already ordered before native allocation; local expression
+rewrites did not repair it. Preserve this shared implementation and read
+[the integer-vector context](knowledge/integer-interpolator-compiler-context.md).
 The ECL extent and Fog slot come from the existing dirty opcode 601 vector
 assignment, not the absolute-value helper change; isolated whole-graph
 controls change only ECL among 147 compared owners.
@@ -39,6 +45,10 @@ apply that method to Bullet tick's remaining movement branches.
    updates. Compare every annotated owner in `src/BulletManager.cpp` after a
    retained change, including helper callers. Shared transform-state changes
    also require the complete Laser and LaserLine consumer scopes.
+   The integer-interpolator closure demonstrates that a shared aggregate's
+   result construction can determine a distant operand order even when its
+   consumer's formula is unchanged. Check the relevant vector implementation
+   alongside those input lifetimes before further expression substitutions.
 2. **Menu control flow and real local lifetimes.** Follow the remaining
    temporary/rectangle stack placement in `PauseMenu::take_snapshot`
    (`0x43ef20`, 443/464 bytes) alongside the Bullet collision packing question.
@@ -113,6 +123,11 @@ apply that method to Bullet tick's remaining movement branches.
    Flag-width, direct-creator and score-callback controls do not repair this
    group. Preserve the 945-byte GameThread tick and 236-byte world creator;
    see [the GUI context](knowledge/gui-compiler-context.md).
+   The global observer places score's final alignment flags in
+   `CgNewDoubleAlignDecision`. Removing notice's old placeholder loses three
+   caller passes; hiding the lookup or GameThread definitions does not recover
+   the group. Preserve the restored source and follow the real weighted call
+   graph and compilation-unit boundaries.
 6. **Inventory closure.** Reconcile target functions absent from the imported
    candidate ledger, recover their ownership and source, and compare their
    complete extents. Only after source and ownership closure is a clean build

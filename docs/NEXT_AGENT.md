@@ -1,12 +1,12 @@
 # TH16 next-agent handoff
 
-Updated 2026-11-28 after reviewing the complete GUI notice extent and tracing
-its compiler call graph. Its original owner is 896 bytes, not Ghidra's
-24-byte dispatch prefix; the 888-byte candidate remains incomplete. A private
-source control attributes ECL's 21,396-byte extent and EBP-`0x418` Fog slot to
-the existing dirty opcode 601 vector assignment, not the earlier `zun_fabsf`
-change. That experiment is preserved unchanged. No additional exact owner
-was recovered in this batch; failed source controls are restored.
+Updated 2026-11-28 after matching the complete 926-byte `InterpInt3::step`
+through memberwise result construction in the shared `Int3::operator+`.
+All six linked fields pass. GUI notice remains 888/896 bytes; its global
+alignment selection is now observed before native allocation. ECL remains
+21,396/21,408 bytes in the ordinary graph. Its existing dirty opcode 601
+experiment is preserved unchanged; all new trial edits in Gui, GameThread
+and Interp are restored.
 Read [AGENTS.md](../AGENTS.md); keep checkpoints local and push `main` only
 when asked.
 
@@ -22,15 +22,14 @@ when asked.
 - **Factory status**: `not-submitted` (local strict comparisons only; the shared
   Factory accepted snapshot is inventory-only and returns no Oracle results).
 - **Latest focused result**:
-  `.analysis/title-compiler/gui-ecl-restored-related-strict.json` compares
-  67 complete owners: 57 local passes, nine incomplete and one mismatch.
-  This covers Gui, GameThread, EnemyEcl, the world creator, `zun_fabsf` and
-  the four ECL argument leaves. The score caller keeps its 945-byte pass,
-  the creator keeps 236 bytes, and `zun_fabsf` keeps 25 bytes. The GameThread
-  finish-stage mismatch remains 622 matching bytes in its full 623-byte owner.
-  The preceding 147-owner `fabs-retained-related-strict.json` remains separate
-  evidence; broad totals above are historical.
-- **Tooling controls**: all 26 EH identity controls and six focused switch
+  `.analysis/title-compiler/int3-memberwise-related-strict.json` compares
+  154 complete owners: 135 local passes, 15 incomplete and four mismatches.
+  This includes Interp, AnmVmRun, AnmVmEcl, Gui, GameThread, EnemyEcl,
+  Globals, Item, Spellcard, ZunMath, the world creator and four ECL argument
+  leaves. Only `InterpInt3::step` improves from the restored baseline; all
+  preceding passes survive. The score caller keeps 945 bytes, the creator
+  keeps 236, and `zun_fabsf` keeps 25. Broad totals above remain historical.
+- **Previous tooling controls**: all 26 EH identity controls and six focused switch
   controls pass (original table extents, complete real owner, rejected partial
   extents, target hash, index guard and unsupported dispatch). The full switch
   test file still consumes historical candidate addresses in
@@ -60,6 +59,17 @@ Follow [the remaining-function roadmap](ROADMAP.md) for the next batches and
 their affected comparison scopes. The existing dirty opcode 601 vector
 assignment in `src/EnemyEcl.cpp` is preserved for review.
 
+- Preserve `InterpInt3::step` (`0x464590`), now a complete 926-byte local pass.
+  Read [the integer-vector context](knowledge/integer-interpolator-compiler-context.md).
+  Its previous one-byte LEA SIB difference was selected before allocation:
+  AddrModes kept initial Y as base and converted delta as index. Naming the
+  delta or reversing the interpolation addition did not change that order;
+  assigning current in two steps expanded the owner to 948 bytes. Changing
+  the shared addition operator from a constructor expression to ordinary
+  X/Y/Z result assignments closes the owner with Interp.cpp restored.
+  Follow shared aggregate construction and input value definitions when
+  tackling similar operand-order questions in the remaining movement owners.
+
 - Investigate GUI notice, score and season-gauge frame selection together;
   read [the GUI compiler context](knowledge/gui-compiler-context.md).
   The guarded observer reproduces all 47 selected ordinary owners and finds
@@ -71,6 +81,13 @@ assignment in `src/EnemyEcl.cpp` is preserved for review.
   896-byte boundary remains provisional: unchecked-dispatch comparison is
   still unsupported. Recover natural source and caller/provider visibility;
   do not add artificial alignment locals or relax the switch verifier.
+  The newer ten-stage global observer reproduces all 67 selected owners:
+  score, notice and GameThread tick already acquire their final node flags
+  in `CgNewDoubleAlignDecision`. Removing notice's old placeholder loses
+  three complete caller passes and is restored. Hiding only VM lookup saves
+  the manager on the stack; hiding GameThread's whole definition changes 29
+  of 67 owners, including ECL's extent, without repairing score. See the GUI
+  note before repeating these visibility or placeholder controls.
 
 - Continue the menu frame and copy questions from
   [the compiler-context finding](knowledge/pause-menu-compiler-context.md).

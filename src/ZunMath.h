@@ -38,7 +38,11 @@ struct Int3
     }
     Int3 operator+(const Int3 &o) const
     {
-        return Int3(x + o.x, y + o.y, z + o.z);
+        Int3 result;
+        result.x = x + o.x;
+        result.y = y + o.y;
+        result.z = z + o.z;
+        return result;
     }
     Int3 operator-(const Int3 &o) const
     {

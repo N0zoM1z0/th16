@@ -61,3 +61,51 @@ and preserve the exact GameThread caller and world creator. For notice, first
 recover the eight missing bytes from natural source. Its unchecked table will
 also need an independently reviewed comparison model before a complete pass
 can be claimed; the current bounded-switch rules remain unchanged.
+
+## Alignment selection and visibility controls
+
+The later `trace-gui-alignment.py` observation reproduces all 67 complete
+owners in `gui-ecl-restored-related-strict.json`; its guard and images use
+the `gui-alignment-stages` prefix. All ten global entry/return snapshots
+complete. Before accumulation, notice has local weight 4, score has zero,
+season gauge has zero, and GameThread tick has 3. Accumulation produces
+`[4, 4, 0, 0]`, `[0, 3, 0, 0]`, `[0, 0, 0, 0]` and
+`[3, 2460572, 0, 0]` respectively. `CgNewDoubleAlignDecision` already selects
+the final node flags `0x1000`, `0x1800`, zero and `0xc00`; subsequent hoisting
+and final selection retain them. The global pass selects score's alignment
+before native register allocation.
+
+Removing notice's existing dead-double placeholder alone reduces its extent
+from 888 to 884 bytes and leaves score at 195. Its 67-owner comparison keeps
+57 passes, but the complete caller scopes reveal three lost passes:
+
+| Owner | Restored source | Placeholder removed |
+| --- | --- | --- |
+| `Item::collect_point` (`0x430620`) | 384-byte pass | One-byte mismatch |
+| `Globals::add_power` (`0x43ddf0`) | 93-byte pass | 89 bytes, incomplete |
+| `show_extend_notice` (`0x43e080`) | 194-byte pass | 165 bytes, incomplete |
+
+The 46-owner control is `gui-no-placeholder-callers-strict.json`; its restored
+baseline is part of `gui-restored-callers-interp-strict.json`. The placeholder
+is restored. Its current effect crosses translation units, so deleting it
+requires a natural replacement that preserves these callers too.
+
+Two private visibility controls narrow the remaining question. Splitting only
+`AnmManager::get_vm_with_id` into another `/GL` object preserves the instruction
+and data bytes of the 67 selected comparison windows after linked fields are
+excluded. Compiling that one lookup as native COFF prevents notice from
+reloading the global manager, but saves the manager to the stack instead of
+the target's EBX. Notice remains 888 bytes. Inputs use `lookup-single-`;
+`gui-lookup-boundary-code-comparison.json` records the diagnostic windows.
+
+A separate GameThread control retains complete PDB extents. Its `/GL` copy
+reproduces all 67 complete owners after linked fields are excluded. Compiling
+GameThread as native COFF leaves score at 195 and notice at 888 while changing
+tick from 945 to 985 bytes. It changes 29 of the 67 complete owners, including
+ECL's extent from 21,396 to 21,408 bytes with its opcode 601 source held fixed.
+Hiding this caller alone therefore does not repair score. Sources, receipts,
+images and comparison are under `game-tick-visibility-*`; the summary is
+`gui-game-tick-visibility-comparison.json`. Neither native control changes
+the ordinary compiler profile or establishes a source match. Follow the
+real weighted callee graph and original source partition before repeating
+local frame declarations or callback-accessor forms.
