@@ -10,8 +10,11 @@ Agent workflow: follow the highest-priority requirements in [AGENTS.md](AGENTS.m
 </p>
 
 <p align="center">
-  <img src="resources/progress.svg" alt="TH16 local strict-audit progress snapshot">
+  <img src="resources/progress.svg" alt="TH16 historical local strict-audit progress snapshot">
 </p>
+
+The chart is a historical full-audit snapshot. See the current handoff below
+for later focused results; the chart does not describe the current whole tree.
 
 This project reconstructs C++ source for the original Japanese TH16 version
 1.00a executable. The source is built with the historical MSVC 2017 (v141_xp)
@@ -45,22 +48,20 @@ Original executables, game data, Ghidra projects, decompiler output, build
 outputs and downloaded tools are private and never committed. The title image
 above is composited from the game's own textures for identification only.
 
-## Current status (2026-11-26)
+## Current status (2026-11-28)
 
-The incremental build completes with **1,166 annotated functions** (1,215
-annotated candidates audited locally in `.analysis/reference-audit.json` and
-summarized in `resources/progress.svg`):
+The retained incremental build has **1,166 annotated functions**. Recent work
+closed the complete 926-byte integer interpolator through shared vector-result
+construction. Both 2D interpolators now match 747 of their complete 757 bytes;
+their acceleration X addition remains unresolved. The latest affected-scope
+report compares 203 owners: 180 local passes, 17 incomplete and six mismatches.
+These are focused results, not updated project totals.
 
-- **Exact**: **1,061 / 1,215 functions** (**257,831 / 442,168 bytes = 58.31%**)
-- **Mismatch**: **36 functions** (including `PauseMenu::tick_open` at 4,674 / 4,676 bytes)
-- **Incomplete**: **118 functions** (90.29% complete extents compared)
-
-Recent exact matches include `TitleInf::do_music_room` (3,136 B),
-`TitleInf::do_options` (836 B), `TitleInf::do_spell_practice_difficulty`
-(812 B), `TitleInf::do_spell_practice_subseason` (776 B),
-`Spellcard::on_tick_body` (650 B), `SoundBufferEntry::play` (182 B),
-`EclRunContext::pop_int_arg_given_value` (179 B), and `CSound::SetVolume`
-(114 B).
+The broad `.analysis/reference-audit.json`, `config/reference-functions.csv`
+and `resources/progress.svg` retain an earlier checkpoint. They were not
+refreshed for subsequent source changes. The [current handoff](docs/NEXT_AGENT.md)
+identifies the relevant reports and the [roadmap](docs/ROADMAP.md) orders the
+remaining work. Ordinary iterations use incremental builds and affected scopes.
 
 These local results have not been submitted to Factory. The current shared
 accepted snapshot is inventory-only and returns no Oracle results. Historical

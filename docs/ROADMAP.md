@@ -64,7 +64,12 @@ apply that method to Bullet tick's remaining movement branches.
    and SDK receiver in the current source context. Source ordering is
    rebuilt by OptTree and OptLeftWeightTree after FactCanonSort; observing
    just one sorter misses later decisions. Preserve the whole-vector
-   snapshot and compare the complete pair and caller together.
+   snapshot and compare the complete pair and caller together. The later
+   field-origin observer confirms this is X of the actual eight-byte `_tmp`
+   (source ordinal 6). Component references repair the local ADD but disturb
+   velocity/Hermite code and extend the owner to 758 bytes; snapshot assignment
+   is neutral. Follow actual field/receiver definitions before repeating those
+   controls.
 2. **Menu control flow and real local lifetimes.** Follow the remaining
    temporary/rectangle stack placement in `PauseMenu::take_snapshot`
    (`0x43ef20`, 443/464 bytes) alongside the Bullet collision packing question.
@@ -103,6 +108,15 @@ apply that method to Bullet tick's remaining movement branches.
    `do_player_data` (`0x452330`) and `do_score_name_entry` (`0x4532f0`).
    Do not introduce dead arithmetic or
    dummy locals for stack alignment.
+   `Ending::initialize` (`0x4191f0`) offers another measured lifetime question:
+   its 593-byte body has seven diagnostic differences, all in the frame and
+   local displacements. StackPack merges the draw allocation temporary with
+   later ANM and script VM storage, while the original uses a separate slot.
+   Value initialization, a separate draw pointer and a real factory helper do
+   not recover it. Read [the Ending context](knowledge/ending-initialize-compiler-context.md)
+   and review its complete EH graph after a justified source change. Ending
+   and `StageInner::run_std` each remain incomplete on an EH field; Stage also
+   has substantial body differences. Neither is a binding-only closure.
 3. **Large ECL dispatch.** Preserve the existing uncommitted opcode 601
    vector-assignment experiment before further changes. Compare
    `EnemyData::ecl_run_over_300` (`0x41dcb0`) as one complete owner, including

@@ -3,12 +3,13 @@
 Start with [the current handoff](../NEXT_AGENT.md). These notes document compiler
 investigations, source trials and evidence used by the Oracle review profiles.
 Measurements belong to the checkpoint named in each note. Current focused
-results are in the handoff; the saved global audit from 2026-11-15 is historical.
+results are in the handoff; the saved global audit is historical.
 The shared Factory accepted snapshot remains inventory-only, with no Oracle results.
 
 Active compiler evidence and source snapshots remain under `.analysis/`.
-Old large trial payloads and compressed copies were permanently deleted on
-2026-11-26 at the user's request; see [artifact availability](../ARTIFACTS.md).
+Old large trial payloads were permanently deleted on 2026-11-26, and redundant
+native trial outputs were removed on 2026-11-28 at the user's request; see
+[artifact availability](../ARTIFACTS.md).
 Earlier tracked notes remain searchable in Git history. `scripts/progress.py`
 requires an input-matched audit before reporting project totals.
 
@@ -18,6 +19,7 @@ requires an input-matched audit before reporting project totals.
 | GUI compiler and ownership frontier | [Notice extent, caller graph and frame selection](gui-compiler-context.md) |
 | Integer vector result construction | [Complete RGB interpolation and early LEA operand order](integer-interpolator-compiler-context.md) |
 | Paired 2D interpolation frontier | [Curve inputs, paired original bodies and native operand ordering](float2-interpolator-compiler-context.md) |
+| Ending and stage linkage frontier | [Ending allocation lifetimes, stack colors and unreviewed EH](ending-initialize-compiler-context.md) |
 | Closed enemy and curve owners | [Enemy interpolators](enemy-interpolators-compiler-trace.md), [curve tick](curve-tick-compiler-trace.md), [curve step-back](curve-step-back-compiler-trace.md), [curve EX](curve-run-ex-compiler-trace.md) |
 | Strict comparison and linkages | [Reference evaluation](../REFERENCE_IMPORT.md), [reviewed linkages](reviewed-linkages.md), [replay format](replay-format-linkage.md), [season names](season-name-linkage.md) |
 | EH and class metadata | [EH handlers](eh-handlers.md), [empty EBX/ESI frames](ebx-esi-empty-eh.md), [shared empty frames](shared-empty-eh-frames.md), [enemy](enemy-empty-eh.md), [single-state terminal graphs](single-state-terminate-eh.md), [terminate chain](terminate-destructor-eh.md), [allocation cleanup](allocation-cleanup-eh.md), [member constructors](member-constructor-eh.md), [array/thread constructors](array-thread-constructor-eh.md), [AnmManager constructor](anm-constructor-eh.md), [sound tables](sound-eh-vftables.md), [ECL vftables](ecl-vftable-identities.md), [Gui destructor](gui-destructor-exact.md) |

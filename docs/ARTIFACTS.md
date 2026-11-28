@@ -1,6 +1,6 @@
 # Local artifacts and storage
 
-Updated 2026-11-26. Keep the current reconstruction inputs and incremental
+Updated 2026-11-28. Keep the current reconstruction inputs and incremental
 build. The user explicitly authorized permanent deletion of old large evidence
 without retaining archives; the deleted set supersedes earlier retention and
 recovery instructions in historical handoffs.
@@ -15,7 +15,7 @@ recovery instructions in historical handoffs.
 | `build/reference-candidate/` | Current PE/MAP/PDB, receipt and incremental object/dependency graph |
 | `_reference/johnthreekay-th16/` | Pinned original reference checkout |
 | `.analysis/line-run-ex-compiler/` | Active compiler traces, scripts, source snapshots and focused checks |
-| Other `.analysis/*-compiler/` directories | Compiler evidence for the closed enemy and curve owners |
+| Other `.analysis/*-compiler/` directories | Active and historical compiler evidence, source snapshots and focused reports |
 | `.analysis/claude-tools/`, Factory registration/validation files | Diagnostic scripts and private service inputs |
 | Historical source snapshots, small notes and receipts | Context for retained and reverted changes |
 
@@ -39,7 +39,7 @@ Two cleanup passes were performed on 2026-11-26:
    This reclaimed another **~1.55 GiB**, bringing `.analysis/` down to
    **467 MiB**.
 
-Active sizes after cleanup: `.analysis/` ~467 MiB (dominated by the preserved
+Sizes immediately after the 2026-11-26 cleanup: `.analysis/` ~467 MiB (dominated by the preserved
 `*-compiler/` evidence directories, `claude-tools/`, and `archives/`),
 `build/reference-candidate/` ~108 MiB, `.tools/` ~586 MiB, `.venv/` ~26 MiB,
 `ghidra-project/` ~14 MiB, and `_reference/johnthreekay-th16/` ~17 MiB.
@@ -49,6 +49,29 @@ may still cite its historical paths; those citations record the experiment,
 not present file availability. Recovery records for removed payloads were
 pruned from the ignored `cleanup-handoff-*.json` indexes. The temporary archive
 set created earlier in this cleanup was also deleted, with no retained backup.
+
+## Handoff cleanup on 2026-11-28
+
+Later investigations grew `.analysis/` again. The handoff cleanup removed
+258 files and reclaimed **388 MiB** of allocated storage. The ignored
+`.analysis/cleanup-20261128.json` records the exact deleted paths and retained
+build hashes. Deleted items were completed title/interpolation/Ending trial
+EXEs, PDBs and objects, plus regenerated Python bytecode caches. No archive
+was retained for this set.
+
+All trial source snapshots, response files, MAPs, logs, disassembly, JSON/JSONL
+reports and guarded observer images remain. Full native payloads were also
+kept for `ecl-601-{current,head}`, `int3-operator-{baseline,memberwise}` and
+`radial-call-curve-inputs`. The current incremental graph and receipt, canonical
+target, dirty ECL source and private Factory inputs were hash-checked unchanged.
+Tools, reference checkout and analyzer projects were not cleaned.
+
+After cleanup `.analysis/` is about **1.01 GiB** and
+`build/reference-candidate/` about **101 MiB**. Older sizes above describe their
+dated checkpoints. A private comparison script that opens a removed trial
+PE/PDB needs its native outputs regenerated from the retained source/recipe;
+its saved result remains historical evidence. Do not mistake that for a missing
+ordinary build dependency.
 
 ## Remaining archives
 

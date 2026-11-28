@@ -272,7 +272,7 @@ i32 InterpInt::step()
 }
 
 // The fields are read through a local copy of this, as in InterpFloat3::step.
-// TODO: reconcile vector load/store scheduling with the complete target owner.
+// TODO: recover the acceleration X-add operand order in both 2D step methods.
 // FUNCTION: TH16 0x463d40
 HARNESS_CALLED D3DXVECTOR2 InterpFloat2::step()
 {
@@ -486,7 +486,8 @@ HARNESS_CALLED D3DXVECTOR2 InterpFloat2::step_radial_dist()
 
 // The per-axis loop is a do-while: as a for loop the constant acceleration
 // case loaded bezier_2 before initial.
-// TODO: 97%; that case stores current from xmm0 where the original copies initial back through eax (an int copy or a bezier_2 store before it gives that but swaps esi and edi everywhere), and the returned vector's z is loaded after x/y.
+// TODO: recover the acceleration integer copy and returned Z load order.
+// Earlier copy/store controls changed register allocation across the owner.
 // FUNCTION: TH16 0x4258b0
 D3DXVECTOR3 InterpStrange1::step()
 {

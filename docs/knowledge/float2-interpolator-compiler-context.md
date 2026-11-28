@@ -84,6 +84,15 @@ Keep the original whole-vector snapshot when following this field. Constructing
 the velocity branch's initial snapshot from components instead drops required
 integer stack copies and changes its frame from `0x10` to `0x14`.
 
+The later read-only `trace-radial-field-origin.py` follows the fields back to
+their parent symbols and reproduces all 67 ordinary owners with a normal exit.
+It confirms that key `0x131a0` belongs to X at offset zero of the actual
+eight-byte acceleration `_tmp` (source ordinal 6), not an unrelated result.
+Its Y field has key `0x131c0`. The velocity branch's separate eight-byte `_tmp`
+has ordinal 4 and X/Y keys `0x12700` / `0x13140`.
+`radial-snapshot-field-origins.json` summarizes this evidence; retain the
+`radial-field-origin` trace, image, map and control report.
+
 ## Repeated sorting and counterfactuals
 
 Changing just the two Hermite X-memory keys at `FactCanonSort`'s store
@@ -137,6 +146,14 @@ is compared with the independently recovered 757-byte target extent.
 | Reverse the acceleration position addition, on the 747/757 baseline | 757 | 743 matching bytes; velocity update also changes |
 | Bind velocity / position storage, with two named floating call inputs | 759 | Incomplete |
 | SDK addition into a real next-position temporary, on the 747/757 baseline | 757 | 743 matching bytes |
+| Copy-assign the actual snapshot, in acceleration only or both motion branches | 757 | 747 matching bytes; unchanged |
+| Shared acceleration helper / one used snapshot across motion branches | 759 / 758 | Incomplete |
+| Component additions through real X/Y velocity references, either declaration order | 758 | Incomplete; repairs position X but changes velocity and Hermite code |
+| Component additions with direct field reads | 757 | 598 matching bytes |
+| Memberwise next-position construction | 758 | Incomplete |
+| Component-reference form with named ordinary-branch delta | 758 | Incomplete, including reversed velocity-sum control |
+| Component-reference form with integer end-frame input | 757 | 616 matching bytes; reversed velocity sum gives 620 |
+| Direct-component form with staged basis values / real curve-field references | 757 | 608 matching bytes in either control |
 
 Inputs, source snapshots and complete comparisons use the `radial-common`,
 `radial-value-expressions`, `radial-basis`, `radial-input`, `radial-sdk`,
@@ -145,6 +162,14 @@ Inputs, source snapshots and complete comparisons use the `radial-common`,
 `radial-add` prefixes under `.analysis/title-compiler/`. The combined curve-input
 and X/Y-return form is retained in ordinary source; the standalone return
 control is not its complete result.
+
+The later controls use `radial-accel-helper`, `radial-snapshot`,
+`radial-lifetime`, `radial-components`, `radial-component-direct`,
+`radial-component-basis`, `radial-memberwise` and `radial-curve-fields`.
+All retain the complete enemy caller. The 2026-11-28 cleanup removed redundant
+native trial binaries, objects and PDBs; source snapshots, maps, recipes,
+diagnostic reports and guarded observer images remain. See
+[artifact availability](../ARTIFACTS.md) before rerunning old comparison scripts.
 
 Continue from the acceleration ADD's actual temporary field and SDK receiver.
 Compare both complete paired owners and their related callers after a retained
