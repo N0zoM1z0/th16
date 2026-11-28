@@ -777,8 +777,8 @@ int EnemyData::ecl_run_over_300()
         PosVel *pv = (instr->opcode == ECL_OP_MOVE_VEL || instr->opcode == ECL_OP_MOVE_VEL_NM)
                          ? &abs_pos
                          : &rel_pos;
-        f32 angle = get_float_arg(EclFloatArgIndex{0});
-        f32 speed = get_float_arg(EclFloatArgIndex{1});
+        f32 angle = full->context.current_context->get_float_arg(EclFloatArgIndex{0});
+        f32 speed = full->context.current_context->get_float_arg(EclFloatArgIndex{1});
         if (angle > -999999.0)
         {
             if ((flags_low & ENEMY_FLAG_MIRRORED) &&

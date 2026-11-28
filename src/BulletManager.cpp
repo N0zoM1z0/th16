@@ -1206,7 +1206,7 @@ void Bullet::run_ex()
             }
             case 1:
             {
-                LaserInfiniteInner params;
+                LaserInfiniteInnerInline params;
                 memcpy(params.ex, et_ex, sizeof(params.ex));
                 params.start_pos = pos;
                 i32 d = ex->d;
