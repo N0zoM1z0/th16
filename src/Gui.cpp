@@ -2243,9 +2243,7 @@ i32 Gui::on_tick_body()
             }
             vm->entity_pos.y = 960.0f;
             vm->entity_pos.x = (boss->enemy.final_pos.pos.x + 32.0f + 192.0f) * 2.0f;
-            // The original calls zun_fabsf here; that call makes LTCG stop
-            // inlining fabs into zun_fabsf (0x405240) in our build.
-            f32 distance = fabsf(boss->enemy.final_pos.pos.x - g_Player->inner.pos.x);
+            f32 distance = zun_fabsf(boss->enemy.final_pos.pos.x - g_Player->inner.pos.x);
             if (distance >= 64.0f)
             {
                 vm->color_1.a = 0xff;
