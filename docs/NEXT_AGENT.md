@@ -1,11 +1,11 @@
 # TH16 next-agent handoff
 
-Updated 2026-11-28 after isolating replay-name address regrouping inside
-OptFuncExpr and restoring the menu/common-math source controls.
-Difficulty selection retains its complete 1,180-byte
-local strict pass through the shared cancellation exit.
-`take_snapshot` remains 443/464 bytes and `tick_open` retains its single SIB
-difference. The existing ECL opcode 601 experiment remains dirty and preserved.
+Updated 2026-11-28 after matching the complete 25-byte `zun_fabsf` through a
+real double intermediate and tracing replay-name canonicalization. The ECL
+cleanup slot is independently rechecked at EBP-`0x418`; its full owner remains
+short at 21,396/21,408 bytes. Difficulty selection retains its complete
+1,180-byte local pass. Snapshot and tick-open differences remain. The existing
+ECL opcode 601 experiment is still dirty and preserved.
 Read [AGENTS.md](../AGENTS.md); keep checkpoints local and push `main` only
 when asked.
 
@@ -21,17 +21,13 @@ when asked.
 - **Factory status**: `not-submitted` (local strict comparisons only; the shared
   Factory accepted snapshot is inventory-only and returns no Oracle results).
 - **Latest focused result**:
-  `.analysis/title-compiler/regroup-frontier-restored-strict.json` compares
-  100 complete owners: 84 local passes, eleven incomplete and five mismatches.
-  Its 89 menu owners retain 75 passes, eleven incomplete and three mismatches;
-  the other eleven cover ZunAngle and PosVel. All preceding
-  passes survive. `do_difficulty_select` retains its complete 1,180-byte
-  extent, 81 linked fields and independently reviewed switch table.
-  Both difficulty-selection compiler traces reproduce their ordinary
-  complete owners (63 and 89 respectively); all eight phase walks finish.
-  Earlier restoration and Bullet/shared-state results remain private evidence;
-  the broad totals above remain historical. The latest call-graph and copy
-  study adds no newly exact owner.
+  `.analysis/title-compiler/fabs-retained-related-strict.json` compares
+  147 complete owners: 123 local passes, 21 incomplete and three mismatches.
+  `zun_fabsf` newly passes 25 bytes and its complete sign-mask field. All prior
+  exact owners in this scope survive, including the four argument leaves and
+  difficulty selection's 1,180 bytes. The 89 menu verdicts remain 75 passes,
+  eleven incomplete and three mismatches. The saved broad totals above remain
+  historical. `scripts/test-eh-identities.py` passes all 26 controls.
 
 ## Working commands
 
@@ -93,7 +89,11 @@ assignment in `src/EnemyEcl.cpp` is preserved for review.
   `LoptBuildAddressModes` entry/return pairs retain the field addition before
   the source subtraction. A further verified observer isolates regrouping in
   `OptFuncExpr` (0xd7600) immediately after GlobalOptimize; follow its inner
-  expression rewriting/weighting by source location 0xa9. The paired
+  expression boundaries by source location 0xa9. The newer observations place
+  the expansion in OptPureExpr: OptBuildTree substitutes the field definition,
+  FactCanonSort orders a three-term ADD, and OptFinalPeeps rebuilds the SUB
+  before the field addition. Both observers exit normally and reproduce their
+  ordinary scopes (100 and 89 owners). The paired
   compilation-unit controls retain the copy/BOMB differences
   and tick/practice frame sizes. Keep the independent switch record unchanged;
   read the title context before repeating the restored source controls.
@@ -127,13 +127,16 @@ assignment in `src/EnemyEcl.cpp` is preserved for review.
   without changing its timer tail.
 
 - `0x41dcb0` (`EnemyData::ecl_run_over_300`): target and candidate complete
-  PDB extents are both 21,408 bytes; both code bodies are 19,976 bytes. The
-  owner is still **incomplete**, not exact: the candidate's main switch table
-  differs from the reviewed target case mapping. Its EH3 cleanup graph now
-  validates with candidate Fog pointer/cookie/state at EBP-`0x40c`/`0x45c`/`4`
+  PDB extents are 21,408/21,396 bytes (target/candidate) after the shared
+  absolute-value helper change. The owner remains **incomplete** on extent;
+  its earlier reviewed switch-mapping gap also remains open. Its EH3 cleanup
+  graph now validates with candidate Fog pointer/cookie/state at EBP-`0x418`/`0x45c`/`4`
   (target: EBP-`0x420`/`0x484`/`4`). The four argument leaves remain strict
   exact: `get_int_arg` (18/18), `get_int_arg_ptr` (14/14), `get_float_arg`
   (18/18), and `get_float_arg_ptr` (18/18).
+  The following opcode measurements belong to the preceding 21,408-byte
+  context; remeasure a selected case before editing it in this shared-math build.
+
   - `moveEllipseTime` (421/423): 780/780 bytes, 169/168 instructions
     (target/candidate). The source now models radial and ellipse initial/goal
     values as four `Float2` locals instead of eight scalar locals. This
@@ -152,8 +155,8 @@ assignment in `src/EnemyEcl.cpp` is preserved for review.
     structurally accounted for: target and candidate each have the same
     26-byte / 6-instruction out-of-line Easy block; the apparent contiguous
     difference is block placement, not missing logic.
-  Whole-owner instruction alignment is 0.943756 (diagnostic only, not an
-  exactness receipt). Continue from the disassembly and full table mapping;
+  The preceding context's whole-owner instruction alignment was 0.943756
+  (diagnostic only, not an exactness receipt). Continue from the disassembly and full table mapping;
   do not update switch ownership to excuse candidate offsets.
 - `0x44b5f0` (`TitleInf::do_title_screen`): 3,899/3,964 bytes after using a
   `MenuHelper *` alias in substate 2, sharing the Quit exit path, and storing

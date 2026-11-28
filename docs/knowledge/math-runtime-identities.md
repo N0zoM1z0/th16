@@ -131,3 +131,24 @@ last-trial images; do not repeat them as new hypotheses.
 The current source and build graph retain none of these experimental game
 changes. Boss logic and the large animation interpreter still require source
 work against their complete original owners.
+
+## Float absolute value uses a double intermediate
+
+`zun_fabsf` (`0x405240`) now passes its complete 25-byte local strict owner and
+one DIR32 field to the independently reviewed 16-byte sign mask. The retained
+source widens the input into a real `double absolute`, applies `fabs`, then
+converts the result back to float. This recovers the target's aligned frame,
+CVTSS2SD, ANDPS and CVTSD2SS sequence. The preceding `fabsf(x)` source emitted a
+five-byte jump to a separate header implementation. A single cast expression
+recovers only the 16-byte arithmetic leaf; naming the used double value also
+recovers the alignment metadata. No padding or dead arithmetic is introduced.
+
+The 147-owner related comparison is
+`.analysis/title-compiler/fabs-retained-related-strict.json`: 123 local passes,
+21 incomplete and three mismatches, with no preceding exact owner lost.
+It includes the complete menu, Gui, ZunMath, Crypt and EnemyEcl source scopes,
+plus the four exact ECL argument leaves. The Gui call-provider control is
+restored. The ECL parent changes to 21,396 bytes versus the 21,408-byte target;
+its rechecked cleanup graph is described in [the ECL note](ecl-boss-eh.md).
+All 26 EH identity tests pass, including the new cleanup-operand mutation
+control. Broad historical totals and Factory acceptance are unchanged.

@@ -14,6 +14,14 @@ control flow that feeds scheduling. Move update now passes all 597 bytes and
 Clear-all now passes all 500 bytes and 11 linked fields after recovering the
 constructed vector between its two scaling operations. Difficulty selection
 now passes its complete 1,180-byte owner after sharing the cancellation exit.
+The shared `zun_fabsf` helper now passes all 25 bytes and its sign-mask field
+through a real double intermediate. Its ECL caller's cleanup pointer is
+rechecked at EBP-`0x418`; the complete dispatch owner is now 21,396/21,408
+bytes (candidate/target), still incomplete. See
+[the math context](knowledge/math-runtime-identities.md).
+The common `zun_fabsf` helper also passes all 25 bytes and its sign-mask field
+through a real double intermediate; preserve its natural computation and the
+rechecked ECL Fog cleanup slot at EBP-`0x418`.
 The current menu focus covers `PauseMenu::take_snapshot`, now 443/464 bytes
 after recovering the surface-copy exits, and `PauseMenu::tick_open`, at 4,675/4,676 bytes. Both
 complete owners remain mismatches. `Bullet::on_tick` remains open. Follow
@@ -58,9 +66,10 @@ apply that method to Bullet tick's remaining movement branches.
    `PpSsaAddImmed`. Its earlier invariant regrouping already exists at
    AddrModes entry: `(Scorefile - initial_source) + field_offset`, unlike the
    target's field addition before subtraction. Trace the loop/address
-   rewriting inside `OptFuncExpr` immediately after GlobalOptimize, using
-   source location 0xa9. The earlier loop-address constructor still preserves
-   the target's grouping. The complete 1,432-byte candidate still fails the
+   expansion inside OptPureExpr within `OptFuncExpr` immediately after
+   GlobalOptimize, using source location 0xa9. OptBuildTree expands the field
+   definition; FactCanonSort and OptFinalPeeps regroup the three operands.
+   The earlier loop-address constructor still preserves the target's grouping. The complete 1,432-byte candidate still fails the
    reviewed switch mapping. Combining the two menu source units in either order
    does not repair its copy or the caller/selector frame sizes.
    Resolve its folded destination offset and BOMB store together before

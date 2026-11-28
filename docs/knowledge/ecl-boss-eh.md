@@ -7,8 +7,24 @@ its inlined `new Fog(0, 0x11, 0)` operation. The original cleanup aggregate at
 EH state at frame-relative offsets `-0x484` and `-4` respectively. Its one-state
 FuncInfo is at `0x0049B274` and its unwind-map entry follows the 36-byte header.
 
-The linked candidate keeps the same 18+40-byte action/handler shape in the
-`EnemyEcl.obj` PDB contribution. Its saved Fog pointer, cookie and state are at
+The retained double-intermediate absolute-value helper changes this caller's
+allocation. The current complete candidate owner is 21,396 bytes against the
+21,408-byte target. Its saved Fog pointer is now at EBP-`0x418`, while cookie
+and state remain at `-0x45c` and `-4`. At candidate `0x43903d`, the result of
+the 28-byte allocation is saved to that slot; the constructor at `0x43a660`
+receives the same pointer, and its result is stored in the Fog field at
+`0x439054`. The sized-delete action loads EBP-`0x418`. The existing review
+profile now pins that independently rechecked candidate slot; the complete
+58-byte code aggregate, 44-byte descriptor, five linked fields and target
+identity requirements remain intact. Wrong saved-pointer, cookie, state,
+delete-size and call operands are rejected by the EH identity controls.
+Evidence is in `.analysis/title-compiler/fabs-ecl-eh-delta.json` and
+`fabs-retained-related-strict.json`. The ECL owner remains incomplete because
+its extent differs. The earlier source-context measurements below are historical.
+
+At the preceding menu checkpoint, the candidate kept the same 18+40-byte
+action/handler shape in the
+`EnemyEcl.obj` PDB contribution. Its saved Fog pointer, cookie and state were at
 frame offsets `-0x40c`, `-0x45c`, and `-4`, respectively. The pointer offset is
 verified against the actual allocation store and matching load in the
 sized-delete funclet; the cookie and state offsets are read from the emitted

@@ -287,15 +287,25 @@ subsequently receive the regrouped expression. Every selected walk reaches
 its terminator; the normal-exit guard reproduces all 89 ordinary menu owners
 (`replay-save-regroup-control.json`, ordinary comparison
 `replay-regroup-current-strict.json`). Follow this particular OptFuncExpr
-invocation's expression rebuilding and weighting. Its direct helpers include
-`OptExpr` (0xd6230), `OptExpr2` (0x92ae0), `OptRebuildTuples` (0xd87a0) and
-`OptLeftWeightTree` (0xd6440). The observer identifies the enclosing pass,
-not yet the responsible inner rewrite or a compiler option. The selected
-read-only decompilation in `compiler-replay-regroup.c` shows OptExpr invoking
-OptExpr2, OptLeftWeightTree and OptRebuildTuples. Weighting can sort an
-arithmetic operand list by tuple keys derived from symbols and constants;
-observe the copy's actual inputs and rebuilt tree before attributing its
-ordering to a flag or changing shared declarations.
+invocation's expression boundaries. The subsequent `replay-save-inner-expr`
+observer completes 45 events and reproduces all 100 menu/common-math owners.
+`OptExpr2` (RVA 0x92ae0) enters with `SUB #1064, #606`, where #1064 defines
+`Scorefile + 0x19f8c`, and returns `ADD (SUB Scorefile, #606), 0x19f8c`.
+The later weighting and tuple rebuilding already receive that form.
+
+`replay-save-pure-expr.jsonl` narrows the rewrite within OptExpr2. Its 183
+events finish without truncation and reproduce all 89 ordinary menu owners
+(`replay-save-pure-expr-control.json`, ordinary comparison
+`replay-pure-current-strict.json`). OptFindPureExpr visits the field-address
+definition; OptBuildTree substitutes it inside OptPureExpr. The resulting
+three-term ADD contains Scorefile, 0x19f8c and a negated source pointer.
+FactCanonSort moves the negated source before Scorefile and the constant.
+OptFinalPeeps (0x1c8cca) returns the source SUB nested inside the field ADD.
+This happens before OptLeftWeightTree or register allocation. The selected
+read-only decompilations are `compiler-replay-expr2.c` and
+`compiler-replay-pure.c`. Recover why the original field-address computation
+remained separate; changing a final register preference misses this earlier
+expression expansion.
 
 Two private compilation-unit controls include MainMenu and MainMenuStates in
 opposite orders, replacing only those two ordinary objects in the real link.
@@ -329,3 +339,9 @@ prefixes. The final restored report, `regroup-frontier-restored-strict.json`,
 checks the 89 menu owners plus eleven angle/PosVel owners: 84 local passes,
 eleven incomplete and five mismatches. All 89 menu verdicts and matched-byte
 counts remain unchanged.
+
+A method-entry `char *name` shared by all name operations changes the copy
+loops and expands the replay owner to 1,448 bytes. Restricting a const name
+pointer to the save branch retains the original 1,432-byte mapping failure.
+Both are restored (`replay-name-cursor-strict.json` and
+`replay-save-name-binding-crypt-select-strict.json`).

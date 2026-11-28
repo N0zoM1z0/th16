@@ -59,7 +59,9 @@ HARNESS_CALLED void __fastcall from_polar(Float3 *dst, f32 angle, f32 radius)
 // FUNCTION: TH16 0x405240
 HARNESS_CALLED f32 zun_fabsf(f32 x)
 {
-    return fabsf(x);
+    double absolute = x;
+    absolute = fabs(absolute);
+    return (f32)absolute;
 }
 
 // FUNCTION: TH16 0x4052a0

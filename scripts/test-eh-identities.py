@@ -260,6 +260,22 @@ class EHIdentityControls(unittest.TestCase):
             replay_owner(self.context.image, self.context.target, self.context.publics,
                          dict(function, symbol="_foreign_parent"), unit, eh_handlers=self.context.eh_handlers)
 
+    def test_ecl_sized_cleanup_rejects_wrong_frame_and_runtime_operands(self):
+        from eh_ecl_boss import review_ecl_boss
+
+        record = next(r for r in self.records if r.get("profile") == "ecl-boss-cleanup-v1")
+        proof = review_ecl_boss(self.context, record, self.statics, self.pdb)
+        self.assertEqual((proof["code_owner"]["size"], proof["descriptor"]["size"]), (58, 44))
+        address = proof["code_owner"]["address"]
+        mutations = ((1, b"\x20"), (4, struct.pack("<i", -0x40c)),
+                     (28, struct.pack("<i", -0x460)), (40, b"\xfb"),
+                     (10, bytes([self.context.image.read_address(address + 10, 1)[0] ^ 1])))
+        for offset, payload in mutations:
+            with self.subTest(offset=offset), self.assertRaisesRegex(
+                    EHEvidenceError, "ECL candidate Fog cleanup or double-cookie handler differs"):
+                review_ecl_boss(self.mutate("image", address + offset, payload), record,
+                                self.statics, self.pdb)
+
     def test_review_inputs_are_in_the_oracle_identity(self):
         for path in ("config/eh-handlers.toml", "scripts/eh_identity.py"):
             self.assertIn(path, self.context.before)
