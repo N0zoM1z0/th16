@@ -7,8 +7,9 @@ its inlined `new Fog(0, 0x11, 0)` operation. The original cleanup aggregate at
 EH state at frame-relative offsets `-0x484` and `-4` respectively. Its one-state
 FuncInfo is at `0x0049B274` and its unwind-map entry follows the 36-byte header.
 
-The current complete candidate owner is 21,396 bytes against the
-21,408-byte target. Its saved Fog pointer is now at EBP-`0x418`, while cookie
+At the 2026-11-27 checkpoint the complete candidate owner was 21,396 bytes
+against the 21,408-byte target; after the 2026-11-28 moveVel argument fix
+(`ade364e`) it is 21,412 bytes, so slot offsets below need rechecking. Its saved Fog pointer is now at EBP-`0x418`, while cookie
 and state remain at `-0x45c` and `-4`. At candidate `0x43903d`, the result of
 the 28-byte allocation is saved to that slot; the constructor at `0x43a660`
 receives the same pointer, and its result is stored in the Fog field at

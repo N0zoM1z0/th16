@@ -148,7 +148,7 @@ The 147-owner related comparison is
 21 incomplete and three mismatches, with no preceding exact owner lost.
 It includes the complete menu, Gui, ZunMath, Crypt and EnemyEcl source scopes,
 plus the four exact ECL argument leaves. The Gui call-provider control is
-restored. The ECL parent is 21,396 bytes versus the 21,408-byte target;
+restored. The ECL parent was 21,396 bytes versus the 21,408-byte target at that checkpoint (21,412 after `ade364e`);
 its rechecked cleanup graph is described in [the ECL note](ecl-boss-eh.md).
 All 26 EH identity tests pass, including the new cleanup-operand mutation
 control. Broad historical totals and Factory acceptance are unchanged.

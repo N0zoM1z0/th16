@@ -16,8 +16,9 @@ constructed vector between its two scaling operations. Difficulty selection
 now passes its complete 1,180-byte owner after sharing the cancellation exit.
 The shared `zun_fabsf` helper now passes all 25 bytes and its sign-mask field
 through a real double intermediate. Its ECL caller's cleanup pointer is
-rechecked at EBP-`0x418`; the complete dispatch owner is 21,396/21,408
-bytes (candidate/target), still incomplete. See
+rechecked at EBP-`0x418`; the complete dispatch owner is 21,412/21,408
+bytes (candidate/target, with the dirty opcode 601 hunk), still incomplete.
+Its private sincos helper (`0x426260`) is exact again as inline asm. See
 [the math context](knowledge/math-runtime-identities.md).
 The shared integer-vector addition now constructs its result through X/Y/Z
 assignments. This closes `InterpInt3::step` (`0x464590`) at all 926 bytes and

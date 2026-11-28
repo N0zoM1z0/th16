@@ -73,6 +73,20 @@ PE/PDB needs its native outputs regenerated from the retained source/recipe;
 its saved result remains historical evidence. Do not mistake that for a missing
 ordinary build dependency.
 
+## Second handoff cleanup on 2026-11-28
+
+Removed 266 paths (196 MiB), listed in `.analysis/cleanup-20261128b.txt`:
+completed trial EXE/PDB/OBJ payloads under `.analysis/*-compiler/`, LTCG
+probe outputs in `.analysis/claude-tools/p/`, superseded audit copies
+(`claude-*.json`, `claude-tools/exp.json`, `cur-audit.json`,
+`oracle-follow-up/full*.json`), loose `build/` diagnostics (`EnemyEcl-*`
+objects, the preprocessed listing, `ecl-experiments/`, vectorcall and
+offset probes) and bytecode caches. Kept: `step-back-compiler/c2.pdb`, the
+`title-compiler/ecl-601-*` and `radial-*` native sets, `p/stub.obj`, all
+trace JSONL, logs and source snapshots, `build/toolchain-smoke/` and the
+incremental `build/reference-candidate/` graph. Afterwards `.analysis/` is
+about 874 MiB and `build/reference-candidate/` about 102 MiB.
+
 ## Remaining archives
 
 Small historical payloads remain in `.analysis/archives/`, indexed by the

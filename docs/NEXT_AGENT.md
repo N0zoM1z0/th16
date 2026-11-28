@@ -1,111 +1,110 @@
 # TH16 next-agent handoff
 
-Updated 2026-11-28 for handoff after source investigation and storage cleanup.
-The last functional source checkpoint is `7e94db9`: paired 2D interpolation
-improves to 747/757 bytes in each complete owner. Subsequent private controls
-were rejected. This handoff changes documentation and source comments only.
+Updated 2026-11-28 (second handoff of the day). Last source checkpoint:
+`6548ab3`. The full local audit (`scripts/repo-python scripts/audit-reference.py`,
+report `.analysis/reference-audit.json`) gives **1,069 exact, 112 incomplete,
+34 mismatch** of 1,215 annotated owners. Factory acceptance remains
+`not-submitted`; the shared accepted snapshot is inventory-only.
 
 ## Resume safely
 
 - Read [AGENTS.md](../AGENTS.md), [ROADMAP.md](ROADMAP.md) and the relevant
-  knowledge note. Use `gpt-6.1-sol: ...` local commits; push only when asked.
-- Preserve the preexisting opcode 601 experiment in `src/EnemyEcl.cpp`
-  (seven additions, six deletions). Do not stage or revert it.
-- Keep `build/reference-candidate/` and its incremental graph. Its retained
-  receipt and reports predate this comment-only cleanup. Build incrementally
-  on the next source iteration; do not cold-build to refresh documentation.
-- No compiler/debugger experiment remains running. Native controls completed;
-  their sources and results were recorded before cleanup.
-- Factory acceptance remains `not-submitted`; the shared accepted snapshot is
-  inventory-only and returns no Oracle results. Broad ledgers and the progress
-  chart are historical, not current whole-tree totals.
+  knowledge note. Commit locally with your agent's own prefix; push only when
+  the user asks.
+- `src/EnemyEcl.cpp` still carries the uncommitted opcode 601 vector
+  assignment (seven additions, six deletions in the `ET_ON`/shot-origin block
+  around line 1714). It scores better than the committed scalar form on the
+  boss (30 vs 31 differing switch cases) but changes the ECL extent and Fog
+  slot. Preserve it; stage other `EnemyEcl.cpp` hunks with
+  `git diff > x.diff` plus `git apply --cached` of the wanted hunks.
+- An unrelated old stash (`stash@{0}`, "Always inline
+  AnmVm::show_tree_inline") predates this work; leave it alone.
+- Build incrementally (`scripts/repo-python scripts/build.py`, ~30 s) and
+  compare focused owners with `audit-reference.py --address ... --json
+  .analysis/<name>.json`. A full audit takes ~35 s.
 
-## Last retained functional results
+## Changes since the previous handoff
 
-`.analysis/title-compiler/float2-curve-inputs-related-strict.json` compares 203
-complete related owners: 180 local passes, 17 incomplete and six mismatches.
-It preserves every preceding pass. The affected complete pair remains a
-mismatch; no exact owner was added by that checkpoint.
-
-| Owner | Address | Result |
+| Commit | Owner | Effect |
 | --- | --- | --- |
-| Ordinary 2D step | `0x463d40` | 747/757 bytes, six bound fields |
-| Radial 2D step | `0x425570` | 747/757 bytes, six bound fields |
-| Enemy interpolator caller | `0x41bb50` | All 1,692 bytes and 48 fields pass |
-| Float3 step | `0x406e10` | All 906 bytes and six fields pass |
-| Integer step | `0x464590` | All 926 bytes and six fields pass |
+| `8238987` | `enemy_ecl_sincosmul` `0x426260` | Restored `ZUN_ASM_SINCOSMUL`; exact 32/32. The SSE2 C++ stand-in and its private profile are gone. |
+| `ade364e` | `ecl_run_over_300` MOVE_VEL cases; `Bullet::run_ex` | moveVel reads args through `full->context.current_context` like the original (case now identical). run_ex uses the force-inline `LaserInfiniteInnerInline` params, so its call counts match. |
+| `588d0cc` | `Gui::on_tick_body` | Calls `zun_fabsf` for the boss marker distance (original call count). |
+| `6548ab3` | `Gui::on_tick_body`, `Gui::on_draw_2_body` | `(u8)(d * 191.0f / 64.0f) + 0x40` keeps the original `add al, 0x40`; HUD text positions use member-wise immediates where the original does, and graze rebuilds `Float3(620, 226, 0)`. All FP literals in both owners now match. |
 
-Preserve memberwise Int3 addition in `ZunMath.h`, the 25-byte double-intermediate
-`zun_fabsf`, both value-return 2D declarations, the Enemy caller's returned-pair
-initialization, and the named curve-call inputs. The original paired bodies
-have identical 757-byte extents apart from a rebased call to `0x4033f0`.
+None of the last three closes an owner; each removes a verified semantic
+difference.
 
-## Immediate choices from current evidence
+## Productive scans (ignored helpers in `.analysis/claude-tools/`)
 
-**Paired 2D source context.** Read
-[the 2D note](knowledge/float2-interpolator-compiler-context.md). All ten remaining
-differences are at `+0x145..+0x153`, acceleration's X ADD. The guarded field-origin
-trace confirms that key `0x131a0` is X of the actual eight-byte `_tmp`, source
-ordinal 6. Velocity X has key `0x18008`, through SDK receiver ordinal `0x124`.
-The target wants the copied initial field first. Other branches already agree.
+- `constdiff.py [addr...]`: per non-exact owner, multiset of `.rdata` float
+  literals used by FP instructions. Differences point at source-level
+  arithmetic (sign folding, constructor vs member stores) rather than
+  allocation. Remaining hits: `AsciiInf::draw_string` (original keeps
+  `mulss [-2.0]; addss` after the shadow; ours folds to `subss`, also in
+  isolated probes), `draw_rect`/`draw_rect_outline`, `write_billboard_corners`,
+  `run_std` (-0.01), `step_fog` (255), Laser `cancel_as_bomb_rectangle` (-0.0),
+  `LaserInfiniteInf::sum_rect_damage`, `ecl_run_over_300` (-999999.0, 15 vs 16).
+  `ItemManager::on_tick_body`/`Player::on_tick_body` hits are post-call
+  constant rematerialization (allocator), not source.
+- `calldiff.py` / `casecalls.py <switch owner>`: call-count gaps overall and
+  per switch case. Remaining real gaps: ECL op 307 (ANM_PLAY's run tail is not
+  cross-jumped into ANM_PLAY_POS: the original stores rotation before the Z
+  store), op 536 (DIFF_F easy store cross-jumps into another case's tail because
+  their stack slots coincide), `ecl_run` op 90 (POINT_ROTATE second store
+  likewise). These follow from stack packing; the original ECL frame is
+  `0x478` vs ours `0x450`.
+- `vt.py spec.json`: applies source variants one at a time, builds, audits the
+  listed addresses, prints instruction score (and `bscore.sh` switch-case score
+  with `"cases": 1`), then restores and rebuilds.
+- `p/pv.sh base.cpp BODY '<body>' <symbol regex>` and `p/search.py`:
+  sub-second /GL+/LTCG probes (`p/stub.obj` must exist; rebuild it with
+  `compile-probe.py p/stub.cpp -o p/stub.obj /GS- /Zi` if missing). Probes
+  reproduced `damage_source_on_hit_piercing`, `CSound::Unpause` and the Gui
+  alpha expression exactly; verify reproduction before trusting variants.
 
-Component-reference construction repairs this local addition but changes the
-velocity update and Hermite code, leaving a 758-byte owner. Copy assignment is
-neutral; shared snapshot/helper, memberwise and real curve-input controls also
-fail. Do not repeat these without new definition evidence. OptTree and
-OptLeftWeightTree can restore ordering after FactCanonSort, so follow the
-whole phase chain. Compiler-modified counterfactuals grant no source credit.
-Compare the complete Interp, Enemy and AnmVmRun scopes after retained changes;
-widen when shared declarations, ABI or alignment summaries change.
+## Leads and recorded dead ends
 
-**Ending allocation context.** Read
-[the new Ending note](knowledge/ending-initialize-compiler-context.md).
-`Ending::initialize` (`0x4191f0`, 593 bytes) and `StageInner::run_std`
-(`0x40b3b0`, 3,184 bytes) each remain incomplete on an EH field in
-`linked-frontier-baseline-strict.json`. Diagnostic handler-role rebasing still
-leaves primary differences; it is not an EH graph review.
+- `AnmVm::run` (`0x45f980`): only three switch cases differ (IMUL/ISET_ADD
+  pointer register, case 432 operand from memory) plus the GameThread freeze
+  check's branch sense. Removing the redundant `result = 0` before that
+  `goto finish` fixes the branch sense but makes `result` a constant in esi and
+  un-merges the on_tick `return 1` tail; direct returns everywhere are much
+  worse. Nested ifs, a bool local, and merging the pending check also fail.
+- `CSound::Unpause`: `double now = get_runtime(); m_paused_total += now -
+  m_pause_time;` gives the original `addsd xmm0, [mem]` body but adds a
+  double local, so the frame realigns instead of the original 4-byte pad.
+- Gui boss bar: `Float3 pos = final_pos; pos.x *= 2; pos.y *= 2;` reproduces
+  the original body exactly but adds a /GS cookie (12-byte no-pointer struct is
+  a GS buffer); by-value/pointer helpers keep the cookie. Not retained.
+- WinMain: the original caches `PeekMessageA` in edi in three regions; ours
+  never does because `instance_copy` occupies edi. Replacing the copy with
+  `instance` changes allocation but does not restore the cache (900 -> 988
+  matched bytes with `g_Supervisor.instance`, still mismatched). Worth a probe.
+- Register-only tie-breaks that resisted 4-20 source variants each:
+  `damage_source_on_hit_piercing`, `AsciiInf::tick`, `copy_screen_to_sprite`,
+  `anm_gather_effect_on_copy` (natural indexed loops give identical code to the
+  current offset form), `load_from`, `reload_texture` (re-reading
+  `d3d->texture` matches the body but flips the frame pad), `draw_circle`,
+  `kill_all_no_set_death` (tick add order is context-driven; every tick
+  variant is identical in probes), `lzss_decompress`, `bleed_color`
+  (pointer-accumulate helper changes nothing), `compute_damage_to_enemy`.
+- `create_effect_via_pointer` is still required: making it a direct call
+  regresses eleven owners.
+- ECL `ecl_run` stack-op tails: moving the shared push label or writing
+  natural per-case pushes does not change MSVC's cross-jump direction.
 
-Ending has seven primary differences: frame `0x10` versus target `0x14`, and
-six local displacements. A calibrated read-only StackPack trace shows that the
-candidate merges the draw allocation, ANM result and protected script VM
-allocation into one four-byte slot. The target reserves the draw allocation's
-slot separately. Value initialization is neutral; a separate draw pointer and
-factory helper fail. Follow actual allocation temporary lifetimes and provider
-visibility. The cleanup action also reads a different saved-pointer slot;
-review the complete auxiliary graph after a justified source repair. Stage
-has much larger body differences and is not a quick linkage closure.
+## Other frontiers
 
-## Other roadmap frontiers
+See [ROADMAP.md](ROADMAP.md): paired 2D interpolation (747/757 each), Ending
+and Stage EH-linked owners, Bullet tick/collision, Pause, Title, GUI notice,
+and the ECL dispatch owner (now 21,412 bytes against 21,408 with the dirty
+601 hunk).
 
-- [Bullet](knowledge/bullet-compiler-context.md): tick 1,568/1,592 bytes;
-  collision 449/448. Preserve manager, wrap, move and clear-all source forms.
-- [Pause](knowledge/pause-menu-compiler-context.md): snapshot 443/464;
-  tick-open 4,675/4,676. Follow aliases, stack packing and the remaining copy SIB.
-- [Title](knowledge/title-menu-compiler-context.md): preserve exact difficulty
-  selection. Title screen remains 3,899/3,964; replay-save regrouping occurs
-  before the SSA displacement fold. Practice selection needs its real caller.
-- [GUI](knowledge/gui-compiler-context.md): notice 888/896 with unreviewed
-  dispatch, score 195/224. Preserve 945-byte GameThread tick and 236-byte world
-  creator; frame decisions depend on the weighted call graph.
-- [ECL](knowledge/ecl-boss-eh.md): complete upper owner remains
-  21,396/21,408, incomplete on extent and dispatch. Dirty opcode 601 changes
-  allocation beyond its case. Preserve it and the four exact argument leaves.
-- Continue remaining Line EX, projectile, player and subsystem owners from
-  [the roadmap](ROADMAP.md), using complete owners and actual consumers.
+## Storage
 
-## Evidence availability and checks
-
-The 2026-11-28 cleanup reclaimed 388 MiB of redundant trial EXEs, PDBs, objects
-and bytecode caches. Source snapshots, recipes, maps, logs, JSON/JSONL reports,
-guarded observer images and current incremental outputs remain. Some old
-private comparison scripts now require regeneration of their deleted native
-outputs; a missing trial binary is not a broken ordinary build. See
-[ARTIFACTS.md](ARTIFACTS.md) and `.analysis/cleanup-20261128.json`.
-
-For the next source iteration, use `scripts/repo-python scripts/build.py`, then
-`audit-reference.py --address ... --json .analysis/...json` for all affected
-complete owners. No native build or replay was run for this handoff cleanup.
-The last earlier tooling receipts retain 26 passing EH and six focused switch
-controls; they were not rerun. The full switch test file has stale candidate
-addresses in `config/match-units.toml`; refresh independently bound fixtures
-when changing that tooling rather than cold-replaying the game.
+The second 2026-11-28 cleanup removed 266 paths (196 MiB): completed trial
+EXE/PDB/OBJ payloads in `.analysis/*-compiler/` (kept: `step-back-compiler/c2.pdb`
+and the `title-compiler/ecl-601-*` and `radial-*` sets), probe outputs,
+superseded audit copies and loose `build/` diagnostics. The list is
+`.analysis/cleanup-20261128b.txt`. See [ARTIFACTS.md](ARTIFACTS.md).
