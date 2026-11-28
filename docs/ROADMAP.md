@@ -16,12 +16,12 @@ constructed vector between its two scaling operations. Difficulty selection
 now passes its complete 1,180-byte owner after sharing the cancellation exit.
 The shared `zun_fabsf` helper now passes all 25 bytes and its sign-mask field
 through a real double intermediate. Its ECL caller's cleanup pointer is
-rechecked at EBP-`0x418`; the complete dispatch owner is now 21,396/21,408
+rechecked at EBP-`0x418`; the complete dispatch owner is 21,396/21,408
 bytes (candidate/target), still incomplete. See
 [the math context](knowledge/math-runtime-identities.md).
-The common `zun_fabsf` helper also passes all 25 bytes and its sign-mask field
-through a real double intermediate; preserve its natural computation and the
-rechecked ECL Fog cleanup slot at EBP-`0x418`.
+The ECL extent and Fog slot come from the existing dirty opcode 601 vector
+assignment, not the absolute-value helper change; isolated whole-graph
+controls change only ECL among 147 compared owners.
 The current menu focus covers `PauseMenu::take_snapshot`, now 443/464 bytes
 after recovering the surface-copy exits, and `PauseMenu::tick_open`, at 4,675/4,676 bytes. Both
 complete owners remain mismatches. `Bullet::on_tick` remains open. Follow
@@ -82,8 +82,17 @@ apply that method to Bullet tick's remaining movement branches.
    `EnemyData::ecl_run_over_300` (`0x41dcb0`) as one complete owner, including
    its three switch tables, opcode map and EH cleanup. Work through movement
    cases, bullet positioning and laser cases using the retained case traces.
+   The private scalar/vector control attributes the current 12-byte extent
+   reduction and Fog-slot change to opcode 601; the other 146 related owners
+   remain byte-identical. This changes register allocation and padding beyond
+   that case. Use the current complete build when interpreting local deltas;
+   the absolute-value helper did not cause this ECL change.
    Keep target switch mappings independent of candidate offsets. Partial case
    improvements do not establish a matching dispatch owner.
+   The preserved vector context also changes opcode 416 and later alignment;
+   its 150-byte movement region already has the target extent. Follow the
+   branch-local Y/Z and slot-address lifetimes in 601 together with the complete
+   owner rather than restoring the scalar form just to recover its length.
 4. **Projectile and collision owners.** Continue `LaserLineInf::run_ex`
    (`0x431fe0`) from its compiler-trace note, then remaining laser, infinite
    laser, bullet, player-shot, bomb and collision candidates. Prioritize
@@ -96,6 +105,14 @@ apply that method to Bullet tick's remaining movement branches.
    reviewed-boundary or linkage gaps before changing already matching code.
    The ledger supplies the individual remaining functions; do not treat a
    reference annotation or similarity score as a completed function.
+   The GUI frontier now has an independently recovered 896-byte notice extent,
+   replacing Ghidra's 24-byte dispatch prefix; its candidate remains 888 bytes.
+   Investigate notice, score and season gauge with their actual callers and
+   effect providers. The guarded C2 observation reproduces all 47 selected
+   owners and finds zero native reference weights in both frame walks.
+   Flag-width, direct-creator and score-callback controls do not repair this
+   group. Preserve the 945-byte GameThread tick and 236-byte world creator;
+   see [the GUI context](knowledge/gui-compiler-context.md).
 6. **Inventory closure.** Reconcile target functions absent from the imported
    candidate ledger, recover their ownership and source, and compare their
    complete extents. Only after source and ownership closure is a clean build

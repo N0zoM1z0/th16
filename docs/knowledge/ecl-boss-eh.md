@@ -7,8 +7,7 @@ its inlined `new Fog(0, 0x11, 0)` operation. The original cleanup aggregate at
 EH state at frame-relative offsets `-0x484` and `-4` respectively. Its one-state
 FuncInfo is at `0x0049B274` and its unwind-map entry follows the 36-byte header.
 
-The retained double-intermediate absolute-value helper changes this caller's
-allocation. The current complete candidate owner is 21,396 bytes against the
+The current complete candidate owner is 21,396 bytes against the
 21,408-byte target. Its saved Fog pointer is now at EBP-`0x418`, while cookie
 and state remain at `-0x45c` and `-4`. At candidate `0x43903d`, the result of
 the 28-byte allocation is saved to that slot; the constructor at `0x43a660`
@@ -20,7 +19,38 @@ identity requirements remain intact. Wrong saved-pointer, cookie, state,
 delete-size and call operands are rejected by the EH identity controls.
 Evidence is in `.analysis/title-compiler/fabs-ecl-eh-delta.json` and
 `fabs-retained-related-strict.json`. The ECL owner remains incomplete because
-its extent differs. The earlier source-context measurements below are historical.
+its extent differs. Three pre-change compiler images (`replay-save-ssa`,
+`replay-save-regroup` and `replay-save-inner-expr` under
+`.analysis/title-compiler/`) already have the same 19,964-byte code region and
+Fog/cookie offsets while `zun_fabsf` is still a jump wrapper. The earlier
+attribution of this extent and slot to the absolute-value source change was
+incorrect. The opcode measurements below belong to earlier contexts.
+
+An isolated source control identifies the existing dirty opcode 601 vector
+assignment as the cause. With the same remaining object graph, its private
+image reproduces all 147 ordinary owners byte for byte. Restoring only the
+committed scalar form changes only the ECL owner: code grows from 19,964 to
+19,976 bytes, the complete extent returns to 21,408, and the Fog slot returns
+to EBP-`0x40c`. The cookie remains at `-0x45c`. Inputs and comparison are in
+`ecl-601-context-inputs.json` and `ecl-601-context-comparison.json` under
+`.analysis/title-compiler/`; the two private graphs use `ecl-601-current/` and
+`ecl-601-head/`. They are compiler diagnostics, not acceptance receipts.
+
+This source difference also changes other cases inside the same owner. In
+opcode 416, the vector context folds the Z memory operand and removes later
+alignment padding: its 150-byte region has the target extent, while the scalar
+control occupies 154 bytes. Reading Z through the existing volatile pointer
+instead expands this region to 157 bytes and is rejected. The ordinary source
+is restored with the preexisting opcode 601 hunk intact. Opcode 601 itself is
+231 bytes in both images but still differs in branch-local address formation
+and Y/Z dataflow. Matching either a case length or the aggregate length does
+not close the owner. Recheck selected cases in this vector context instead of
+combining measurements from the scalar baseline.
+
+The cookie negative control now mutates the displacement at byte 27 of the
+58-byte aggregate. The old offset 28 also overwrote the following instruction,
+so it did not isolate a wrong-cookie operand. All 26 EH identity controls pass
+with the corrected mutation; the compared cleanup rules are unchanged.
 
 At the preceding menu checkpoint, the candidate kept the same 18+40-byte
 action/handler shape in the

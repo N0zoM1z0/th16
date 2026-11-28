@@ -1,11 +1,12 @@
 # TH16 next-agent handoff
 
-Updated 2026-11-28 after matching the complete 25-byte `zun_fabsf` through a
-real double intermediate and tracing replay-name canonicalization. The ECL
-cleanup slot is independently rechecked at EBP-`0x418`; its full owner remains
-short at 21,396/21,408 bytes. Difficulty selection retains its complete
-1,180-byte local pass. Snapshot and tick-open differences remain. The existing
-ECL opcode 601 experiment is still dirty and preserved.
+Updated 2026-11-28 after reviewing the complete GUI notice extent and tracing
+its compiler call graph. Its original owner is 896 bytes, not Ghidra's
+24-byte dispatch prefix; the 888-byte candidate remains incomplete. A private
+source control attributes ECL's 21,396-byte extent and EBP-`0x418` Fog slot to
+the existing dirty opcode 601 vector assignment, not the earlier `zun_fabsf`
+change. That experiment is preserved unchanged. No additional exact owner
+was recovered in this batch; failed source controls are restored.
 Read [AGENTS.md](../AGENTS.md); keep checkpoints local and push `main` only
 when asked.
 
@@ -21,13 +22,25 @@ when asked.
 - **Factory status**: `not-submitted` (local strict comparisons only; the shared
   Factory accepted snapshot is inventory-only and returns no Oracle results).
 - **Latest focused result**:
-  `.analysis/title-compiler/fabs-retained-related-strict.json` compares
-  147 complete owners: 123 local passes, 21 incomplete and three mismatches.
-  `zun_fabsf` newly passes 25 bytes and its complete sign-mask field. All prior
-  exact owners in this scope survive, including the four argument leaves and
-  difficulty selection's 1,180 bytes. The 89 menu verdicts remain 75 passes,
-  eleven incomplete and three mismatches. The saved broad totals above remain
-  historical. `scripts/test-eh-identities.py` passes all 26 controls.
+  `.analysis/title-compiler/gui-ecl-restored-related-strict.json` compares
+  67 complete owners: 57 local passes, nine incomplete and one mismatch.
+  This covers Gui, GameThread, EnemyEcl, the world creator, `zun_fabsf` and
+  the four ECL argument leaves. The score caller keeps its 945-byte pass,
+  the creator keeps 236 bytes, and `zun_fabsf` keeps 25 bytes. The GameThread
+  finish-stage mismatch remains 622 matching bytes in its full 623-byte owner.
+  The preceding 147-owner `fabs-retained-related-strict.json` remains separate
+  evidence; broad totals above are historical.
+- **Tooling controls**: all 26 EH identity controls and six focused switch
+  controls pass (original table extents, complete real owner, rejected partial
+  extents, target hash, index guard and unsupported dispatch). The full switch
+  test file still consumes historical candidate addresses in
+  `config/match-units.toml` and fails before many intended mutation checks.
+  A private address-rebinding control gets farther but also encounters overlap
+  between declared trailing data and the current decoder coverage. It is saved as
+  `.analysis/title-compiler/test-switch-live-address-control.py`; the tracked
+  switch tests and Oracle rules are unchanged. Refresh these fixtures from
+  independently bound current units when working on that tooling, rather than
+  running a cold replay to hide stale addresses.
 
 ## Working commands
 
@@ -46,6 +59,18 @@ broader milestone. Preserve the incremental build graph.
 Follow [the remaining-function roadmap](ROADMAP.md) for the next batches and
 their affected comparison scopes. The existing dirty opcode 601 vector
 assignment in `src/EnemyEcl.cpp` is preserved for review.
+
+- Investigate GUI notice, score and season-gauge frame selection together;
+  read [the GUI compiler context](knowledge/gui-compiler-context.md).
+  The guarded observer reproduces all 47 selected ordinary owners and finds
+  zero native reference weights in both frame walks. Score's actual caller
+  is GameThread tick, already exact. Flag-width, direct-creator and simple
+  callback-accessor controls fail to repair the group and are restored.
+  Notice's original-only traversal reaches 257 instructions in 866 code
+  bytes, followed by two padding bytes and a seven-entry table. Its corrected
+  896-byte boundary remains provisional: unchecked-dispatch comparison is
+  still unsupported. Recover natural source and caller/provider visibility;
+  do not add artificial alignment locals or relax the switch verifier.
 
 - Continue the menu frame and copy questions from
   [the compiler-context finding](knowledge/pause-menu-compiler-context.md).
@@ -127,15 +152,21 @@ assignment in `src/EnemyEcl.cpp` is preserved for review.
   without changing its timer tail.
 
 - `0x41dcb0` (`EnemyData::ecl_run_over_300`): target and candidate complete
-  PDB extents are 21,408/21,396 bytes (target/candidate) after the shared
-  absolute-value helper change. The owner remains **incomplete** on extent;
+  extents are 21,408/21,396 bytes (target/candidate). The owner remains
+  **incomplete** on extent;
   its earlier reviewed switch-mapping gap also remains open. Its EH3 cleanup
   graph now validates with candidate Fog pointer/cookie/state at EBP-`0x418`/`0x45c`/`4`
   (target: EBP-`0x420`/`0x484`/`4`). The four argument leaves remain strict
   exact: `get_int_arg` (18/18), `get_int_arg_ptr` (14/14), `get_float_arg`
   (18/18), and `get_float_arg_ptr` (18/18).
-  The following opcode measurements belong to the preceding 21,408-byte
-  context; remeasure a selected case before editing it in this shared-math build.
+  The private opcode 601 control reproduces all 147 ordinary owners. Its
+  scalar baseline changes only ECL, restoring 21,408 bytes and Fog at
+  EBP-`0x40c`. This also changes code generation in other cases: opcode 416
+  is 150 bytes in the dirty context and target, versus 154 in the scalar
+  baseline. Reading Z through the existing volatile pointer grows that case
+  to 157 bytes and is restored. Read [the ECL note](knowledge/ecl-boss-eh.md).
+  The following older opcode measurements belong to the preceding
+  21,408-byte context; remeasure a selected case before editing it.
 
   - `moveEllipseTime` (421/423): 780/780 bytes, 169/168 instructions
     (target/candidate). The source now models radial and ellipse initial/goal

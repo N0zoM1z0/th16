@@ -461,7 +461,7 @@ address,size,span_end,state,evidence
 0x0042BB30,171,0x0042BBDA,strict-compared,.analysis/reference-audit.json
 0x0042BBE0,44,0x0042BC0B,strict-compared,.analysis/reference-audit.json
 0x0042BC10,224,0x0042BCEF,provisional,.analysis/reference-audit.json
-0x0042BCF0,24,0x0042BD07,provisional,.analysis/reference-audit.json
+0x0042BCF0,896,0x0042C06F,provisional,docs/knowledge/gui-compiler-context.md
 0x0042C070,312,0x0042C1A7,strict-compared,.analysis/reference-audit.json
 0x0042C1B0,141,0x0042C23C,strict-compared,.analysis/reference-audit.json
 0x0042C240,53,0x0042C274,strict-compared,.analysis/reference-audit.json

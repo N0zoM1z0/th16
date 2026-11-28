@@ -268,7 +268,7 @@ class EHIdentityControls(unittest.TestCase):
         self.assertEqual((proof["code_owner"]["size"], proof["descriptor"]["size"]), (58, 44))
         address = proof["code_owner"]["address"]
         mutations = ((1, b"\x20"), (4, struct.pack("<i", -0x40c)),
-                     (28, struct.pack("<i", -0x460)), (40, b"\xfb"),
+                     (27, struct.pack("<i", -0x460)), (40, b"\xfb"),
                      (10, bytes([self.context.image.read_address(address + 10, 1)[0] ^ 1])))
         for offset, payload in mutations:
             with self.subTest(offset=offset), self.assertRaisesRegex(
