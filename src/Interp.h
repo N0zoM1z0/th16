@@ -115,7 +115,7 @@ struct InterpFloat2
     // interpolators use (ExpHP: InterpRadialDist::step). HARNESS_CALLED:
     // its only caller, EnemyData::step_interpolators, realigns its frame,
     // so LTCG knows this one need not.
-    HARNESS_CALLED void step_radial_dist(D3DXVECTOR2 *out);
+    HARNESS_CALLED D3DXVECTOR2 step_radial_dist();
 
     // Starts a radial/ellipse pair interpolation with zero Bezier controls.
     __forceinline void start(i32 duration, InterpMode mode, D3DXVECTOR2 initial, D3DXVECTOR2 goal)

@@ -279,7 +279,7 @@ HARNESS_CALLED D3DXVECTOR2 InterpFloat2::step()
     InterpFloat2 *self = this;
     if (self->end_time > 0)
     {
-        self->time.tick_goto();
+        self->time.tick_nested();
         if (self->time.current >= self->end_time)
         {
             self->time.set(self->end_time);
@@ -309,7 +309,7 @@ HARNESS_CALLED D3DXVECTOR2 InterpFloat2::step()
     {
         D3DXVECTOR2 tmp = self->initial;
         self->initial = tmp + self->bezier_2;
-        self->bezier_2 = self->bezier_2 + self->goal;
+        self->bezier_2 = self->goal + self->bezier_2;
         self->current = self->initial;
     }
     else if (self->method == INTERP_BEZIER)
@@ -419,10 +419,10 @@ D3DXVECTOR3 InterpFloat3::step()
     return self->current;
 }
 
-// Keep vector operands on the left of their scalar coefficients, matching
-// InterpFloat2::step's target register schedule in the Bezier branch.
+// The radial pair is returned as a vector value, as in the ordinary 2D step.
+// The two original bodies differ only in their rebased curve call.
 // FUNCTION: TH16 0x425570
-HARNESS_CALLED void InterpFloat2::step_radial_dist(D3DXVECTOR2 *out)
+HARNESS_CALLED D3DXVECTOR2 InterpFloat2::step_radial_dist()
 {
     InterpFloat2 *self = this;
     if (self->end_time > 0)
@@ -434,22 +434,18 @@ HARNESS_CALLED void InterpFloat2::step_radial_dist(D3DXVECTOR2 *out)
             self->end_time = 0;
             if (self->method == INTERP_CONSTANT_VELOCITY || self->method == INTERP_CONSTANT_ACCEL)
             {
-                *out = self->initial;
-                return;
+                return self->initial;
             }
-            *out = self->goal;
-            return;
+            return self->goal;
         }
     }
     else if (self->end_time == 0)
     {
         if (self->method == INTERP_CONSTANT_VELOCITY || self->method == INTERP_CONSTANT_ACCEL)
         {
-            *out = self->initial;
-            return;
+            return self->initial;
         }
-        *out = self->goal;
-        return;
+        return self->goal;
     }
     if (self->method == INTERP_CONSTANT_VELOCITY)
     {
@@ -479,7 +475,7 @@ HARNESS_CALLED void InterpFloat2::step_radial_dist(D3DXVECTOR2 *out)
         f32 x = interp_common_methods(self->method, self->time.current_f, (f32)self->end_time);
         self->current = (self->goal - self->initial) * x + self->initial;
     }
-    *out = self->current;
+    return self->current;
 }
 
 // The per-axis loop is a do-while: as a for loop the constant acceleration

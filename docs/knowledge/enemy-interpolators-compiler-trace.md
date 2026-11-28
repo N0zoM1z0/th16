@@ -7,6 +7,12 @@ a real reference to its Y destination field, without volatile reads. The
 focused final report also preserves both completed curve owners:
 `.analysis/enemy-interpolators-compiler/enemy-interpolators-final-strict.json`.
 
+The later [paired 2D return work](float2-interpolator-compiler-context.md)
+initializes the radial locals from returned vector values and preserves this
+complete 1,692-byte caller and all 48 fields. Its two 2D callees still differ
+in their Hermite arithmetic. The historical allocator vertices below refer
+to the earlier source graph; the emitted caller remains unchanged.
+
 At starting source checkpoint `fa2eb92`, the owner matched 1,668 bytes.
 Every one of the 24 differing bytes was a frame allocation or stack
 displacement. The candidate reserved 0x48 bytes; the target reserved 0x38.
