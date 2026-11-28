@@ -463,3 +463,26 @@ with the marked Bullet tick edge's weight 5. The final decision at RVA
 RVA `0x18d18`; `16 / 5` exceeds that limit. This explains why adding a local
 frame declaration is the wrong first experiment. A natural expansion of the
 real iterator operations can test the actual call-graph cost instead.
+
+## Common motion arithmetic controls
+
+The separate `PosVel::step` owner (`0x403110`) remains 696/700 bytes in the
+restored build. Its circle case loads the polar X temporary before adding
+velocity in the target, while the candidate loads velocity before adding the
+temporary. The other components already have the target operand roles.
+Replacing the explicit result constructor with `offset + velocity` drops the
+complete comparison to 671/700; `offset += velocity; pos = offset` expands the
+owner to 732 bytes. The other three PosVel owners retain their local passes.
+These controls are restored; reports are `posvel-vector-strict.json` and
+`posvel-compound-strict.json` under `.analysis/title-compiler/`.
+
+`ZunAngle::operator-` (`0x405390`) also remains open: 130/142 bytes, with the
+PI constant and other-angle value assigned opposite XMM3/XMM4 roles.
+Reading the other angle first or putting PI on the left of the comparisons
+retains that result. Adjusting the other angle in the two branches before one
+shared subtraction changes the owner to 140 bytes and changes more register
+roles. The complete eleven-owner angle/PosVel checks preserve the six other
+angle helpers and three preceding PosVel passes; no source control is retained.
+Reports use the `angle-other-first`, `angle-constant-first` and
+`angle-adjust-other` prefixes. Observe value identities and allocation before
+repeating expression-order substitutions in Bullet's related arithmetic.

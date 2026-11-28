@@ -54,10 +54,15 @@ apply that method to Bullet tick's remaining movement branches.
    prologue but leaves the selector at 1,220 bytes and regresses the key-config
    cursor. The native reference weights are zero; the target's selecting source
    property remains unknown. Preserve the restored group. The phase trace of
-   `do_replay_save` (`0x453c10`) now places its saved-name address merge between
-   Lower return and PreEncode entry. Its complete 1,432-byte candidate still
-   fails the reviewed switch mapping after that copy. Trace the intervening
-   loop/address transformation by the write's source location 0xa9.
+   `do_replay_save` (`0x453c10`) now identifies the late displacement fold in
+   `PpSsaAddImmed`. Its earlier invariant regrouping already exists at
+   AddrModes entry: `(Scorefile - initial_source) + field_offset`, unlike the
+   target's field addition before subtraction. Trace the loop/address
+   rewriting inside `OptFuncExpr` immediately after GlobalOptimize, using
+   source location 0xa9. The earlier loop-address constructor still preserves
+   the target's grouping. The complete 1,432-byte candidate still fails the
+   reviewed switch mapping. Combining the two menu source units in either order
+   does not repair its copy or the caller/selector frame sizes.
    Resolve its folded destination offset and BOMB store together before
    claiming the owner. Then recover real call/local shapes in
    `do_player_data` (`0x452330`) and `do_score_name_entry` (`0x4532f0`).

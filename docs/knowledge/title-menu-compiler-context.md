@@ -226,7 +226,7 @@ but does not remove the caller's ECX reload. These reports use the
 restored. Reaching one correct prologue is insufficient evidence for retaining
 a change to this call chain.
 
-## Replay-save folding happens after lowering
+## Replay-save address grouping precedes the late displacement fold
 
 The baseline `do_replay_save` owner at 0x453c10 is 1,432 bytes, but fails its
 reviewed switch mapping. An instruction alignment with absolute addresses
@@ -253,9 +253,56 @@ saved-name write at IR source location 0xa9:
 | PreEncode entry | Store already contains displacement 0x19f8c |
 | PreEncode return | Store displacement becomes 0x19f8b after increment scheduling |
 
-The field-offset merge occurs between Lower return and PreEncode entry.
-PreEncode is not its origin. Follow the regenerated copy operand in that
-interval, using source location and role rather than a recycled tuple address.
+The ordinary-breakpoint observation `replay-save-ssa.jsonl` identifies the
+late merge inside `SsaPeepsMd` (C2 RVA 0x1d18d0). Its
+`PpSsaAddImmed` call (0x8223a) folds an ADD-immediate of 0x19f8c into the
+byte store at 0x82a6b, returns one and removes that ADD. The adjacent
+register SUB returns zero from the same peephole. The observer exits normally
+and reproduces all 89 ordinary menu owners (`replay-save-ssa-control.json`).
+A preceding hardware-watch pilot crashed GDB; its `replay-save-watch-crashed`
+files have no completed replay guard and are excluded from this conclusion.
+
+The earlier phase snapshots explain why the candidate exposes that ADD to
+the peephole. At PreLower entry the field address is independently
+`Scorefile + 0x19f8c`. Already at AddrModes entry the invariant address is
+regrouped as `(Scorefile - initial_source) + 0x19f8c`. Lower retains that
+ordering. After allocation the offset ADD can feed only the memory operand,
+so the late peephole absorbs it. The target instead adds the field offset
+before subtracting the source. The subsequent `replay-save-loop-modes`
+observer completes five `LoptBuildAddressModes` entry/return pairs (RVA
+0x18ce4b). At its last return the copy still subtracts the initial source from
+`Scorefile + 0x19f8c`; the regrouping therefore happens later, before
+AddrModes entry. All eight phase walks finish. Its guard reproduces all 89
+ordinary menu owners (`replay-save-loop-modes-control.json`), with the
+contemporaneous reverted PosVel compound-update control still in the linked
+inputs (`replay-loop-compound-context-strict.json`). Follow expression
+canonicalization rather than repeating the address-mode constructor or final
+store spelling.
+
+The focused `replay-save-regroup.jsonl` observation then isolates that
+canonicalization. `GlobalOptimize` returns the field ADD followed by the
+source SUB. The next `OptFuncExpr` call (RVA 0xd7600) enters with that form
+and returns the source SUB followed by the field ADD. `Opeq` and AddrModes
+subsequently receive the regrouped expression. Every selected walk reaches
+its terminator; the normal-exit guard reproduces all 89 ordinary menu owners
+(`replay-save-regroup-control.json`, ordinary comparison
+`replay-regroup-current-strict.json`). Follow this particular OptFuncExpr
+invocation's expression rebuilding and weighting. Its direct helpers include
+`OptExpr` (0xd6230), `OptExpr2` (0x92ae0), `OptRebuildTuples` (0xd87a0) and
+`OptLeftWeightTree` (0xd6440). The observer identifies the enclosing pass,
+not yet the responsible inner rewrite or a compiler option. The selected
+read-only decompilation in `compiler-replay-regroup.c` shows OptExpr invoking
+OptExpr2, OptLeftWeightTree and OptRebuildTuples. Weighting can sort an
+arithmetic operand list by tuple keys derived from symbols and constants;
+observe the copy's actual inputs and rebuilt tree before attributing its
+ordering to a flag or changing shared declarations.
+
+Two private compilation-unit controls include MainMenu and MainMenuStates in
+opposite orders, replacing only those two ordinary objects in the real link.
+Both retain the 89 owners' complete lengths and the replay copy/BOMB code
+shapes. Neither repairs the tick/practice frame sizes. These diagnostics are
+`amalgamation-menu-first` and `amalgamation-states-first`; they provide no
+reason to change the maintained build recipe or source-owner rules.
 
 The bounded source controls are restored. A local cursor value, before or
 after the decrement, changes the target memory decrement into a register
@@ -268,3 +315,17 @@ Reports use the `replay-bomb-local`, `replay-name-helper`, `replay-copy-loop`,
 `replay-status-view`, `replay-cursor-field-reference` and
 `replay-name-operation-helpers` prefixes. These controls do not justify a
 padding variable, a compiler-flag change or relaxed table ownership.
+
+Further source controls also fail: naming the destination pointer retains the
+1,432-byte mapping failure; a local buffer accessor plus const BOMB reader
+produces 1,436 bytes; a real cross-TU Scorefile buffer provider and a
+method-entry const title reader retain 1,432. The provider's five annotated
+Scorefile owners were included in the 94-owner check. An explicit
+source-plus-offset copy still folds the field offset and introduces another
+copy SIB difference. All are restored. Reports use the
+`replay-destination-local`, `replay-name-accessors`,
+`replay-scorefile-provider`, `replay-read-owner` and `replay-relative-copy`
+prefixes. The final restored report, `regroup-frontier-restored-strict.json`,
+checks the 89 menu owners plus eleven angle/PosVel owners: 84 local passes,
+eleven incomplete and five mismatches. All 89 menu verdicts and matched-byte
+counts remain unchanged.

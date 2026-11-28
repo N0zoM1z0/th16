@@ -1,7 +1,7 @@
 # TH16 next-agent handoff
 
-Updated 2026-11-28 after tracing menu alignment, native frame decisions and
-late replay-name address folding, then restoring the source controls.
+Updated 2026-11-28 after isolating replay-name address regrouping inside
+OptFuncExpr and restoring the menu/common-math source controls.
 Difficulty selection retains its complete 1,180-byte
 local strict pass through the shared cancellation exit.
 `take_snapshot` remains 443/464 bytes and `tick_open` retains its single SIB
@@ -21,10 +21,11 @@ when asked.
 - **Factory status**: `not-submitted` (local strict comparisons only; the shared
   Factory accepted snapshot is inventory-only and returns no Oracle results).
 - **Latest focused result**:
-  `.analysis/title-compiler/menu-frontier-restored-strict.json` compares
-  89 complete owners across MainMenu, MainMenuStates, MenuHelper and PauseMenu:
-  75 local passes, eleven incomplete and three mismatches. All preceding
-  passes survive. `do_difficulty_select` newly passes its complete 1,180-byte
+  `.analysis/title-compiler/regroup-frontier-restored-strict.json` compares
+  100 complete owners: 84 local passes, eleven incomplete and five mismatches.
+  Its 89 menu owners retain 75 passes, eleven incomplete and three mismatches;
+  the other eleven cover ZunAngle and PosVel. All preceding
+  passes survive. `do_difficulty_select` retains its complete 1,180-byte
   extent, 81 linked fields and independently reviewed switch table.
   Both difficulty-selection compiler traces reproduce their ordinary
   complete owners (63 and 89 respectively); all eight phase walks finish.
@@ -86,11 +87,16 @@ assignment in `src/EnemyEcl.cpp` is preserved for review.
   zero native reference weights in both frame-decision walks of those owners.
   All controls are restored; one correct prologue does not close this group.
   The replay-save phase trace also reproduces all 89 owners and completes all
-  eight linear walks. At IR source location 0xa9 the field still has its own
-  LEA after Lower; by PreEncode entry the copy store contains its 0x19f8c
-  displacement. Trace that intervening address merge by source provenance,
-  keeping the independent switch record unchanged. Read the title context
-  before repeating local value/reference, reset or name-operation controls.
+  eight linear walks. The verified SSA observation locates the late offset
+  fold in `PpSsaAddImmed` (C2 RVA 0x8223a, write at 0x82a6b).
+  The loop-address observer also reproduces 89 complete menu owners. Its five
+  `LoptBuildAddressModes` entry/return pairs retain the field addition before
+  the source subtraction. A further verified observer isolates regrouping in
+  `OptFuncExpr` (0xd7600) immediately after GlobalOptimize; follow its inner
+  expression rewriting/weighting by source location 0xa9. The paired
+  compilation-unit controls retain the copy/BOMB differences
+  and tick/practice frame sizes. Keep the independent switch record unchanged;
+  read the title context before repeating the restored source controls.
   GameThread's BGM store remains 622/623 bytes. Its validated AddrModes entry
   receives g_Scorefile before music (keys 0x104e0 and 0x10040). Same-TU and
   cross-TU BGM sharing retain that order. The pilot's FinishBreakpoints at
