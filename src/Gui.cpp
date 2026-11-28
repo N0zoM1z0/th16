@@ -2250,7 +2250,7 @@ i32 Gui::on_tick_body()
             }
             else
             {
-                vm->color_1.a = (i32)(distance * 191.0f * (1.0f / 64.0f)) + 0x40;
+                vm->color_1.a = (u8)(distance * 191.0f / 64.0f) + 0x40;
             }
             if (-192.0f > boss->enemy.final_pos.pos.x || boss->enemy.final_pos.pos.x > 192.0f)
             {
@@ -2307,7 +2307,7 @@ static inline CreateNumberFunc create_number_func()
 // card's capture time and record, the score, hiscore, next extend, bomb
 // fragments, power, point item value and graze, the boss timer's
 // hundredths and the season level.
-// TODO: the original stores pos as immediates where ours builds it in xmm registers, and its stack slots and text-setting store order differ.
+// TODO: the original's stack slots and text-setting store order differ.
 // FUNCTION: TH16 0x428e70
 i32 Gui::on_draw_2_body()
 {
@@ -2319,7 +2319,9 @@ i32 Gui::on_draw_2_body()
     }
     else
     {
-        pos = Float3(224.0f, 200.0f, 0.0f);
+        pos.x = 224.0f;
+        pos.y = 200.0f;
+        pos.z = 0.0f;
         AnmVm *vm = get_vm_or_clear(overlay_ids[GUI_OVERLAY_STAGE_CLEAR_BONUS]);
         ascii = g_AsciiManager;
         ascii->color.a = vm->color_1.a;
@@ -2344,7 +2346,9 @@ i32 Gui::on_draw_2_body()
         AnmVm *vm = g_AnmManager->get_vm_with_id(overlay_ids[GUI_OVERLAY_CHAPTER_RESULT]);
         if (vm != NULL && (vm->flags_lo >> 1) & 1)
         {
-            pos = Float3(300.0f, 226.0f, 0.0f);
+            pos.x = 300.0f;
+            pos.y = 226.0f;
+            pos.z = 0.0f;
             vm = get_vm_or_clear(overlay_ids[GUI_OVERLAY_CHAPTER_RESULT]);
             ascii = g_AsciiManager;
             ascii->color.a = vm->color_1.a;
@@ -2379,7 +2383,9 @@ i32 Gui::on_draw_2_body()
     ascii = g_AsciiManager;
     if (spell_bonus_shown != 0)
     {
-        pos = Float3(224.0f, 144.0f, 0.0f);
+        pos.x = 224.0f;
+        pos.y = 144.0f;
+        pos.z = 0.0f;
         AnmVm *vm = g_AnmManager->get_vm_with_id(overlay_ids[GUI_OVERLAY_SPELL_BONUS_BACK]);
         if (vm == NULL)
         {
@@ -2439,7 +2445,9 @@ i32 Gui::on_draw_2_body()
     // Hiscore and score.
     ascii->color.d3d = 0xff808080;
     ascii->font_id = 4;
-    pos = Float3(620.0f, 42.0f, 0.0f);
+    pos.x = 620.0f;
+    pos.y = 42.0f;
+    pos.z = 0.0f;
     ascii->color.a = life_counter_vms[0]->color_1.a;
     ascii->align_h = 2;
     ascii->align_v = 1;
@@ -2519,7 +2527,7 @@ i32 Gui::on_draw_2_body()
     create_number_func()(&pos, piv - piv % 10);
     ascii = g_AsciiManager;
     ascii->color.d3d = 0xffffffff;
-    pos.y = 226.0f;
+    pos = Float3(620.0f, 226.0f, 0.0f);
     ascii->color.a = life_counter_vms[0]->color_1.a;
     create_number_func()(&pos, g_Globals.graze);
     ascii = g_AsciiManager;
@@ -2561,7 +2569,9 @@ i32 Gui::on_draw_2_body()
 
     // The season level, faint while the gauge is out of the player's way.
     D3DCOLOR level_colors[7] = {0x60606060, 0xa0b0b080, 0xb0b8b880, 0xc0c0c080, 0xd0d0d080, 0xe0e0e080, 0xffffff30};
-    pos = Float3(-132.0f, 446.0f, 0.0f);
+    pos.x = -132.0f;
+    pos.y = 446.0f;
+    pos.z = 0.0f;
     ascii->color.d3d = level_colors[g_Globals.season_level()];
     if (hud_flags & GUI_SEASON_GAUGE_AWAY)
     {
