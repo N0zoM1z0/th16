@@ -1,22 +1,30 @@
 # TH16 next-agent handoff
 
-Updated 2026-11-28 (second handoff of the day). Last source checkpoint:
-`6548ab3`. The full local audit (`scripts/repo-python scripts/audit-reference.py`,
-report `.analysis/reference-audit.json`) gives **1,069 exact, 112 incomplete,
-34 mismatch** of 1,215 annotated owners. Factory acceptance remains
-`not-submitted`; the shared accepted snapshot is inventory-only.
+Updated 2026-11-29. Last source checkpoint: `ef65dfc`. The last broad local
+audit (`.analysis/reference-audit.json`, 2026-11-28) gives **1,069 exact,
+112 incomplete, 34 mismatch** of 1,215 annotated owners. The focused boss and
+Laser audits below are incremental; no full cold replay was run. Factory
+acceptance remains `not-submitted`; the shared accepted snapshot is inventory-only.
 
 ## Resume safely
 
 - Read [AGENTS.md](../AGENTS.md), [ROADMAP.md](ROADMAP.md) and the relevant
   knowledge note. Commit locally with your agent's own prefix; push only when
   the user asks.
-- `src/EnemyEcl.cpp` still carries the uncommitted opcode 601 vector
-  assignment (seven additions, six deletions in the `ET_ON`/shot-origin block
-  around line 1714). It scores better than the committed scalar form on the
-  boss (30 vs 31 differing switch cases) but changes the ECL extent and Fog
-  slot. Preserve it; stage other `EnemyEcl.cpp` hunks with
-  `git diff > x.diff` plus `git apply --cached` of the wanted hunks.
+- `src/EnemyEcl.cpp` now retains the branch-local `D3DXVECTOR3` assignments
+  in `ET_ON` (`ef65dfc`). The complete boss candidate is 21,424 / 21,408 bytes;
+  EH3 and switch mapping pass, but the owner remains incomplete. Opcode 601 is
+  244 / 231 bytes (46 / 44 instructions, 0.87 sequence ratio); 30 switch
+  groups differ with weighted score 155.8. See
+  [the ET_ON/EH context](knowledge/ecl-boss-eh.md). The earlier `a4e853e`
+  offset-Y/memberwise extent experiment failed the EH parent and is superseded.
+- `LaserManager::allocate_new_laser` (`0x431760`) remains 248 / 252 bytes.
+  The natural duplicated case tails are retained; an explicit common-tail
+  control did not restore the target prologue. A v141 C2 StackPack trace shows
+  four branch temporaries coalescing into the dead `kind` argument slot, but
+  does not explain the target's `push ecx`. Continue from
+  [the Laser StackPack note](knowledge/laser-allocate-new-laser-compiler-context.md).
+  Do not add a dummy local to manufacture the missing stack slot.
 - An unrelated old stash (`stash@{0}`, "Always inline
   AnmVm::show_tree_inline") predates this work; leave it alone.
 - Build incrementally (`scripts/repo-python scripts/build.py`, ~30 s) and
@@ -31,9 +39,13 @@ report `.analysis/reference-audit.json`) gives **1,069 exact, 112 incomplete,
 | `ade364e` | `ecl_run_over_300` MOVE_VEL cases; `Bullet::run_ex` | moveVel reads args through `full->context.current_context` like the original (case now identical). run_ex uses the force-inline `LaserInfiniteInnerInline` params, so its call counts match. |
 | `588d0cc` | `Gui::on_tick_body` | Calls `zun_fabsf` for the boss marker distance (original call count). |
 | `6548ab3` | `Gui::on_tick_body`, `Gui::on_draw_2_body` | `(u8)(d * 191.0f / 64.0f) + 0x40` keeps the original `add al, 0x40`; HUD text positions use member-wise immediates where the original does, and graze rebuilds `Float3(620, 226, 0)`. All FP literals in both owners now match. |
+| `d206c83` | `EnemyData::ecl_run_over_300` | Checkpointed natural `D3DXVECTOR3` construction for `ET_ON`; later source-shape trials refined its branch lifetimes. |
+| `a4e853e` | `EnemyData::ecl_run_over_300` | Recorded an offset-Y/branch-member experiment with target-sized extent; its EH parent failed, so it was superseded. |
+| `ef65dfc` | `EnemyData::ecl_run_over_300` | Retained branch-local vector construction; opcode 601 improves to 0.87 sequence ratio and EH/switch mapping pass, while the complete owner remains 16 bytes long. |
 
-None of the last three closes an owner; each removes a verified semantic
-difference.
+None of these checkpoints closes the boss owner. `a4e853e` is retained as a
+measured but rejected extent control; `ef65dfc` is the current best branch-local
+ET_ON source form.
 
 ## Productive scans (ignored helpers in `.analysis/claude-tools/`)
 

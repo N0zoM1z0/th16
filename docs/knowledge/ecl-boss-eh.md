@@ -134,24 +134,28 @@ independently bound sized-delete, cookie-check and frame-handler calls. It does
 not treat the parent function as exact; the main owner still requires its own
 strict linked comparison.
 
-## 2026-11-29: ET_ON y-value lifetime and complete owner extent
+## 2026-11-29: ET_ON branch-local vector lifetime
 
-A focused natural-source control hoists `bullet_mgr_offsets[slot].y` into
-`offset_y` before the origin test, retains a `D3DXVECTOR3` reference to the
-selected bullet position, writes X/Y/Z as members in the absolute-origin
-branch, and uses one `D3DXVECTOR3` aggregate assignment in the enemy-relative
-branch. The ordinary incremental v141 build emits the exact 21,408-byte
-complete owner. The reviewed EH3 parent passes: the Fog sized-delete action,
-handler, FuncInfo, saved-pointer slot, cookie and state all match the
-independent profile. The focused audit now stops at the next gate,
-`reviewed switch ownership: switch table differs from the reviewed case
-mapping`; this is not an EH failure or a claim that the boss is exact.
+The retained source at checkpoint `ef65dfc` assigns a `D3DXVECTOR3` directly
+to `bullet_props[slot].pos` inside each arm of the origin test. It does not
+create a shared `position` reference before the branch and does not hoist the
+Y offset into a separate local. This keeps the bullet-record address
+branch-local, matching the target's address formation after the origin test.
 
-The candidate has all 174 dispatch entries and the 702-byte opcode remap, but
-its case target offsets still differ from the reviewed target mapping. A
-focused case scan reports 31 differing unique case groups (weighted score
-169.1); opcode 601 is 44 target / 42 candidate instructions and 0.63 normalized
-sequence ratio. The switch-table diagnostic found 157 unique case slots with
-offset differences (many opcode values alias those slots). Preserve this
-source shape as an EH/extent checkpoint, then continue with C2 lowering and
-case-order evidence before attempting further local rewrites.
+The target opcode 601 case is 231 bytes / 44 instructions. The retained
+candidate case is 244 bytes / 46 instructions, with a 0.87 normalized sequence
+ratio. Across the 172 unique switch groups, 30 differ; the weighted case
+score is 155.8. The complete candidate owner is 21,424 bytes against the
+reviewed 21,408-byte target. The focused strict audit passes the reviewed EH3
+and switch-mapping gates and stops only at the complete-owner boundary. This
+is the best current natural-source control, not an exact owner or accepted
+credit.
+
+The earlier `a4e853e` offset-Y/memberwise experiment happened to emit a
+21,408-byte extent, but its focused audit rejected the Fog cleanup / double-
+cookie EH parent. Its case scan also regressed to 31 differing groups, a
+169.1 weighted score, and opcode 601 at 44/42 instructions with a 0.63
+sequence ratio. That extent was not valid progress; the branch-local vector
+form supersedes it. Other memberwise and mixed-construction controls either
+failed EH, changed switch ownership, or scored worse. Do not restore the
+extent-only form or add padding to close the remaining 16 bytes.

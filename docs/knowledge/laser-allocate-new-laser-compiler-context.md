@@ -1,0 +1,41 @@
+# LaserManager::allocate_new_laser compiler context
+
+`LaserManager::allocate_new_laser` at `0x00431760` is a small but unresolved
+leaf in `src/Laser.cpp`. The reviewed target owner is 252 bytes: 236 bytes of
+code followed by its four-entry switch table. The current ordinary candidate
+is 248 bytes and remains incomplete. The target prologue is
+`push ebp; mov ebp, esp; push ecx; push esi`; the candidate saves ESI but does
+not reserve the extra four-byte slot.
+
+The target disassembly and Ghidra decompilation show four constructor arms
+followed by a shared link/initialize tail. The independently imported source
+uses duplicated link/initialize statements in each arm; the v141 optimizer
+merges those copies. A source control that moved the common tail explicitly
+after the switch was built and audited, but it still produced a 248-byte
+candidate. The control was restored; its diff is retained at
+`.analysis/web-laser-alloc-common-tail.diff`. The maintained source remains
+the duplicated-case form, which also matches the independent reference source.
+
+## Candidate C2 StackPack observation
+
+A read-only C2 debugger link of the ordinary candidate captured
+`.analysis/web-laser-alloc-stackpack/laser-alloc-stackpack.jsonl`. It reached
+the actual `allocate_new_laser` StackPack invocation and recorded nine
+`AddElement` calls, six final elements and two colors:
+
+- `_kind` is a four-byte argument at EBP+8; `_params` is a four-byte argument
+  at EBP+12.
+- Four unnamed four-byte branch temporaries have source ordinals 7, 9, 11 and
+  13. Their pre-color offsets are -16, -24, -32 and -40.
+- After coloring, all four temporaries reuse the now-dead `_kind` argument
+  slot at +8. The observed interference graph has only the `_kind` / `_params`
+  edge; the four branch temporaries do not conflict with one another.
+
+This explains why the current C2 graph has no independent local slot for
+those branch temporaries. It does not yet explain the target's `push ecx`.
+The next question is which original local lifetime or compiler context keeps a
+four-byte slot live through the constructor arms. Compare real caller/callee
+visibility and the relevant source lifetimes; do not add a dummy local or
+hand-align the frame. The focused ordinary audit is
+`.analysis/web-laser-alloc-duplicated-audit.json` (248-byte candidate,
+incomplete boundary).
