@@ -801,8 +801,24 @@ void Item::collect_power()
     }
 }
 
-// TODO: effective match: in the inlined add_power the original adds
-// power_per_level from ecx, ours from its copy in esi.
+// Add one power level while retaining its size across the notice callback.
+static __forceinline i32 add_item_power_level(Globals &globals)
+{
+    i32 amount = globals.power_per_level;
+    if (globals.power >= globals.max_power)
+    {
+        return 0;
+    }
+    globals.power += globals.power_per_level;
+    if (globals.power > globals.max_power)
+    {
+        globals.power = globals.max_power;
+        g_Gui->show_notice(0, GUI_NOTICE_FULL_POWER);
+    }
+    return (globals.power - amount) / globals.power_per_level !=
+           globals.power / globals.power_per_level;
+}
+
 // FUNCTION: TH16 0x4304a0
 void Item::collect_big_power()
 {
@@ -818,7 +834,7 @@ void Item::collect_big_power()
     else
     {
         value = 100;
-        if (g_Globals.add_power(g_Globals.power_per_level))
+        if (add_item_power_level(g_Globals))
         {
             g_Player->inner.repopulate_options();
             g_SoundManager.play_sound_at_position(SE_POWERUP, position.x);

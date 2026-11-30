@@ -1,8 +1,8 @@
 # TH16 next-agent handoff
 
-Updated 2026-12-01. Latest observations cover item power arguments and circle
-inputs. Recent source work covers shake timers, replay callbacks, file reading,
-crypt and laser motion/cancellation below.
+Updated 2026-12-01. Latest source work closes the big-power pickup. Circle
+input controls remain open. Recent source work covers shake timers, replay
+callbacks, file reading, crypt and laser motion/cancellation below.
 The last broad local audit (`.analysis/reference-audit.json`, 2026-11-28) gives **1,069 exact,
 112 incomplete, 34 mismatch** of 1,215 annotated owners. The focused boss,
 Laser, crypt and file-read audits below are incremental; no full cold replay was run. Factory
@@ -106,16 +106,16 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   close either owner; source is restored. See
   [the callback-copy context](knowledge/effect-callback-copy-context.md),
   especially C2's reused FUNC address when associating trace records.
-- `Item::collect_big_power` (`0x4304a0`) remains 372/373 bytes. The ADD uses
-  the saved amount in ESI instead of its original field value in ECX. A
-  read-only C2 link reproduces all 24 Item/helper bodies and shows that the
-  ADD already consumes the copied inline parameter at `PreLower` entry.
-  Local amount, score-lifetime and helper sum controls do not close it;
-  all 53 passes in the final 60-owner caller scope survive after restoration.
-  Replacing the helper's early return with a positive guard regresses its
-  independent 93-byte owner and is also restored.
-  Follow [the power input note](knowledge/item-power-inputs.md) before
-  repeating allocation or final-scheduling controls.
+- `Item::collect_big_power` (`0x4304a0`) now passes all 373 bytes and 24 bound
+  fields locally. Keep `add_item_power_level`: read the real level-size field
+  for addition, save its earlier value for the comparison after the notice,
+  and use the returned integer result. A direct expansion produces 366 bytes.
+  The generic helper is unchanged. The read-only C2 link reproduces all 24
+  Item/helper bodies and locates the old `_amount` copy at `Inline` return;
+  later propagation keeps both ADD/SUB reads. The final 60-owner comparison
+  protects all 53 earlier passes and adds this pickup as the 54th local pass.
+  Evidence: `.analysis/item-power-propagation/retained.json`
+  and [the power input note](knowledge/item-power-inputs.md).
 - `PosVel::step` (`0x403110`) still matches 696/700 bytes. Direct member inputs
   and a used polar-X snapshot reproduce the same fourteen complete bodies,
   with the circle ADD unchanged and a worse wave schedule. Direct component
