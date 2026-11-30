@@ -92,6 +92,29 @@ These are verdict/extent results, not a claim that all trial bodies are
 byte-identical. All controls are restored. Follow preload construction and
 its cost inputs before repeating these lifetime or receiver spellings.
 
+### Globregs creates the promoted values
+
+A third read-only observation locates their construction in `Globregs`
+(v141 C2 RVA `0x1b3f5a`). Its entry has 134 linear tuples and no opcode-1807
+preload markers; its return has 141 tuples and three markers for the leave
+import, enter import and global replay-manager value. The double-alignment
+and EBX-intrinsic passes preserve those three nodes. NColor turns the two
+import markers into ordinary loads assigned to ESI and EBX, respectively.
+The manager marker is eliminated or folded during that pass.
+
+`MdmDetermineDoubleAlignAndFpo` executes once before NColor and again inside
+it. The observation therefore has ten complete, properly nested entry/return
+walks. All 33 primary bodies and both private EH blocks again reproduce the
+ordinary link. Evidence is `.analysis/replay-preload-construction/`, including
+`allocation-control.json`, `preload-summary.json` and the raw phase records.
+
+The bounded call window recorded in `globregs-call-window.json` identifies
+`Enterloads` (`0x1d72d0`), `CreateGlobregs` (`0x13da99`) and
+`RewriteAsGlobregs` (`0x13ddc0`) as useful next observation points. That window
+locates calls; it is not a complete ownership proof of the compiler routine.
+Follow selection and rewriting of the two import values there before another
+source rewrite aimed only at the final register assignment.
+
 ## Status padding and import caching
 
 `ScorefileStatus::init` (`0x449720`) remains 181 bytes against the 183-byte

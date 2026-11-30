@@ -102,15 +102,16 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   either owner; all 21 passes in the final 24-owner caller scope survive.
   Follow [the device allocation context](knowledge/anm-device-context.md).
 - Replay destruction now keeps each selected callback across registry lock
-  acquisition, as the target does. This improves input fidelity but leaves a
-  437/416-byte owner: C2 spills the snapshots and reserves another frame word.
-  The empty EH root remains unbound. Scorefile padding's three RNG-input and
-  expansion controls are restored. See
+  acquisition, as the target does. Its 437/416-byte owner still spills the
+  snapshots and reserves another frame word; the empty EH root is unbound.
+  Read-only controls reproduce 33 relevant owners and both EH private blocks.
+  Enter's priority is 168 use benefits minus 41 live costs = 127, ahead of
+  callbacks at 118, 118 and 126. `Globregs` (C2 RVA `0x1b3f5a`) creates the
+  three preload markers; later alignment/EBX passes retain them. Follow
+  `Enterloads`, `CreateGlobregs` and `RewriteAsGlobregs` next. All seven
+  lifetime/receiver controls are restored, as are Scorefile's RNG controls.
+  Details and the repeated alignment call inside NColor are in
   [the lock-input context](knowledge/status-and-replay-lock-inputs.md).
-  Read-only NColor controls reproduce 33 relevant owners and both EH private
-  blocks. Enter's priority is 168 use benefits minus 41 live costs = 127;
-  callback priorities are 118, 118 and 126. Seven lifetime/receiver controls
-  retain the same 437-byte result and are restored. Follow preload creation.
 - An unrelated old stash (`stash@{0}`, "Always inline
   AnmVm::show_tree_inline") predates this work; leave it alone.
 - Build incrementally (`scripts/repo-python scripts/build.py`, ~30 s) and
