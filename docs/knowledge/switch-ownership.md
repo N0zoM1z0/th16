@@ -108,9 +108,9 @@ Evidence is `.analysis/masked-zero-phases/`, especially `phase-control.json`,
 The zero definition already precedes the four aggregate copies at
 `PreLower` return. `Lower` expands each copy into an eight-byte XY part and
 a four-byte Z part. After `NColor`, a single read of the zero temporary
-feeds all four Z stores. At scheduler entry, the XY and Z stores are interleaved; the zero
-read follows the first XY store. At return, all four XY stores precede all
-four Z stores, while both the zero definition and read precede the first XY
+feeds all four Z stores. At scheduler entry, the XY and Z stores are
+interleaved; the zero read follows the first XY store. At return, all four
+XY stores precede all four Z stores, while both the zero definition and read precede the first XY
 store. Thus final scheduling moves the read earlier and groups stores, but
 does not originate the early zero definition.
 
@@ -121,6 +121,52 @@ loop instead produces a 384-byte owner, against the target's 336, while
 preserving all sixteen preceding callback passes (`position-loop.json`). Both
 controls are restored. Follow the shared zero home's scheduling dependencies
 and priorities before another copy-syntax rewrite.
+
+### Shared-zero dependencies and priorities
+
+A second read-only observation reproduces all nineteen callback-unit bodies
+and records eight complete `SchComputeStaticPriority` entry/return pairs.
+Every node and edge walk closes within its sampled graph. The position block
+has seventeen nodes and thirty-three edges; all observed heights satisfy
+`height = max(successor height + edge latency + 1)`, with zero at the exit.
+The relevant computed priorities are:
+
+| Operation | Height | Priority |
+| --- | ---: | ---: |
+| Zero definition | 4 | `0x1400` |
+| Shared zero read | 3 | `0x9c00` |
+| Each XY store | 3 | `0x1000` |
+| Each Z store | 2 | `0x0c00` |
+
+The zero definition feeds its read through a `0x20` edge with latency zero.
+No XY-store node has a path to the zero definition. The definition is therefore
+available independently of those stores and has higher priority; its newly
+available read then outranks them too. This accounts for the early zero pair
+without relying on an equal-priority ordinal tie. Evidence is under
+`.analysis/masked-zero-priority/`: `priority.jsonl`, `priority-summary.json`
+and `priority-control.json`. Sampling uses real function entries and explicit
+return-PC, stack and thread checks, rather than treating an internal scheduler
+instruction as a call entry.
+
+Two source controls preserve the preceding sixteen callback passes. Passing
+a field-built center to an inline copy helper by const reference reproduces
+all nineteen bodies of the earlier 295/336-byte field-construction control.
+Constructing the SDK vector from an initialized `D3DVECTOR` reproduces all
+nineteen original baseline bodies. Full field comparisons are
+`reference-control.json` and `base-vector-control.json`; both source controls
+are restored. Neither input form recovers the required zero placement.
+
+A separate private `/favor:blend` recompilation and link reproduces all
+nineteen ordinary callback bodies, including their PDB extents and bound
+fields. Its paired `/favor:ATOM` control grows the masked callback to 340
+bytes, with 300 bytes of code/padding followed by its forty-byte table. The
+zero definition/read still precede all four XY stores. This diagnostic does
+not recover the target block, and the normal recipe remains unchanged. Inputs,
+compiler logs, both complete images and disassembly remain under
+`.analysis/masked-scheduler-model/`; `blend-control.json` establishes the
+ordinary recompilation control and `masked-owners.json` records both extents.
+Follow the scalar home and its source lifetime during aggregate-copy lowering
+before another local spelling or scheduling-model control.
 
 ## Virtual tail calls
 
