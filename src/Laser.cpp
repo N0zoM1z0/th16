@@ -1150,7 +1150,7 @@ i32 LaserCurveInf::step_ex_angle()
 
 // Cancels the laser: a cancel effect and cancel items every 16 units along
 // it. Returns the number of points.
-// TODO: the original builds the first point as one vector copied to pos and the effect copy, and copies it again at the loop end; ours copies it inside the inlined create_vm.
+// TODO: recover the target's 0x4c frame and Y-coordinate reload in the cancel loop.
 // FUNCTION: TH16 0x434cd0
 i32 LaserLineInf::cancel(i32 mode, i32 skip_invuln)
 {
@@ -1174,15 +1174,18 @@ i32 LaserLineInf::cancel(i32 mode, i32 skip_invuln)
         if (bullet_type <= 0x11 || bullet_type == 0x22 || bullet_type == 0x26)
         {
             AnmLoaded *anm = g_BulletManager->bullet_anm;
-            anm->create_vm_inline(inner.bullet_color * 2 + 0xd1, &effect_pos, 0.0f, -1);
+            i32 script = inner.bullet_color * 2 + 0xd1;
+            anm->create_vm_inline(script, &effect_pos, 0.0f, -1);
         }
         else if (bullet_type <= 0x1f || bullet_type == 0x1b)
         {
-            g_BulletManager->bullet_anm->create_vm(inner.bullet_color * 2 + 0x101, &pos, 0.0f, -1, 0);
+            AnmLoaded *anm = g_BulletManager->bullet_anm;
+            anm->create_vm(inner.bullet_color * 2 + 0x101, &pos, 0.0f, -1, 0);
         }
         else if (bullet_type <= 0x21)
         {
-            g_BulletManager->bullet_anm->create_vm(inner.bullet_color * 2 + 0x119, &pos, 0.0f, -1, 0);
+            AnmLoaded *anm = g_BulletManager->bullet_anm;
+            anm->create_vm(inner.bullet_color * 2 + 0x119, &pos, 0.0f, -1, 0);
         }
         gen_items_from_cancel(&pos, mode);
         pos += step;

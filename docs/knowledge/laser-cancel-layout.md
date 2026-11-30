@@ -63,6 +63,32 @@ the independently traced `OptTree`/`OptLeftWeightTree` behavior in
 The successful source's internal weights have not been traced; its ordinary
 complete comparison establishes the retained result.
 
+## Straight laser: first-point order recovered, owner still incomplete
+
+`LaserLineInf::cancel` (`0x434cd0`) retains the same real ANM receiver locals
+in its other two branches, and names the script passed to the first branch's
+inlined creator. This recovers the target's scalar-first X addition and
+reduces the complete candidate from 678 to 668 bytes against the independently
+bounded 657-byte target. The owner remains incomplete.
+
+The candidate still reserves `0x50` frame bytes instead of `0x4c`. It caches
+all three position components across the item-generation call. The target
+caches X and Z, then reloads Y from the actual position object and adds step Y
+in the opposite register role. Recovering that Y lifetime should precede more
+first-point expression changes.
+
+Moving the effect vector declaration outside the loop and assigning it at the
+loop head is neutral at 668 bytes. Initializing it before the loop and copying
+position to it unconditionally at the tail gives 663 bytes, but moves the copy
+before the continuation check and changes the loop backedge. That shorter
+control is rejected; the target copies the point only when another iteration
+will execute.
+
+The retained source keeps the effect vector's original loop-local lifetime.
+`final.json` under `.analysis/laser-line-cancel/` compares all 81 Laser owners;
+all 67 preceding local passes survive. Source snapshots and reports preserve
+`effect-inputs`, `persistent-effect` and `effect-copy-tail` independently.
+
 ## Rectangle manager frame
 
 `LaserManager::cancel_in_rectangle` (`0x431950`) is a separate 142-byte

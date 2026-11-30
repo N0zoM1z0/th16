@@ -1,6 +1,6 @@
 # TH16 next-agent handoff
 
-Updated 2026-11-30. Latest source work: curve angular acceleration below.
+Updated 2026-11-30. Latest source work: laser cancellation and curve angular acceleration below.
 The last broad local audit (`.analysis/reference-audit.json`, 2026-11-28) gives **1,069 exact,
 112 incomplete, 34 mismatch** of 1,215 annotated owners. The focused boss and
 Laser audits below are incremental; no full cold replay was run. Factory
@@ -43,6 +43,15 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   retained scalar-first order. The adjacent rectangle manager still differs
   in frame reservation/alignment. See
   [the cancellation layout note](knowledge/laser-cancel-layout.md).
+- `LaserLineInf::cancel` (`0x434cd0`) now occupies 668/657 bytes, down from
+  678. Real effect receivers and the named inline script input restore the
+  target's X operand order. All 67 preceding Laser passes survive. The target
+  reloads Y from the position object after item generation; the candidate
+  caches one extra scalar and reserves `0x50` rather than `0x4c` frame bytes.
+  Preserve the loop-local effect copy: moving its copy to the unconditional
+  tail shortens the owner but changes the target's continuation layout.
+  Evidence: `.analysis/laser-line-cancel/final.json` and the
+  [cancellation layout note](knowledge/laser-cancel-layout.md).
 - `EnemyDrop::eject_extra_drops` (`0x41d700`) has a fresh complete baseline
   of 497/500 bytes. Only origin-X / scaled-X XMM roles differ. Removing its
   volatile distance read changes scheduling and gives 455/500; normal vector
