@@ -1,0 +1,42 @@
+# Effect creator callback copies
+
+The current world creator (`0x418af0`) has the complete 171-byte target extent
+and matches 161 bytes locally. The UI creator (`0x418ba0`) occupies 175 bytes
+against the independent 180-byte target. Both differences concern the last
+five callback-index copies: the candidate uses EAX and the target uses ECX.
+The first, on-tick copy uses EAX in both. UI's absolute EAX loads use the
+shorter A1 encoding, accounting for its five-byte extent deficit.
+
+The 2026-11-30 read-only v141 C2 observation follows both creators through
+PreLower, Lower, NColor and pre-encoding. At Lower return and NColor entry,
+the six copies are separate scalar temporaries. NColor assigns them to EAX;
+this is not a final encoder choice. The hidden return-buffer pointer is read
+into EAX after the stores. The observed candidate therefore has no return
+pointer occupying EAX across the five differing copies. That observation
+does not establish the original source's lifetimes.
+
+The diagnostic link reproduces all eleven EffectManager source owners with
+their complete PDB extents and bound linked fields. All sixteen phase walks
+terminate without truncation. Evidence is retained under
+`.analysis/effect-copy-inputs/`: `baseline.json`, `allocation-control.json`,
+the normal and diagnostic owner dumps, and `allocation-owners.jsonl`.
+C2 reuses the same FUNC address for the two creators. Associate records with
+the chronological entry name, as the latter file does; a final address-to-name
+dictionary incorrectly attributes the world records to UI.
+
+Three natural controls were rejected, preserving the other nine local passes:
+
+| Control | World bytes | UI bytes |
+| --- | --- | --- |
+| Name the selected ANM receiver and script before creation | 175 | 172 |
+| Snapshot the returned AnmId after the on-tick copy | 178 | 181 |
+| Copy the remaining five contiguous indices with memcpy | 146 | 141 |
+
+The corresponding `creation-inputs`, `callback-result` and `copy-suffix`
+source snapshots, build logs, complete-owner reports and dumps are retained.
+All controls are restored. Earlier loop, inline-helper, target-pointer and
+struct-view controls are already recorded in the source TODO. Follow actual
+return-value and callback-field definitions before repeating those forms.
+Keep the opaque ANM member-pointer creator wrapper: replacing it with a
+direct call previously regressed eleven other owners. No new exact owner or
+Factory acceptance results from this investigation.

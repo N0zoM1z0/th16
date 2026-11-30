@@ -87,6 +87,14 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   912 is 944 minus 32. The gap is not an extra read. See
   [the input-lifetime context](knowledge/file-read-cursor-context.md) for the
   complete controls and priority construction.
+- Effect creators remain open: world `0x418af0` is 161/171 bytes matched;
+  UI `0x418ba0` is 175/180 bytes in extent. The last five callback copies use
+  EAX rather than the target's ECX. A read-only C2 control reproduces all
+  eleven source owners and locates that choice in NColor. Naming creation
+  inputs, taking a return snapshot and copying the contiguous suffix do not
+  close either owner; source is restored. See
+  [the callback-copy context](knowledge/effect-callback-copy-context.md),
+  especially C2's reused FUNC address when associating trace records.
 - An unrelated old stash (`stash@{0}`, "Always inline
   AnmVm::show_tree_inline") predates this work; leave it alone.
 - Build incrementally (`scripts/repo-python scripts/build.py`, ~30 s) and
