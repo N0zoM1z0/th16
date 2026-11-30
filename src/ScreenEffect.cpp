@@ -231,8 +231,32 @@ i32 __fastcall ScreenEffect::on_draw_arcade_2(ScreenEffect *self)
     return UPDATE_FUNC_CONTINUE;
 }
 
-// TODO: push esi comes after the current store in the original (reccmp
-// counts it as an effective match).
+// Return the advanced frame used by the shake expiry check.
+static __forceinline i32 advance_shake_timer(ZunTimer &timer)
+{
+    f32 *speed = timer.speed();
+    i32 current = timer.current;
+    timer.previous = current;
+    if (speed == NULL)
+    {
+        goto whole_frame;
+    }
+    if (*speed > 0.99f && *speed < 1.01f)
+    {
+    whole_frame:
+        current++;
+        timer.current_f = timer.current_f + 1.0f;
+        timer.current = current;
+    }
+    else
+    {
+        timer.current_f = *speed + timer.current_f;
+        current = (i32)timer.current_f;
+        timer.current = current;
+    }
+    return current;
+}
+
 // FUNCTION: TH16 0x45cd30
 i32 __fastcall ScreenEffect::on_tick_shake(ScreenEffect *self)
 {
@@ -240,8 +264,7 @@ i32 __fastcall ScreenEffect::on_tick_shake(ScreenEffect *self)
     {
         return UPDATE_FUNC_CLEANUP;
     }
-    self->timer.tick_goto();
-    i32 current_frame = self->timer.current;
+    i32 current_frame = advance_shake_timer(self->timer);
     if (current_frame >= self->arg_18)
     {
         return UPDATE_FUNC_CLEANUP;

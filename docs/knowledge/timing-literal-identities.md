@@ -99,3 +99,31 @@ Control logs use `.analysis/timing-literal-<suite>-controls.log`.
 
 Source-origin review remains open and Factory acceptance remains unsubmitted.
 Nothing is published.
+
+## Shake timer result input (2026-11-30)
+
+`ScreenEffect::on_tick_shake` (`0x45cd30`) now passes its complete 476-byte
+owner and all 28 bound linked fields locally. The earlier owner had the same
+extent but saved ESI before the integer timer store; the original saves it
+afterward. The retained inline helper writes the fractional and integer timer
+results in each branch and returns the new integer frame. The callback uses
+that actual return value for its expiry comparison.
+
+A reference to the current-frame field and a named duration value each
+reproduce all twenty baseline ScreenEffect bodies after complete field
+comparison. Branch-specific integer stores in a void helper move the save
+after the writes, but produce 477 bytes with different speed-pointer, frame
+and floating-add inputs. An owner-pointer helper changes the save point
+again; naming the used speed value reproduces the 477-byte timer-reference
+control. Returning the advanced frame instead recovers the original speed
+lookup, scaled add, integer increment, store order and ESI save together.
+These are measured source controls; the internal shrink-wrap decision has
+not been traced.
+
+All nineteen preceding ScreenEffect passes survive in the twenty-owner
+scope. Sources, full images and reports are retained under
+`.analysis/shake-frame-input/`; the first successful strict report is
+`returned-frame.json`. Field-aware neutral controls are
+`current-reference-control.json`, `duration-value-control.json` and
+`branch-rate-control.json`. The final retained source comparison is
+`retained.json`.

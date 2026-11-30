@@ -1,7 +1,7 @@
 # TH16 next-agent handoff
 
-Updated 2026-11-30. Latest source work: replay callback inputs, file reading,
-crypt and laser motion/cancellation below.
+Updated 2026-11-30. Latest source work: shake timer results, replay callback
+inputs, file reading, crypt and laser motion/cancellation below.
 The last broad local audit (`.analysis/reference-audit.json`, 2026-11-28) gives **1,069 exact,
 112 incomplete, 34 mismatch** of 1,215 annotated owners. The focused boss,
 Laser, crypt and file-read audits below are incremental; no full cold replay was run. Factory
@@ -88,6 +88,13 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   912 is 944 minus 32. The gap is not an extra read. See
   [the input-lifetime context](knowledge/file-read-cursor-context.md) for the
   complete controls and priority construction.
+- `ScreenEffect::on_tick_shake` (`0x45cd30`) now passes its complete 476-byte
+  owner and 28 bound fields locally. Keep the timer's per-branch writeback
+  and use its returned integer frame for the expiry comparison. This recovers
+  the speed lookup, timer arithmetic and ESI save together. All nineteen
+  preceding ScreenEffect passes survive across twenty compared owners.
+  Evidence is `.analysis/shake-frame-input/retained.json`; see
+  [the timer result note](knowledge/timing-literal-identities.md#shake-timer-result-input-2026-11-30).
 - Effect creators remain open: world `0x418af0` is 161/171 bytes matched;
   UI `0x418ba0` is 175/180 bytes in extent. The last five callback copies use
   EAX rather than the target's ECX. A read-only C2 control reproduces all
