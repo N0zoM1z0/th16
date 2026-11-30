@@ -25,6 +25,11 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   does not explain the target's `push ecx`. Continue from
   [the Laser StackPack note](knowledge/laser-allocate-new-laser-compiler-context.md).
   Do not add a dummy local to manufacture the missing stack slot.
+- `EnemyDrop::eject_extra_drops` (`0x41d700`) has a fresh complete baseline
+  of 497/500 bytes. Only origin-X / scaled-X XMM roles differ. Removing its
+  volatile distance read changes scheduling and gives 455/500; normal vector
+  and field-reference controls fail the extent. Source is restored. Follow
+  [the offset evidence](knowledge/enemy-drop-offsets.md) before further trials.
 - An unrelated old stash (`stash@{0}`, "Always inline
   AnmVm::show_tree_inline") predates this work; leave it alone.
 - Build incrementally (`scripts/repo-python scripts/build.py`, ~30 s) and
