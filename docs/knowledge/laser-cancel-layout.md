@@ -189,3 +189,21 @@ the candidate's shorter prologue. The remaining instruction sequence agrees
 after address normalization. This resembles the unused-frame-slot question in
 [laser allocation](laser-allocate-new-laser-compiler-context.md); adding a
 dummy local would not establish its source origin.
+
+## Circular cancellation controls
+
+The 2026-11-30 circular controls do not transfer the straight cancellation
+closure. `LaserInfiniteInf::cancel_as_bomb_circle` (`0x436670`) starts at
+1,527 candidate bytes against 1,531 original bytes. Whole-vector doubling
+with `step += step` shrinks it to 1,507 bytes and its frame from `0x4b4` to
+`0x4ac`; it does not recover the original step/position homes. The scalar
+doubling remains in this owner.
+
+Naming each effect branch's actual ANM receiver and script input leaves the
+infinite circle at 1,527 bytes. Applied to `LaserLineInf::cancel_as_bomb_circle`
+(`0x434730`), it changes 1,396 bytes to 1,392 against the original 1,425.
+Neither circular owner closes, and both controls are restored. Preserve the
+complete source snapshots and reports under `.analysis/laser-circle-inputs/`:
+`baseline.json`, `infinite-vector.json` and `circle-effects.json`.
+All 68 preceding Laser passes survive each trial and the restored 81-owner
+scope in `.analysis/replay-unregister-inputs/retained-callback.json`.
