@@ -464,10 +464,10 @@ void clear_input_state()
     g_InputState.input_held_long = 0;
 }
 
-// Each update function is unregistered with its own written-out copy of
-// UpdateFuncRegistry::unregister_locked, with the registry read inside the
-// null check (the inline helper kept the function pointer in a stack slot).
-// TODO: the original keeps each func in ebx and EnterCriticalSection's address in eax (ours rereads the func and keeps the address in ebx).
+// Keep the callback selected by each null check across lock acquisition.
+// The registry is read inside that check, before entering the lock.
+// TODO: C2 spills the callback snapshots and caches EnterCriticalSection in
+// ebx; the original keeps callbacks in ebx and uses eax for the enter address.
 // FUNCTION: TH16 0x447c80
 ReplayManager::~ReplayManager()
 {
@@ -483,25 +483,25 @@ ReplayManager::~ReplayManager()
         delete (RpyGamestate *)stage_gamestate_snapshots[i];
         stage_gamestate_snapshots[i] = NULL;
     }
-    if (on_tick_func != NULL)
+    if (UpdateFunc *func = on_tick_func)
     {
         UpdateFuncRegistry *registry = g_UpdateFuncRegistry;
         ENTER_CS(CS_UPDATE_FUNC_REGISTRY);
-        registry->unregister(on_tick_func);
+        registry->unregister(func);
         LEAVE_CS(CS_UPDATE_FUNC_REGISTRY);
     }
-    if (fast_forward_func != NULL)
+    if (UpdateFunc *func = fast_forward_func)
     {
         UpdateFuncRegistry *registry = g_UpdateFuncRegistry;
         ENTER_CS(CS_UPDATE_FUNC_REGISTRY);
-        registry->unregister(fast_forward_func);
+        registry->unregister(func);
         LEAVE_CS(CS_UPDATE_FUNC_REGISTRY);
     }
-    if (on_draw_func != NULL)
+    if (UpdateFunc *func = on_draw_func)
     {
         UpdateFuncRegistry *registry = g_UpdateFuncRegistry;
         ENTER_CS(CS_UPDATE_FUNC_REGISTRY);
-        registry->unregister(on_draw_func);
+        registry->unregister(func);
         LEAVE_CS(CS_UPDATE_FUNC_REGISTRY);
     }
     if (this == g_ReplayManager)

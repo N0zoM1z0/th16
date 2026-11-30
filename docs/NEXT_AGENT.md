@@ -1,6 +1,7 @@
 # TH16 next-agent handoff
 
-Updated 2026-11-30. Latest source work: file reading, crypt and laser motion/cancellation below.
+Updated 2026-11-30. Latest source work: replay callback inputs, file reading,
+crypt and laser motion/cancellation below.
 The last broad local audit (`.analysis/reference-audit.json`, 2026-11-28) gives **1,069 exact,
 112 incomplete, 34 mismatch** of 1,215 annotated owners. The focused boss,
 Laser, crypt and file-read audits below are incremental; no full cold replay was run. Factory
@@ -100,6 +101,12 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   reproduce all 22 source owners. Five field/receiver controls do not close
   either owner; all 21 passes in the final 24-owner caller scope survive.
   Follow [the device allocation context](knowledge/anm-device-context.md).
+- Replay destruction now keeps each selected callback across registry lock
+  acquisition, as the target does. This improves input fidelity but leaves a
+  437/416-byte owner: C2 spills the snapshots and reserves another frame word.
+  The empty EH root remains unbound. Scorefile padding's three RNG-input and
+  expansion controls are restored. See
+  [the lock-input context](knowledge/status-and-replay-lock-inputs.md).
 - An unrelated old stash (`stash@{0}`, "Always inline
   AnmVm::show_tree_inline") predates this work; leave it alone.
 - Build incrementally (`scripts/repo-python scripts/build.py`, ~30 s) and
