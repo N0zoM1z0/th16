@@ -47,6 +47,51 @@ That final comparison also checks all 81 Laser owners after circular-source
 controls were restored: all 106 preceding passes in the 125-owner scope
 survive, and the destructor's extent is the only changed verdict/size result.
 
+## Native allocation costs
+
+Read-only v141 observations now reproduce all 33 ReplayManager/registry and
+deletion-caller bodies, plus the complete 27-byte private handler and 36-byte
+descriptor. The first observation follows PreLower, Lower, NColor and
+pre-encoding; the second records NColor's actual cost contributions. Their
+eight and two linear walks terminate without truncation. The source remains
+the scoped callback snapshot checkpoint above.
+
+The observed NColor budget is 6. A use contributes
+`(budget + 4 - block_weight) * use_count * 8 * 4^depth`; a live-through block
+without a use contributes `-block_weight * 4^depth`. All recorded contributions
+have depth zero, and their sums recover the priorities exactly:
+
+| Value | Use benefits | Live-through costs | Priority |
+| --- | ---: | ---: | ---: |
+| Tick callback | 128 | -10 | 118 |
+| Fast-forward callback | 128 | -10 | 118 |
+| Draw callback | 136 | -10 | 126 |
+| EnterCriticalSection import value | 168 | -41 | 127 |
+
+The first two callbacks receive benefits 96 and 32; draw receives 96 and 40.
+The enter import receives 48, 40, 40 and 40, with nine live-through penalties.
+Its priority therefore exceeds the strongest callback by one. The leave
+import has observed priority 169 and receives ESI; the enter value receives
+EBX, while callback values initially receive EAX and spill across the enter
+calls. This establishes the current competition, without identifying the
+original source property that reverses it.
+
+Keep `.analysis/replay-callback-allocation/` and
+`.analysis/replay-callback-costs/`. Each `allocation-control.json` binds its
+normal and observed images, whole PDB extents and exhaustive linked fields.
+`cost-breakdown.json` checks every contribution against the formula and sums;
+the raw observations remain in `allocation.jsonl` and `priority-costs.jsonl`.
+
+Seven further natural source controls preserve the 437-byte incomplete
+result and all 28 preceding passes in the 33-owner scope: a `register`
+declaration on a shared callback cursor, a free inline unregister helper, an explicit snapshot-slot
+cursor/countdown, a conditional-expression manager reset, registry references,
+the existing member helper under outer null checks, and a fastcall free
+helper. Their sources and reports are retained beside the first observation.
+These are verdict/extent results, not a claim that all trial bodies are
+byte-identical. All controls are restored. Follow preload construction and
+its cost inputs before repeating these lifetime or receiver spellings.
+
 ## Status padding and import caching
 
 `ScorefileStatus::init` (`0x449720`) remains 181 bytes against the 183-byte

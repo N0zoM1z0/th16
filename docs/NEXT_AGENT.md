@@ -107,6 +107,10 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   The empty EH root remains unbound. Scorefile padding's three RNG-input and
   expansion controls are restored. See
   [the lock-input context](knowledge/status-and-replay-lock-inputs.md).
+  Read-only NColor controls reproduce 33 relevant owners and both EH private
+  blocks. Enter's priority is 168 use benefits minus 41 live costs = 127;
+  callback priorities are 118, 118 and 126. Seven lifetime/receiver controls
+  retain the same 437-byte result and are restored. Follow preload creation.
 - An unrelated old stash (`stash@{0}`, "Always inline
   AnmVm::show_tree_inline") predates this work; leave it alone.
 - Build incrementally (`scripts/repo-python scripts/build.py`, ~30 s) and
