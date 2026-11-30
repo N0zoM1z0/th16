@@ -1,19 +1,21 @@
 # Crypt block cursors and remainder selection
 
-The retained `zun_decrypt` (`0x402220`) and `zun_encrypt` (`0x402330`)
-candidates now occupy their complete target extents, 264 and 262 bytes.
-Each uses a `u8 *volatile` cursor that advances once per block, alongside an
+`zun_decrypt` (`0x402220`) and `zun_encrypt` (`0x402330`) now pass the local
+strict comparison across their complete 264-byte and 262-byte owners, with
+three independently bound runtime-call fields each. Each uses a `u8 *volatile`
+cursor that advances once per block, alongside an
 ordinary `end` pointer used by both half-block passes. The encryption input
 cursor is assigned from `end`; rereading it for the second pass would introduce
-an additional volatile read. These are used pointers, with no padding locals
-or compiler changes. Both owners still fail the complete local comparison.
+an additional volatile read. A separate remainder input and a complete tail
+selection branch recover the prefix. These are used values, with no padding
+locals or compiler changes.
 
 The normal incremental comparison covers 58 owners in `Crypt.cpp` and its
 direct caller units, `Arcfile.cpp`, `Scorefile.cpp` and `ReplayManager.cpp`.
-All 52 preceding passes survive. The two complete mismatches have 197/264 and
-190/262 matching bytes, with three bound runtime-call fields each.
+All 52 preceding passes survive; the final scope has 54 local passes and four
+incomplete owners.
 Evidence and source controls remain in `.analysis/crypt-tail/`;
-`volatile-final.json` binds the retained source. Factory acceptance remains
+`exact-final.json` binds the retained source. Factory acceptance remains
 `not-submitted`.
 
 ## The missing home is a coalescing decision
@@ -32,25 +34,41 @@ definitions and reads have merged into `_out$1`. The missing native home is
 therefore not explained by a source statement having disappeared before
 lowering. See `phases.jsonl` and `cursor-phase-summary.txt`.
 
-Keeping the actual outer cursor volatile prevents that merger. It restores
+Keeping the actual outer cursor volatile prevents that merger. It first restored
 the original return/cursor homes, separate end spill, loop alignment and
-complete block-processing tail in both functions. Both normal owner dumps
-agree with their target from offset `0x80` through the end after rebasing the
-bound runtime calls. The remaining differences precede those loops.
+complete block-processing tail in both functions. At checkpoint `f7046e5`, both
+normal owner dumps agreed with their target from offset `0x80` through the end
+after rebasing the bound runtime calls. The complete owners still mismatched
+at 197/264 and 190/262 bytes (`volatile-final.json`); the final tail-selection
+change closes their remaining prefixes too.
 
-## Remaining prefix
+## The remainder input recovers the prefix
 
 The target leaves the allocation result in EAX, clears ECX, and conditionally
-clears the original EBX remainder with `cmovge ebx, ecx`. The candidate copies
-the allocation result to ECX and uses EAX as a fresh zero/default result,
-selecting the remainder with `cmovl eax, ebx`. Encryption also stores its input
+clears the original EBX remainder with `cmovge ebx, ecx`. The intermediate
+candidate copied the allocation result to ECX and used EAX as a fresh zero/default result,
+selecting the remainder with `cmovl eax, ebx`. Encryption also stored its input
 cursor after the null guard rather than before it.
+
+The retained source preserves `remainder = size % block` and selects a separate
+`tail` through both arms of `if (remainder < block / 4)`: the first arm copies
+the remainder and the second assigns zero. This recovers the target's in-place
+EBX selection and leaves the allocation result in EAX. Encryption initializes
+its actual volatile input cursor before the null guard, matching that store
+on both paths. The ordinary complete comparison establishes the result; the
+passing source's internal select has not been traced.
+
+Reversing that explicit two-arm branch to test `remainder >= block / 4`, with
+zero in the first arm, preserves both extents but fails the diagnostic target
+comparison (`tail-input-ge`). Keep the passing branch orientation
+(`tail-input-less`). A direct greater-or-equal ternary also gives longer owners,
+272 and 274 bytes (`ge-tail-select`); named normal or volatile quarter inputs
+do not repair it.
 
 The baseline trace already contains the zero-default select after `Lower`:
 opcode `0x43b` reads a copy of the remainder and a zero-initialized temporary,
-and writes the latter. That form survives register allocation. Further work
-should follow conditional conversion into this select, together with the
-allocation-result lifetime, rather than trying to fix the final scheduler.
+and writes the latter. That form survives register allocation, locating the
+preceding failure before the final scheduler.
 
 ## Focused controls and probe boundary
 

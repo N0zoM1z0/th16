@@ -1,9 +1,9 @@
 # TH16 next-agent handoff
 
-Updated 2026-11-30. Latest source work: laser cancellation and curve angular acceleration below.
+Updated 2026-11-30. Latest source work: crypt, laser cancellation and curve angular acceleration below.
 The last broad local audit (`.analysis/reference-audit.json`, 2026-11-28) gives **1,069 exact,
 112 incomplete, 34 mismatch** of 1,215 annotated owners. The focused boss and
-Laser audits below are incremental; no full cold replay was run. Factory
+Laser and crypt audits below are incremental; no full cold replay was run. Factory
 acceptance remains `not-submitted`; the shared accepted snapshot is inventory-only.
 
 ## Resume safely
@@ -68,14 +68,15 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   [the corner context](knowledge/rectangle-corner-context.md) before repeating
   these controls. The final focused report is
   `.analysis/rectangle-corners/restored.json`.
-- Crypt block cursors now retain the target extents: decrypt 264 bytes and
-  encrypt 262. A used volatile outer cursor preserves the independent block
-  end and restores the target's return/cursor homes; both block loops and
-  tails agree in the native diagnostic. The remainder select still defaults
-  to zero in a fresh register rather than clearing the original remainder.
-  Follow its conditional conversion before scheduling in
-  [the cursor context](knowledge/crypt-cursor-context.md). The normal focused
-  report is `.analysis/crypt-tail/volatile-final.json` (58 owners).
+- `zun_decrypt` (`0x402220`, 264 bytes) and `zun_encrypt` (`0x402330`, 262)
+  now pass locally, with three bound fields each. Preserve the used volatile
+  block cursor, the independent end pointer, and the separate remainder input
+  selected through the less-than branch. Encryption initializes its input
+  cursor before the null guard. All 52 preceding passes survive across the
+  58-owner Crypt/caller scope; see `.analysis/crypt-tail/exact-final.json` and
+  [the cursor context](knowledge/crypt-cursor-context.md). The earlier extent
+  checkpoint and scalar compiler trace explain the missing end home and
+  zero-default selection; their mismatches are superseded.
 - An unrelated old stash (`stash@{0}`, "Always inline
   AnmVm::show_tree_inline") predates this work; leave it alone.
 - Build incrementally (`scripts/repo-python scripts/build.py`, ~30 s) and

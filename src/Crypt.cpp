@@ -9,13 +9,18 @@
 // than a quarter block, and an odd final byte, stay unencrypted.
 
 // The block cursor stays in memory while end survives both half-block passes.
-// TODO: recover the in-place remainder selection after malloc. See
-// docs/knowledge/crypt-cursor-context.md.
+// Keep the remainder input separate from the selected unencrypted tail.
+// See docs/knowledge/crypt-cursor-context.md.
 // FUNCTION: TH16 0x402220
 u8 *LTCG_FASTCALL zun_decrypt(u8 *data, i32 size, u8 key, u8 step, i32 block, i32 limit)
 {
-    i32 tail = size % block;
-    if (tail >= block / 4)
+    i32 remainder = size % block;
+    i32 tail;
+    if (remainder < block / 4)
+    {
+        tail = remainder;
+    }
+    else
     {
         tail = 0;
     }
@@ -61,23 +66,27 @@ u8 *LTCG_FASTCALL zun_decrypt(u8 *data, i32 size, u8 key, u8 step, i32 block, i3
     return data;
 }
 
-// TODO: recover the remainder selection and allocation guard as in zun_decrypt.
 // FUNCTION: TH16 0x402330
 u8 *LTCG_FASTCALL zun_encrypt(u8 *data, i32 size, u8 key, u8 step, i32 block, i32 limit)
 {
-    i32 tail = size % block;
-    if (tail >= block / 4)
+    i32 remainder = size % block;
+    i32 tail;
+    if (remainder < block / 4)
+    {
+        tail = remainder;
+    }
+    else
     {
         tail = 0;
     }
     u8 *out = data;
     i32 copy_size = limit > size ? size : limit;
     u8 *tmp = (u8 *)malloc(copy_size);
+    u8 *volatile in = tmp;
     if (tmp == NULL)
     {
         return data;
     }
-    u8 *volatile in = tmp;
     i32 remaining = (size & ~1) - tail;
     memcpy(tmp, data, copy_size);
 
