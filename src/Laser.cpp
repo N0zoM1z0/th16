@@ -1207,7 +1207,7 @@ i32 LaserInfiniteInf::cancel(i32 mode, i32 skip_invuln)
     Float3 pos;
     laser_sincosmul(&step, angle, 8.0f);
     step.z = 0.0f;
-    pos = Float3(step.x + position.x, position.y + step.y, position.z + 0.0f);
+    pos = step + position;
     step.x += step.x;
     step.y += step.y;
     while (hit_length > dist + 8.0f)
@@ -1217,15 +1217,18 @@ i32 LaserInfiniteInf::cancel(i32 mode, i32 skip_invuln)
         {
             if (bullet_type <= 0x11 || bullet_type == 0x22 || bullet_type == 0x26)
             {
-                g_BulletManager->bullet_anm->create_vm(inner.color * 2 + 0xd1, &pos, 0.0f, -1, 0);
+                AnmLoaded *anm = g_BulletManager->bullet_anm;
+                anm->create_vm(inner.color * 2 + 0xd1, &pos, 0.0f, -1, 0);
             }
             else if (bullet_type <= 0x1f || bullet_type == 0x1b)
             {
-                g_BulletManager->bullet_anm->create_vm(inner.color * 2 + 0x101, &pos, 0.0f, -1, 0);
+                AnmLoaded *anm = g_BulletManager->bullet_anm;
+                anm->create_vm(inner.color * 2 + 0x101, &pos, 0.0f, -1, 0);
             }
             else if (bullet_type <= 0x21)
             {
-                g_BulletManager->bullet_anm->create_vm(inner.color * 2 + 0x119, &pos, 0.0f, -1, 0);
+                AnmLoaded *anm = g_BulletManager->bullet_anm;
+                anm->create_vm(inner.color * 2 + 0x119, &pos, 0.0f, -1, 0);
             }
             gen_items_from_cancel(&pos, mode);
         }

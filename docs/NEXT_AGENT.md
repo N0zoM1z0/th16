@@ -34,11 +34,14 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   survive across 361 compared owners. Evidence: `final-member.json` under
   `.analysis/laser-curve-motion/` and
   [the angle-acceleration note](knowledge/laser-curve-angle-accel.md).
-- `LaserInfiniteInf::cancel` (`0x436c70`) remains 516/633 bytes. Natural
-  vector assignment changes the Z register choices but retains X operand
-  folding and scheduling differences; construction/copy-add shrink the frame
-  and fail the extent. Source is restored. The adjacent rectangle-cancel
-  manager owner differs only in frame reservation and alignment. Follow
+- `LaserInfiniteInf::cancel` (`0x436c70`) now passes all 633 bytes and 14
+  bound linked fields locally. It uses ordinary vector assignment and real
+  ANM-file receivers in the three effect branches. All 66 preceding Laser
+  passes survive in the 81-owner replay (`effect-receivers.json` under
+  `.analysis/laser-cancel-motion/`). The read-only baseline observations locate
+  the X operand reversal before `PreLower`, after earlier canonical returns
+  retained scalar-first order. The adjacent rectangle manager still differs
+  in frame reservation/alignment. See
   [the cancellation layout note](knowledge/laser-cancel-layout.md).
 - `EnemyDrop::eject_extra_drops` (`0x41d700`) has a fresh complete baseline
   of 497/500 bytes. Only origin-X / scaled-X XMM roles differ. Removing its
