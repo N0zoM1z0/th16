@@ -196,3 +196,57 @@ remain open; this review submits no acceptance receipt.
 `0x0043BAFE`. Each decodes completely from its entry with INT3 padding to the
 next function, so both boundaries are recorded; with the `DrawHook` typedef
 binding `g_draw_hook_0f`/`g_draw_hook_1a`, both callbacks are exact.
+
+## Replay recording inputs and alignment (2026-11-30)
+
+`ReplayManager::on_tick_record` (`0x447fd0`) still has a complete 281-byte
+candidate against the independently reviewed 337-byte target. The original
+captures rising and falling input words before any of its three recorded-input
+stores, at offsets `0xeb` and `0xe4`. The current source reads them between
+stores. Explicit word-sized snapshots recover that part of the input lifetime
+but produce 283 bytes, use EBX for held input and EDI for `this`, and retain an
+unaligned frame. This control is restored; all 29 preceding passes in the
+33-owner ReplayManager/registry/deletion-caller scope survive.
+
+A read-only v141 observation reproduces all 33 complete candidate bodies and
+the Replay destructor's 27-byte EH handler and 36-byte FuncInfo. Ten global
+entry/return snapshots and twelve native frame/reference walks complete with
+proper nesting. All selected caller/callee walks terminate without truncation
+or cycles. The relevant global weight data are:
+
+| Function | Local weight | Accumulated weight | Flags after new/final decision |
+| --- | ---: | ---: | --- |
+| `on_tick_record` | 0 | 0 | `0` |
+| Record thunk | 0 | 0 | `0` |
+| `new_chunk` | 0 | 0 | `0` |
+| `initialize` | 0 | 0 | `0` |
+| `begin_stage` | 0 | 16,778 | `0x1800` |
+| `save` | 3 | 18 | `0x1800` |
+
+`CgNewDoubleAlignDecision` already selects these global flags; hoisting and
+its nested final decision retain them. The record body's two direct edges,
+to `InputState::update` and `new_chunk`, each have weight 1 and flags `0x20`.
+Its only recorded caller is the weight-1 record thunk. The graph also carries
+a weight-zero edge from initialization to that thunk, corresponding to the
+callback address used during registration. Native
+`MdmComputeReferenceWeights` returns zero with counters `[0, 0]` in both
+record-body frame walks. Save instead returns 2 with counters `[0, 1]`;
+the other five observed functions return zero with both counters zero.
+This separates the record body's missing alignment from the other replay
+functions' current alignment paths.
+
+Evidence is `.analysis/replay-record-frame/`: `baseline.json`, immutable normal
+and observed images, `frame.jsonl`, `frame-summary.json` and `frame-control.json`.
+The failed source and strict scope comparison remain under
+`.analysis/replay-record-inputs/edge-inputs.*`; `original337.*` binds and decodes
+the complete original body. Follow actual floating-point inputs and provider
+summaries before adding another local-lifetime control.
+
+A second actual-input control widens `g_FpsCounter->fps + 0.5f` to a `double`
+local after the original float addition. It produces 285 bytes with
+`cvtps2pd`, `comisd` and `cvttsd2si`, all absent from the original, while
+still failing to realign the frame. Its 33-owner strict comparison retains
+all 29 passes. This control is also restored; the source, full native outputs
+and report are `rounded-double.*` under `.analysis/replay-record-inputs/`.
+Do not repeat double intermediates or pre-store edge snapshots as isolated
+solutions to this owner's frame difference.

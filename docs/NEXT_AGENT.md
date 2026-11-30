@@ -112,6 +112,15 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   filtering in `NColHandleWorthlessCandidates`, but describe the superseded
   437-byte baseline. Details are in
   [the lock-input context](knowledge/status-and-replay-lock-inputs.md).
+- Replay recording (`0x447fd0`) remains 281/337 bytes. A controlled read-only
+  observation reproduces the 33 Replay/caller owners and both EH blocks:
+  its global alignment weights are zero, and both native reference-weight
+  walks return zero with counters `[0, 0]`. Save instead returns 2 with
+  counters `[0, 1]`. Pre-store edge snapshots (283 bytes) and a real double
+  FPS intermediate (285) do not recover the frame; both are restored.
+  Preserve the destructor's pass and read
+  [the recording follow-up](knowledge/registered-callbacks.md#replay-recording-inputs-and-alignment-2026-11-30)
+  before repeating those controls.
 - An unrelated old stash (`stash@{0}`, "Always inline
   AnmVm::show_tree_inline") predates this work; leave it alone.
 - Build incrementally (`scripts/repo-python scripts/build.py`, ~30 s) and
