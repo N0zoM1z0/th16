@@ -105,6 +105,14 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   close either owner; source is restored. See
   [the callback-copy context](knowledge/effect-callback-copy-context.md),
   especially C2's reused FUNC address when associating trace records.
+- `Item::collect_big_power` (`0x4304a0`) remains 372/373 bytes. The ADD uses
+  the saved amount in ESI instead of its original field value in ECX. A
+  read-only C2 link reproduces all 24 Item/helper bodies and shows that the
+  ADD already consumes the copied inline parameter at `PreLower` entry.
+  Local amount, score-lifetime and helper sum controls do not close it;
+  all 53 passes in the final 60-owner caller scope survive after restoration.
+  Follow [the power input note](knowledge/item-power-inputs.md) before
+  repeating allocation or final-scheduling controls.
 - ANM vertex strip/fan remain 316/339 and 309/313 bytes matched. Read-only
   NColor observations find tied device/vtable priorities (134 and 105) and
   reproduce all 22 source owners. Five field/receiver controls do not close

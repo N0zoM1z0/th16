@@ -17,6 +17,7 @@ requires an input-matched audit before reporting project totals.
 | --- | --- |
 | Active Line EX layout | [Cursor, aliasing, flow cleanup and caller/register context](line-run-ex-compiler-trace.md) |
 | GUI compiler and ownership frontier | [Notice extent, caller graph and frame selection](gui-compiler-context.md) |
+| Item power argument frontier | [Inline amount copies and the remaining ADD input](item-power-inputs.md) |
 | Integer vector result construction | [Complete RGB interpolation and early LEA operand order](integer-interpolator-compiler-context.md) |
 | Paired 2D interpolation frontier | [Curve inputs, paired original bodies and native operand ordering](float2-interpolator-compiler-context.md) |
 | Ending and stage linkage frontier | [Ending allocation lifetimes, stack colors and unreviewed EH](ending-initialize-compiler-context.md) |
