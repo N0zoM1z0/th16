@@ -2,8 +2,8 @@
 
 Updated 2026-11-30. Latest source work: crypt, laser cancellation and curve angular acceleration below.
 The last broad local audit (`.analysis/reference-audit.json`, 2026-11-28) gives **1,069 exact,
-112 incomplete, 34 mismatch** of 1,215 annotated owners. The focused boss and
-Laser and crypt audits below are incremental; no full cold replay was run. Factory
+112 incomplete, 34 mismatch** of 1,215 annotated owners. The focused boss,
+Laser, crypt and file-read audits below are incremental; no full cold replay was run. Factory
 acceptance remains `not-submitted`; the shared accepted snapshot is inventory-only.
 
 ## Resume safely
@@ -77,6 +77,15 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   [the cursor context](knowledge/crypt-cursor-context.md). The earlier extent
   checkpoint and scalar compiler trace explain the missing end home and
   zero-default selection; their mismatches are superseded.
+- `file_read_all` (`0x402440`) now has its complete 444-byte extent and
+  matches 396 bytes with 35 bound fields, still a mismatch. The output-size
+  receiver, cached archive-size input and original-path home recover the
+  target's `0xc` frame and local homes. Path/data registers and the fallback
+  memory operand remain different. Preserve the other six FileSystem passes
+  and both Crypt passes; read
+  [the input-lifetime context](knowledge/file-read-cursor-context.md) before
+  repeating the recorded controls. The retained ten-owner report is
+  `.analysis/file-read-cursors/retained.json`.
 - An unrelated old stash (`stash@{0}`, "Always inline
   AnmVm::show_tree_inline") predates this work; leave it alone.
 - Build incrementally (`scripts/repo-python scripts/build.py`, ~30 s) and
@@ -167,9 +176,8 @@ and the ECL dispatch owner (21,424 bytes against 21,408).
 ## Storage
 
 Historical trial evidence was permanently deleted on 2026-11-28 (two passes,
-~900 MiB). `.analysis/` now holds only tool inputs (`reference-audit.json`,
-Factory TOML files, `factory-runtime/`, `ghidra/`), the diagnostic scripts,
-the compiler PDB used by tracers and the active 2D-interpolation / ECL 601
-frontier files in `title-compiler/`. Knowledge notes that cite deleted reports
-keep their conclusions; regenerate inputs before rerunning old comparison
-scripts. Details: [ARTIFACTS.md](ARTIFACTS.md).
+~900 MiB). Current ignored evidence includes the source controls, owner dumps,
+focused reports and compiler observations cited above; retain it alongside
+the tool inputs and incremental build graph. Knowledge notes citing deleted
+reports keep their conclusions; regenerate those inputs before rerunning old
+comparison scripts. Details: [ARTIFACTS.md](ARTIFACTS.md).

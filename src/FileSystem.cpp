@@ -10,12 +10,15 @@
 // GLOBAL: TH16 0x49f270
 HANDLE g_file = INVALID_HANDLE_VALUE;
 
-// TODO: register allocation differs: the original keeps path on the stack and size in [ebp-8] in the archive branch, and data in esi throughout.
+// Keep the original path and output-size receiver separate from lookup inputs.
+// TODO: recover path/data coalescing and the fallback memory operand.
+// See docs/knowledge/file-read-cursor-context.md.
 // FUNCTION: TH16 0x402440
-u8 *LTCG_FASTCALL file_read_all(const char *path, i32 *size, i32 not_in_archive)
+u8 *LTCG_FASTCALL file_read_all(const char *path, i32 *volatile size, i32 not_in_archive)
 {
     u8 *data;
     DWORD file_size;
+    const char *volatile original_path = path;
 
     ENTER_CS(CS_FILE);
     if (!not_in_archive)
@@ -24,14 +27,17 @@ u8 *LTCG_FASTCALL file_read_all(const char *path, i32 *size, i32 not_in_archive)
         const char *name = strrchr(path, '\\');
         name = name == NULL ? path : name + 1;
         name = strrchr(name, '/');
-        name = name == NULL ? path : name + 1;
+        const char *fallback_path = original_path;
+        name = name == NULL ? fallback_path : name + 1;
         ArcfileEntry *entry = g_Arcfile.find_entry_inline(name);
-        file_size = entry != NULL ? entry->size : 0;
-        if (size != NULL)
+        DWORD archive_size = entry != NULL ? entry->size : 0;
+        file_size = archive_size;
+        i32 *output_size = size;
+        if (output_size != NULL)
         {
-            *size = file_size;
+            *output_size = archive_size;
         }
-        if (file_size == 0)
+        if (archive_size == 0)
         {
             goto fail;
         }
@@ -64,9 +70,10 @@ u8 *LTCG_FASTCALL file_read_all(const char *path, i32 *size, i32 not_in_archive)
             goto fail;
         }
         ReadFile(h, data, file_size, &file_size, NULL);
-        if (size != NULL)
+        i32 *output_size = size;
+        if (output_size != NULL)
         {
-            *size = file_size;
+            *output_size = file_size;
         }
         CloseHandle(h);
         LEAVE_CS(CS_FILE);
