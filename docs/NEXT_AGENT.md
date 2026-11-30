@@ -1,6 +1,6 @@
 # TH16 next-agent handoff
 
-Updated 2026-11-29. Last source checkpoint: `ef65dfc`. The last broad local
+Updated 2026-11-30. Last source checkpoint: `ef65dfc`. The last broad local
 audit (`.analysis/reference-audit.json`, 2026-11-28) gives **1,069 exact,
 112 incomplete, 34 mismatch** of 1,215 annotated owners. The focused boss and
 Laser audits below are incremental; no full cold replay was run. Factory
@@ -30,6 +30,10 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   volatile distance read changes scheduling and gives 455/500; normal vector
   and field-reference controls fail the extent. Source is restored. Follow
   [the offset evidence](knowledge/enemy-drop-offsets.md) before further trials.
+- `AnmManager::allocate_snapshot_vm` (`0x46f720`) has a fresh 227/235-byte
+  baseline, differing only in the discriminator copy/store schedule. Local
+  discriminator controls fail the extent; increment-plus-mask is neutral. See
+  [the snapshot note](knowledge/anm-snapshot-discriminator.md).
 - An unrelated old stash (`stash@{0}`, "Always inline
   AnmVm::show_tree_inline") predates this work; leave it alone.
 - Build incrementally (`scripts/repo-python scripts/build.py`, ~30 s) and

@@ -159,3 +159,21 @@ sequence ratio. That extent was not valid progress; the branch-local vector
 form supersedes it. Other memberwise and mixed-construction controls either
 failed EH, changed switch ownership, or scored worse. Do not restore the
 extent-only form or add padding to close the remaining 16 bytes.
+
+## Positioned ANM store-order controls (2026-11-30)
+
+A fresh complete baseline still occupies 21,424 bytes against the original
+21,408. The opcode-307 diagnostic has 42 instructions against 39: its VM run
+tail is not shared with the positioned ANM case. The target places rotation
+before the final Z store on that path. Moving the helper's rotation write
+before the entire position branch increases the 30 differing switch groups'
+weighted diagnostic from 155.8 to 163.4. Writing position components with
+rotation between Y and Z is worse: 31 groups and 180.9. Both complete owners
+remain incomplete, and both controls are restored. The observed store order
+alone does not recover the shared tail or its input lifetimes.
+
+The incremental baseline, source replacements and logs are retained under
+`.analysis/ecl-anm-front/`. The case scores describe instruction sequences;
+they are not complete-owner or Factory results. Keep the shared-rotation
+helper and follow the actual position pointer and stack packing before
+repeating these store-order controls.
