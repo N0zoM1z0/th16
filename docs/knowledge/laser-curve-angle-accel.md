@@ -40,3 +40,35 @@ acceptance remains separate from these local comparisons.
 Follow C2's memory-dependency and scheduling decisions for the three
 instructions at `+0x81..+0x90`. Naming field references and moving the state
 updates have now been checked independently of the complete owner extent.
+
+## The load is blocked by a memory dependency (2026-11-30)
+
+The read-only `trace-schedule.py` link completes normally and reproduces all
+81 ordinary Laser owners byte for byte (`direct-schedule-control.json`). It
+captures eleven scheduling graphs. Graph 5 contains the residual sequence:
+
+| Operation | Input ordinal | Static priority |
+| --- | ---: | ---: |
+| Store angle at `this+0x6c` | 1 | `0x5c00` |
+| Read radial growth at `this+0x128` | 2 | `0xd800` |
+| Multiply growth by game speed | 3 | `0xd000` |
+| Form the tip receiver at `this+0x60` | 9 | `0x1c00` |
+
+A `0x20` edge runs from the angle store to both the growth read and its
+multiply. The read already has higher priority; ordinal or priority tuning
+cannot make it precede the store while that edge remains.
+
+`trace-interference.py` follows the actual memory operands into
+`ItfPartialInterf` (C2 RVA `0xaf230`). Both addresses use the same backend
+`_this` symbol, ordinal 14, but their PAS identities are 58 and 7. The query
+returns 1. This link also reproduces all 81 ordinary owners and exits normally
+(`interference-control.json`). Its logs and `interference.jsonl` remain beside
+the schedule evidence. Reading the two displacements alone is insufficient to
+predict this compiler's dependence decision.
+
+Using the existing MOVE scalar view for the growth read is a diagnostic
+only; it produces the identical 309/323 result. Writing the angle through a
+`ZunAngle::value` cast also retains that result. Both controls are restored,
+and no shared-header change is justified by them. The next useful inputs are
+the actual angle-update operation and the PAS intersection, rather than more
+field-reference declarations.
