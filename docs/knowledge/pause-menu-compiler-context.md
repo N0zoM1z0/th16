@@ -300,6 +300,15 @@ field instead generates 624 bytes; the target owns 623. A block-scoped const
 reference to the snapshot's returned AnmId generates 466 bytes, like the
 named-value control. It is restored too.
 
+A later control binds the actual `bgm_unlocked` array by reference immediately
+after the BGM play call, then writes through that reference. The complete
+623-byte owner still matches 622 bytes: offset `0x208` is SIB byte `0x30`
+against the target's `0x06`. All thirteen preceding GameThread/BGM passes
+and sixteen ANM callback passes survive in the combined 34-owner comparison.
+The array reference is restored. Its source, full PE/MAP/PDB and strict report
+remain in `.analysis/stage-unlock-field/array-reference.*`. Naming the array
+field does not recover this address order.
+
 Only the entry records establish the BuildAddr input facts above. The
 pilot's GDB FinishBreakpoints were installed before the C2 function prologue;
 all 146 purported BuildReturn callbacks occurred after all 146 entries.
