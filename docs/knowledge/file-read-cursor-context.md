@@ -31,6 +31,42 @@ loads that home into ECX before its register-source CMOV. These changes alter
 the lookup prefix's padding and the disk path's argument/return registers.
 The three recovered homes and complete extent alone do not close this owner.
 
+## Read-only allocation observation
+
+The compiler link for `b7a4790` reproduces all ten ordinary owner bodies and
+their PDB extents after rebasing every bound field to the same symbol and
+addend. All six IR walks at register allocation, `NColor` and pre-encoding
+entry/return terminate without truncation (`allocation-control.json`). The
+observation changes no compiler memory; its 17 physical updates and 32
+relevant priority comparisons remain in `allocation.jsonl`.
+
+The global pointer allocation order explains the two disk-path registers:
+
+| Lifetime | Priority at allocation | Register |
+| --- | ---: | --- |
+| Archive lookup counter `_i$1` | 1,993 | ESI |
+| Archive entry `_entry$1` | 1,866 | EDI |
+| Input path `_path$1` | 944 | ESI |
+| Final basename `_name$4` | 912 | EBX |
+| Disk handle `_h$1` | 836 | EDI |
+| Archive allocation `_data$1` | 544 | ESI |
+| Disk allocation `_data$2` | 513 | EBX |
+
+These are priorities of this candidate, not measurements of the unavailable
+original compilation. The path is assigned after the counter/entry and before
+the final basename. Its priority exceeds the basename's by only 32. The pinned
+`NColColPriorityCompare` at RVA `0x2585b3` sorts descending by the lifetime's
+word at `+0x48`; equal priorities use the lifetime pointer difference divided
+by `0x5c` (`priority-comparator.txt`). An equal score therefore still has an
+allocation-order tie-break.
+
+An earlier physical update already assigns `_fallback_path$1` to ECX. At
+`NColor` return, its original-path load is still a separate move feeding CMOV
+opcode `0x433`; both survive pre-encoding (`fallback-phase-summary.txt`). The
+fallback difference is present before final emission. Follow the real path
+and basename uses that establish these lifetimes and priorities, rather than
+trying to exchange the final native register names.
+
 ## Source controls
 
 The initial ordinary candidate occupied 443 bytes with an eight-byte frame.
@@ -46,6 +82,8 @@ All controls below preserve the six existing FileSystem passes.
 | Shared success return, ordinary saved path | 444 | 337 | `common-return` |
 | Shared return with the saved path home | 444 | 384 | `common-return-path-home` |
 | Separate backslash and slash result inputs | 444 | 344 | `separator-inputs` |
+| Remove only the saved-path qualifier | 444 | 337 | `ordinary-path-home` |
+| Write the archive lookup directly in this owner | 444 | 396 | `owner-local-lookup` |
 
 Forcing only the output pointer home makes the archive path store and reload
 the addressable file-size value around that read. An independent archive size
@@ -59,3 +97,10 @@ home. Sharing the success return can recover ESI for both data allocations
 in one context, but adding the saved-path home changes allocation again; it
 does not compose into a pass. Follow the actual pointer lifetime preferences
 and memory replacement in the compiler before repeating these source controls.
+
+Removing only the saved-path qualifier also loses the third home. Moving the
+lookup out of the force-inline helper preserves the complete owner bytes
+after rebasing all 35 fields to identical symbols/addends
+(`owner-local-control.json`); that helper boundary does not explain this
+candidate's remaining allocation. Source is restored after these controls;
+`restored-after-allocation.json` checks the same ten-owner scope again.

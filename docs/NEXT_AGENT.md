@@ -84,8 +84,13 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   memory operand remain different. Preserve the other six FileSystem passes
   and both Crypt passes; read
   [the input-lifetime context](knowledge/file-read-cursor-context.md) before
-  repeating the recorded controls. The retained ten-owner report is
-  `.analysis/file-read-cursors/retained.json`.
+  repeating the recorded controls. A read-only compiler link reproduces all
+  ten ordinary bodies and fields. Its path priority is 944 against basename
+  912; the counter first takes ESI, then the path reuses it. The separate ECX
+  fallback load also survives allocation and pre-encoding. Follow these real
+  input lifetimes rather than native register renaming. The retained report
+  is `.analysis/file-read-cursors/retained.json`; the restored check after
+  observations is `restored-after-allocation.json` in the same directory.
 - An unrelated old stash (`stash@{0}`, "Always inline
   AnmVm::show_tree_inline") predates this work; leave it alone.
 - Build incrementally (`scripts/repo-python scripts/build.py`, ~30 s) and
