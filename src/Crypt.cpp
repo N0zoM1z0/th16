@@ -8,9 +8,9 @@
 // second half on the bytes in between. A trailing partial block shorter
 // than a quarter block, and an odd final byte, stay unencrypted.
 
-// Taking the input cursor right after malloc gives the original frame size.
-// TODO: the original keeps the tail in ebx (cleared in place) and gives data
-// and out the opposite stack slots.
+// The block cursor stays in memory while end survives both half-block passes.
+// TODO: recover the in-place remainder selection after malloc. See
+// docs/knowledge/crypt-cursor-context.md.
 // FUNCTION: TH16 0x402220
 u8 *LTCG_FASTCALL zun_decrypt(u8 *data, i32 size, u8 key, u8 step, i32 block, i32 limit)
 {
@@ -19,7 +19,7 @@ u8 *LTCG_FASTCALL zun_decrypt(u8 *data, i32 size, u8 key, u8 step, i32 block, i3
     {
         tail = 0;
     }
-    u8 *out = data;
+    u8 *volatile out = data;
     i32 copy_size = limit > size ? size : limit;
     u8 *tmp = (u8 *)malloc(copy_size);
     u8 *in = tmp;
@@ -61,7 +61,7 @@ u8 *LTCG_FASTCALL zun_decrypt(u8 *data, i32 size, u8 key, u8 step, i32 block, i3
     return data;
 }
 
-// TODO: 81%; register and stack slot allocation differ as in zun_decrypt.
+// TODO: recover the remainder selection and allocation guard as in zun_decrypt.
 // FUNCTION: TH16 0x402330
 u8 *LTCG_FASTCALL zun_encrypt(u8 *data, i32 size, u8 key, u8 step, i32 block, i32 limit)
 {
@@ -77,7 +77,7 @@ u8 *LTCG_FASTCALL zun_encrypt(u8 *data, i32 size, u8 key, u8 step, i32 block, i3
     {
         return data;
     }
-    u8 *in = tmp;
+    u8 *volatile in = tmp;
     i32 remaining = (size & ~1) - tail;
     memcpy(tmp, data, copy_size);
 
@@ -87,8 +87,9 @@ u8 *LTCG_FASTCALL zun_encrypt(u8 *data, i32 size, u8 key, u8 step, i32 block, i3
         {
             block = remaining;
         }
-        u8 *p = in + block - 1;
-        in += block;
+        u8 *end = in + block;
+        in = end;
+        u8 *p = end - 1;
         for (i32 i = (block + 1) / 2; i > 0; i--)
         {
             *out = *p ^ key;
@@ -96,7 +97,7 @@ u8 *LTCG_FASTCALL zun_encrypt(u8 *data, i32 size, u8 key, u8 step, i32 block, i3
             key += step;
             out++;
         }
-        p = in - 2;
+        p = end - 2;
         for (i32 i = block / 2; i > 0; i--)
         {
             *out = *p ^ key;

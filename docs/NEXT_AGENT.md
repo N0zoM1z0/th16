@@ -68,6 +68,14 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   [the corner context](knowledge/rectangle-corner-context.md) before repeating
   these controls. The final focused report is
   `.analysis/rectangle-corners/restored.json`.
+- Crypt block cursors now retain the target extents: decrypt 264 bytes and
+  encrypt 262. A used volatile outer cursor preserves the independent block
+  end and restores the target's return/cursor homes; both block loops and
+  tails agree in the native diagnostic. The remainder select still defaults
+  to zero in a fresh register rather than clearing the original remainder.
+  Follow its conditional conversion before scheduling in
+  [the cursor context](knowledge/crypt-cursor-context.md). The normal focused
+  report is `.analysis/crypt-tail/volatile-final.json` (58 owners).
 - An unrelated old stash (`stash@{0}`, "Always inline
   AnmVm::show_tree_inline") predates this work; leave it alone.
 - Build incrementally (`scripts/repo-python scripts/build.py`, ~30 s) and
