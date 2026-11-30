@@ -37,9 +37,8 @@ comparison results and extents change only for this curve method, from
 incomplete at 327 bytes to a complete mismatch at 323 bytes. Factory
 acceptance remains separate from these local comparisons.
 
-Follow C2's memory-dependency and scheduling decisions for the three
-instructions at `+0x81..+0x90`. Naming field references and moving the state
-updates have now been checked independently of the complete owner extent.
+The unresolved input is the radial read's offset precision before scheduling.
+The observations below isolate that decision.
 
 ## The load is blocked by a memory dependency (2026-11-30)
 
@@ -68,7 +67,49 @@ predict this compiler's dependence decision.
 
 Using the existing MOVE scalar view for the growth read is a diagnostic
 only; it produces the identical 309/323 result. Writing the angle through a
-`ZunAngle::value` cast also retains that result. Both controls are restored,
-and no shared-header change is justified by them. The next useful inputs are
-the actual angle-update operation and the PAS intersection, rather than more
-field-reference declarations.
+`ZunAngle::value` cast also retains that result. Both controls are restored; their field views do not recover the required
+precision.
+
+The follow-up `trace-pas-intersection.py` records the actual return address
+`0x13f7e3` in `DagChkMemrefDefs`; an EBP-only backtrace skips that frameless
+caller. `ItfPasInterf` (RVA `0xafcb0`) receives 58 and 7, then compares the
+base PAS 7 with itself. The captured sets share bits 12, 14 and 15 and the
+query returns 1. Its read-only link retains all 81 guarded bodies
+(`pas-intersection-control.json`). A field cast alone does not recover a
+more precise identity for this read.
+
+`trace-nonoverlap-counterfactual.py` changes only the selected
+`ItfPartialInterf` return from 1 to 0 in a private compiler process. The
+result changes exactly the fourteen residual bytes, leaves all ten linked
+fields unchanged and preserves the other 80 Laser owners. Replaying the
+ordinary owner's independently bound fields gives agreement across all
+323 target bytes (`nonoverlap-counterfactual-comparison.json`). This isolates
+the needed dependence change; the modified compiler is not source evidence.
+
+The source controls using `ZunAngle::operator+=`, a constructed angle result,
+and a value returned by `operator+` all fail the complete curve extent. The
+other eight selected angle/Bullet owners keep their preceding results. A
+local typed view of the first three transform states, with named length and
+angle deltas, also retains 309/323. Inputs and logs use `heading-variants`
+and `named-state-variant` in the same private directory.
+
+A declaration-level view in `Laser.h` names the first three state slots and
+uses scalar length/angle fields for slot 2. The 361-owner header-consumer
+comparison leaves the curve at 309/323 and expands the previously passing
+138-byte `LaserDataInf` constructor to 159 bytes. The other 360 results are
+unchanged. The header and constructor are restored; snapshots and reports
+use `named-members`.
+
+Capturing both inputs in an eight-byte parameter object produces 311 bytes.
+Binding the radial field before a scalar snapshot, or scaling that scalar
+in place, produces 319 bytes. `bound-input-diff.txt` shows why a source-level
+preload is insufficient: its read is folded into the MUL memory operand,
+after the angle store. A local `__restrict` state pointer is neutral at
+309/323. All controls are restored, and `restored.json` repeats the original
+81-owner comparison results.
+
+The original vftable slot 16 is consistent with the current method owner:
+Curve's `0x492320` entry points to `0x439460`; Line's `0x492464` and the base
+class's `0x4924d0` point to the empty `0x430f20` method. Moving this body to
+another class is not supported by those dispatch entries. Follow the radial
+operand's definition, folding and offset-PAS creation before `Schedule`.

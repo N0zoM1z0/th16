@@ -25,12 +25,14 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   does not explain the target's `push ecx`. Continue from
   [the Laser StackPack note](knowledge/laser-allocate-new-laser-compiler-context.md).
   Do not add a dummy local to manufacture the missing stack slot.
-- `LaserCurveInf::step_ex_angle_accel` (`0x439460`) now uses the direct
-  length update without a volatile radial-growth read. Its complete extent
-  is 323/323 bytes, with 309 matching bytes and ten bound fields. The 81-owner
-  Laser comparison preserves all 65 preceding local passes; only this owner
-  changes classification. Follow [the angle-acceleration note](knowledge/laser-curve-angle-accel.md)
-  for the remaining three-instruction schedule and rejected controls.
+- `LaserCurveInf::step_ex_angle_accel` (`0x439460`) remains 309/323 bytes
+  with ten bound fields. A read-only C2 trace reproduces all 81 Laser owners
+  and identifies a `0x20` store-to-read edge: PAS 58 falls back to PAS 7.
+  Changing only that query in a diagnostic compiler process recovers all
+  fourteen bytes; ordinary source does not yet do so. Field/layout, angle
+  helper, snapshot and restrict controls are restored; the 65 prior Laser
+  passes hold. Follow [the angle-acceleration note](knowledge/laser-curve-angle-accel.md)
+  into load folding and offset-PAS creation before repeating source forms.
 - `EnemyDrop::eject_extra_drops` (`0x41d700`) has a fresh complete baseline
   of 497/500 bytes. Only origin-X / scaled-X XMM roles differ. Removing its
   volatile distance read changes scheduling and gives 455/500; normal vector
@@ -125,8 +127,7 @@ ET_ON source form.
 
 See [ROADMAP.md](ROADMAP.md): paired 2D interpolation (747/757 each), Ending
 and Stage EH-linked owners, Bullet tick/collision, Pause, Title, GUI notice,
-and the ECL dispatch owner (now 21,412 bytes against 21,408 with the dirty
-601 hunk).
+and the ECL dispatch owner (21,424 bytes against 21,408).
 
 ## Storage
 
