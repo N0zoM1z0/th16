@@ -259,7 +259,8 @@ i32 AnmManager::draw_vertex_strip(AnmVm *vm, RenderVertex144 *vertices, i32 vert
     return 0;
 }
 
-// TODO: the original keeps this in edi with a stack copy; ours uses ebx.
+// TODO: SetTexture uses the device in esi and its vtable in edi; the
+// original uses edi and esi respectively. See the ANM device context note.
 // FUNCTION: TH16 0x468350
 i32 AnmManager::draw_vertex_fan(AnmVm *vm, RenderVertex144 *vertices, i32 vertex_count)
 {

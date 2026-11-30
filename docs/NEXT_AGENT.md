@@ -95,6 +95,11 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   close either owner; source is restored. See
   [the callback-copy context](knowledge/effect-callback-copy-context.md),
   especially C2's reused FUNC address when associating trace records.
+- ANM vertex strip/fan remain 316/339 and 309/313 bytes matched. Read-only
+  NColor observations find tied device/vtable priorities (134 and 105) and
+  reproduce all 22 source owners. Five field/receiver controls do not close
+  either owner; all 21 passes in the final 24-owner caller scope survive.
+  Follow [the device allocation context](knowledge/anm-device-context.md).
 - An unrelated old stash (`stash@{0}`, "Always inline
   AnmVm::show_tree_inline") predates this work; leave it alone.
 - Build incrementally (`scripts/repo-python scripts/build.py`, ~30 s) and
