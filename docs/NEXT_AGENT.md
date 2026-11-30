@@ -124,8 +124,12 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
 - The masked-effect switch (`0x407900`) still differs within its complete
   336-byte owner. Explicit Y/X/Z center construction fixes literal-load order
   (295 matching bytes instead of 291) but keeps the zero home before the four
-  XY stores; the target places it afterward. The control is restored, with all 45 preceding ANM-callback
-  and Replay/caller passes preserved across 52 owners. Follow
+  XY stores; the target places it afterward. A read-only link reproduces all
+  19 callback bodies and finds the zero definition before aggregate copies
+  already at PreLower return. The final scheduler groups XY stores and moves
+  the zero read earlier. Separate VM copies reproduce the baseline; a
+  position loop grows to 384 bytes. These controls are restored, with all
+  16 preceding callback passes protected. Follow
   [the center construction note](knowledge/switch-ownership.md#masked-effect-center-construction-2026-11-30)
   before repeating literal ordering.
 - An unrelated old stash (`stash@{0}`, "Always inline

@@ -95,6 +95,33 @@ center-literal ordering rewrite. Diagnostic disassembly beyond
 code offset `0x128` includes the jump table and must not be interpreted as
 instructions; the strict comparison still includes every table byte and field.
 
+### Zero construction and final scheduling
+
+A read-only v141 link now reproduces all nineteen complete callback-unit
+bodies. The comparison checks the masked switch's entire 336-byte PDB owner,
+including the independently reviewed guard, every table destination and all
+relocations in both images. Ten properly nested linear entry/return walks
+terminate without truncation; the final scheduler runs inside `PreEncode`.
+Evidence is `.analysis/masked-zero-phases/`, especially `phase-control.json`,
+`allocation.jsonl` and `phase-summary.json`.
+
+The zero definition already precedes the four aggregate copies at
+`PreLower` return. `Lower` expands each copy into an eight-byte XY part and
+a four-byte Z part. After `NColor`, a single read of the zero temporary
+feeds all four Z stores. At scheduler entry, the XY and Z stores are interleaved; the zero
+read follows the first XY store. At return, all four XY stores precede all
+four Z stores, while both the zero definition and read precede the first XY
+store. Thus final scheduling moves the read earlier and groups stores, but
+does not originate the early zero definition.
+
+Replacing the chained assignment with explicit copies from each preceding
+VM reproduces all nineteen baseline bodies after complete field-aware
+comparison (`separate-control.json`). A four-iteration position-initialization
+loop instead produces a 384-byte owner, against the target's 336, while
+preserving all sixteen preceding callback passes (`position-loop.json`). Both
+controls are restored. Follow the shared zero home's scheduling dependencies
+and priorities before another copy-syntax rewrite.
+
 ## Virtual tail calls
 
 `EclRunContext::get_int_arg` (`0x00473C90`) and `get_float_arg_ptr`
