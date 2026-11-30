@@ -1,8 +1,8 @@
 # TH16 next-agent handoff
 
-Updated 2026-12-01. Latest source work closes the big-power pickup. Circle
-input controls remain open. Recent source work covers shake timers, replay
-callbacks, file reading, crypt and laser motion/cancellation below.
+Updated 2026-12-01. Latest source work closes the big-power pickup. World and
+circle input controls remain open. Recent source work covers shake timers,
+replay callbacks, file reading, crypt and laser motion/cancellation below.
 The last broad local audit (`.analysis/reference-audit.json`, 2026-11-28) gives **1,069 exact,
 112 incomplete, 34 mismatch** of 1,215 annotated owners. The focused boss,
 Laser, crypt and file-read audits below are incremental; no full cold replay was run. Factory
@@ -122,6 +122,14 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   stores expand the owner to 732 bytes. All twelve previous passes survive;
   source is restored. See [the motion arithmetic controls](knowledge/bullet-compiler-context.md#common-motion-arithmetic-controls)
   and `.analysis/posvel-circle-input/final-restored.json`.
+- `AnmVm::world_pos` (`0x40e490`) remains 289/297 bytes. A read-only C2 link
+  reproduces all four source owners and locates the parent-Y reversal between
+  `PreLower` entry and return. Its output-address key is `0x10008`, below the
+  parent field's `0x10360`; X/Z output keys remain higher. A real output-Y
+  reference recovers the local ADD order but introduces GS protection, also
+  through an inline field helper. SDK addition is neutral. All controls are
+  restored and three prior passes survive. Follow the address producer and
+  parent-object protection in [the world-position note](knowledge/world-position-inputs.md).
 - ANM vertex strip/fan remain 316/339 and 309/313 bytes matched. Read-only
   NColor observations find tied device/vtable priorities (134 and 105) and
   reproduce all 22 source owners. Five field/receiver controls do not close
