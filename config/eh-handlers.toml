@@ -784,3 +784,19 @@ func_info_size = 44
 func_info_sha256 = "c14cb4cee5769a95b2fd3daa9f0c3977121fd0b8d4924134e6dc022c3a132163"
 eh_flags = 1
 evidence = "docs/knowledge/ecl-boss-eh.md"
+
+[[handlers]]
+profile = "empty-eh3-saved-ebx-esi-edi-v1"
+source = "src/ReplayManager.cpp"
+parent_symbol = "??1ReplayManager@@QAE@XZ"
+parent_target = 0x447c80
+parent_size = 416
+parent_sha256 = "e94d8040d3f3a0761e8d6e0eff6faa9dbf57b99904dd0dfaa7ef3eb11e331501"
+target = 0x48a8e0
+size = 27
+target_sha256 = "ad7dbb803bd3522ef0b59d6b30f19e741d378993f39c51b938f5870adf3f4b6b"
+func_info_target = 0x49b4a4
+func_info_size = 36
+func_info_sha256 = "deefb3473c3645d1b0e64473dc4d9122bd804dbeee0601d27662e64da29238e5"
+eh_flags = 5
+evidence = "docs/knowledge/status-and-replay-lock-inputs.md"

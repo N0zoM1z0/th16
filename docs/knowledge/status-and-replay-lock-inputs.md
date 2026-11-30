@@ -1,51 +1,50 @@
 # Status filling and replay callback inputs
 
-## Preserve callback selection across the lock
+## Replay destructor now passes locally
 
-`ReplayManager::~ReplayManager` (`0x447c80`) now captures each callback in its
-null check and passes that value to `unregister` after entering the registry
-lock. The original loads the tick, fast-forward and draw pointers into EBX at
-offsets `0x81`, `0xd6` and `0x11e`, respectively, and keeps each selected value
-across `EnterCriticalSection`. The preceding source tested the member before
-locking but read it again for the call. Waiting for the lock can separate
-those reads; retaining the selected pointer recovers the original input
-behavior.
+`ReplayManager::~ReplayManager` (`0x447c80`) now passes its complete 416-byte
+owner and 38 independently bound linked fields. Each callback member has an
+outer null check, then passes directly by value to the existing
+`UpdateFuncRegistry::unregister_locked` helper. This reads the registry within
+the guard and preserves the selected callback across lock acquisition. The
+original and candidate keep the tick, fast-forward and draw pointers in EBX
+at offsets `0x81`, `0xd6` and `0x11e`.
 
-The retained older diagnostic image confirms three post-lock memory PUSHes
-at offsets `0xb3`, `0xfd` and `0x147`. Its complete 415-byte PDB owner and
-image identity are recorded in `old-source-diagnostic.json`, with the full
-body beside it. This confirms a generated input difference as well as the
-two-read source pattern.
-
-This source checkpoint remains incomplete. The original owns 416 bytes;
-the preceding candidate occupied 415, while the retained snapshots occupy
-437. Current C2 caches the EnterCriticalSection import in EBX and spills the
-callback inputs, requiring another local word. The original keeps those
-callbacks in EBX and reloads the enter import. The changed prologue also
-changes two earlier loop alignments. No exact credit is added.
-
-Giving the three branches separate scoped inputs or reusing one callback
-cursor produces the same 437-byte owner. Moving lock entry into a small inline
-helper is also neutral at that extent. The retained source uses the scoped
-inputs without the helper. Retain the pre-lock selection when addressing the
-frame and import-pointer lifetimes.
+The exact source distinction matters: retaining a named `func` in the outer
+check and passing that local to the same helper still produced 437 bytes.
+Passing the member expression directly restores the original one-word local
+frame, loop alignment and import treatment. These are measured compiler
+results; the internal decision that distinguishes those two source forms
+has not been traced.
 
 The original EH root is the complete 27-byte handler at `0x48a8e0`, followed
 by five INT3 bytes. Its complete 36-byte FuncInfo at `0x49b4a4` has magic
-`0x19930522`, no states or tables, and flags 5. The original frame reserves
-one local word and saves EBX/ESI/EDI; the retained candidate reserves two
-words. The existing saved-register empty-EH3 checks cannot certify that
-different frame. No new EH binding or verifier exception is registered.
+`0x19930522`, no states or tables, and flags 5. The existing
+`empty-eh3-saved-ebx-esi-edi-v1` profile now verifies both original and candidate
+frames, private PDB owners, metadata and runtime edges. The new declaration
+in `config/eh-handlers.toml` binds all three original extent hashes; the
+verifier is unchanged.
 
-Evidence remains in `.analysis/replay-unregister-inputs/`: the original full
-owner, source snapshots, owned candidate dumps and focused reports. The
-`caller-scope.json` scope includes the ReplayManager unit, Scorefile/RNG
-restoration, registry unregister and every located deletion caller, including
-the replay-list inline creation failure path. Final evidence is
-`retained-callback.json`.
-That final comparison also checks all 81 Laser owners after circular-source
-controls were restored: all 106 preceding passes in the 125-owner scope
-survive, and the destructor's extent is the only changed verdict/size result.
+Final evidence is `.analysis/replay-api-input/guarded-field-final.json`:
+29 exact and four incomplete owners in the 33-owner ReplayManager, registry
+and deletion-caller scope. All 28 preceding passes survive. The image, MAP,
+PDB and source are retained under `guarded-field-argument.*`. Existing
+saved-register mutation controls also exercise the new Replay graph using a
+private unit assembled from the focused strict reports. All eighteen new-graph
+controls and eighteen existing fixture controls pass, including metadata,
+frame, relocation, wrong-parent and ordinary-body mutations. The fixture
+loader now selects its declared samples and resolves their current candidate
+addresses through the verified EH proofs, avoiding stale ledger addresses.
+
+The earlier 415-byte source tested each member before locking but read it
+again afterward. Its three post-lock memory PUSHes at offsets `0xb3`, `0xfd`
+and `0x147` are recorded with the complete PDB owner in
+`.analysis/replay-unregister-inputs/old-source-diagnostic.json`. Explicit
+pre-lock local snapshots corrected that input behavior but grew to 437 bytes:
+C2 cached the enter import in EBX and spilled callbacks into another local
+word. That superseded checkpoint is the baseline for the compiler observations
+below. Its `retained-callback.json` also protected all 106 preceding passes in
+the broader 125-owner restoration scope.
 
 ## Native allocation costs
 
@@ -53,8 +52,8 @@ Read-only v141 observations now reproduce all 33 ReplayManager/registry and
 deletion-caller bodies, plus the complete 27-byte private handler and 36-byte
 descriptor. The first observation follows PreLower, Lower, NColor and
 pre-encoding; the second records NColor's actual cost contributions. Their
-eight and two linear walks terminate without truncation. The source remains
-the scoped callback snapshot checkpoint above.
+eight and two linear walks terminate without truncation. Those observations
+use the superseded 437-byte scoped callback snapshot checkpoint.
 
 The observed NColor budget is 6. A use contributes
 `(budget + 4 - block_weight) * use_count * 8 * 4^depth`; a live-through block
@@ -89,8 +88,9 @@ cursor/countdown, a conditional-expression manager reset, registry references,
 the existing member helper under outer null checks, and a fastcall free
 helper. Their sources and reports are retained beside the first observation.
 These are verdict/extent results, not a claim that all trial bodies are
-byte-identical. All controls are restored. Follow preload construction and
-its cost inputs before repeating these lifetime or receiver spellings.
+byte-identical. All controls are restored. The direct member-argument form
+above is distinct from the guarded helper control, which kept an explicit
+callback local.
 
 ### Globregs creates the promoted values
 
@@ -108,12 +108,42 @@ walks. All 33 primary bodies and both private EH blocks again reproduce the
 ordinary link. Evidence is `.analysis/replay-preload-construction/`, including
 `allocation-control.json`, `preload-summary.json` and the raw phase records.
 
-The bounded call window recorded in `globregs-call-window.json` identifies
-`Enterloads` (`0x1d72d0`), `CreateGlobregs` (`0x13da99`) and
-`RewriteAsGlobregs` (`0x13ddc0`) as useful next observation points. That window
-locates calls; it is not a complete ownership proof of the compiler routine.
-Follow selection and rewriting of the two import values there before another
-source rewrite aimed only at the final register assignment.
+### Import selection inside Globregs
+
+Two further read-only observations reproduce all 33 primary bodies and both
+private EH blocks from the 437-byte baseline. The selection walk has ten
+complete entry/return records; the filtering walk has eighteen, with proper
+nesting and no truncation. Evidence is in `.analysis/replay-global-selection/`
+and `.analysis/replay-preload-filtering/`, including each `allocation-control.json`.
+
+`AvoidAirlocks` (`0x1b207a`) introduces the two import preload markers:
+134 tuples and no markers become 136 tuples and two markers. Their alias
+symbols point directly to `__imp__EnterCriticalSection@4` and
+`__imp__LeaveCriticalSection@4`. `CmdIdentifyImmedCandidates` does not insert
+them. `Enterloads` (`0x1d72d0`) then adds twelve markers: five for the enabled
+flag, six for the depth counter and one for the global replay-manager value.
+`CreateGlobregs` (`0x13da99`) keeps the 152 tuples and fourteen markers;
+`RewriteAsGlobregs` (`0x13ddc0`) leaves 158 tuples and fourteen markers.
+`NColHandleWorthlessCandidates` (`0x1b4b70`) removes eleven markers, leaving
+141 tuples and the three seen at Globregs return. Subsequent BLT, FP-constant
+and volatile cleanup passes preserve that count.
+
+The temporary CreateGlobregs allocation table contains 23 slots with 22
+nonzero records. Its entries are provisional compiler records: source-symbol
+and mapped-ordinal fields are usable during Create/Rewrite, but records are
+freed or overwritten later and the table is zeroed by NColor return. Do not
+interpret later storage as live symbol data. Separate flag entries can share
+one mapped ordinal; the depth counter has six distinct mapped ranges.
+
+The bounded locating disassembly in `avoid-airlocks-window.txt` identifies
+`GrgFindNearestDominator` (`0x1ffcc1`), `CanExtendLivenessAux` (`0x259bf2`),
+`GetEnterInsertPoint` (`0x264b03`) and `CmdInsertEnter` (`0x1526e4`) as possible
+observation points for a future promotion question. This locates calls rather
+than proving complete compiler-routine ownership. The successful source above
+does not require further debugger links. A typed, named WinAPI enter pointer
+was also tested; full field-aware comparison proves that control reproduces
+all 33 baseline bodies and both EH blocks (`enter-input-control.json` under
+`.analysis/replay-api-input/`).
 
 ## Status padding and import caching
 

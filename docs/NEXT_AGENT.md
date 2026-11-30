@@ -101,16 +101,16 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   reproduce all 22 source owners. Five field/receiver controls do not close
   either owner; all 21 passes in the final 24-owner caller scope survive.
   Follow [the device allocation context](knowledge/anm-device-context.md).
-- Replay destruction now keeps each selected callback across registry lock
-  acquisition, as the target does. Its 437/416-byte owner still spills the
-  snapshots and reserves another frame word; the empty EH root is unbound.
-  Read-only controls reproduce 33 relevant owners and both EH private blocks.
-  Enter's priority is 168 use benefits minus 41 live costs = 127, ahead of
-  callbacks at 118, 118 and 126. `Globregs` (C2 RVA `0x1b3f5a`) creates the
-  three preload markers; later alignment/EBX passes retain them. Follow
-  `Enterloads`, `CreateGlobregs` and `RewriteAsGlobregs` next. All seven
-  lifetime/receiver controls are restored, as are Scorefile's RNG controls.
-  Details and the repeated alignment call inside NColor are in
+- `ReplayManager::~ReplayManager` (`0x447c80`) now passes all 416 bytes and
+  38 bound fields locally, including its complete 27-byte EH handler and
+  36-byte FuncInfo through the existing saved-register profile. Keep the
+  outer callback null checks and pass each member directly by value to
+  `unregister_locked`; an explicit callback local fed to that helper still
+  produces 437 bytes. All 28 preceding passes survive in the final 33-owner
+  scope (`.analysis/replay-api-input/guarded-field-final.json`). Earlier
+  read-only controls locate import preload insertion in `AvoidAirlocks` and
+  filtering in `NColHandleWorthlessCandidates`, but describe the superseded
+  437-byte baseline. Details are in
   [the lock-input context](knowledge/status-and-replay-lock-inputs.md).
 - An unrelated old stash (`stash@{0}`, "Always inline
   AnmVm::show_tree_inline") predates this work; leave it alone.

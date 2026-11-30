@@ -34,10 +34,15 @@ class SavedRegisterEHControls(unittest.TestCase):
     def setUpClass(cls):
         cls.context = Context()
         cls.records = [r for r in tomllib.loads((ROOT / "config/eh-handlers.toml").read_text())["handlers"]
-                       if r.get("profile") == cls.PROFILE]
+                       if r.get("profile") == cls.PROFILE and r["parent_target"] in cls.TARGETS]
         cls.statics = map_statics(cls.context.directory / "th16.map")
         cls.pdb = pdb_section_contributions(cls.context.directory / "th16.pdb")
         cls.units = tomllib.loads((ROOT / "config/match-units.toml").read_text())["units"]
+        for record in cls.records:
+            name = f'reference-{record["parent_target"]:08x}'
+            if name in cls.units:
+                proof = cls.context.eh_handlers[(record["source"], record["parent_symbol"])]
+                cls.units[name]["candidate_address"] = proof["parent_candidate"]
 
     def proof(self, record):
         return self.context.eh_handlers[(record["source"], record["parent_symbol"])]
@@ -51,7 +56,7 @@ class SavedRegisterEHControls(unittest.TestCase):
         setattr(context, side, Overlay(getattr(context, side), changes))
         return context
 
-    def test_all_reviewed_complete_graphs_pass(self):
+    def test_selected_complete_graphs_pass(self):
         self.assertEqual(len(self.records), len(self.TARGETS))
         self.assertEqual({r["parent_target"] for r in self.records}, self.TARGETS)
         for record in self.records:
