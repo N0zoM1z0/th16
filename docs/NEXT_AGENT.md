@@ -93,7 +93,9 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   and use its returned integer frame for the expiry comparison. This recovers
   the speed lookup, timer arithmetic and ESI save together. All nineteen
   preceding ScreenEffect passes survive across twenty compared owners.
-  Evidence is `.analysis/shake-frame-input/retained.json`; see
+  A wrapper around the existing `tick_goto()` returning `timer.current`
+  remains 472/476; retain both branch writeback and the returned local.
+  Evidence is `.analysis/shake-frame-input/final-restored.json`; see
   [the timer result note](knowledge/timing-literal-identities.md#shake-timer-result-input-2026-11-30).
 - Effect creators remain open: world `0x418af0` is 161/171 bytes matched;
   UI `0x418ba0` is 175/180 bytes in extent. The last five callback copies use

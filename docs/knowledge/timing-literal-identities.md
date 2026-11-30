@@ -117,8 +117,11 @@ and floating-add inputs. An owner-pointer helper changes the save point
 again; naming the used speed value reproduces the 477-byte timer-reference
 control. Returning the advanced frame instead recovers the original speed
 lookup, scaled add, integer increment, store order and ESI save together.
-These are measured source controls; the internal shrink-wrap decision has
-not been traced.
+Wrapping the existing `tick_goto()` and returning `timer.current` still gives
+472/476 matched bytes, with all nineteen prior passes intact. Retain the
+branch-specific writeback together with the returned local frame; the shorter
+wrapper is insufficient. These are measured source controls; the internal
+shrink-wrap decision has not been traced.
 
 All nineteen preceding ScreenEffect passes survive in the twenty-owner
 scope. Sources, full images and reports are retained under
@@ -126,4 +129,5 @@ scope. Sources, full images and reports are retained under
 `returned-frame.json`. Field-aware neutral controls are
 `current-reference-control.json`, `duration-value-control.json` and
 `branch-rate-control.json`. The final retained source comparison is
-`retained.json`.
+`retained.json`; `wrapped-timer-result.json` records the rejected wrapper,
+and `final-restored.json` verifies the restored exact source.
