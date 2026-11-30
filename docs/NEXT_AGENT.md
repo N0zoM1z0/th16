@@ -1,6 +1,6 @@
 # TH16 next-agent handoff
 
-Updated 2026-11-30. Latest source work: crypt, laser cancellation and curve angular acceleration below.
+Updated 2026-11-30. Latest source work: file reading, crypt and laser motion/cancellation below.
 The last broad local audit (`.analysis/reference-audit.json`, 2026-11-28) gives **1,069 exact,
 112 incomplete, 34 mismatch** of 1,215 annotated owners. The focused boss,
 Laser, crypt and file-read audits below are incremental; no full cold replay was run. Factory
@@ -77,20 +77,16 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   [the cursor context](knowledge/crypt-cursor-context.md). The earlier extent
   checkpoint and scalar compiler trace explain the missing end home and
   zero-default selection; their mismatches are superseded.
-- `file_read_all` (`0x402440`) now has its complete 444-byte extent and
-  matches 396 bytes with 35 bound fields, still a mismatch. The output-size
-  receiver, cached archive-size input and original-path home recover the
-  target's `0xc` frame and local homes. Path/data registers and the fallback
-  memory operand remain different. Preserve the other six FileSystem passes
-  and both Crypt passes; read
-  [the input-lifetime context](knowledge/file-read-cursor-context.md) before
-  repeating the recorded controls. A read-only compiler link reproduces all
-  ten ordinary bodies and fields. Its path priority is 944 against basename
-  912; the counter first takes ESI, then the path reuses it. The separate ECX
-  fallback load also survives allocation and pre-encoding. Follow these real
-  input lifetimes rather than native register renaming. The retained report
-  is `.analysis/file-read-cursors/retained.json`; the restored check after
-  observations is `restored-after-allocation.json` in the same directory.
+- `file_read_all` (`0x402440`) now passes all 444 bytes and 35 bound fields
+  locally. Keep ordinary pointer inputs, the cached archive-size value and
+  shared success return after the branch-specific lock releases. Remove both
+  earlier volatile-home qualifiers. All ten FileSystem/Crypt/leave-helper
+  owners pass in `.analysis/file-read-cursors/exact-final.json`. Two read-only
+  observations explain the superseded 396-byte-match checkpoint: the path's
+  944 priority is 952 use benefits minus eight live costs, while basename's
+  912 is 944 minus 32. The gap is not an extra read. See
+  [the input-lifetime context](knowledge/file-read-cursor-context.md) for the
+  complete controls and priority construction.
 - An unrelated old stash (`stash@{0}`, "Always inline
   AnmVm::show_tree_inline") predates this work; leave it alone.
 - Build incrementally (`scripts/repo-python scripts/build.py`, ~30 s) and

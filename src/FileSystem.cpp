@@ -10,15 +10,15 @@
 // GLOBAL: TH16 0x49f270
 HANDLE g_file = INVALID_HANDLE_VALUE;
 
-// Keep the original path and output-size receiver separate from lookup inputs.
-// TODO: recover path/data coalescing and the fallback memory operand.
+// Keep archive metadata separate from the addressable ReadFile count.
+// Both success paths return the same data value after releasing the lock.
 // See docs/knowledge/file-read-cursor-context.md.
 // FUNCTION: TH16 0x402440
-u8 *LTCG_FASTCALL file_read_all(const char *path, i32 *volatile size, i32 not_in_archive)
+u8 *LTCG_FASTCALL file_read_all(const char *path, i32 *size, i32 not_in_archive)
 {
     u8 *data;
     DWORD file_size;
-    const char *volatile original_path = path;
+    const char *original_path = path;
 
     ENTER_CS(CS_FILE);
     if (!not_in_archive)
@@ -49,7 +49,6 @@ u8 *LTCG_FASTCALL file_read_all(const char *path, i32 *volatile size, i32 not_in
         }
         g_Arcfile.read_file(name, data);
         g_CriticalSections.leave(CS_FILE);
-        return data;
     }
     else
     {
@@ -77,8 +76,8 @@ u8 *LTCG_FASTCALL file_read_all(const char *path, i32 *volatile size, i32 not_in
         }
         CloseHandle(h);
         LEAVE_CS(CS_FILE);
-        return data;
     }
+    return data;
 fail:
     LEAVE_CS(CS_FILE);
     return NULL;
