@@ -60,6 +60,14 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   baseline, differing only in the discriminator copy/store schedule. Local
   discriminator controls fail the extent; increment-plus-mask is neutral. See
   [the snapshot note](knowledge/anm-snapshot-discriminator.md).
+- Rectangle helpers remain 835/843 and 863/869 bytes. Their baseline x87
+  homes already agree; the target caches negative half while using positive
+  half from memory. Scalar, typed-corner, half-expression and closing-copy
+  controls did not close either owner and are restored. Preserve the five
+  passing primitive owners and read
+  [the corner context](knowledge/rectangle-corner-context.md) before repeating
+  these controls. The final focused report is
+  `.analysis/rectangle-corners/restored.json`.
 - An unrelated old stash (`stash@{0}`, "Always inline
   AnmVm::show_tree_inline") predates this work; leave it alone.
 - Build incrementally (`scripts/repo-python scripts/build.py`, ~30 s) and
