@@ -1,7 +1,7 @@
 # TH16 next-agent handoff
 
-Updated 2026-11-30. Last source checkpoint: `ef65dfc`. The last broad local
-audit (`.analysis/reference-audit.json`, 2026-11-28) gives **1,069 exact,
+Updated 2026-11-30. Latest source work: curve angular acceleration below.
+The last broad local audit (`.analysis/reference-audit.json`, 2026-11-28) gives **1,069 exact,
 112 incomplete, 34 mismatch** of 1,215 annotated owners. The focused boss and
 Laser audits below are incremental; no full cold replay was run. Factory
 acceptance remains `not-submitted`; the shared accepted snapshot is inventory-only.
@@ -25,6 +25,12 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   does not explain the target's `push ecx`. Continue from
   [the Laser StackPack note](knowledge/laser-allocate-new-laser-compiler-context.md).
   Do not add a dummy local to manufacture the missing stack slot.
+- `LaserCurveInf::step_ex_angle_accel` (`0x439460`) now uses the direct
+  length update without a volatile radial-growth read. Its complete extent
+  is 323/323 bytes, with 309 matching bytes and ten bound fields. The 81-owner
+  Laser comparison preserves all 65 preceding local passes; only this owner
+  changes classification. Follow [the angle-acceleration note](knowledge/laser-curve-angle-accel.md)
+  for the remaining three-instruction schedule and rejected controls.
 - `EnemyDrop::eject_extra_drops` (`0x41d700`) has a fresh complete baseline
   of 497/500 bytes. Only origin-X / scaled-X XMM roles differ. Removing its
   volatile distance read changes scheduling and gives 455/500; normal vector

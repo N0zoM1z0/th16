@@ -938,7 +938,7 @@ i32 LaserCurveInf::step_ex_accel()
 
 // An et_ex step: turns the curve by ex_state[2]'s angular speed and grows
 // it, until the step's time runs out.
-// TODO: the original loads floats[0] before storing the new angle (scheduling; wrap_angle or reading floats[0] first do not help).
+// TODO: recover the radial-growth load before the angle store.
 // FUNCTION: TH16 0x439460
 i32 LaserCurveInf::step_ex_angle_accel()
 {
@@ -966,9 +966,8 @@ i32 LaserCurveInf::step_ex_angle_accel()
             break;
         }
     }
-    f32 radial_growth = *(volatile f32 *)&st->floats[0];
     angle = a;
-    length += radial_growth * g_game_speed;
+    length += st->floats[0] * g_game_speed;
     laser_sincosmul(&tip_offset, angle, length);
     st->timer.tick();
     return 0;
