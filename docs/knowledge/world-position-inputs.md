@@ -43,9 +43,9 @@ lifetime together; changing the final scheduler is too late.
 
 All controls are restored, and all three previous source-owner passes survive.
 The observed GS controls load `__security_cookie` and call
-`__security_check_cookie`; these are not padding differences. The reason the
-parent object's protection classification changes has not been traced. A
-retained source change must recover the Y address identity while preserving
+`__security_check_cookie`; these are not padding differences. The paired
+follow-up below locates the missing cookie elimination. A retained source
+change must recover the Y address identity while preserving
 the original frame and complete 297-byte owner.
 
 Evidence is under `.analysis/world-position-input/`. `canonical-control.json`
@@ -54,3 +54,59 @@ binds the observed image to the baseline. `parent-canonical.jsonl`,
 `sdk-control.json` and `helper-value-control.json` prove the two neutral
 controls. Each trial has a source snapshot, image, map, PDB and strict report;
 `final-restored.json` verifies the restored source.
+
+## Cookie elimination in an inline copy (2026-12-01)
+
+Paired read-only links now reproduce all four complete source owners in both
+the normal build and a failed 319-byte control. That control binds output Y
+as a const reference, writes Y through the original result field, and passes
+the parent by const reference to an inline helper. Y reverts to parent-first,
+and the GS cookie remains; separating the reference read from the write does
+not recover the owner.
+
+The cookie difference occurs in `GSOpt`, before stack packing. The first
+mode-0 analysis of `anm_vm_world_pos` retains a cookie record in both sources.
+The mode-1 pass used by `GetInlinee` behaves differently:
+
+| Source | Cookie record at `FUNC+0x5c` | Flags at `FUNC+0xb8` |
+| --- | --- | --- |
+| Normal, mode-1 `GSOpt` | Nonzero at entry, zero at return | `0x6802` to `0x6800` |
+| Failed read-reference helper | Same nonzero record at entry and return | `0x6802` throughout |
+
+The outer `world_pos` begins its own early analysis without a cookie in both
+cases. By `StackPack` entry, the normal owner still has none, while the failed
+owner carries the same record as its inline copy. No new cookie allocation
+was observed during that stack-packing interval. `MscFuncHasSecurityCookie`
+checks this record field, and the linked images independently confirm the
+corresponding absence or presence of the cookie operations.
+
+Both mode-1 `GSOptAnalyzeFunc` calls return zero. Their first three recorded
+info words are `[0x402, 0x5e80401, 0xc0402]` in the normal source and
+`[0x400, 0x5e80401, 0xc0402]` in the failed control. The normal inline analysis
+has thirty use checks and ten call checks returning one. The failed control
+has two call checks and two enclosing use checks returning zero. Follow those
+rejected call uses and their current callee identities to locate the missing
+elimination; the analyze return value alone is not the cookie verdict.
+
+Further controls all retain the three previous passes:
+
+| Control | Complete owner | Result |
+| --- | --- | --- |
+| Field helper returns the updated vector reference | 319 bytes | GS remains |
+| Caller returns the address of that returned reference | 319 bytes | GS remains |
+| Apply a vector constructed from the parent's X/Y/Z values | 301 bytes | No GS, but initial sums change and parent Y remains first |
+| Use SDK indexed Y access between scalar X/Z additions | 323 bytes | GS remains |
+
+All are restored. Evidence is under `.analysis/world-position-gs/`:
+`baseline/gs-control.json` and `read-y/gs-control.json` bind each observed link
+to its ordinary image. `paired-cookie-summary.json` and
+`inline-use-results.json` retain the paired decisions. `security-fields.json`
+binds the emitted cookie operations. Each source control has a source, native
+snapshot and strict report; `final-restored.json` checks the restored build.
+
+For future observers, read function identity directly from current inferior
+memory before filtering an entry. C2 reuses function objects and stack pages;
+a cached lookup can silently miss a later owner. Function/front-end symbols
+also use a different name layout from operand symbols. The retained valid
+records include entry calibration and matched world-position packing events;
+the earlier empty and stale-filter captures remain separate diagnostics.

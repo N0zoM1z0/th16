@@ -127,9 +127,13 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   `PreLower` entry and return. Its output-address key is `0x10008`, below the
   parent field's `0x10360`; X/Z output keys remain higher. A real output-Y
   reference recovers the local ADD order but introduces GS protection, also
-  through an inline field helper. SDK addition is neutral. All controls are
-  restored and three prior passes survive. Follow the address producer and
-  parent-object protection in [the world-position note](knowledge/world-position-inputs.md).
+  through an inline field helper. Paired GS observations reproduce all four
+  source owners: mode-1 `GSOpt` clears the inline copy's cookie only in the
+  baseline; the failed copy carries it into the outer owner's `StackPack`.
+  The failed analysis has two rejected call uses. Read-only Y, returned-reference,
+  parent-value and indexed-Y controls do not close the owner. All are restored
+  and three prior passes survive. Follow the rejected uses and callee identity
+  in [the world-position note](knowledge/world-position-inputs.md).
 - ANM vertex strip/fan remain 316/339 and 309/313 bytes matched. Read-only
   NColor observations find tied device/vtable priorities (134 and 105) and
   reproduce all 22 source owners. Five field/receiver controls do not close
