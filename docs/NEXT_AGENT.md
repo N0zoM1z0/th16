@@ -50,7 +50,12 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   caches one extra scalar and reserves `0x50` rather than `0x4c` frame bytes.
   Preserve the loop-local effect copy: moving its copy to the unconditional
   tail shortens the owner but changes the target's continuation layout.
-  Evidence: `.analysis/laser-line-cancel/final.json` and the
+  A read-only allocator trace now maps Y field 338 to the separate `_pos$2`
+  spill at EBP-8 before StackPack; its graph forbids sharing with the position
+  object. Memory replacement is rejected on a field-to-cache `MOVSS`, before
+  the final addition. SDK-add and value/component source controls are restored.
+  Follow that field's scalar replacement and cache lifetime. Evidence:
+  `.analysis/laser-line-cancel/restored-final.json` and the
   [cancellation layout note](knowledge/laser-cancel-layout.md).
 - `EnemyDrop::eject_extra_drops` (`0x41d700`) has a fresh complete baseline
   of 497/500 bytes. Only origin-X / scaled-X XMM roles differ. Removing its

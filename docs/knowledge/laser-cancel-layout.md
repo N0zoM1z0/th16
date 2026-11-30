@@ -89,6 +89,50 @@ The retained source keeps the effect vector's original loop-local lifetime.
 all 67 preceding local passes survive. Source snapshots and reports preserve
 `effect-inputs`, `persistent-effect` and `effect-copy-tail` independently.
 
+### The extra Y home is created during register allocation
+
+At source checkpoint `4f58b55`, a read-only observation of the pinned v141
+compiler captures `NColor` entry/return and the actual `StackPack` invocation.
+Its linked image reproduces all 81 ordinary Laser owner bodies
+(`slots-control.json` under `.analysis/laser-line-cancel/`). Both IR walks
+reach their ends without truncation.
+
+The loop coordinates enter `NColor` as scalar fields of the actual position
+object. Allocation creates separate spilled locals for all three:
+
+| Coordinate | Input field ordinal / offset | Spill local | Final EBP offset |
+| --- | --- | --- | --- |
+| X | 337 / 0 | `_pos$1` (616) | -4 |
+| Y | 338 / 4 | `_pos$2` (617) | -8 |
+| Z | 339 / 8 | `_pos$3` (618) | -12 |
+
+These ordinals describe this source and compiler context. The real 12-byte
+position object occupies EBP-`0x38` through EBP-`0x2d`; its Y home is
+EBP-`0x34`. StackPack enumerates 16 elements. Its interference graph prevents
+the Y spill from sharing the position object's color, and all three scalar
+spills conflict with one another. The extra slot already exists before frame
+packing; changing padding or slot order does not recover its source lifetime.
+
+`trace-replacement.py` observes the allocator's memory-replacement checks.
+`NColCanReplaceWithMem` considers `_pos$2`, then
+`NColMdCanReplaceCandWithMem` rejects a `MOVSS` (pseudo-opcode `0x125`) whose
+source is the original Y field 338. Both queries return zero. The same pattern
+also occurs for X and Z. This is an earlier load-to-cache boundary, not a
+rejection at the final Y addition. Its normal-exit image also reproduces all
+81 ordinary owner bodies (`replacement-control.json`). Follow the Y field's
+scalar replacement and cache lifetime through this boundary before trying
+another final instruction ordering change.
+
+Both operand orders of the inline SDK `D3DXVec3Add` remain incomplete at 668
+bytes. Explicit component increments, scalar construction of the effect copy,
+and a component update with step Y written first each produce 678 bytes.
+Value-return vector addition and direct scalar construction of the next point
+each produce 626 bytes. All seven controls preserve the 67 preceding local
+passes, but none closes this owner. They are restored; `restored-final.json`
+rechecks the retained 668-byte source. The private snapshots and reports use
+`vector-add-*`, `step-components`, `step-vector-value`, `effect-components`,
+`step-y-first` and `step-component-value`.
+
 ## Rectangle manager frame
 
 `LaserManager::cancel_in_rectangle` (`0x431950`) is a separate 142-byte
