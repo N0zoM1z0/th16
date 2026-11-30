@@ -121,6 +121,13 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   Preserve the destructor's pass and read
   [the recording follow-up](knowledge/registered-callbacks.md#replay-recording-inputs-and-alignment-2026-11-30)
   before repeating those controls.
+- The masked-effect switch (`0x407900`) still differs within its complete
+  336-byte owner. Explicit Y/X/Z center construction fixes literal-load order
+  (295 matching bytes instead of 291) but keeps the zero home before the four
+  XY stores; the target places it afterward. The control is restored, with all 45 preceding ANM-callback
+  and Replay/caller passes preserved across 52 owners. Follow
+  [the center construction note](knowledge/switch-ownership.md#masked-effect-center-construction-2026-11-30)
+  before repeating literal ordering.
 - An unrelated old stash (`stash@{0}`, "Always inline
   AnmVm::show_tree_inline") predates this work; leave it alone.
 - Build incrementally (`scripts/repo-python scripts/build.py`, ~30 s) and

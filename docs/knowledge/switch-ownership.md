@@ -73,6 +73,28 @@ the 240 binding. The existing typed-literal validation checks the value, width,
 candidate bytes and fixed original instruction witness. New negative controls
 reject the adjacent read, a wrong load mnemonic and a wrong width.
 
+## Masked-effect center construction (2026-11-30)
+
+The current 336-byte masked-effect switch owner matches 291 bytes locally;
+its unsigned guard, table boundary and case mapping pass the bounded-switch
+checks. Explicitly building a real `D3DXVECTOR3` center through Y, X and Z
+member assignments, then retaining the four chained position copies, restores
+the original 240-before-320 load order. The complete owner stays 336 bytes and
+matches 295 bytes. Its zero still materializes at offsets `0xdf`/`0xe6`, before
+the four XY stores; the target materializes it at `0xff`/`0x106`, after those
+stores. This remains a complete-owner mismatch, so the control is restored.
+
+All 45 preceding passes survive across 52 compared owners: nineteen from the
+ANM callback unit plus thirty-three ReplayManager/registry/deletion callers.
+The Replay scope verifies restoration of its input experiments and preserves
+the destructor's new pass. Evidence, full trial PE/MAP/PDB and source remain
+under `.analysis/masked-position-inputs/` (`center-fields.json` and
+`center-fields.*`); `restored.json` checks the final source restoration. Follow
+the zero value through aggregate-copy lowering and scheduling before another
+center-literal ordering rewrite. Diagnostic disassembly beyond
+code offset `0x128` includes the jump table and must not be interpreted as
+instructions; the strict comparison still includes every table byte and field.
+
 ## Virtual tail calls
 
 `EclRunContext::get_int_arg` (`0x00473C90`) and `get_float_arg_ptr`
