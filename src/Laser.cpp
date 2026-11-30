@@ -1150,7 +1150,7 @@ i32 LaserCurveInf::step_ex_angle()
 
 // Cancels the laser: a cancel effect and cancel items every 16 units along
 // it. Returns the number of points.
-// TODO: recover the target's 0x4c frame and Y-coordinate reload in the cancel loop.
+// TODO: recover the first-point X load/add order.
 // FUNCTION: TH16 0x434cd0
 i32 LaserLineInf::cancel(i32 mode, i32 skip_invuln)
 {
@@ -1165,8 +1165,7 @@ i32 LaserLineInf::cancel(i32 mode, i32 skip_invuln)
     laser_sincosmul(&step, angle, 8.0f);
     step.z = 0.0f;
     pos = step + position;
-    step.x += step.x;
-    step.y += step.y;
+    step += step;
     while (hit_length > dist + 8.0f)
     {
         D3DXVECTOR3 effect_pos = pos;

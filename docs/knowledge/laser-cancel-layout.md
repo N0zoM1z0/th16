@@ -63,19 +63,38 @@ the independently traced `OptTree`/`OptLeftWeightTree` behavior in
 The successful source's internal weights have not been traced; its ordinary
 complete comparison establishes the retained result.
 
-## Straight laser: first-point order recovered, owner still incomplete
+## Straight laser: complete extent, first-point folding remains
 
-`LaserLineInf::cancel` (`0x434cd0`) retains the same real ANM receiver locals
-in its other two branches, and names the script passed to the first branch's
-inlined creator. This recovers the target's scalar-first X addition and
-reduces the complete candidate from 678 to 668 bytes against the independently
-bounded 657-byte target. The owner remains incomplete.
+`LaserLineInf::cancel` (`0x434cd0`) now has the complete 657-byte extent and
+all 21 independently bound linked fields. It uses the whole-vector update
+`step += step` after constructing the first point. The target's `0x4c` frame
+and direct Y reload in the sampling loop are restored. The local strict result
+remains a mismatch at 544/657 bytes; no exact credit is added.
 
-The candidate still reserves `0x50` frame bytes instead of `0x4c`. It caches
-all three position components across the item-generation call. The target
-caches X and Z, then reloads Y from the actual position object and adds step Y
-in the opposite register role. Recovering that Y lifetime should precede more
-first-point expression changes.
+All residual byte differences lie at `+0x5b..+0xce`. After replaying the bound
+fields, every byte from the first loop entry at `+0xd0` through the end agrees.
+The target copies step X into the point-X register, doubles step X, then adds
+position X from memory. The candidate loads position X first and adds step X
+from its register; that extra byte and the changed schedule shift the prefix
+until loop alignment. Follow the first-point inputs and operand folding.
+
+The preceding scalar-doubling source had a 668-byte extent. Real effect
+receivers and the named inline script input restored its first-point X order,
+but it cached all three coordinates across item generation and used a `0x50`
+frame. Whole-vector doubling changes that lifetime: Y now reloads from the
+position object, while X and Z retain their cached homes. `step *= 2.0f` also
+recovers the frame and Y lifetime, but emits two memory multiplies instead of
+the target's self-adds and occupies 662 bytes. Explicit self-adds of all three
+components still produce 668 bytes. The whole-vector interface matters here,
+not just the arithmetic value or an omitted zero component.
+
+The retained `whole-vector-final.json` comparison under
+`.analysis/laser-line-cancel/` covers all 81 annotated Laser owners and retains
+all 67 preceding local passes. `double-vector-add` preserves the first complete
+657-byte control, owned bytes and disassembly; `double-vector-in-place` and
+`double-all-components` preserve the other doubling controls.
+
+The following earlier lifetime controls use the preceding 668-byte source.
 
 Moving the effect vector declaration outside the loop and assigning it at the
 loop head is neutral at 668 bytes. Initializing it before the loop and copying
@@ -85,9 +104,8 @@ control is rejected; the target copies the point only when another iteration
 will execute.
 
 The retained source keeps the effect vector's original loop-local lifetime.
-`final.json` under `.analysis/laser-line-cancel/` compares all 81 Laser owners;
-all 67 preceding local passes survive. Source snapshots and reports preserve
-`effect-inputs`, `persistent-effect` and `effect-copy-tail` independently.
+Earlier reports and snapshots use `effect-inputs`, `persistent-effect` and
+`effect-copy-tail` independently.
 
 ### The extra Y home is created during register allocation
 
@@ -132,6 +150,21 @@ passes, but none closes this owner. They are restored; `restored-final.json`
 rechecks the retained 668-byte source. The private snapshots and reports use
 `vector-add-*`, `step-components`, `step-vector-value`, `effect-components`,
 `step-y-first` and `step-component-value`.
+
+Indexed component traversal and a persistent Y reference each produce a
+704-byte candidate. The Y-reference disassembly adds a security cookie and
+uses a `0x58` frame. Passing the point by value into an inlined sampling loop
+has the same cookie/frame problem; a value-parameter effect creator produces
+678 bytes. These controls are restored. Nearby original cancellation owners
+at `0x434730`, `0x435880` and `0x433860` do contain security cookies, so a
+blanket per-file cookie disable would not explain the target.
+
+A guarded `do/while` form reproduces all 81 ordinary 668-byte-baseline owner
+bodies (`guarded-do-control.json`); changing that loop-entry spelling does not
+recover Y's lifetime. An explicit Y/X/Z update produces 678 bytes, still with
+three cached coordinates. Sources and reports use `indexed-step`,
+`vertical-reference`, `value-effect`, `value-samples`, `guarded-do` and
+`update-y-first`.
 
 ## Rectangle manager frame
 

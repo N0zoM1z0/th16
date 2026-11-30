@@ -43,19 +43,17 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   retained scalar-first order. The adjacent rectangle manager still differs
   in frame reservation/alignment. See
   [the cancellation layout note](knowledge/laser-cancel-layout.md).
-- `LaserLineInf::cancel` (`0x434cd0`) now occupies 668/657 bytes, down from
-  678. Real effect receivers and the named inline script input restore the
-  target's X operand order. All 67 preceding Laser passes survive. The target
-  reloads Y from the position object after item generation; the candidate
-  caches one extra scalar and reserves `0x50` rather than `0x4c` frame bytes.
-  Preserve the loop-local effect copy: moving its copy to the unconditional
-  tail shortens the owner but changes the target's continuation layout.
-  A read-only allocator trace now maps Y field 338 to the separate `_pos$2`
-  spill at EBP-8 before StackPack; its graph forbids sharing with the position
-  object. Memory replacement is rejected on a field-to-cache `MOVSS`, before
-  the final addition. SDK-add and value/component source controls are restored.
-  Follow that field's scalar replacement and cache lifetime. Evidence:
-  `.analysis/laser-line-cancel/restored-final.json` and the
+- `LaserLineInf::cancel` (`0x434cd0`) now has the complete 657-byte extent
+  and 21 bound linked fields after replacing scalar doubling with `step += step`.
+  Its `0x4c` frame and Y reload are recovered; it remains a local mismatch at
+  544/657 bytes. All differences are before `+0xd0`; after bound-field replay,
+  the complete sampling loop and tail agree. The remaining first-point X sum
+  loads position before step instead of copying step then adding position from
+  memory. All 67 preceding Laser passes survive. Preserve loop-local effect
+  copying; scalar step updates reintroduce the duplicate Y spill. The earlier
+  allocator observations describe the superseded 668-byte source. Follow the
+  first-point field definitions and folding. Evidence:
+  `.analysis/laser-line-cancel/whole-vector-final.json` and the
   [cancellation layout note](knowledge/laser-cancel-layout.md).
 - `EnemyDrop::eject_extra_drops` (`0x41d700`) has a fresh complete baseline
   of 497/500 bytes. Only origin-X / scaled-X XMM roles differ. Removing its
