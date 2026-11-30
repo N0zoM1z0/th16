@@ -534,7 +534,7 @@ LaserDataInf *LaserDataInf::clone()
 }
 
 // FUNCTION: TH16 0x430fc0
-LaserDataInf::LaserDataInf()
+LaserDataInf::LaserDataInf() : state_array()
 {
     memset(this, 0, sizeof(*this));
     timer.reset();
@@ -938,7 +938,6 @@ i32 LaserCurveInf::step_ex_accel()
 
 // An et_ex step: turns the curve by ex_state[2]'s angular speed and grows
 // it, until the step's time runs out.
-// TODO: recover the radial-growth load before the angle store.
 // FUNCTION: TH16 0x439460
 i32 LaserCurveInf::step_ex_angle_accel()
 {
@@ -967,7 +966,7 @@ i32 LaserCurveInf::step_ex_angle_accel()
         }
     }
     angle = a;
-    length += st->floats[0] * g_game_speed;
+    length += transform_states.angular_acceleration.length_delta * g_game_speed;
     laser_sincosmul(&tip_offset, angle, length);
     st->timer.tick();
     return 0;

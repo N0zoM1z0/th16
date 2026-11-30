@@ -30,6 +30,44 @@ enum LaserState : i32
 // defined after the subclasses and is used by the allocation dispatcher.
 enum LaserKind : i32;
 
+// ANGLE_ACCEL uses the first two scalar parameters as length and angle
+// changes per frame. The remaining fields retain the shared EX-state layout.
+struct LaserAngleAccelState
+{
+    ZunTimer timer;
+    f32 length_delta;
+    f32 angle_delta;
+    f32 unused_floats[3];
+    Float3 vector;
+    i32 ints[5];
+};
+static_assert(sizeof(LaserAngleAccelState) == sizeof(BulletExState), "laser angular acceleration state size");
+static_assert(offsetof(LaserAngleAccelState, length_delta) == 0x14, "laser length delta offset");
+static_assert(offsetof(LaserAngleAccelState, angle_delta) == 0x18, "laser angle delta offset");
+
+// Select default initialization of the array inside the union. Its timers
+// initialize themselves; the enclosing laser clears scalar storage afterwards.
+struct LaserTransformStateArray
+{
+    BulletExState states[0x12];
+
+    LaserTransformStateArray()
+    {
+    }
+};
+static_assert(sizeof(LaserTransformStateArray) == 0x12 * sizeof(BulletExState), "laser state array size");
+
+struct LaserTransformStates
+{
+    BulletExState speedup;
+    BulletExState acceleration;
+    LaserAngleAccelState angular_acceleration;
+    BulletExState other[0x0f];
+};
+static_assert(sizeof(LaserTransformStates) == 0x12 * sizeof(BulletExState), "laser transform state size");
+static_assert(offsetof(LaserTransformStates, angular_acceleration) == 2 * sizeof(BulletExState),
+              "laser angular acceleration state slot");
+
 // Base of every laser kind. The name is ZUN's, from RTTI. The base methods
 // are almost all empty; the slot names follow ExpHP's zVTableLaser.
 // VTABLE: TH16 0x492490
@@ -69,7 +107,12 @@ class LaserDataInf
     // grows as the laser advances and is set when a hit clips its tail.
     f32 start_offset;
     i32 id;
-    BulletExState ex_state[0x12];
+    union
+    {
+        BulletExState ex_state[0x12];
+        LaserTransformStateArray state_array;
+        LaserTransformStates transform_states;
+    };
     // As Bullet::ex_index and active_ex_flags.
     i32 ex_index;
     u32 ex_flags;

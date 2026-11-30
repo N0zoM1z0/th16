@@ -25,14 +25,15 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   does not explain the target's `push ecx`. Continue from
   [the Laser StackPack note](knowledge/laser-allocate-new-laser-compiler-context.md).
   Do not add a dummy local to manufacture the missing stack slot.
-- `LaserCurveInf::step_ex_angle_accel` (`0x439460`) remains 309/323 bytes
-  with ten bound fields. A read-only C2 trace reproduces all 81 Laser owners
-  and identifies a `0x20` store-to-read edge: PAS 58 falls back to PAS 7.
-  Changing only that query in a diagnostic compiler process recovers all
-  fourteen bytes; ordinary source does not yet do so. Field/layout, angle
-  helper, snapshot and restrict controls are restored; the 65 prior Laser
-  passes hold. Follow [the angle-acceleration note](knowledge/laser-curve-angle-accel.md)
-  into load folding and offset-PAS creation before repeating source forms.
+- `LaserCurveInf::step_ex_angle_accel` (`0x439460`) now passes the local strict
+  comparison: 323 bytes and ten bound linked fields. Read radial growth through
+  `transform_states.angular_acceleration.length_delta`, an actual fixed-slot
+  member; the generic `st` view lost offset precision before address folding.
+  The union's `state_array` wrapper preserves default initialization and the
+  exact 138-byte base constructor. All 309 preceding header-consumer passes
+  survive across 361 compared owners. Evidence: `final-member.json` under
+  `.analysis/laser-curve-motion/` and
+  [the angle-acceleration note](knowledge/laser-curve-angle-accel.md).
 - `EnemyDrop::eject_extra_drops` (`0x41d700`) has a fresh complete baseline
   of 497/500 bytes. Only origin-X / scaled-X XMM roles differ. Removing its
   volatile distance read changes scheduling and gives 455/500; normal vector
