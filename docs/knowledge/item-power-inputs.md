@@ -37,6 +37,7 @@ entry episode; C2 can reuse function and tuple addresses.
 | Name the actual level-size value before calling `add_power` | 372/373 bytes matched | All 20 preceding Item/helper passes survive |
 | Assign the 100-point value after the power-up branch | 346-byte candidate; wrong extent | All 20 preceding passes survive |
 | In `Globals::add_power`, name `amount + power` before storing it | 372/373 bytes matched | All 53 preceding passes survive across 60 Item, Globals and PauseMenu owners |
+| Put the helper's successful work inside `if (power < max_power)` with a final zero return | 372/373 bytes matched | Regresses the complete 93-byte out-of-line helper; restored |
 
 All controls are restored. Keep the existing generic helper and score-value
 lifetime. A useful next observation is the inlined argument's propagation
@@ -46,6 +47,9 @@ local names or sum expressions does not answer that question.
 Evidence is retained under `.analysis/item-power-input/`. `baseline.json` and
 `allocation-control.json` bind the normal and observed bodies; `allocation.jsonl`
 contains the native records, with readable pickup tuples in `allocation.txt`.
-The three source reports are `amount-local.json`, `value-after.json` and
-`named-sum.json`. `helper-baseline.json` and `final-restored.json` cover the
-complete 60-owner helper/caller scope.
+The source reports are `amount-local.json`, `value-after.json`, `named-sum.json`
+and `positive-guard.json`. `helper-baseline.json` and `final-restored.json`
+cover the complete 60-owner helper/caller scope. The last guard control also
+checks fourteen angle/PosVel/library owners after their source controls were
+restored. `final-guard-restored.json` rechecks all 74 owners with both source
+files restored.

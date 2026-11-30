@@ -1,7 +1,8 @@
 # TH16 next-agent handoff
 
-Updated 2026-11-30. Latest source work: shake timer results, replay callback
-inputs, file reading, crypt and laser motion/cancellation below.
+Updated 2026-12-01. Latest observations cover item power arguments and circle
+inputs. Recent source work covers shake timers, replay callbacks, file reading,
+crypt and laser motion/cancellation below.
 The last broad local audit (`.analysis/reference-audit.json`, 2026-11-28) gives **1,069 exact,
 112 incomplete, 34 mismatch** of 1,215 annotated owners. The focused boss,
 Laser, crypt and file-read audits below are incremental; no full cold replay was run. Factory
@@ -111,8 +112,16 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   ADD already consumes the copied inline parameter at `PreLower` entry.
   Local amount, score-lifetime and helper sum controls do not close it;
   all 53 passes in the final 60-owner caller scope survive after restoration.
+  Replacing the helper's early return with a positive guard regresses its
+  independent 93-byte owner and is also restored.
   Follow [the power input note](knowledge/item-power-inputs.md) before
   repeating allocation or final-scheduling controls.
+- `PosVel::step` (`0x403110`) still matches 696/700 bytes. Direct member inputs
+  and a used polar-X snapshot reproduce the same fourteen complete bodies,
+  with the circle ADD unchanged and a worse wave schedule. Direct component
+  stores expand the owner to 732 bytes. All twelve previous passes survive;
+  source is restored. See [the motion arithmetic controls](knowledge/bullet-compiler-context.md#common-motion-arithmetic-controls)
+  and `.analysis/posvel-circle-input/final-restored.json`.
 - ANM vertex strip/fan remain 316/339 and 309/313 bytes matched. Read-only
   NColor observations find tied device/vtable priorities (134 and 105) and
   reproduce all 22 source owners. Five field/receiver controls do not close

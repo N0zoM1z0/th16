@@ -476,6 +476,19 @@ owner to 732 bytes. The other three PosVel owners retain their local passes.
 These controls are restored; reports are `posvel-vector-strict.json` and
 `posvel-compound-strict.json` under `.analysis/title-compiler/`.
 
+A later circle-input review under `.analysis/posvel-circle-input/` retains
+the same 696/700-byte baseline. Replacing the constructor's indexed inputs
+with X/Y/Z members gives 671/700: the circle's operand roles stay unchanged,
+while the wave case's load/store schedule changes at `+0x212..+0x23a`.
+Keeping the other indexed inputs but naming the used polar X value produces
+the same fourteen complete angle/PosVel/library bodies as that member control;
+`x-member-control.json` binds every linked field and PDB extent. Writing the
+three position components directly instead expands the owner to 732 bytes.
+All twelve preceding passes survive these trials. The source is restored;
+the final report is `final-restored.json`, including sixty power-helper/caller
+owners from the adjacent investigation. Follow the polar result's native
+field identity before repeating scalar snapshots or aggregate substitutions.
+
 `ZunAngle::operator-` (`0x405390`) also remains open: 130/142 bytes, with the
 PI constant and other-angle value assigned opposite XMM3/XMM4 roles.
 Reading the other angle first or putting PI on the left of the comparisons
