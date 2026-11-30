@@ -1150,7 +1150,6 @@ i32 LaserCurveInf::step_ex_angle()
 
 // Cancels the laser: a cancel effect and cancel items every 16 units along
 // it. Returns the number of points.
-// TODO: recover the first-point X load/add order.
 // FUNCTION: TH16 0x434cd0
 i32 LaserLineInf::cancel(i32 mode, i32 skip_invuln)
 {
@@ -1179,12 +1178,14 @@ i32 LaserLineInf::cancel(i32 mode, i32 skip_invuln)
         else if (bullet_type <= 0x1f || bullet_type == 0x1b)
         {
             AnmLoaded *anm = g_BulletManager->bullet_anm;
-            anm->create_vm(inner.bullet_color * 2 + 0x101, &pos, 0.0f, -1, 0);
+            i32 script = inner.bullet_color * 2 + 0x101;
+            anm->create_vm(script, &pos, 0.0f, -1, 0);
         }
         else if (bullet_type <= 0x21)
         {
             AnmLoaded *anm = g_BulletManager->bullet_anm;
-            anm->create_vm(inner.bullet_color * 2 + 0x119, &pos, 0.0f, -1, 0);
+            i32 script = inner.bullet_color * 2 + 0x119;
+            anm->create_vm(script, &pos, 0.0f, -1, 0);
         }
         gen_items_from_cancel(&pos, mode);
         pos += step;

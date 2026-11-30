@@ -7,7 +7,7 @@ The first sampling point uses ordinary vector assignment,
 `AnmLoaded *anm` receiver before calling `create_vm`. These receivers are used
 values; no unused locals or compiler changes are needed.
 
-The final incremental replay covers all 81 annotated `Laser.cpp` owners:
+Its first passing incremental replay covers all 81 annotated `Laser.cpp` owners:
 67 local passes, 13 incomplete and one mismatch. All 66 preceding passes
 survive, including curve angular acceleration; cancellation is the only changed
 result. Source controls, logs and reports remain in
@@ -63,20 +63,29 @@ the independently traced `OptTree`/`OptLeftWeightTree` behavior in
 The successful source's internal weights have not been traced; its ordinary
 complete comparison establishes the retained result.
 
-## Straight laser: complete extent, first-point folding remains
+## Straight laser: complete local pass
 
-`LaserLineInf::cancel` (`0x434cd0`) now has the complete 657-byte extent and
-all 21 independently bound linked fields. It uses the whole-vector update
-`step += step` after constructing the first point. The target's `0x4c` frame
-and direct Y reload in the sampling loop are restored. The local strict result
-remains a mismatch at 544/657 bytes; no exact credit is added.
+`LaserLineInf::cancel` (`0x434cd0`) now passes the local strict comparison
+across all 657 bytes and 21 independently bound linked fields. It doubles the
+whole step with `step += step` and names each branch's actual script input
+before creating its effect. The final `all-script-final.json` replay under
+`.analysis/laser-line-cancel/` covers all 81 annotated Laser owners: 68 local
+passes, 12 incomplete and one mismatch. All 67 preceding passes survive,
+including infinite cancellation and curve angular acceleration.
 
-All residual byte differences lie at `+0x5b..+0xce`. After replaying the bound
-fields, every byte from the first loop entry at `+0xd0` through the end agrees.
-The target copies step X into the point-X register, doubles step X, then adds
-position X from memory. The candidate loads position X first and adds step X
-from its register; that extra byte and the changed schedule shift the prefix
-until loop alignment. Follow the first-point inputs and operand folding.
+Whole-vector doubling first recovered the target's `0x4c` frame and direct Y
+reload, giving a complete 657-byte mismatch at 544/657 (`ddf2269`). Its only
+remaining differences lay at `+0x5b..+0xce`: position X loaded before step X,
+shifting the first-point prefix until loop alignment. After bound-field replay,
+the entire sampling loop and tail from `+0xd0` already agreed.
+
+Naming the script inputs in the other two effect branches then recovered that
+prefix too. Each local supplies `inner.bullet_color * 2 + offset` to its
+branch's call, with offsets `0xd1`, `0x101` and `0x119`. This ordinary source
+change preserves the recovered Y lifetime and restores the target's step-X
+copy followed by the position-X memory addition. `all-script-inputs` preserves
+the first passing source, owned bytes and report; `all-script-final` binds the
+retained source after removing the obsolete TODO.
 
 The preceding scalar-doubling source had a 668-byte extent. Real effect
 receivers and the named inline script input restored its first-point X order,
@@ -88,11 +97,16 @@ the target's self-adds and occupies 662 bytes. Explicit self-adds of all three
 components still produce 668 bytes. The whole-vector interface matters here,
 not just the arithmetic value or an omitted zero component.
 
-The retained `whole-vector-final.json` comparison under
-`.analysis/laser-line-cancel/` covers all 81 annotated Laser owners and retains
-all 67 preceding local passes. `double-vector-add` preserves the first complete
-657-byte control, owned bytes and disassembly; `double-vector-in-place` and
-`double-all-components` preserve the other doubling controls.
+`whole-vector-final.json` preserves that intermediate extent checkpoint;
+`double-vector-add` retains its first owned bytes and disassembly.
+`double-vector-in-place` and `double-all-components` retain the other doubling
+controls.
+
+Exchanging the first vector-add receiver or using direct effect receivers is
+neutral at 544/657. Constructing the first point from explicit components, or
+inlining the first branch's script expression, produces 678 bytes. Those
+controls are restored; they use `point-position-receiver`,
+`direct-effect-receivers`, `point-component-inputs` and `inline-script-input`.
 
 The following earlier lifetime controls use the preceding 668-byte source.
 

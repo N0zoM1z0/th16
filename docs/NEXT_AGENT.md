@@ -43,18 +43,14 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   retained scalar-first order. The adjacent rectangle manager still differs
   in frame reservation/alignment. See
   [the cancellation layout note](knowledge/laser-cancel-layout.md).
-- `LaserLineInf::cancel` (`0x434cd0`) now has the complete 657-byte extent
-  and 21 bound linked fields after replacing scalar doubling with `step += step`.
-  Its `0x4c` frame and Y reload are recovered; it remains a local mismatch at
-  544/657 bytes. All differences are before `+0xd0`; after bound-field replay,
-  the complete sampling loop and tail agree. The remaining first-point X sum
-  loads position before step instead of copying step then adding position from
-  memory. All 67 preceding Laser passes survive. Preserve loop-local effect
-  copying; scalar step updates reintroduce the duplicate Y spill. The earlier
-  allocator observations describe the superseded 668-byte source. Follow the
-  first-point field definitions and folding. Evidence:
-  `.analysis/laser-line-cancel/whole-vector-final.json` and the
-  [cancellation layout note](knowledge/laser-cancel-layout.md).
+- `LaserLineInf::cancel` (`0x434cd0`) now passes all 657 bytes and 21 bound
+  linked fields locally. Preserve whole-vector doubling (`step += step`) and
+  the actual script input locals in all three effect branches. Together they
+  recover the `0x4c` frame, Y reload and first-point X schedule. All 67 preceding
+  Laser passes survive; the final 81-owner replay has 68 local passes. Earlier
+  668-byte allocator observations and the 657-byte mismatch are historical
+  controls. Evidence: `.analysis/laser-line-cancel/all-script-final.json` and
+  [the cancellation layout note](knowledge/laser-cancel-layout.md).
 - `EnemyDrop::eject_extra_drops` (`0x41d700`) has a fresh complete baseline
   of 497/500 bytes. Only origin-X / scaled-X XMM roles differ. Removing its
   volatile distance read changes scheduling and gives 455/500; normal vector
