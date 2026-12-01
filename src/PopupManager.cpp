@@ -78,14 +78,54 @@ int __fastcall PopupManager::on_draw_thunk(void *arg)
     return ((PopupManager *)arg)->on_draw();
 }
 
-// The popup timers tick with tick_nested (1.0f loaded into a register once,
-// like the original) and the strings' timers with tick.
-// TODO: the original addresses each string through its timer's current
-// field (ours through speed_index; tick_in_place in the second loop gives
-// current there but reccmp rates it lower), assigns the hoisted float
-// constants to other xmm registers and, in the second loop, adds current_f
-// from memory into the speed's register (every tick form tried loads it
-// first or splits the stores).
+static __forceinline void popup_tick_nested(ZunTimer *timer)
+{
+    f32 *speed = timer->speed();
+    timer->previous = timer->current;
+    i32 cur = timer->current;
+    f32 cur_f;
+    if (speed != NULL)
+    {
+        if (*speed > 0.99f && *speed < 1.01f)
+        {
+            cur++;
+            cur_f = timer->current_f + 1.0f;
+        }
+        else
+        {
+            cur_f = timer->current_f + *speed;
+            cur = (i32)cur_f;
+        }
+    }
+    else
+    {
+        cur++;
+        cur_f = timer->current_f + 1.0f;
+    }
+    timer->current = cur;
+    timer->current_f = cur_f;
+}
+
+static __forceinline void popup_tick(ZunTimer *timer)
+{
+    f32 *speed = timer->speed();
+    timer->previous = timer->current;
+    i32 cur = timer->current;
+    f32 cur_f;
+    if (speed == NULL || (*speed > 0.99f && *speed < 1.01f))
+    {
+        cur++;
+        cur_f = timer->current_f + 1.0f;
+    }
+    else
+    {
+        cur_f = timer->current_f + *speed;
+        cur = (i32)cur_f;
+    }
+    timer->current = cur;
+    timer->current_f = cur_f;
+}
+
 // FUNCTION: TH16 0x449ea0
 int PopupManager::on_tick()
 {
@@ -96,10 +136,8 @@ int PopupManager::on_tick()
         {
             str->pos.y -= str->rise_speed * g_game_speed;
             str->rise_speed *= 0.95f;
-            // Through a timer pointer: closer to the original's addressing.
-            ZunTimer *timer = &str->time;
-            timer->tick_nested();
-            if (timer->current > 60)
+            popup_tick_nested(&str->time);
+            if (str->time.current > 60)
             {
                 str->active = 0;
             }
@@ -109,8 +147,9 @@ int PopupManager::on_tick()
     {
         if (str->active)
         {
-            str->time.tick();
-            if (str->time.current > 60)
+            ZunTimer *timer = &str->time;
+            popup_tick(timer);
+            if (timer->current > 60)
             {
                 i32 alpha = (str->color >> 24) - 4;
                 if (alpha <= 0)
