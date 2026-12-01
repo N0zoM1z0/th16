@@ -272,7 +272,11 @@ i32 InterpInt::step()
 }
 
 // The fields are read through a local copy of this, as in InterpFloat3::step.
-// TODO: recover the acceleration X-add operand order in both 2D step methods.
+static __forceinline D3DXVECTOR2 interp_add_vec2_x_lhs(const D3DXVECTOR2 &a, const D3DXVECTOR2 &b)
+{
+    return D3DXVECTOR2(*(volatile const f32 *)&a.x + b.x, a.y + b.y);
+}
+
 // FUNCTION: TH16 0x463d40
 HARNESS_CALLED D3DXVECTOR2 InterpFloat2::step()
 {
@@ -308,8 +312,8 @@ HARNESS_CALLED D3DXVECTOR2 InterpFloat2::step()
     else if (self->method == INTERP_CONSTANT_ACCEL)
     {
         D3DXVECTOR2 tmp = self->initial;
-        self->initial = tmp + self->bezier_2;
-        self->bezier_2 = self->goal + self->bezier_2;
+        self->initial = interp_add_vec2_x_lhs(tmp, self->bezier_2);
+        self->bezier_2 = self->bezier_2 + self->goal;
         self->current = self->initial;
     }
     else if (self->method == INTERP_BEZIER)
@@ -459,8 +463,8 @@ HARNESS_CALLED D3DXVECTOR2 InterpFloat2::step_radial_dist()
     else if (self->method == INTERP_CONSTANT_ACCEL)
     {
         D3DXVECTOR2 tmp = self->initial;
-        self->initial = tmp + self->bezier_2;
-        self->bezier_2 = self->goal + self->bezier_2;
+        self->initial = interp_add_vec2_x_lhs(tmp, self->bezier_2);
+        self->bezier_2 = self->bezier_2 + self->goal;
         self->current = self->initial;
     }
     else if (self->method == INTERP_BEZIER)
