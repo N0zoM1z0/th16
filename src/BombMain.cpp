@@ -74,9 +74,6 @@ static inline void spellcard_on_bomb()
 
 // A vertical band of wind through the player's column, tilted and sent
 // sideways by the player's horizontal movement.
-// TODO: player and &pos trade registers (esi/edi) with the original, which
-// also pushes the sound argument later (get_vm instead of a direct
-// get_vm_with_id call removed the /GS cookie).
 // FUNCTION: TH16 0x40e780
 i32 BombAyaAInf::begin()
 {
@@ -89,7 +86,8 @@ i32 BombAyaAInf::begin()
     speed = player->inner.attempted_delta_pos_subpixel.x * (1.0f / 128.0f) * 0.05f;
     g_SoundManager.play_sound_centered(SE_CH00, 0);
 
-    anm_id = player->anm_file->create_vm(AYA_BOMB_SCRIPT, &pos, 0.0f, -1, 0);
+    AnmLoaded *primary_anm = player->anm_file;
+    anm_id = primary_anm->create_vm(AYA_BOMB_SCRIPT, &pos, 0.0f, -1, 0);
     AnmVm *vm = get_vm(anm_id);
     if (vm != NULL)
     {

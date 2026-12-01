@@ -1,7 +1,7 @@
 # TH16 next-agent handoff
 
-Updated 2026-12-01. Latest source work closes ANM script start, player circle
-collision and the big-power pickup. World-position and common-motion circle inputs remain open.
+Updated 2026-12-01. Latest source work closes Aya bomb start, ANM script start,
+player circle collision and the big-power pickup. World-position and common-motion circle inputs remain open.
 Recent source work covers shake timers, replay callbacks, file reading, crypt
 and laser motion/cancellation below.
 The last broad local audit (`.analysis/reference-audit.json`, 2026-11-28) gives **1,069 exact,
@@ -21,6 +21,12 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   groups differ with weighted score 155.8. See
   [the ET_ON/EH context](knowledge/ecl-boss-eh.md). The earlier `a4e853e`
   offset-Y/memberwise extent experiment failed the EH parent and is superseded.
+- `BombAyaAInf::begin` (`0x40e780`) now passes all 578 bytes and 23 bound
+  fields locally. Capture the actual primary ANM receiver after sound and
+  before staging creation arguments. This recovers both pointer registers
+  and the sound-ID push. All 121 earlier passes survive across the 128-owner
+  Bomb/ScreenEffect/SoundManager/AnmLoaded scope. See
+  [the Aya input note](knowledge/aya-bomb-start-inputs.md).
 - `AnmLoaded::set_vm_script` (`0x45f160`) now passes all 365 bytes and
   three linked fields locally. The private `run_first_script_frame` helper
   owns VM execution, the start count and freeze transfer, recovering the
