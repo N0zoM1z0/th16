@@ -1,10 +1,12 @@
 # Complete interpreter, laser and menu source trials
 
-Starting checkpoint: `e5c5bd9`, PDB age 537. Three laser forms, two menu forms
-and fourteen animation-interpreter forms are rejected and restored. **No new
-exact credit or game-source change is retained.** This work uses static PE/PDB,
-compiler and complete-owner comparisons only. No game runtime, native fixture,
-emulation, cold build, new compiler qualification or Oracle exception is used.
+The initial trial set starts at `e5c5bd9`, PDB age 537. Its three laser forms,
+two menu forms and fourteen interpreter forms were rejected and restored;
+that historical set retained no source change or exact credit. The later
+[2026-12-01 interpreter work](#current-anm-integer-and-radius-inputs-2026-12-01)
+does retain common integer writeback and a polar input pair. Measurements
+belong to their stated source checkpoints. Some old native outputs have been
+pruned; [ARTIFACTS.md](../ARTIFACTS.md) describes retained inputs and recovery.
 
 ## Straight-laser rectangle cancellation
 
@@ -108,7 +110,7 @@ partial-retention regression and code-outside-case refusal logs. The old
 `final-focused-audit` is the abandoned circle-first diagnostic; the restored
 canonical report and restoration regression are authoritative.
 
-## Final restoration
+## Initial trial restoration
 
 Final incremental **PDB age 558**, source input
 `80da752f1d593ebbb54bc5fecf92210566c8ba0ed0acb6e05ce1e4659e99259d`,
@@ -118,8 +120,9 @@ and all **956 unit definitions** are preserved. All **1,719 native owners**
 remain raw-identical (**527,136 bytes**), with unchanged addresses/extents,
 all image base relocations and the entire raw `.text`. The restored strict
 audit, progress check and `final-regression.json` pass. Source-origin review
-remains open; Factory acceptance is not submitted. The incremental graph and
-ignored evidence are retained. Nothing is pushed or published.
+remains open; Factory acceptance was not submitted. These measurements
+describe the initial restored checkpoint, not the current build or publication
+state. Later retained work is described below.
 
 ## Current ANM integer and radius inputs, 2026-12-01
 
@@ -400,3 +403,17 @@ coalescing of the sampled input with the scaled result: that combined
 has the complete 14,177-byte, 35-difference result. `restored-stack-controls.json`
 and its complete-body control verify all 164 original bodies and bound
 destinations after the failed source trials.
+
+The last two pre-handoff controls are also restored. `accumulate-radius`
+updates one scalar from width to product to final radius; it keeps the reversed
+SSE roles and adds a separate minimum load, growing the owner to 14,181 bytes.
+`split-integer-multiply` separates the destination load from `*=`; its complete
+164-owner control is byte/field/extent neutral. Neither is retained.
+The prepared scaled-sample helper was never built or evaluated; its scratch
+plan is removed. No source trial remains pending at handoff.
+
+`handoff-restored.json` is the final incremental affected-scope report.
+`handoff-restored-control.json` verifies all 164 bodies and bound destinations
+against the retained polar source. Its small private helper and both native
+input sets survive the cleanup, as do the complete `allocation/` and
+`sse-regions/` observation/control pairs.

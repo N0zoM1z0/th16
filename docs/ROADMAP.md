@@ -1,9 +1,10 @@
 # Remaining reconstruction roadmap
 
-Updated 2026-11-28. Use `config/reference-functions.csv` to find the recorded
-candidate verdicts and `config/functions.csv` for the independent target
-inventory. These are local comparison records; Factory acceptance remains
-separate. Recheck each selected owner against the current incremental build.
+Updated 2026-12-01. Start with [NEXT_AGENT.md](NEXT_AGENT.md) for current
+source and focused evidence. `config/reference-functions.csv` records an older
+broad comparison; `config/functions.csv` is the independent target inventory.
+Neither supplies current project totals or Factory acceptance. Recheck each
+selected owner against the retained incremental build.
 
 ## Execution order
 
@@ -16,8 +17,11 @@ constructed vector between its two scaling operations. Difficulty selection
 now passes its complete 1,180-byte owner after sharing the cancellation exit.
 The shared `zun_fabsf` helper now passes all 25 bytes and its sign-mask field
 through a real double intermediate. Its ECL caller's cleanup pointer is
-rechecked at EBP-`0x418`; the complete dispatch owner is 21,412/21,408
-bytes (candidate/target, with the dirty opcode 601 hunk), still incomplete.
+rechecked at EBP-`0x418` in that historical control. The retained branch-local
+opcode-601 vector assignments are committed at `ef65dfc`; the complete
+dispatch owner is now 21,424/21,408 bytes (candidate/target), still incomplete.
+Its reviewed EH3 and switch mappings pass. The earlier 21,412-byte checkpoint
+and target-sized but EH-rejected experiment are superseded.
 Its private sincos helper (`0x426260`) is exact again as inline asm. See
 [the math context](knowledge/math-runtime-identities.md).
 The shared integer-vector addition now constructs its result through X/Y/Z
@@ -34,12 +38,14 @@ curve call and constructing the returned pair recover the Hermite branch.
 Only ten bytes in the acceleration X addition remain. Preserve the 1,692-byte
 enemy caller and follow
 [the paired 2D context](knowledge/float2-interpolator-compiler-context.md).
-The ECL extent and Fog slot come from the existing dirty opcode 601 vector
-assignment, not the absolute-value helper change; isolated whole-graph
-controls change only ECL among 147 compared owners.
-The current menu focus covers `PauseMenu::take_snapshot`, now 443/464 bytes
-after recovering the surface-copy exits, and `PauseMenu::tick_open`, at 4,675/4,676 bytes. Both
-complete owners remain mismatches. `Bullet::on_tick` remains open. Follow
+Historical isolated controls attribute the earlier ECL extent/Fog-slot change
+to opcode 601 rather than the absolute-value helper. Use the retained
+[branch-local ET_ON evidence](knowledge/ecl-boss-eh.md#2026-11-29-et_on-branch-local-vector-lifetime)
+for the current owner instead of treating that old dirty hunk as pending work.
+The current menu focus covers `PauseMenu::take_snapshot`, whose complete
+464-byte owner matches 443 bytes after recovering the surface-copy exits, and
+`PauseMenu::tick_open`, whose complete 4,676-byte owner matches 4,675. Both
+remain mismatches. `Bullet::on_tick` remains open. Follow
 [the compiler-context evidence](knowledge/bullet-compiler-context.md) when
 choosing allocation or scheduling controls. The clear-all traces show how
 first definitions and coalescing feed allocation before the final scheduler;
@@ -73,7 +79,7 @@ apply that method to Bullet tick's remaining movement branches.
    controls.
 2. **Menu control flow and real local lifetimes.** Follow the remaining
    temporary/rectangle stack placement in `PauseMenu::take_snapshot`
-   (`0x43ef20`, 443/464 bytes) alongside the Bullet collision packing question.
+   (`0x43ef20`, 443/464 matching bytes) alongside the Bullet collision packing question.
    Preserve its surface-copy exit helper. Revisit `PauseMenu::tick_open`
    (`0x43f980`, one remaining copy SIB byte) from
    [the compiler-context finding](knowledge/pause-menu-compiler-context.md).
@@ -118,16 +124,16 @@ apply that method to Bullet tick's remaining movement branches.
    and review its complete EH graph after a justified source change. Ending
    and `StageInner::run_std` each remain incomplete on an EH field; Stage also
    has substantial body differences. Neither is a binding-only closure.
-3. **Large ECL dispatch.** Preserve the existing uncommitted opcode 601
-   vector-assignment experiment before further changes. Compare
+3. **Large ECL dispatch.** Preserve the committed branch-local opcode-601
+   vector assignments (`ef65dfc`). Compare
    `EnemyData::ecl_run_over_300` (`0x41dcb0`) as one complete owner, including
    its three switch tables, opcode map and EH cleanup. Work through movement
    cases, bullet positioning and laser cases using the retained case traces.
-   The private scalar/vector control attributes the current 12-byte extent
-   reduction and Fog-slot change to opcode 601; the other 146 related owners
-   remain byte-identical. This changes register allocation and padding beyond
-   that case. Use the current complete build when interpreting local deltas;
-   the absolute-value helper did not cause this ECL change.
+   The complete owner remains 16 bytes longer than the target. Earlier
+   scalar/vector controls locate effects beyond that case, but their extent
+   reduction and Fog slot describe the older checkpoint. Use the current
+   complete build when interpreting local deltas; the absolute-value helper
+   did not cause that historical ECL change.
    Keep target switch mappings independent of candidate offsets. Partial case
    improvements do not establish a matching dispatch owner.
    The preserved vector context also changes opcode 416 and later alignment;

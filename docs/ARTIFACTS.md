@@ -1,9 +1,8 @@
 # Local artifacts and storage
 
-Updated 2026-11-28. Keep the current reconstruction inputs and incremental
-build. The user explicitly authorized permanent deletion of old large evidence
-without retaining archives; the deleted set supersedes earlier retention and
-recovery instructions in historical handoffs.
+Updated 2026-12-01. Keep the current reconstruction inputs and incremental
+build. The latest user-authorized cleanup removes superseded native outputs;
+the dated records below describe earlier states, not current file availability.
 
 ## Preserved working state
 
@@ -14,14 +13,46 @@ recovery instructions in historical handoffs.
 | `ghidra-project/` | Imported and analyzed target database |
 | `build/reference-candidate/` | Current PE/MAP/PDB, receipt and incremental object/dependency graph |
 | `_reference/johnthreekay-th16/` | Pinned original reference checkout |
-| `.analysis/line-run-ex-compiler/` | Active compiler traces, scripts, source snapshots and focused checks |
-| Other `.analysis/*-compiler/` directories | Active and historical compiler evidence, source snapshots and focused reports |
+| `.analysis/anm-radius-flow/final-polar-sample.*`, `handoff-restored.*` | Stable ANM source/native inputs and final affected comparison |
+| `.analysis/anm-radius-flow/allocation/`, `sse-regions/` | Complete raw traces, matched baseline/debug native pairs and controls |
+| `.analysis/anm-integer-inputs/baseline.*`, `shared-int-writeback.*` | Earlier integer-allocation baseline and retained writeback inputs |
+| Other `.analysis/` investigations | Source snapshots, raw traces, scripts, reports and selected final/debug native outputs |
 | `.analysis/claude-tools/`, Factory registration/validation files | Diagnostic scripts and private service inputs |
 | Historical source snapshots, small notes and receipts | Context for retained and reverted changes |
 
 The current game Wine prefix remains at `.tools/wine/`. Removing old archived
 pilot prefixes did not remove that runtime. Local audit reports and historical
 pilot receipts do not establish current shared Factory acceptance.
+
+## Handoff cleanup on 2026-12-01
+
+Removed **515 files**, reclaiming **1,402.6 MiB** (about **1.37 GiB**).
+`.analysis/` falls from 2,853.6 to 1,451.0 MiB of allocated storage. The
+deletion manifest is `.analysis/cleanup-20261201.json`; no archive was made.
+The retained incremental `build/` is about 104 MiB.
+
+The deleted set is 480 superseded native trial files, four unexecuted ANM
+scratch plans and 31 regenerated Python bytecode files. Executed trial source
+snapshots, MAPs, JSON/JSONL, disassembly and logs remain. Selected final,
+retained, exact and observer images remain, including the current ANM pairs
+listed above. Web investigation directories, Factory/Ghidra runtime caches,
+the pinned C2 PDB, `claude-tools/p/stub.obj`, tools, prefixes, reference checkout,
+target and analyzer project were excluded from deletion. The old Git stash
+was left untouched.
+
+The source is restored to the retained `c29ca83` form. One incremental rebuild
+and the 164-owner `handoff-restored.json` comparison restore the matching build
+inputs; the all-owner control preserves the preceding 138 local passes and
+all complete native bodies/bound destinations. Cleanup then verifies 625
+retained file hashes, including the entire build tree, target, Factory inputs,
+current ANM native pairs and raw observations, unchanged.
+
+For the current ANM evidence, run
+`scripts/repo-python .analysis/anm-radius-flow/control-handoff-restored.py`.
+It uses retained inputs and checks all 164 owners. Older private controls may
+refer to deleted EXE/PDB/OBJ files: regenerate those native inputs from the
+recorded source and recipe before rerunning them. Saved reports retain their
+original identities; do not rewrite their hashes to reuse a different build.
 
 ## Permanent cleanup on 2026-11-26
 

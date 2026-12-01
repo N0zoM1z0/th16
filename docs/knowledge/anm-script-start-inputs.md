@@ -17,13 +17,17 @@ of the retained source is described below.
 The 124-owner comparison covers every annotated owner in AnmLoaded,
 BulletManager and Laser, including both direct caller units. All 104 earlier
 passes survive and script start becomes the 105th local pass. A separate
-complete comparison of the `AnmVm::run` provider retains its existing switch
-mapping refusal; all 14,177 candidate bytes are unchanged from the baseline.
+complete comparison at that checkpoint kept the `AnmVm::run` provider's
+existing switch-mapping refusal and unchanged 14,177 candidate bytes.
+Later [interpreter work](interpreter-and-laser-complete-owner-trials.md#retained-polar-random-input-pair)
+passes the reviewed mapping, with the complete owner still 35 bytes different.
 Factory acceptance remains `not-submitted`.
 
 Evidence is `.analysis/anm-script-input/`: `baseline.cpp/.txt/.json`,
-`first-frame-helper.cpp/.exe/.map/.pdb/.json`, incremental build logs and
-`run-provider.json`. For other missing-pad owners, inspect actual call
+`first-frame-helper.cpp/.map/.json`, incremental build logs and
+`run-provider.json`. Historical native copies were pruned in the handoff
+cleanup; see [ARTIFACTS.md](../ARTIFACTS.md) before replaying an old control.
+For other missing-pad owners, inspect actual call
 boundaries before attributing the gap to a missing local object.
 
 In the later [menu-BGM observation](pause-menu-compiler-context.md#game-over-bgm-capture-and-global-alignment-2026-12-01),

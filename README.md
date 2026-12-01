@@ -48,13 +48,18 @@ Original executables, game data, Ghidra projects, decompiler output, build
 outputs and downloaded tools are private and never committed. The title image
 above is composited from the game's own textures for identification only.
 
-## Current status (2026-11-28)
+## Current status (2026-12-01)
 
-The retained incremental build has **1,166 annotated functions**. Recent work
-closed the complete 926-byte integer interpolator through shared vector-result
-construction. Both 2D interpolators now match 747 of their complete 757 bytes;
-their acceleration X addition remains unresolved. The latest affected-scope
-report compares 203 owners: 180 local passes, 17 incomplete and six mismatches.
+The retained incremental build has **1,166 annotated functions**. Recent local
+strict comparisons close Aya bomb start (578 bytes), ANM script start (365),
+player circle collision (258) and big-power pickup (373). Both 2D interpolators
+still match 747 of their complete 757 bytes. The ECL boss owner remains
+21,424/21,408 bytes; its reviewed EH and switch mappings pass.
+
+The ANM interpreter now has its complete 14,177-byte extent and reviewed switch
+mapping, with 583 bound fields, but 35 bytes still differ. The final handoff
+comparison covers 164 related owners and preserves 138 local passes. Its
+retained report is `.analysis/anm-radius-flow/handoff-restored.json`.
 These are focused results, not updated project totals.
 
 The broad `.analysis/reference-audit.json`, `config/reference-functions.csv`
