@@ -6,6 +6,10 @@ the shortest-difference scalar inputs into an inline helper. All seven angle
 owners and the 813-byte interpolation caller pass; `PosVel::step` remains
 696/700 bytes. See [the angle input note](knowledge/angle-difference-inputs.md)
 and `.analysis/gpt61-angle/final.json` for the focused 52-owner comparison.
+The subsequent motion and snapshot controls are restored. Their retained
+findings are in the [motion context](knowledge/bullet-compiler-context.md#common-motion-arithmetic-controls)
+and [snapshot input note](knowledge/anm-snapshot-read-inputs.md); final related
+replay is `.analysis/gpt61-motion/restored.json`.
 The pre-existing uncommitted trials in `AnmDraw.cpp`, `Laser.cpp` and
 `Stage.cpp` are preserved, with initial copies in `.analysis/gpt61-draw/`.
 No build or observer remains active at this checkpoint. The retained build

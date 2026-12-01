@@ -489,8 +489,18 @@ the final report is `final-restored.json`, including sixty power-helper/caller
 owners from the adjacent investigation. Follow the polar result's native
 field identity before repeating scalar snapshots or aggregate substitutions.
 
-`ZunAngle::operator-` (`0x405390`) also remains open: 130/142 bytes, with the
-PI constant and other-angle value assigned opposite XMM3/XMM4 roles.
+Two further returned-position controls under `.analysis/gpt61-motion/`
+leave the circle mismatch at 696/700 bytes. Constructing a separate `next`
+vector by indexed component assignments, then assigning it to `pos`, does
+not recover the X operand order. Filling that temporary with
+`D3DXVec3Add(&next, &offset, &velocity)` also leaves the complete body
+unchanged. The focused scope includes the PosVel/angle unit owners and the
+direct motion callers found in the original inventory. Both controls are
+restored; neither changes the polar X input's emitted role.
+
+At that checkpoint `ZunAngle::operator-` (`0x405390`) remained at 130/142
+bytes, with the PI constant and other-angle value assigned opposite XMM3/XMM4
+roles.
 Reading the other angle first or putting PI on the left of the comparisons
 retains that result. Adjusting the other angle in the two branches before one
 shared subtraction changes the owner to 140 bytes and changes more register
@@ -512,9 +522,13 @@ Enemy caller units and the runtime/caller group. Both are restored; the
 restoration input identity equals the pre-trial baseline.
 
 Source/native snapshots, strict reports and `control-scalar-helper.py` are
-under `.analysis/angle-difference-input/`. The scalar helper does not change
-the PI/other-angle allocation, and result-object construction does not retain
-the original complete extent.
+under `.analysis/angle-difference-input/`. The shared-result helper does not
+change the PI/other-angle allocation, and result-object construction does not retain
+the original complete extent. The later
+[branch-return helper](angle-difference-inputs.md) closes all 142 bytes and
+three linked fields; it returns each branch's difference directly instead of
+merging assignments into the helper's `d` local. The observations below
+describe the earlier baseline.
 
 A read-only baseline NColor link reproduces all 184 complete owners and
 finishes six complete phase walks through register allocation and PreEncode.

@@ -4,8 +4,14 @@
 its complete 142-byte owner and three linked fields. Extracting the actual
 shortest-difference calculation into `shortest_angle_difference(f32, f32)`
 before applying `wrap_angle` recovers the target's XMM3 pi constant and XMM4
-right operand. The earlier implementation exchanged those registers and
-matched 130 bytes. No compiler flags or shared angle declarations change.
+right operand. The helper returns directly from each adjustment branch and
+from the unadjusted path. The earlier implementation exchanged those registers
+and matched 130 bytes. No compiler flags or shared angle declarations change.
+
+The historical scalar-helper control in `.analysis/angle-difference-input/`
+retained a shared `d` local and one final return; it reproduced the mismatch.
+That result does not apply to the retained branch-return form. The native
+allocation reason for the difference has not yet been traced.
 
 Copying the right operand into a local `ZunAngle` instead materializes an
 integer copy through the argument slot and grows the owner to 156 bytes.
