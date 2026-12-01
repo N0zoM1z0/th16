@@ -345,7 +345,6 @@ i32 __stdcall AnmManager::create_render_target(AnmLoadedD3D *d3d, i32 width, i32
     return 0;
 }
 
-// TODO: the original reloads g_resolution_x/y after storing them into the entry; register allocation and block order differ.
 // FUNCTION: TH16 0x46d3b0
 HARNESS_CALLED i32 AnmManager::setup_entry(AnmLoaded *anm, i32 index, i32 first_sprite, i32 first_script,
                                            AnmRawEntry *entry)
@@ -417,19 +416,19 @@ HARNESS_CALLED i32 AnmManager::setup_entry(AnmLoaded *anm, i32 index, i32 first_
         sprite.anm_slot = anm->slot_num;
         sprite.image_file_num_in_all = anm->slot_num << 8 | index;
         sprite.image_file_num_in_anm = index;
-        sprite.bitmap_width = desc.Width;
-        sprite.pixel_scale.x = sprite.bitmap_width / entry->width;
-        sprite.bitmap_height = desc.Height;
-        sprite.pixel_scale.y = sprite.bitmap_height / entry->height;
+        sprite.pixel_scale.x = (f32)desc.Width / entry->width;
+        sprite.pixel_scale.y = (f32)desc.Height / entry->height;
         sprite.start_pixel_inclusive.x = raw->x * sprite.pixel_scale.x;
         sprite.start_pixel_inclusive.y = raw->y * sprite.pixel_scale.y;
         sprite.end_pixel_exclusive.x = (raw->width + raw->x) * sprite.pixel_scale.x;
         sprite.end_pixel_exclusive.y = (raw->height + raw->y) * sprite.pixel_scale.y;
+        sprite.bitmap_width = (f32)desc.Width;
+        sprite.bitmap_height = (f32)desc.Height;
         anm->load_sprite(first_sprite++, &sprite);
     }
     for (i32 i = 0; i < entry->num_scripts; i++, offsets += 2)
     {
-        anm->scripts[first_script + i] = (u8 *)entry + offsets[1];
+        anm->scripts[first_script++] = (u8 *)entry + offsets[1];
     }
     return 1;
 }
