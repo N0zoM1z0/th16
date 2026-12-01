@@ -3212,41 +3212,26 @@ static __forceinline void interrupt_tree_inline(AnmId id, i32 interrupt)
     }
 }
 
-// Whether the first count spell cards of a row are captured (in any mode),
-// which unlocks the row's overdrive card.
-static __forceinline i32 spell_row_captured(const i32 *row, i32 count)
-{
-    for (i32 i = 0; i < count; i++, row++)
-    {
-        if (g_Scorefile->characters[4].spells[*row].captures[0] == 0 &&
-            g_Scorefile->characters[4].spells[*row].captures[1] == 0)
-        {
-            return 0;
-        }
-    }
-    return 1;
-}
-
 // Spell practice: lists the spell cards of a stage's boss attack, one row
 // per difficulty (Extra and the overdrive card share the last rows), with
 // their names once attempted and the chosen character's captures
 // highlighted. Rows are highlighted with interrupt 2 when they are the
 // selected one (-1 at every call site; LTCG folded it).
-// TODO: the original keeps g_AnmManager in edi across the first lookups and this in ebx in the main loop.
 // FUNCTION: TH16 0x4560b0
 HARNESS_CALLED i32 TitleInf::load_spell_list(i32 stage, i32 row, i32 *ids, i32 selected)
 {
     char name[0xc1];
-    ids[0] = -2;
-    ids[1] = -2;
-    ids[2] = -2;
-    ids[3] = -2;
-    ids[4] = -2;
-    for (i32 i = 0; i < 7; i++)
+    ScorefileSpell *spells;
+    i32 i;
+    for (i = 0; i < 5; i++)
+    {
+        ids[i] = -2;
+    }
+    for (i = 0; i < 7; i++)
     {
         g_AnmManager->delete_vm_inline(anm_ids[0x10d + i]);
     }
-    for (i32 i = 0; i < 5; i++)
+    for (i = 0; i < 5; i++)
     {
         if (get_vm_or_clear(text_row_ids[i]) == NULL)
         {
@@ -3257,18 +3242,16 @@ HARNESS_CALLED i32 TitleInf::load_spell_list(i32 stage, i32 row, i32 *ids, i32 s
     }
     if (stage != 6)
     {
-        for (i32 i = 0; i < 4; i++)
+        for (i = 0; i < 4; i++)
         {
             anm_ids[0x10d + i] = create_effect_via_pointer(title_anm, i + 0x10d, -1, NULL);
             AnmManager::interrupt_tree_and_run(anm_ids[0x10d + i], 3);
         }
     }
     i32 last_slot = 0;
-    const i32 *row_ids = g_spell_practice_ids[stage][row];
-    const i32 *next_id = row_ids;
-    for (i32 i = 0; i < 5; i++, next_id++)
+    for (i = 0; i < 5; i++)
     {
-        i32 id = *next_id;
+        i32 id = g_spell_practice_ids[stage][row][i];
         if (id < 0)
         {
             break;
@@ -3301,7 +3284,16 @@ HARNESS_CALLED i32 TitleInf::load_spell_list(i32 stage, i32 row, i32 *ids, i32 s
         i32 overdrive_open = 0;
         if (difficulty >= 5)
         {
-            overdrive_open = spell_row_captured(row_ids, i);
+            for (i32 j = 0; j < i; j++)
+            {
+                if (g_Scorefile->characters[4].spells[g_spell_practice_ids[stage][row][j]].captures[0] == 0 &&
+                    g_Scorefile->characters[4].spells[g_spell_practice_ids[stage][row][j]].captures[1] == 0)
+                {
+                    goto skip_overdrive;
+                }
+            }
+            overdrive_open = 1;
+        skip_overdrive:;
         }
         if (g_Scorefile->characters[4].spells[id].attempts[0] == 0 && !overdrive_open)
         {
@@ -3337,10 +3329,10 @@ HARNESS_CALLED i32 TitleInf::load_spell_list(i32 stage, i32 row, i32 *ids, i32 s
                 name[len] = ' ';
             }
             name[len] = '\0';
-            ScorefileCharacter *character = &g_Scorefile->characters[spell_character_menu.next_selection];
+            spells = g_Scorefile->characters[spell_character_menu.next_selection].spells;
             AnmVm *vm = get_vm_or_clear(text_row_ids[slot]);
-            g_AnmManager->draw_text(vm, character->spells[id].captures[1] != 0 ? 0xffff80 : 0xefefef, 0, 0, 0, 0,
-                                    " No.%3d  %s", id + 1, name);
+            g_AnmManager->draw_text(vm, spells[id].captures[1] != 0 ? 0xffff80 : 0xefefef, 0, 0, 0, 0, " No.%3d  %s",
+                                    id + 1, name);
         }
         interrupt_tree_inline(text_row_ids[slot], 2);
         if (last_slot < slot)
@@ -3350,7 +3342,7 @@ HARNESS_CALLED i32 TitleInf::load_spell_list(i32 stage, i32 row, i32 *ids, i32 s
     }
     if (stage != 6)
     {
-        for (i32 i = 0; i < 5; i++)
+        for (i = 0; i < 5; i++)
         {
             if (i == selected)
             {
@@ -3364,7 +3356,7 @@ HARNESS_CALLED i32 TitleInf::load_spell_list(i32 stage, i32 row, i32 *ids, i32 s
     }
     else
     {
-        for (i32 i = 0; i < 2; i++)
+        for (i = 0; i < 2; i++)
         {
             if (i == selected)
             {
@@ -3376,7 +3368,7 @@ HARNESS_CALLED i32 TitleInf::load_spell_list(i32 stage, i32 row, i32 *ids, i32 s
             }
         }
     }
-    for (i32 i = last_slot + 1; i < 5; i++)
+    for (i = last_slot + 1; i < 5; i++)
     {
         delete_vm_inline_and_clear(text_row_ids[i]);
     }
