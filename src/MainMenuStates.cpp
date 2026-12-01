@@ -1046,18 +1046,22 @@ i32 TitleInf::do_player_data()
         {
             submenu_ascii_id = g_AsciiManager->get_anm()->create_effect(0x13, -1, NULL);
         }
-        anm_ids[0x6d] = create_effect_via_pointer(title_anm, 0x6d, -1, NULL);
+        anm_ids[0x6d] = title_anm->create_effect(0x6d, -1, NULL);
         set_substate(1);
-        create_effect(menu.next_selection + 0xa7);
-        create_effect(player_data_difficulty_menu.next_selection + 0xaf);
-        anm_ids[0xb7] = create_effect_via_pointer(title_anm, 0xb7, -1, NULL);
-        anm_ids[0xb8] = create_effect_via_pointer(title_anm, 0xb8, -1, NULL);
-        anm_ids[0xb9] = create_effect_via_pointer(title_anm, 0xb9, -1, NULL);
-        anm_ids[0xba] = create_effect_via_pointer(title_anm, 0xba, -1, NULL);
-        anm_ids[0xb4] = create_effect_via_pointer(title_anm, 0xb4, -1, NULL);
-        anm_ids[0xb5] = create_effect_via_pointer(title_anm, 0xb5, -1, NULL);
-        anm_ids[0xb6] = create_effect_via_pointer(title_anm, 0xb6, -1, NULL);
-        anm_ids[0xbb] = create_effect_via_pointer(title_anm, 0xbb, -1, NULL);
+        {
+            i32 script = menu.next_selection + 0xa7;
+            anm_ids[script] = title_anm->create_effect(script, -1, NULL);
+            script = player_data_difficulty_menu.next_selection + 0xaf;
+            anm_ids[script] = title_anm->create_effect(script, -1, NULL);
+        }
+        anm_ids[0xb7] = title_anm->create_effect(0xb7, -1, NULL);
+        anm_ids[0xb8] = title_anm->create_effect(0xb8, -1, NULL);
+        anm_ids[0xb9] = title_anm->create_effect(0xb9, -1, NULL);
+        anm_ids[0xba] = title_anm->create_effect(0xba, -1, NULL);
+        anm_ids[0xb4] = title_anm->create_effect(0xb4, -1, NULL);
+        anm_ids[0xb5] = title_anm->create_effect(0xb5, -1, NULL);
+        anm_ids[0xb6] = title_anm->create_effect(0xb6, -1, NULL);
+        anm_ids[0xbb] = title_anm->create_effect(0xbb, -1, NULL);
     case 1:
         if (time_in_state.current > 6)
         {
@@ -1083,7 +1087,8 @@ i32 TitleInf::do_player_data()
         {
             g_SoundManager.play_sound_centered(SE_SELECT00, 0);
             interrupt_and_clear(player_data_difficulty_menu.current_selection + 0xaf);
-            create_effect(player_data_difficulty_menu.next_selection + 0xaf);
+            i32 script = player_data_difficulty_menu.next_selection + 0xaf;
+            anm_ids[script] = title_anm->create_effect(script, -1, NULL);
             if (page_menu.next_selection > 0)
             {
                 page_menu.set_cursor(1);
@@ -1106,7 +1111,8 @@ i32 TitleInf::do_player_data()
         {
             g_SoundManager.play_sound_centered(SE_SELECT00, 0);
             interrupt_and_clear(menu.current_selection + 0xa7);
-            create_effect(menu.next_selection + 0xa7);
+            i32 script = menu.next_selection + 0xa7;
+            anm_ids[script] = title_anm->create_effect(script, -1, NULL);
             if (page_menu.next_selection > 0)
             {
                 draw_spell_card_page();
@@ -1118,7 +1124,7 @@ i32 TitleInf::do_player_data()
             {
                 for (i32 i = 0; i < 10; i++)
                 {
-                    text_row_ids[i] = create_effect_via_pointer(g_Supervisor.text_anm, i + 3, -1, NULL);
+                    text_row_ids[i] = g_Supervisor.text_anm->create_effect(i + 3, -1, NULL);
                 }
             }
             page_menu.move_cursor(1);
@@ -1928,13 +1934,17 @@ i32 TitleInf::do_score_name_entry()
         {
             submenu_ascii_id = g_AsciiManager->get_anm()->create_effect(0x13, -1, NULL);
         }
-        create_effect(0x6f);
+        anm_ids[0x6f] = title_anm->create_effect(0x6f, -1, NULL);
         set_substate(1);
-        create_effect(g_Globals.subshot + g_Globals.character + 0xa7);
-        create_effect(g_Globals.difficulty + 0xaf);
+        {
+            i32 script = g_Globals.subshot + g_Globals.character + 0xa7;
+            anm_ids[script] = title_anm->create_effect(script, -1, NULL);
+            script = g_Globals.difficulty + 0xaf;
+            anm_ids[script] = title_anm->create_effect(script, -1, NULL);
+        }
         if (g_AnmManager->get_vm_with_id(anm_ids[0x61]) == NULL)
         {
-            create_effect(0x61);
+            anm_ids[0x61] = title_anm->create_effect(0x61, -1, NULL);
             AnmManager::interrupt_tree_and_run(anm_ids[0x61], 3);
         }
         g_Globals.stage_num = 8;
