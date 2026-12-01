@@ -56,8 +56,11 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   [the cancellation layout note](knowledge/laser-cancel-layout.md).
 - `EnemyDrop::eject_extra_drops` (`0x41d700`) has a fresh complete baseline
   of 497/500 bytes. Only origin-X / scaled-X XMM roles differ. Removing its
-  volatile distance read changes scheduling and gives 455/500; normal vector
-  and field-reference controls fail the extent. Source is restored. Follow
+  volatile distance read changes scheduling and gives 455/500. A validated
+  NColor trace gives scaled X priority 203/XMM0 and origin X 199/XMM1;
+  the single-block point spans explain the gap. A later origin read fixes
+  those roles but changes scheduling (463/500). Scalar helpers, origin-field
+  capture and XY-input controls do not close the owner and are restored. Follow
   [the offset evidence](knowledge/enemy-drop-offsets.md) before further trials.
 - `Player::check_hit_circle` (`0x4439e0`) now passes all 258 bytes and six
   bound fields locally. Keep the two real projected XY input points in

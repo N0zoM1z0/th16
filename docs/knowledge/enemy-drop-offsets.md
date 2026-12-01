@@ -25,3 +25,35 @@ allocation before changing their source shapes again. The target's early
 origin read and the final ADD operand roles must be recovered together;
 retaining a volatile cast solely for the first property has not closed the
 owner. Factory acceptance is unchanged.
+
+## Native allocation and origin capture (2026-12-01)
+
+The read-only link in `.analysis/enemy-drop-input/allocation/` reproduces all
+68 complete Interp/Enemy owner bodies, PDB contributions, linked-field
+inventories and PE relocation footprints. It finishes normally and records
+six complete GlobalRegAlloc, NColor and PreEncode walks.
+
+NColor gives scaled X (`_offset$1$sroa$225$1`) priority 203 and XMM0,
+origin X (`_center_x$1`) priority 199 and XMM1, and scaled Y priority 198
+and XMM2. These are not tied candidates. All three take the single-block
+priority path: their observed common base is 208, minus the last-minus-first
+point spans of 5, 9 and 10. The span calculation and store are visible at
+C2 RVAs `0x24621d` through `0x24622b`; the common base's upstream meaning
+remains unresolved. The ADD already has scaled X first at NColor return,
+with its result coalesced into that value.
+
+Moving the origin capture between the two products reproduces the complete
+500-byte baseline after independent strict field binding. Moving it after
+both products recovers origin XMM0 and scaled-X XMM1 but delays the origin
+load, leaving only 463/500 bytes matched. A scalar addition helper and
+updating `center_x` before assigning the result each remain 497/500. All
+four controls preserve the 61 earlier local passes in the 68-owner scope.
+Their snapshots, incremental build logs and complete focused reports are
+under `.analysis/enemy-drop-input/`.
+
+A later origin-vector control reads its X early and Y/Z at their original
+uses, but still matches 497/500 with the same three differing offsets.
+Constructing actual XY input points and adding them as vectors expands the
+owner to 537 bytes. Both controls retain all 61 earlier passes and are
+restored. The remaining question is which real input or result definition
+changes ADD coalescing while preserving the early origin read.
