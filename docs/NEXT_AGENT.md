@@ -285,18 +285,18 @@ ET_ON source form.
 
 ## Leads and recorded dead ends
 
-- `AnmVm::run` (`0x45f980`) retains its complete 14,177-byte extent, but
-  four switch groups differ: integer destinations in 106/112, random-radius
-  arithmetic in 131, and the V-address merge in 312. The GameThread freeze
-  branch also differs. These are actual opcode numbers; the old diagnostic
-  labels used different biases. New destination/store helpers and explicit
-  V-address inputs are byte-neutral; early destinations and radius-bound
-  controls change the owner. Explicit resolved/raw pointer arms duplicate
-  the tails too. All are restored, preserving the 164-owner scope's 138 passes.
-  A matched NColor link gives the ADD destination 2440/ECX and its short sum
-  5646/EAX. The 2344/ECX pointer was misidentified: it is ISET_DIV (118),
-  not MUL (106); MUL's actual pointer is at 1078–1091. Follow availability and return-value
-  coalescing in [the current interpreter inputs](knowledge/interpreter-and-laser-complete-owner-trials.md#current-anm-integer-and-radius-inputs-2026-12-01).
+- `AnmVm::run` (`0x45f980`) now shares ADD/MUL integer result writeback.
+  This recovers ADD's emitted sequence and both handlers' EAX destination /
+  ECX result roles. The complete owner is 14,173/14,177 bytes and remains
+  incomplete: MUL's constant reload, random radius, V-address merge and
+  the GameThread freeze branch still differ. All 138 preceding passes survive
+  in the 164-owner scope; the other 163 complete bodies remain equivalent.
+  Keep the common writeback and see [the interpreter inputs](knowledge/interpreter-and-laser-complete-owner-trials.md#retained-common-integer-writeback).
+  Matched baseline observations establish that ADD/MUL prefer EAX but lose
+  its needed interval to their short result temporaries. The old 2344/ECX
+  pointer belongs to ISET_DIV (118), not MUL; actual MUL is 3276/ECX at
+  1078–1091. Pointer/ref/getter/register and shared-pointer aliases are
+  neutral and restored; the new shared-writeback priorities are unobserved.
   Removing the redundant `result = 0` before the freeze
   `goto finish` fixes the branch sense but makes `result` a constant in esi and
   un-merges the on_tick `return 1` tail; direct returns everywhere are much

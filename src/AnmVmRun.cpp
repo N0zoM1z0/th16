@@ -506,6 +506,8 @@ i32 AnmVm::run()
         return 1;
     }
     AnmRawInstr *ins;
+    i32 *integer_destination;
+    i32 integer_result;
     Float3 corners[4];
     i32 result = 0;
     if (instr_offset < 0 || (flags_lo & ANM_VM_SCRIPT_DISABLED))
@@ -600,13 +602,13 @@ i32 AnmVm::run()
         {
             i32 a = ANM_INT(1);
             i32 b = ANM_INT(2);
-            i32 *p = &ins->args[0].i;
+            integer_destination = &ins->args[0].i;
             if (ANM_IS_VAR(0))
             {
-                p = get_int_var_ptr(p);
+                integer_destination = get_int_var_ptr(integer_destination);
             }
-            *p = a + b;
-            break;
+            integer_result = a + b;
+            goto write_integer_result;
         }
         case ANM_OP_FSET_ADD:
         {
@@ -701,13 +703,13 @@ i32 AnmVm::run()
         case ANM_OP_IMUL:
         {
             i32 value = ANM_INT(1);
-            i32 *p = &ins->args[0].i;
+            integer_destination = &ins->args[0].i;
             if (ANM_IS_VAR(0))
             {
-                p = get_int_var_ptr(p);
+                integer_destination = get_int_var_ptr(integer_destination);
             }
-            *p *= value;
-            break;
+            integer_result = *integer_destination * value;
+            goto write_integer_result;
         }
         case ANM_OP_FMUL:
         {
@@ -1412,6 +1414,9 @@ i32 AnmVm::run()
             instr_offset = -1;
             result = 0;
             goto finish;
+        write_integer_result:
+            *integer_destination = integer_result;
+            break;
         }
         instr_offset += ins->offset_to_next;
     }

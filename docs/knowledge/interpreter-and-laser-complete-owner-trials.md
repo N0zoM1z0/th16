@@ -123,9 +123,10 @@ ignored evidence are retained. Nothing is pushed or published.
 
 ## Current ANM integer and radius inputs, 2026-12-01
 
-The historical 14,141-byte baseline above is superseded. The current complete
-`AnmVm::run` owns 14,177 bytes and retains the target's 0x114 local frame,
-but its reviewed switch mapping still fails. A fresh 164-owner comparison
+The historical 14,141-byte baseline above is superseded. The allocation
+baseline below owns 14,177 bytes and retains the target's 0x114 local frame,
+but its reviewed switch mapping still fails. The retained common writeback
+at the end of this note advances that source to 14,173 bytes. A 164-owner comparison
 of AnmVmRun, AnmLoaded, BulletManager, Laser, LaserInfinite and BombMain
 preserves 138 local passes, including the closed script start and Aya start.
 Factory acceptance remains `not-submitted`.
@@ -197,3 +198,72 @@ not prove why the original source selects EAX for both pointers. An earlier
 observation of all costs and phases under `allocation/` hit its driver timeout
 after recording costs and part of allocation. It has no normal-exit control;
 use the completed focused observation above.
+
+### Available intervals confirm the actual ADD and MUL conflicts
+
+Two further read-only links reproduce the same 164 complete bodies and
+metadata. `integer-regions/` follows ADD and the division control;
+`writeback-regions/` adds the actual IMUL pointer and product. The latter
+has ten paired selector/order calls, complete BV and interval-list walks,
+and normal exit. See `regions-control.json` and `regions-summary.json`
+in each directory.
+
+| Actual MUL value | Points | Priority | Register |
+| --- | --- | ---: | --- |
+| Destination | 1078–1091 | 3276 | ECX |
+| Product temporary | 1089–1091 | 5645 | EAX |
+
+Both mismatching pointers explicitly prefer EAX. Their candidate vectors
+still contain EAX, ECX, EDX, EBX, ESI and EDI; the selector falls back to the
+default order EAX, ECX, EDX, EBX, EBP, ESI, EDI. This is an availability
+conflict rather than a preference for ECX:
+
+- ADD needs 436–441 and 444–448. After its sum receives EAX, the latter
+  available interval splits from 444–458 into 444–447 and 448–458.
+  Neither remaining interval covers 444–448; ECX covers both required ranges.
+- MUL needs 1078–1083 and 1086–1091. Its product receives EAX first and
+  splits 1086–1101 into 1086–1089 and 1091–1101. ECX still covers both
+  pointer ranges, and the selector returns ECX.
+
+The 737–751 division pointer also prefers EAX, but its required 745–751
+range cannot fit the available 745–748 / 751–761 intervals. That result is
+a control for the division case, whose destination register already agrees
+with the target; it is not evidence about the mismatching multiply.
+
+### Retained common integer writeback
+
+ADD and MUL now assign an actual `integer_destination` and `integer_result`,
+then enter the shared `write_integer_result` block. The complete emitted
+owner is 14,173/14,177 bytes. ADD recovers the target's instruction sequence;
+MUL recovers its EAX destination and ECX product, with the constant reload
+still scheduled after IMUL instead of before it. The 0x114 frame survives.
+The random-radius case, V-address merge and entrance freeze branch also
+remain different. The complete owner remains incomplete and adds no exact
+credit.
+
+`shared-int-writeback.json` preserves all 138 earlier local passes in the
+164-owner scope. `shared-int-writeback-control.json` checks the other 163
+complete bodies, PDB ownership/extents and relocation footprints, comparing
+every byte after binding each changed field to the same symbol/object or
+the same interior offset. The shared source block is duplicated into the
+two native handler tails. The preceding allocation scores belong to the
+14,177-byte baseline; the new scores have not been observed.
+
+Four additional controls are restored: a reference-returning inline lvalue
+resolver, an out-of-line integer-reference getter, `register` on the two
+existing pointers, and a function-scope pointer shared across all six
+explicit integer handlers. They preserve all 164 native bodies and bound
+destinations. The getter alternative also preserves its complete 170-byte
+local pass; its changed public name is explicitly paired in that control.
+Their reports and complete controls are retained beside the writeback work.
+
+The pinned prioritizer's one-block path at RVA 0x246214–0x24622b stores
+`base + first - last`. NColor supplies the point count from
+`NColInitializeSyms`, whose linear walk also counts non-command tuples.
+The sum and product scores imply the same base of 5,647. This explains why
+the short result lifetimes outrank the weighted, cross-block pointers;
+renaming or aliasing the destination alone leaves that competition intact.
+The shared writeback changes their control flow instead. Locating evidence
+is in `NColPrioritizeCandidates.txt`, `NColInitializeSyms.txt` and
+`priority-base-callers.txt`; these intervals do not infer cold compiler
+ownership.
