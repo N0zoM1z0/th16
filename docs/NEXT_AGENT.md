@@ -1,7 +1,7 @@
 # TH16 next-agent handoff
 
-Updated 2026-12-01. Latest source work closes player circle collision and the
-big-power pickup. World-position and common-motion circle inputs remain open.
+Updated 2026-12-01. Latest source work closes ANM script start, player circle
+collision and the big-power pickup. World-position and common-motion circle inputs remain open.
 Recent source work covers shake timers, replay callbacks, file reading, crypt
 and laser motion/cancellation below.
 The last broad local audit (`.analysis/reference-audit.json`, 2026-11-28) gives **1,069 exact,
@@ -21,6 +21,13 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   groups differ with weighted score 155.8. See
   [the ET_ON/EH context](knowledge/ecl-boss-eh.md). The earlier `a4e853e`
   offset-Y/memberwise extent experiment failed the EH parent and is superseded.
+- `AnmLoaded::set_vm_script` (`0x45f160`) now passes all 365 bytes and
+  three linked fields locally. The private `run_first_script_frame` helper
+  owns VM execution, the start count and freeze transfer, recovering the
+  target's entry/exit padding. All 104 earlier passes survive across the
+  124-owner AnmLoaded/BulletManager/Laser scope. The 14,177-byte run provider
+  is unchanged and retains its switch refusal. See
+  [the script-start note](knowledge/anm-script-start-inputs.md).
 - `LaserManager::allocate_new_laser` (`0x431760`) remains 248 / 252 bytes.
   The natural duplicated case tails are retained; an explicit common-tail
   control did not restore the target prologue. A v141 C2 StackPack trace shows

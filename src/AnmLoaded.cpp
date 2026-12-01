@@ -49,6 +49,17 @@ i32 AnmLoaded::init_script_vm(AnmVm *vm, i32 script)
     return 0;
 }
 
+static __forceinline void run_first_script_frame(AnmVm *vm)
+{
+    vm->run();
+    g_AnmManager->stat_scripts_started++;
+    if ((vm->flags_hi & (ANM_VM_FREEZES_WITH_WORLD | ANM_VM_FREEZES_AFTER_FIRST_RUN)) == ANM_VM_FREEZES_AFTER_FIRST_RUN)
+    {
+        vm->flags_hi &= ~ANM_VM_FREEZES_AFTER_FIRST_RUN;
+        vm->flags_hi |= ANM_VM_FREEZES_WITH_WORLD;
+    }
+}
+
 // Starts the VM on the script, or clears it if the script is missing or the
 // file is still loading.
 // FUNCTION: TH16 0x45f160
@@ -69,11 +80,5 @@ HARNESS_CALLED void AnmLoaded::set_vm_script(AnmVm *vm, i32 script)
     vm->time_in_script.reset();
     vm->script_time.reset();
     vm->flags_lo &= ~ANM_VM_VISIBLE;
-    vm->run();
-    g_AnmManager->stat_scripts_started++;
-    if ((vm->flags_hi & (ANM_VM_FREEZES_WITH_WORLD | ANM_VM_FREEZES_AFTER_FIRST_RUN)) == ANM_VM_FREEZES_AFTER_FIRST_RUN)
-    {
-        vm->flags_hi &= ~ANM_VM_FREEZES_AFTER_FIRST_RUN;
-        vm->flags_hi |= ANM_VM_FREEZES_WITH_WORLD;
-    }
+    run_first_script_frame(vm);
 }
