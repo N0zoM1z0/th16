@@ -15,28 +15,26 @@ HARNESS_CALLED ZunAngle::ZunAngle(f32 value)
     this->value = wrap_angle(value);
 }
 
+static __forceinline f32 shortest_angle_difference(f32 a, f32 b)
+{
+    if (a - b > ZUN_PI)
+    {
+        return a - (b + ZUN_2PI);
+    }
+    if (b - a > ZUN_PI)
+    {
+        return a - (b - ZUN_2PI);
+    }
+    return a - b;
+}
+
 // The shortest signed difference: a - b, taken the other way round the
 // circle when that is shorter.
 // FUNCTION: TH16 0x405390
 HARNESS_CALLED ZunAngle ZunAngle::operator-(const ZunAngle &other) const
 {
-    f32 a = value;
-    f32 b = other.value;
-    f32 d;
-    if (a - b > ZUN_PI)
-    {
-        d = a - (b + ZUN_2PI);
-    }
-    else if (b - a > ZUN_PI)
-    {
-        d = a - (b - ZUN_2PI);
-    }
-    else
-    {
-        d = a - b;
-    }
     ZunAngle result;
-    result.value = wrap_angle(d);
+    result.value = wrap_angle(shortest_angle_difference(value, other.value));
     return result;
 }
 

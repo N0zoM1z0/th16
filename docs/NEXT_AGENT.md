@@ -1,8 +1,16 @@
 # TH16 next-agent handoff
 
-Updated 2026-12-01 after the user stopped reconstruction for cleanup and
-handoff. No source trial, build or observer remains active. The source is
-restored to the retained form; its last game-source checkpoint is `c29ca83`.
+Updated 2026-12-01 during resumed reconstruction. `ZunAngle::operator-`
+now passes its complete 142-byte local strict comparison after extracting
+the shortest-difference scalar inputs into an inline helper. All seven angle
+owners and the 813-byte interpolation caller pass; `PosVel::step` remains
+696/700 bytes. See [the angle input note](knowledge/angle-difference-inputs.md)
+and `.analysis/gpt61-angle/final.json` for the focused 52-owner comparison.
+The pre-existing uncommitted trials in `AnmDraw.cpp`, `Laser.cpp` and
+`Stage.cpp` are preserved, with initial copies in `.analysis/gpt61-draw/`.
+No build or observer remains active at this checkpoint. The retained build
+includes those trials and the angle closure; older restoration records below
+describe the preceding cleanup checkpoint.
 The old `stash@{0}` ("Always inline AnmVm::show_tree_inline") is unrelated
 and remains untouched.
 
