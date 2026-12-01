@@ -39,3 +39,22 @@ visibility and the relevant source lifetimes; do not add a dummy local or
 hand-align the frame. The focused ordinary audit is
 `.analysis/web-laser-alloc-duplicated-audit.json` (248-byte candidate,
 incomplete boundary).
+
+## Real call boundaries (2026-12-01)
+
+The first-frame boundary closes the neighboring
+[ANM script setter](anm-script-start-inputs.md) without a new stack object,
+but does not transfer directly to Laser allocation. An inline helper owning
+ID assignment, list insertion and initialization reproduces all 149 complete
+baseline bodies, PDB contributions, linked-field inventories and PE relocation
+footprints. The scope includes every Laser source unit, the ECL caller,
+BulletManager and AnmLoaded; all 126 earlier local passes survive.
+
+An inline typed construction helper returning the actual allocated pointer
+instead expands allocation to 512 bytes; the same 126 passes survive.
+Both controls are restored. Retain the duplicated constructor arms and
+follow this owner's actual alignment or allocation inputs before assuming
+the ANM boundary applies here. Evidence is
+`.analysis/laser-allocation-input/`: `finish-helper.json`,
+`finish-helper-control.json` and `constructor-helper.json`, with complete
+source/native snapshots and incremental build logs.
