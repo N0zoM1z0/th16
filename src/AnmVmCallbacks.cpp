@@ -492,8 +492,6 @@ int __fastcall anm_masked_effect_on_tick(AnmVm *vm)
     return 0;
 }
 
-// TODO: scheduling: the original loads 240.0f before 320.0f and the zero z
-// only after the four x/y stores.
 // FUNCTION: TH16 0x407900
 int __fastcall anm_masked_effect_on_switch(AnmVm *vm, i32 n)
 {
@@ -507,26 +505,52 @@ int __fastcall anm_masked_effect_on_switch(AnmVm *vm, i32 n)
         }
         return 0;
     case 7:
+    {
         data->mode = ANM_MASK_FULL_SCREEN;
         vm->set_layer(30);
+        D3DXVECTOR3 pos(320.0f, 240.0f, 0.0f);
+        for (i32 i = 0; i < 4; i++)
+        {
+            data->vms[i].entity_pos = pos;
+        }
         break;
+    }
     case 8:
+    {
         data->mode = ANM_MASK_WITHOUT_OVERLAY_1;
         vm->set_layer(23);
+        D3DXVECTOR3 pos(320.0f, 240.0f, 0.0f);
+        for (i32 i = 0; i < 4; i++)
+        {
+            data->vms[i].entity_pos = pos;
+        }
         break;
+    }
     case 9:
+    {
         data->mode = ANM_MASK_FULL_SCREEN;
         vm->set_layer(36);
+        D3DXVECTOR3 pos(320.0f, 240.0f, 0.0f);
+        for (i32 i = 0; i < 4; i++)
+        {
+            data->vms[i].entity_pos = pos;
+        }
         break;
+    }
     case 10:
+    {
         data->mode = ANM_MASK_WITHOUT_OVERLAY_3;
         vm->set_layer(30);
+        D3DXVECTOR3 pos(320.0f, 240.0f, 0.0f);
+        for (i32 i = 0; i < 4; i++)
+        {
+            data->vms[i].entity_pos = pos;
+        }
         break;
+    }
     default:
         return 0;
     }
-    data->vms[0].entity_pos = data->vms[1].entity_pos = data->vms[2].entity_pos = data->vms[3].entity_pos =
-        D3DXVECTOR3(320.0f, 240.0f, 0.0f);
     return 0;
 }
 
