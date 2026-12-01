@@ -309,6 +309,14 @@ The array reference is restored. Its source, full PE/MAP/PDB and strict report
 remain in `.analysis/stage-unlock-field/array-reference.*`. Naming the array
 field does not recover this address order.
 
+Passing both the actual Scorefile receiver and track through a dedicated
+inline `unlock_stage_bgm(Scorefile &, i32)` helper also reproduces the complete
+623-byte baseline after strict field replay. All thirteen preceding passes
+survive in the fifteen-owner GameThread/BGM scope. The helper is restored;
+`.analysis/stage-unlock-input/field-helper.json` and `helper-control.json`
+retain the comparison. This parameter boundary does not change the remaining
+BGM-store address order.
+
 Only the entry records establish the BuildAddr input facts above. The
 pilot's GDB FinishBreakpoints were installed before the C2 function prologue;
 all 146 purported BuildReturn callbacks occurred after all 146 entries.
