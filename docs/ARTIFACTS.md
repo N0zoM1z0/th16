@@ -1,8 +1,9 @@
 # Local artifacts and storage
 
-Updated 2026-12-01. Keep the current reconstruction inputs and incremental
-build. The latest user-authorized cleanup removes superseded native outputs;
-the dated records below describe earlier states, not current file availability.
+Updated 2026-12-02. Keep the current reconstruction inputs and incremental
+build. The latest user-authorized cleanup removes superseded native outputs and
+temporary audit files; the dated records below describe earlier states, not
+current file availability.
 
 ## Preserved working state
 
@@ -24,6 +25,21 @@ the dated records below describe earlier states, not current file availability.
 The current game Wine prefix remains at `.tools/wine/`. Removing old archived
 pilot prefixes did not remove that runtime. Local audit reports and historical
 pilot receipts do not establish current shared Factory acceptance.
+
+## Handoff cleanup on 2026-12-02
+
+Removed **32 temporary and stray workspace files**, reclaiming **6.50 MiB**
+(plus 403 temporary probe outputs / 17.00 MiB in the external agent scratch
+directory): `.analysis/check-tmp.json`, `.analysis/focused.json`,
+`.analysis/cleanup-20261201-plan.json`, stray root `vc140.pdb`,
+`scripts/__pycache__/`, and 3 stray probe files in `.analysis/claude-tools/p/`
+(`up2.map`, `za.cpp.tmp`, `za.cpp.bak`).
+
+Retained intact: `.analysis/` (~56 MiB, containing only the preserved working
+state listed above, with `.analysis/current-scan.json` refreshed at `fcfb504`),
+`build/reference-candidate/` (~103 MiB incremental build graph),
+`build/toolchain-smoke/`, `resources/th16.exe`, `ghidra-project/`, `.tools/`,
+`.venv/` and `_reference/johnthreekay-th16/`.
 
 ## Second handoff cleanup on 2026-12-01
 

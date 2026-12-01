@@ -1,6 +1,6 @@
 # Remaining reconstruction roadmap
 
-Updated 2026-12-01. Start with [NEXT_AGENT.md](NEXT_AGENT.md) for current
+Updated 2026-12-02. Start with [NEXT_AGENT.md](NEXT_AGENT.md) for current
 source and focused evidence. `config/reference-functions.csv` records an older
 broad comparison; `config/functions.csv` is the independent target inventory.
 Neither supplies current project totals or Factory acceptance. Recheck each
@@ -30,14 +30,12 @@ six linked fields, with its interpolation source unchanged. The previous LEA
 SIB difference was already ordered before native allocation; local expression
 rewrites did not repair it. Preserve this shared implementation and read
 [the integer-vector context](knowledge/integer-interpolator-compiler-context.md).
-The two original 2D interpolation entries (`0x425570` and `0x463d40`) have
-identical 757-byte bodies after rebasing their curve call. Both maintained
-value-return implementations now occupy that complete extent and match
-747 bytes; no exact credit is added. Naming the actual inputs to the later
-curve call and constructing the returned pair recover the Hermite branch.
-Only ten bytes in the acceleration X addition remain. Preserve the 1,692-byte
-enemy caller and follow
-[the paired 2D context](knowledge/float2-interpolator-compiler-context.md).
+The two original 2D interpolation entries (`0x425570` and `0x463d40`, 757 B
+each) now pass local strict comparison as of `9371059` (currently using a
+`volatile` operand-order cast on `a.x` in vector addition; keep
+[the paired 2D context](knowledge/float2-interpolator-compiler-context.md) if
+replacing that cast with a natural non-volatile C++ form, while preserving the
+1,692-byte enemy caller).
 Historical isolated controls attribute the earlier ECL extent/Fog-slot change
 to opcode 601 rather than the absolute-value helper. Use the retained
 [branch-local ET_ON evidence](knowledge/ecl-boss-eh.md#2026-11-29-et_on-branch-local-vector-lifetime)
@@ -64,19 +62,11 @@ apply that method to Bullet tick's remaining movement branches.
    result construction can determine a distant operand order even when its
    consumer's formula is unchanged. Check the relevant vector implementation
    alongside those input lifetimes before further expression substitutions.
-   Keep the two 2D interpolation entries together. Their Hermite code now
-   agrees after recovering real curve-call inputs and returned-pair
-   construction. The remaining acceleration X ADD sorts a copied initial
-   field (`0x131a0`) behind its velocity read (`0x18008`). Follow that field
-   and SDK receiver in the current source context. Source ordering is
-   rebuilt by OptTree and OptLeftWeightTree after FactCanonSort; observing
-   just one sorter misses later decisions. Preserve the whole-vector
-   snapshot and compare the complete pair and caller together. The later
-   field-origin observer confirms this is X of the actual eight-byte `_tmp`
-   (source ordinal 6). Component references repair the local ADD but disturb
-   velocity/Hermite code and extend the owner to 758 bytes; snapshot assignment
-   is neutral. Follow actual field/receiver definitions before repeating those
-   controls.
+   Keep the two 2D interpolation entries (`0x425570` / `0x463d40`) together
+   with their 1,692-byte enemy caller; both now pass local strict comparison
+   (`9371059`), and [the paired 2D context](knowledge/float2-interpolator-compiler-context.md)
+   retains the compiler trace for replacing the current `volatile` cast with
+   natural C++.
 2. **Menu control flow and real local lifetimes.** Follow the remaining
    temporary/rectangle stack placement in `PauseMenu::take_snapshot`
    (`0x43ef20`, 443/464 matching bytes) alongside the Bullet collision packing question.

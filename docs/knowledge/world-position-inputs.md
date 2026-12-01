@@ -1,5 +1,10 @@
 # World-position parent inputs
 
+> Status update (2026-12-02): `AnmVm::world_pos` (`0x40e490`) now passes local
+> strict comparison (`e47c261`) using `volatile` casts in `anm_add_vec3_in_place`.
+> The compiler-context notes below remain relevant if replacing those casts with
+> a natural non-volatile C++ form.
+
 `AnmVm::world_pos` (`0x40e490`) remains 289/297 bytes in the local strict
 comparison. Both external call fields resolve. The only body difference is the
 parent Y addition: the original loads output Y and adds parent Y from the

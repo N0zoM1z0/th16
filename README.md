@@ -48,25 +48,30 @@ Original executables, game data, Ghidra projects, decompiler output, build
 outputs and downloaded tools are private and never committed. The title image
 above is composited from the game's own textures for identification only.
 
-## Current status (2026-12-01)
+## Current status (2026-12-02)
 
-The retained incremental build has **1,166 annotated functions**. Recent local
-strict comparisons close Aya bomb start (578 bytes), ANM script start (365),
-player circle collision (258) and big-power pickup (373). Both 2D interpolators
-still match 747 of their complete 757 bytes. The ECL boss owner remains
-21,424/21,408 bytes; its reviewed EH and switch mappings pass.
+The retained incremental build has **1,166 annotated functions**. The current
+full local strict linked-owner audit (`.analysis/current-scan.json`) reports
+**1,096 / 1,215 exact** (`95 incomplete`, `24 mismatch`). Recent local strict
+closures include `PopupManager::on_tick` (`0x449ea0`, 342 B),
+`anm_masked_effect_on_switch` (`0x407900`, 336 B),
+`collision_test_points_in_rect` (`0x403a90`, 661 B), `CSound::Unpause`
+(`0x471380`, 103 B), `init_d3d` (`0x45b7d0`, 673 B), `AnmVm::world_pos`
+(`0x40e490`, 297 B) and both 2D interpolators (`0x425570` / `0x463d40`, 757 B;
+the last two currently use `volatile` operand-order casts noted in the handoff).
 
-The ANM interpreter now has its complete 14,177-byte extent and reviewed switch
-mapping, with 583 bound fields, but 35 bytes still differ. The final handoff
-comparison covers 164 related owners and preserves 138 local passes. Its
-retained report is `.analysis/anm-radius-flow/handoff-restored.json`.
-These are focused results, not updated project totals.
+The ANM interpreter (`AnmVm::run`, `0x45f980`) covers its complete 14,177-byte
+extent and reviewed switch mapping with 583 bound fields (`14,142 / 14,177 B`
+matched; 35 bytes differ). The ECL boss owner (`EnemyData::ecl_run_over_300`,
+`0x41dcb0`) remains `21,424 / 21,408 B`; its reviewed EH and switch mappings
+pass.
 
-The broad `.analysis/reference-audit.json`, `config/reference-functions.csv`
-and `resources/progress.svg` retain an earlier checkpoint. They were not
+The older `.analysis/reference-audit.json`, `config/reference-functions.csv`
+and `resources/progress.svg` retain historical checkpoints and were not
 refreshed for subsequent source changes. The [current handoff](docs/NEXT_AGENT.md)
-identifies the relevant reports and the [roadmap](docs/ROADMAP.md) orders the
-remaining work. Ordinary iterations use incremental builds and affected scopes.
+summarizes the current build, recent closures and next targets, and the
+[roadmap](docs/ROADMAP.md) orders the remaining subsystem work. Ordinary
+iterations use incremental builds and affected scopes.
 
 These local results have not been submitted to Factory. The current shared
 accepted snapshot is inventory-only and returns no Oracle results. Historical

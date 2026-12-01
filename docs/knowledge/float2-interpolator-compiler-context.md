@@ -1,5 +1,10 @@
 # Paired 2D interpolation and compiler input context
 
+> Status update (2026-12-02): Both `0x463d40` and `0x425570` now pass local
+> strict comparison (`9371059`) using a `volatile` cast on `a.x` in vector
+> addition. The compiler-context notes below remain relevant if replacing that
+> cast with a natural non-volatile C++ form.
+
 The maintained `InterpFloat2::step` (`0x463d40`) and radial entry (`0x425570`)
 now generate complete 757-byte candidates matching 747 bytes each, with six
 independently bound linkages. All ten remaining differences are at

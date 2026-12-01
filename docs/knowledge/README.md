@@ -6,9 +6,9 @@ Measurements belong to the checkpoint named in each note. Current focused
 results are in the handoff; the saved global audit is historical.
 The shared Factory accepted snapshot remains inventory-only, with no Oracle results.
 
-Active compiler evidence and source snapshots remain under `.analysis/`.
-Old large trial payloads were permanently deleted on 2026-11-26, and redundant
-native trial outputs were removed on 2026-11-28 at the user's request; see
+Retained compiler evidence and private inputs live under `.analysis/`.
+Superseded trial payloads and temporary outputs were removed across the
+2026-11-26 through 2026-12-02 cleanups at the user's request; see
 [artifact availability](../ARTIFACTS.md).
 Earlier tracked notes remain searchable in Git history. `scripts/progress.py`
 requires an input-matched audit before reporting project totals.

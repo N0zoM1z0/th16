@@ -18,9 +18,9 @@ void AnmLoaded::copy_vm_and_run(AnmVm *vm, i32 script)
 // this one: a direct recursion keeps LTCG from proving the 12-byte
 // temporary safe and adds a GS cookie the original lacks. Writing through
 // the caller's pointer makes it reload root_vm for the recursion, as the
-// original does.
-// TODO: the y component of the parent's position is added in the other
-// operand order.
+// original does. The volatile casts on y and z currently preserve the
+// original's SSE operand order (0x40e490 passes local strict comparison);
+// replace with natural C++ if a clean non-volatile form is found.
 static __forceinline void anm_add_vec3_in_place(D3DXVECTOR3 *dst, const D3DXVECTOR3 *src)
 {
     dst->x += src->x;
