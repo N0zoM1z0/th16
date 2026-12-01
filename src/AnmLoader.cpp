@@ -285,7 +285,6 @@ HARNESS_CALLED i32 AnmManager::reload_texture(AnmLoadedD3D *d3d, void *data, u32
     return 0;
 }
 
-// TODO: the original keeps raw and format in stack slots and width/height in edi/ebx; register allocation differs.
 // FUNCTION: TH16 0x46cb60
 i32 __stdcall AnmManager::load_texture_from_data(AnmLoadedD3D *d3d, AnmRawTexture *raw, i32 format, i32 width,
                                                  i32 height)
@@ -294,11 +293,11 @@ i32 __stdcall AnmManager::load_texture_from_data(AnmLoadedD3D *d3d, AnmRawTextur
 
     d3d->flags &= ~ANM_D3D_RENDER_TARGET;
     RECT src_rect = {0, 0, raw->width, raw->height};
-    RECT dst_rect = {0, 0, raw->width, raw->height};
+    RECT dst_rect = {0, 0, src_rect.right, src_rect.bottom};
     if (ANM_TEXTURE_DOWNSCALED((AnmRawEntry *)d3d->entry))
     {
-        dst_rect.right = raw->width * g_screen_coord_scale * 0.5f;
-        dst_rect.bottom = raw->height * g_screen_coord_scale * 0.5f;
+        dst_rect.right = src_rect.right * g_screen_coord_scale * 0.5f;
+        dst_rect.bottom = src_rect.bottom * g_screen_coord_scale * 0.5f;
         width = width * g_screen_coord_scale * 0.5f;
         height = height * g_screen_coord_scale * 0.5f;
     }
