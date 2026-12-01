@@ -67,6 +67,12 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   668-byte allocator observations and the 657-byte mismatch are historical
   controls. Evidence: `.analysis/laser-line-cancel/all-script-final.json` and
   [the cancellation layout note](knowledge/laser-cancel-layout.md).
+- `LaserInfiniteInf::run_ex` (`0x436fd0`) remains 188/195 bytes. A matched
+  89-owner NColor link assigns type to EAX at priority 760 and the instruction
+  pointer to EDX at 748. Pointer gains 32 benefit points but incurs 44 more
+  live-cost points. Cursor accessor, readiness and argument-reference
+  controls reproduce the baseline and are restored. Inspect the available
+  register regions in [the instruction note](knowledge/infinite-laser-ex-inputs.md).
 - `EnemyDrop::eject_extra_drops` (`0x41d700`) has a fresh complete baseline
   of 497/500 bytes. Only origin-X / scaled-X XMM roles differ. Removing its
   volatile distance read changes scheduling and gives 455/500. A validated
