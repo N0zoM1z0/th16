@@ -21,6 +21,13 @@ void AnmLoaded::copy_vm_and_run(AnmVm *vm, i32 script)
 // original does.
 // TODO: the y component of the parent's position is added in the other
 // operand order.
+static __forceinline void anm_add_vec3_in_place(D3DXVECTOR3 *dst, const D3DXVECTOR3 *src)
+{
+    dst->x += src->x;
+    *(volatile f32 *)&dst->y += src->y;
+    *(volatile f32 *)&dst->z += src->z;
+}
+
 static __forceinline D3DXVECTOR3 *anm_vm_world_pos(AnmVm *vm, D3DXVECTOR3 *out)
 {
     *out = vm->entity_pos + vm->pos + vm->pos_2;
@@ -38,7 +45,7 @@ static __forceinline D3DXVECTOR3 *anm_vm_world_pos(AnmVm *vm, D3DXVECTOR3 *out)
         }
         D3DXVECTOR3 parent_pos;
         vm->root_vm->world_pos(&parent_pos);
-        *out += parent_pos;
+        anm_add_vec3_in_place(out, &parent_pos);
     }
     return out;
 }
