@@ -58,6 +58,16 @@ HARNESS_CALLED i32 __stdcall collision_test_circle_rect(f32 rect_x, f32 rect_y, 
 // GLOBAL: TH16 0x490e90
 extern const i32 g_rect_edges[4][2] = {{0, 1}, {1, 2}, {2, 3}, {3, 0}};
 
+static inline void rotate_point(f32 &x, f32 &y, f32 angle)
+{
+    f32 s = sinf(angle);
+    f32 c = cosf(angle);
+    f32 tx = x * c - y * s;
+    f32 ty = y * c + x * s;
+    y = ty;
+    x = tx;
+}
+
 // Rotates four points about the origin. sinf and cosf are written inside
 // the loop: MSVC still hoists them (the original calls them once before the
 // loop) but keeps the loop rolled, with the array in memory and its /GS
@@ -68,12 +78,7 @@ static __forceinline void rotate_points(Float2 *points, f32 angle)
 #pragma loop(no_vector)
     for (i32 i = 0; i < 4; i++, points++)
     {
-        f32 s = sinf(angle);
-        f32 c = cosf(angle);
-        f32 x = points->x;
-        f32 y = points->y;
-        points->y = y * c + x * s;
-        points->x = x * c - y * s;
+        rotate_point(points->x, points->y, angle);
     }
 }
 
@@ -180,7 +185,6 @@ static __forceinline i32 segments_cross(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, 
     return !(c3 * c4 > 0.0f);
 }
 
-// TODO: reconcile the remaining register assignments in the rotation loop.
 // FUNCTION: TH16 0x403a90
 HARNESS_CALLED i32 __stdcall collision_test_points_in_rect(f32 x, f32 y, f32 w, f32 h, f32 angle, Float2 *points)
 {
