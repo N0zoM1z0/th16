@@ -120,3 +120,54 @@ all image base relocations and the entire raw `.text`. The restored strict
 audit, progress check and `final-regression.json` pass. Source-origin review
 remains open; Factory acceptance is not submitted. The incremental graph and
 ignored evidence are retained. Nothing is pushed or published.
+
+## Current ANM integer and radius inputs, 2026-12-01
+
+The historical 14,141-byte baseline above is superseded. The current complete
+`AnmVm::run` owns 14,177 bytes and retains the target's 0x114 local frame,
+but its reviewed switch mapping still fails. A fresh 164-owner comparison
+of AnmVmRun, AnmLoaded, BulletManager, Laser, LaserInfinite and BombMain
+preserves 138 local passes, including the closed script start and Aya start.
+Factory acceptance remains `not-submitted`.
+
+Complete code decoding locates four differing switch groups and the entrance
+freeze branch:
+
+- ISET_ADD (112) and IMUL (106) retain the integer destination in ECX rather
+  than EAX, adding a two-byte return-value copy in each case.
+- CIRCLE_POS_RAND (131) exchanges the two bound homes and folds the sampled
+  radius into a memory MULSS operand. This is four bytes shorter, balancing
+  the two integer copies in the complete owner extent.
+- SCROLL_MODE (312) accumulates the V-address merge in ECX instead of EAX.
+- The final GameThread freeze test reverses the conditional branch and its
+  following unconditional jump.
+
+These opcode numbers come from the reviewed tables and the actual dispatch
+biases: the first map indexes opcode + 1, while the second indexes opcode -
+301. The old diagnostic case labels and the earlier short handoff must not
+be read as ANM opcode numbers. The V-address difference belongs to 312,
+not layer 304 or ignore-game-speed 432.
+
+New source controls are retained under `.analysis/anm-integer-inputs/`:
+
+| Control | Complete bytes | Finding |
+| --- | ---: | --- |
+| Direct integer destination macros in 106/112 | 14,237 | Duplicates the resolved/raw destination tails |
+| Shared explicit integer destination resolver | 14,177 | Complete raw owner and all 164 scope bodies unchanged |
+| Integer sum passed to a writeback helper | 14,177 | Same complete raw bodies |
+| Ordinary Float2 radius bounds | 14,173 | Uses x87 multiply/add and shrinks the frame to 0x10c |
+| Sample result with real volatile bound references | 14,177 | Keeps the radius mismatch and changes homes elsewhere |
+| Explicit V-address value and mask merge | 14,177 | Same complete raw bodies |
+| Acquire integer destination before value arguments | 14,185 | Keeps the pointer across getters in ESI and spills a parameter |
+
+The three byte-neutral controls also preserve PDB contributions and module
+identities, all linked-field targets and relocation footprints. Their four
+internal switch labels can be renumbered; the private controls check the
+unchanged interior target addresses and field encodings before allowing that
+label-only difference. No Oracle comparison rule changes.
+
+All trials are restored. `restored.json` verifies the original build-input
+identity, complete 164-owner results and all 138 earlier passes. Follow the
+two integer destinations and their competing temporaries through native
+allocation before trying more aliases; the pointer's early acquisition
+already demonstrates the cost of extending its lifetime across the getters.

@@ -285,9 +285,15 @@ ET_ON source form.
 
 ## Leads and recorded dead ends
 
-- `AnmVm::run` (`0x45f980`): only three switch cases differ (IMUL/ISET_ADD
-  pointer register, case 432 operand from memory) plus the GameThread freeze
-  check's branch sense. Removing the redundant `result = 0` before that
+- `AnmVm::run` (`0x45f980`) retains its complete 14,177-byte extent, but
+  four switch groups differ: integer destinations in 106/112, random-radius
+  arithmetic in 131, and the V-address merge in 312. The GameThread freeze
+  branch also differs. These are actual opcode numbers; the old diagnostic
+  labels used different biases. New destination/store helpers and explicit
+  V-address inputs are byte-neutral; early destinations and radius-bound
+  controls change the owner. All are restored, preserving the 164-owner
+  scope's 138 passes. See [the current interpreter inputs](knowledge/interpreter-and-laser-complete-owner-trials.md#current-anm-integer-and-radius-inputs-2026-12-01).
+  Removing the redundant `result = 0` before the freeze
   `goto finish` fixes the branch sense but makes `result` a constant in esi and
   un-merges the on_tick `return 1` tail; direct returns everywhere are much
   worse. Nested ifs, a bool local, and merging the pending check also fail.
