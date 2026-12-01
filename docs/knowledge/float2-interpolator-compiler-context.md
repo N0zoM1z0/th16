@@ -174,3 +174,23 @@ diagnostic reports and guarded observer images remain. See
 Continue from the acceleration ADD's actual temporary field and SDK receiver.
 Compare both complete paired owners and their related callers after a retained
 change, including any alias or allocation effects in the other branches.
+
+## Position-input boundary controls (2026-12-01)
+
+A local inline sum helper keeps the existing whole-position snapshot, copies
+that position into its own input value and constructs the velocity input
+from X/Y before adding them. It recovers the target's output-first X ADD,
+but both complete step owners grow to 768 bytes and reserve `0x14` stack
+bytes instead of `0x10`. Taking the position as a value parameter instead of
+making the local copy also produces 768-byte owners; these equal extents do
+not make the two complete bodies identical. Moving the snapshot and position
+write into a void helper with a mutable position reference produces 769 bytes.
+None closes the full owner.
+
+All three controls are restored. The 68-owner Interp/Enemy comparison retains
+all 61 preceding passes and both unchanged 747/757-byte mismatches. Evidence
+is `.analysis/float2-position-input/`: source/native snapshots, focused reports
+and `restored.json`, which also confirms the original source-input identity.
+Follow the additional stack color in the returning-helper control before
+retaining its local ADD improvement; the input boundary must preserve the
+other branches and complete frame as well.
