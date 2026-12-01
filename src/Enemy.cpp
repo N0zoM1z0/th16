@@ -1226,8 +1226,8 @@ void EnemyManager::kill_all()
 
 // kill_all for the enemies in the given kill_group (ECL 551).
 // HARNESS_CALLED: its one caller is ecl_run_over_300 (ECL 551).
-// TODO: register allocation: the original keeps value in ebx and spills next to the argument
-// slot, and its timer tick shares one epilogue.
+// TODO: the loop node uses ECX instead of sharing EDI with its entry.
+// This also changes the flag-test register and EDI save/restore positions.
 // FUNCTION: TH16 0x41da30
 HARNESS_CALLED void __stdcall EnemyManager::kill_all_in_group(i32 value)
 {

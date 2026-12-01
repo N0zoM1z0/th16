@@ -58,6 +58,13 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   volatile distance read changes scheduling and gives 455/500; normal vector
   and field-reference controls fail the extent. Source is restored. Follow
   [the offset evidence](knowledge/enemy-drop-offsets.md) before further trials.
+- `EnemyManager::kill_all_in_group` (`0x41da30`) remains 301/305 bytes.
+  A read-only NColor link reproduces 69 complete related owners: enemy gets
+  EDI at priority 1996, node gets ECX at 1194. The next snapshot already comes
+  before the entry load at NColor return; PreEncode later reverses them.
+  Ordinary/ordered next, cursor, live-node and owner-helper controls fail and
+  are restored. Follow the node's register regions and preferences in
+  [the grouped-deletion note](knowledge/enemy-group-allocation.md).
 - `AnmManager::allocate_snapshot_vm` (`0x46f720`) has a fresh 227/235-byte
   baseline, differing only in the discriminator copy/store schedule. Local
   discriminator controls fail the extent; increment-plus-mask is neutral. See
