@@ -6,7 +6,6 @@
 // Whether a circle touches a w x h rectangle centered on (rect_x, rect_y)
 // and rotated by angle: the edges first, then the corners.
 // The offset is a Float3 local: a Float2 makes the bomb cancel callers realign.
-// TODO: the fabs mask and 0.5f trade xmm4 and xmm5 with the original.
 // FUNCTION: TH16 0x403d30
 HARNESS_CALLED i32 __stdcall collision_test_circle_rect(f32 rect_x, f32 rect_y, f32 w, f32 h, f32 angle, f32 circle_x,
                                                         f32 circle_y, f32 radius)
@@ -21,39 +20,37 @@ HARNESS_CALLED i32 __stdcall collision_test_circle_rect(f32 rect_x, f32 rect_y, 
     f32 x = offset.x * c - offset.y * s;
     f32 y = offset.x * s + offset.y * c;
     f32 abs_x = fabsf(x);
-    f32 half_w = w * 0.5f;
-    if (half_w + radius >= abs_x && fabsf(y) <= h * 0.5f)
+    if (w * 0.5f + radius >= abs_x && fabsf(y) <= h * 0.5f)
     {
         return 1;
     }
-    if (half_w >= abs_x && fabsf(y) <= h * 0.5f + radius)
+    if (w * 0.5f >= abs_x && fabsf(y) <= h * 0.5f + radius)
     {
         return 1;
     }
     // Then the corners.
-    f32 half_h = h * 0.5f;
-    f32 radius_sq = radius * radius;
     Float3 d;
-    d.x = x - half_w;
-    d.y = y - half_h;
+    d.x = x - w * 0.5f;
+    d.y = y - h * 0.5f;
+    f32 radius_sq = radius * radius;
     if (radius_sq > offset_length_sq(&d))
     {
         return 1;
     }
-    d.x = x + half_w;
-    d.y = y - half_h;
+    d.x = x + w * 0.5f;
+    d.y = y - h * 0.5f;
     if (radius_sq > offset_length_sq(&d))
     {
         return 1;
     }
-    d.x = x - half_w;
-    d.y = y + half_h;
+    d.x = x - w * 0.5f;
+    d.y = y + h * 0.5f;
     if (radius_sq > offset_length_sq(&d))
     {
         return 1;
     }
-    d.x = x + half_w;
-    d.y = y + half_h;
+    d.x = x + w * 0.5f;
+    d.y = y + h * 0.5f;
     return radius_sq > offset_length_sq(&d);
 }
 
