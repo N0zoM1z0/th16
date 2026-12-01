@@ -244,7 +244,6 @@ retry:
 // Picks the presentation parameters from the display mode and the options,
 // creates the device and checks what it supports. 1 on failure (ExpHP:
 // sub_45b7d0_lots_of_d3d_init).
-// TODO: 68%; the presentation parameters are filled in another order.
 // FUNCTION: TH16 0x45b7d0
 HARNESS_CALLED i32 init_d3d()
 {
@@ -269,12 +268,11 @@ HARNESS_CALLED i32 init_d3d()
     {
         g_Supervisor.no_vsync = 1;
     }
-    D3DFORMAT format;
     if (!g_Supervisor.present_params.Windowed)
     {
         if (g_Supervisor.config.color_mode == 0xff)
         {
-            present_params.BackBufferFormat = format = D3DFMT_A8R8G8B8;
+            present_params.BackBufferFormat = D3DFMT_A8R8G8B8;
             g_Supervisor.config.color_mode = 0;
             // First launch: initialized a 32-bit display.
             g_GameErrorContext.log("\x8f\x89\x89\xf1\x8bN\x93\xae\x81"
@@ -283,8 +281,7 @@ HARNESS_CALLED i32 init_d3d()
         }
         else
         {
-            present_params.BackBufferFormat = format =
-                (D3DFORMAT)((g_Supervisor.config.color_mode != 0) * 2 + D3DFMT_A8R8G8B8);
+            present_params.BackBufferFormat = g_Supervisor.config.color_mode != 0 ? D3DFMT_R5G6B5 : D3DFMT_A8R8G8B8;
         }
         if (g_Supervisor.no_vsync == 0)
         {
@@ -292,14 +289,13 @@ HARNESS_CALLED i32 init_d3d()
             if (g_window_flags & WINDOW_SLEEP_PACING)
             {
                 present_params.PresentationInterval = D3DPRESENT_INTERVAL_ONE;
-                present_params.SwapEffect = D3DSWAPEFFECT_DISCARD;
             }
             else
             {
-                present_params.SwapEffect = D3DSWAPEFFECT_DISCARD;
                 present_params.PresentationInterval =
                     g_Supervisor.config.frame_pacing == 3 ? D3DPRESENT_INTERVAL_IMMEDIATE : D3DPRESENT_INTERVAL_ONE;
             }
+            present_params.SwapEffect = D3DSWAPEFFECT_DISCARD;
         }
         else
         {
@@ -310,7 +306,8 @@ HARNESS_CALLED i32 init_d3d()
     }
     else
     {
-        present_params.BackBufferFormat = format = display_mode.Format;
+        present_params.BackBufferFormat =
+            display_mode.Format == D3DFMT_X8R8G8B8 ? D3DFMT_A8R8G8B8 : display_mode.Format;
         present_params.SwapEffect = D3DSWAPEFFECT_DISCARD;
         if (g_window_flags & WINDOW_SLEEP_PACING)
         {
@@ -356,8 +353,8 @@ HARNESS_CALLED i32 init_d3d()
                                "\x82\xdc\x82\xb7\x81"
                                "B\r\n");
     }
-    if (g_Supervisor.d3d->CheckDeviceFormat(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, format, 0, D3DRTYPE_TEXTURE,
-                                            D3DFMT_A8R8G8B8) == D3D_OK)
+    if (g_Supervisor.d3d->CheckDeviceFormat(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, present_params.BackBufferFormat, 0,
+                                            D3DRTYPE_TEXTURE, D3DFMT_A8R8G8B8) == D3D_OK)
     {
         g_Supervisor.flags |= SUPERVISOR_ARGB_TEXTURES;
     }
