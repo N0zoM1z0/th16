@@ -448,10 +448,7 @@ i32 Stage::on_draw_06()
 
 // 1 when the object placed at pos is farther than the draw distance from the
 // camera, or when none of its box corners (and edge midpoints) projects into
-// the game area. Each corner component is written out as its own
-// expression (CSE merges them): named half sizes and bounds schedule the
-// math and the stores further from the original.
-// TODO: the float math and the corner stores are still scheduled differently (the original computes z_max first and reloads center.x).
+// the game area.
 // FUNCTION: TH16 0x40a7d0
 HARNESS_CALLED i32 StdObject::is_culled(D3DXVECTOR3 *pos, f32 max_distance_sq, Camera *camera)
 {
@@ -459,59 +456,67 @@ HARNESS_CALLED i32 StdObject::is_culled(D3DXVECTOR3 *pos, f32 max_distance_sq, C
     D3DXVECTOR3 projected[16];
     D3DXMATRIX world;
 
-    corners[0] = (center + *pos) - (camera->rocking_vector_1 + camera->position);
+    D3DXVECTOR3 obj_pos;
+    D3DXVec3Add(&obj_pos, &center, pos);
+    D3DXVECTOR3 cam_pos;
+    D3DXVec3Add(&cam_pos, &camera->position, &camera->rocking_vector_1);
+    corners[0] = obj_pos - cam_pos;
     if (D3DXVec3LengthSq(&corners[0]) > max_distance_sq)
     {
         return 1;
     }
-    corners[0].x = center.x + size.x * 0.5f;
-    corners[0].y = center.y + size.y * 0.5f;
-    corners[0].z = center.z + size.z * 0.5f;
-    corners[1].x = center.x + size.x * 0.5f;
-    corners[1].y = center.y + size.y * 0.5f;
-    corners[1].z = center.z - size.z * 0.5f;
-    corners[2].x = center.x + size.x * 0.5f;
-    corners[2].y = center.y - size.y * 0.5f;
-    corners[2].z = center.z + size.z * 0.5f;
-    corners[3].x = center.x + size.x * 0.5f;
-    corners[3].y = center.y - size.y * 0.5f;
-    corners[3].z = center.z - size.z * 0.5f;
-    corners[4].x = center.x - size.x * 0.5f;
-    corners[4].y = center.y + size.y * 0.5f;
-    corners[4].z = center.z + size.z * 0.5f;
-    corners[5].x = center.x - size.x * 0.5f;
-    corners[5].y = center.y + size.y * 0.5f;
-    corners[5].z = center.z - size.z * 0.5f;
-    corners[6].x = center.x - size.x * 0.5f;
-    corners[6].y = center.y - size.y * 0.5f;
-    corners[6].z = center.z + size.z * 0.5f;
-    corners[7].x = center.x - size.x * 0.5f;
-    corners[7].y = center.y - size.y * 0.5f;
-    corners[7].z = center.z - size.z * 0.5f;
+    f32 hx = size.x * 0.5f;
+    f32 hy = size.y * 0.5f;
+    f32 hz = size.z * 0.5f;
+    corners[0].x = center.x + hx;
+    corners[0].y = center.y + hy;
+    corners[0].z = center.z + hz;
+    corners[1].x = center.x + hx;
+    corners[1].y = center.y + hy;
+    corners[1].z = center.z - hz;
+    corners[2].x = center.x + hx;
+    corners[2].y = center.y - hy;
+    corners[2].z = center.z + hz;
+    corners[3].x = center.x + hx;
+    corners[3].y = center.y - hy;
+    corners[3].z = center.z - hz;
+    corners[4].x = center.x - hx;
+    corners[4].y = center.y + hy;
+    corners[4].z = center.z + hz;
+    corners[5].x = center.x - hx;
+    corners[5].y = center.y + hy;
+    corners[5].z = center.z - hz;
+    corners[6].x = center.x - hx;
+    corners[6].y = center.y - hy;
+    corners[6].z = center.z + hz;
+    corners[7].x = center.x - hx;
+    corners[7].y = center.y - hy;
+    corners[7].z = center.z - hz;
     corners[8].x = center.x;
-    corners[8].y = center.y - size.y * 0.5f;
-    corners[8].z = center.z - size.z * 0.5f;
+    corners[8].y = center.y - hy;
+    corners[8].z = center.z - hz;
     corners[9].x = center.x;
-    corners[9].y = center.y + size.y * 0.5f;
-    corners[9].z = center.z - size.z * 0.5f;
+    corners[9].y = center.y + hy;
+    corners[9].z = center.z - hz;
     corners[10].x = center.x;
-    corners[10].y = center.y - size.y * 0.5f;
-    corners[10].z = center.z + size.z * 0.5f;
+    corners[10].y = center.y - hy;
+    corners[10].z = center.z + hz;
     corners[11].x = center.x;
-    corners[11].y = center.y + size.y * 0.5f;
-    corners[11].z = center.z + size.z * 0.5f;
+    corners[11].y = center.y + hy;
+    corners[11].z = center.z + hz;
     corners[12].x = center.x;
-    corners[12].y = center.y - size.y * 0.5f;
+    corners[12].y = center.y - hy;
     corners[12].z = center.z;
     corners[13].x = center.x;
-    corners[13].y = center.y + size.y * 0.5f;
+    corners[13].y = center.y + hy;
     corners[13].z = center.z;
+    f32 qz = hz * 0.5f;
     corners[14].x = center.x;
-    corners[14].y = center.y - size.y * 0.5f;
-    corners[14].z = center.z - (size.z * 0.5f) * 0.5f;
+    corners[14].y = center.y - hy;
+    corners[14].z = center.z - qz;
     corners[15].x = center.x;
-    corners[15].y = center.y + size.y * 0.5f;
-    corners[15].z = center.z + (size.z * 0.5f) * 0.5f;
+    corners[15].y = center.y + hy;
+    corners[15].z = center.z + qz;
     D3DXMatrixIdentity(&world);
     D3DXMatrixTranslation(&world, pos->x, pos->y, pos->z);
     D3DXVec3ProjectArray(projected, sizeof(D3DXVECTOR3), corners, sizeof(D3DXVECTOR3), &camera->viewport,
@@ -520,16 +525,16 @@ HARNESS_CALLED i32 StdObject::is_culled(D3DXVECTOR3 *pos, f32 max_distance_sq, C
     f32 top = (f32)g_early_arcade_offset_y;
     f32 right = left + 384.0f;
     f32 bottom = top + 448.0f;
-    f32 max_x = left - 8.0f;
     f32 min_x = right + 8.0f;
-    f32 max_y = top - 8.0f;
     f32 min_y = bottom + 8.0f;
+    f32 max_x = left - 8.0f;
+    f32 max_y = top - 8.0f;
     for (i32 i = 0; i < 16; i++)
     {
         if (projected[i].z >= 0.0f && 1.0f >= projected[i].z)
         {
-            max_x = projected[i].x > max_x ? projected[i].x : max_x;
             min_x = projected[i].x < min_x ? projected[i].x : min_x;
+            max_x = projected[i].x > max_x ? projected[i].x : max_x;
             min_y = projected[i].y < min_y ? projected[i].y : min_y;
             max_y = projected[i].y > max_y ? projected[i].y : max_y;
         }
