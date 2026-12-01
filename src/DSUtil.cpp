@@ -730,9 +730,8 @@ HRESULT CSound::Pause()
     return hr;
 }
 
-// TODO: the original adds m_paused_total from memory (addsd xmm0, [m_paused_total]); ours loads it into xmm1.
 // FUNCTION: TH16 0x471380
-HRESULT CSound::Unpause()
+HARNESS_CALLED HRESULT CSound::Unpause()
 {
     if (m_apDSBuffer == NULL)
     {
@@ -747,7 +746,8 @@ HRESULT CSound::Unpause()
     m_pWaveFile->open_bgm(m_pWaveFile->m_track, m_pWaveFile->m_paused_position);
     LPDIRECTSOUNDBUFFER pDSB = m_apDSBuffer[0];
     m_playing = TRUE;
-    m_paused_total = m_paused_total + (get_runtime() - m_pause_time);
+    double t = get_runtime();
+    m_paused_total = (t - m_pause_time) + m_paused_total;
     return pDSB->Play(0, m_play_priority, m_play_flags);
 }
 
