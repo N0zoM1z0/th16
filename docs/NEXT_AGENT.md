@@ -130,9 +130,12 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   through an inline field helper. Paired GS observations reproduce all four
   source owners: mode-1 `GSOpt` clears the inline copy's cookie only in the
   baseline; the failed copy carries it into the outer owner's `StackPack`.
-  The failed analysis has two rejected call uses. Read-only Y, returned-reference,
-  parent-value and indexed-Y controls do not close the owner. All are restored
-  and three prior passes survive. Follow the rejected uses and callee identity
+  The two rejected mode-1 calls lack the requested output-argument summaries:
+  recursive `world_pos` argument 2 and the field helper's argument 1. Both
+  reach the argument-info lookup with valid callees and summaries. A direct
+  pointer helper reproduces all four baseline bodies; a used Y pointer and
+  a Y-address accessor both produce 319-byte owners. All controls are restored
+  and three prior passes survive. Follow the helper's rejected output use
   in [the world-position note](knowledge/world-position-inputs.md).
 - ANM vertex strip/fan remain 316/339 and 309/313 bytes matched. Read-only
   NColor observations find tied device/vtable priorities (134 and 105) and

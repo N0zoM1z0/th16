@@ -110,3 +110,42 @@ a cached lookup can silently miss a later owner. Function/front-end symbols
 also use a different name layout from operand symbols. The retained valid
 records include entry calibration and matched world-position packing events;
 the earlier empty and stale-filter captures remain separate diagnostics.
+
+## Missing output-argument summaries (2026-12-01)
+
+A second paired read-only link reproduces all four complete owners for each
+source and resolves the two rejected mode-1 call checks. Both reach
+`GSOptGetCallArgumentInfo` with a valid callee and summary; the requested
+argument is absent. The rejection occurs at C2 RVA `0xa52f9`, with EAX zero
+and the zero flag set. These are not missing callee identities or eligibility
+flags.
+
+| Callee in the failed inline analysis | Requested argument | Summary entries |
+| --- | --- | --- |
+| Recursive `AnmVm::world_pos` | 2, output pointer | `[0x5e80401]` |
+| `add_parent_world_position` | 1, mutable result reference | `[0x80402]` |
+
+The summary lookup matches each entry's low five bits to the argument index.
+The failed helper describes only its const parent, and the recursive method
+describes only its VM receiver. The early analyses show that loss propagating
+from the helper's output to `anm_vm_world_pos`, then to `world_pos`. In the
+normal mode-1 analysis the recursive method has
+`[0x402, 0x5e80401, 0xc0400]`, including output argument 2; its call check passes.
+All ten normal call checks pass, while exactly two of nine failed-source
+checks reject. The early mode-0 recursive call has no summary yet in either
+source; keep that expected result separate from the later mode-1 failure.
+
+An inline helper taking the result as a pointer and adding directly to X/Y/Z
+reproduces all four baseline bodies, including the reversed Y. Saving its Y
+field address in a used local pointer instead produces a 319-byte owner.
+Returning that field address through a small accessor also produces 319
+bytes. Neither closes the owner. Further work should follow the rejected
+output use inside the helper before adding more field aliases.
+
+Evidence is under `.analysis/world-position-calls/`. Each paired
+`gs-control.json` binds its observed link to the ordinary image;
+`inline-calls.json` records actual callee names, matched argument operands,
+summary entries and rejection sites. `baseline/direct-pointer-control.json`
+proves the neutral helper. Every control retains source, image, map, PDB and
+a strict report. `final-restored/baseline.json` verifies the restored source:
+three prior passes and the unchanged 289/297-byte world-position mismatch.
