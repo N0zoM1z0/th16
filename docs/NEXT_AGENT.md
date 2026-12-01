@@ -300,10 +300,12 @@ ET_ON source form.
   pointer belongs to ISET_DIV (118), not MUL; actual MUL is 3276/ECX at
   1078–1091. Pointer/ref/getter/register and shared-pointer aliases are
   neutral and restored; the new shared-writeback priorities are unobserved.
-  A matched current-source StackPack link identifies min/max at elements 19/56
-  with three/two references and reversed homes; angle/radial homes already
-  match. See [the current allocation](knowledge/interpreter-and-laser-complete-owner-trials.md#current-polar-stack-allocation)
-  before repeating compiler observations.
+  Matched current-source traces locate reversed min/max StackPack homes and
+  an SSE conflict: range (5646) takes XMM0 before radius (5644), blocking its
+  required interval. Angle/radial stack homes already match. Current-context
+  ordinary-bound/helper controls all fail and are restored. Follow
+  [radial input/result coalescing](knowledge/interpreter-and-laser-complete-owner-trials.md#current-radial-sse-allocation)
+  before repeating aliases or compiler observations.
   Removing the redundant `result = 0` before the freeze
   `goto finish` fixes the branch sense but makes `result` a constant in esi and
   un-merges the on_tick `return 1` tail; direct returns everywhere are much

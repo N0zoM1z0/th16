@@ -346,3 +346,57 @@ For future observers, read the short function name directly before enabling
 the cached tuple walker. Reading whole pages before filtering every function
 made this combined observation take about twelve minutes. Reuse its completed
 evidence rather than repeating that overhead.
+
+The following current-context source controls are restored. Each preserves
+the same 138 preceding local passes in the 164-owner scope:
+
+| Control with ordinary bounds | Complete bytes | Finding |
+| --- | ---: | --- |
+| Return a computed circle point from an inline helper | 14,089 | Helper stays out of line, adds an unbound call and shrinks the frame to 0x10c |
+| Force that helper to inline | 14,173 | Frame returns to 0x114; radial sample still folds into memory MULSS |
+| Update `sample.radius` in place | 14,173 | Still loses four bytes |
+| Use the existing `Float2` for the sample pair | 14,173 | Still loses four bytes |
+| Inline a vectorcall scalar scaling helper | 14,173 | Does not restore the missing sample load |
+| Direct RNG-to-`anm_lerp` expression from the reference | 14,173 | Same failure in the current integer-writeback context |
+
+The last five controls keep the 0x114 frame. Their source/native snapshots
+and complete affected reports use the labels `circle-result-inline`,
+`update-polar-sample`, `vector-polar-sample`, `vectorcall-scale` and
+`direct-lerp-input`. Preserve the retained input pair and volatile bounds
+while following the actual SSE candidates and available intervals; changing
+the value container or an already-inlined helper does not solve this choice.
+
+### Current radial SSE allocation
+
+The focused `sse-regions/` observation exits normally and reproduces the same
+164 complete ordinary owners and metadata. Its NColor walks again contain
+5,652 and 5,019 tuples. Sixteen available-register calls and twelve ordering
+calls have matching returns; all recorded BV and range lists terminate.
+`regions-control.json` checks the ordinary output, while `regions-summary.json`
+binds each selected register symbol to its exact surviving IR definition.
+
+| Value | Points | Priority | Preference | Selected register |
+| --- | --- | ---: | --- | --- |
+| Range | 1766–1770 | 5646 | None | XMM0 |
+| Radius | 1769–1775 | 5644 | None | XMM1 |
+
+Both candidates initially include all eight scalar SSE registers. The range
+is considered first. Before it is allocated, XMM0's available 1763–1776
+interval covers either value. Afterwards that interval is split into
+1763–1766 and 1770–1776. Neither remaining piece covers the radius's
+1769–1775 requirement. XMM1's 1763–1825 interval still covers it, and the
+selector returns XMM1. The range could also have used XMM1 when first selected;
+the conflict is caused by its earlier allocation, not an explicit preference.
+
+The scalar selector IDs 189/190 alias canonical XMM storage symbols 93/94.
+Their available-interval columns remain 189/190. Unlike the preceding GPR
+observation, the descriptor's canonical symbol ID is not the candidate ID;
+its symbol pointer matches the selected alias's canonical-symbol pointer.
+The raw trace key `occupancy` contains available intervals, not busy intervals.
+
+The target needs the sampled radius in XMM0 and the range in XMM1. Follow
+coalescing of the sampled input with the scaled result: that combined
+1769–1775 lifetime loses to the shorter range. The restored source still
+has the complete 14,177-byte, 35-difference result. `restored-stack-controls.json`
+and its complete-body control verify all 164 original bodies and bound
+destinations after the failed source trials.
