@@ -158,7 +158,8 @@ New source controls are retained under `.analysis/anm-integer-inputs/`:
 | Ordinary Float2 radius bounds | 14,173 | Uses x87 multiply/add and shrinks the frame to 0x10c |
 | Sample result with real volatile bound references | 14,177 | Keeps the radius mismatch and changes homes elsewhere |
 | Explicit V-address value and mask merge | 14,177 | Same complete raw bodies |
-| Acquire integer destination before value arguments | 14,185 | Keeps the pointer across getters in ESI and spills a parameter |
+| Acquire integer destination before value arguments | 14,185 | Keeps the pointer across getters in ESI and spills a script input |
+| Explicit resolved/raw pointer assignment arms | 14,237 | Duplicates the same destination tails as the direct macros |
 
 The three byte-neutral controls also preserve PDB contributions and module
 identities, all linked-field targets and relocation footprints. Their four
@@ -166,8 +167,30 @@ internal switch labels can be renumbered; the private controls check the
 unchanged interior target addresses and field encodings before allowing that
 label-only difference. No Oracle comparison rule changes.
 
-All trials are restored. `restored.json` verifies the original build-input
+All trials are restored. `restored-final.json` verifies the original build-input
 identity, complete 164-owner results and all 138 earlier passes. Follow the
 two integer destinations and their competing temporaries through native
 allocation before trying more aliases; the pointer's early acquisition
 already demonstrates the cost of extending its lifetime across the getters.
+
+The focused read-only NColor observation in `integer-allocation/` exits
+normally and reproduces all 164 complete ordinary bodies, PDB contributions,
+linked fields and relocation footprints. Its entry and return walks contain
+5,649 and 5,017 tuples and both terminate without a cap. The raw trace and
+`integer-priorities.json` identify the two destinations through their
+instruction-address definitions and final add/multiply stores:
+
+| Value | Points | Priority | Register |
+| --- | --- | ---: | --- |
+| ISET_ADD destination | 436–448 | 2440 | ECX |
+| ISET_ADD second value | 429–447 | 1812 | ESI |
+| ISET_ADD sum temporary | 447–448 | 5646 | EAX |
+| IMUL destination | 737–751 | 2344 | ECX |
+| IMUL multiplier | 730–750 | 1716 | ESI |
+
+The ADD temporary is not tied with its destination. Availability regions and
+the MUL scratch choice still need separate observation; the scores alone do
+not prove why the original source selects EAX for both pointers. An earlier
+observation of all costs and phases under `allocation/` hit its driver timeout
+after recording costs and part of allocation. It has no normal-exit control;
+use the completed focused observation above.
