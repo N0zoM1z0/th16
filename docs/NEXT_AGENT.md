@@ -71,8 +71,12 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   89-owner NColor link assigns type to EAX at priority 760 and the instruction
   pointer to EDX at 748. Pointer gains 32 benefit points but incurs 44 more
   live-cost points. Cursor accessor, readiness and argument-reference
-  controls reproduce the baseline and are restored. Inspect the available
-  register regions in [the instruction note](knowledge/infinite-laser-ex-inputs.md).
+  controls reproduce the baseline and are restored. A second matched link
+  confirms both retain EAX in the candidate vector: type takes it first,
+  overlapping the pointer's 15–40 range despite its EAX preference. Early
+  argument capture and an `if` chain change the extent; the blend bitfield
+  is neutral. Follow [the instruction note](knowledge/infinite-laser-ex-inputs.md)
+  before further lifetime controls.
 - `EnemyDrop::eject_extra_drops` (`0x41d700`) has a fresh complete baseline
   of 497/500 bytes. Only origin-X / scaled-X XMM roles differ. Removing its
   volatile distance read changes scheduling and gives 455/500. A validated
