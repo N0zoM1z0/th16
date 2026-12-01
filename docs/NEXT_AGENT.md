@@ -69,6 +69,13 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   registers but still read X too early. The final 142-owner comparison
   preserves all 123 earlier passes and adds this collision check. See
   [the XY projection note](knowledge/player-context-trials.md#xy-projection-closes-circle-collision-2026-12-01).
+- `ZunAngle::operator-` (`0x405390`) remains 130/142 bytes. Its validated
+  184-owner NColor link gives the other angle priority 576/XMM3 and PI
+  517/XMM4; the 59-point gap includes PI's 51-point live cost. Scalar helper
+  and direct-field controls reproduce the baseline. Branch-result and
+  per-branch-wrap controls fail the extent; the latter also regresses the
+  interpolation caller. All are restored. See
+  [the shortest-angle note](knowledge/bullet-compiler-context.md#shortest-angle-value-controls-2026-12-01).
 - `EnemyManager::kill_all_in_group` (`0x41da30`) remains 301/305 bytes.
   A read-only NColor link reproduces 69 complete related owners: enemy gets
   EDI at priority 1996, node gets ECX at 1194. The next snapshot already comes

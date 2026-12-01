@@ -499,3 +499,52 @@ angle helpers and three preceding PosVel passes; no source control is retained.
 Reports use the `angle-other-first`, `angle-constant-first` and
 `angle-adjust-other` prefixes. Observe value identities and allocation before
 repeating expression-order substitutions in Bullet's related arithmetic.
+
+### Shortest-angle value controls (2026-12-01)
+
+A scalar `shortest_angle_difference(a, b)` helper, followed by the existing
+wrap and result construction, reproduces all 184 complete ordinary owner
+bodies, PDB contributions, linked-field inventories and relocation
+footprints. Moving the branch values into the actual returned `ZunAngle`
+object instead expands subtraction from 142 to 157 bytes. Both controls
+preserve all 166 preceding local passes, including the complete Interp and
+Enemy caller units and the runtime/caller group. Both are restored; the
+restoration input identity equals the pre-trial baseline.
+
+Source/native snapshots, strict reports and `control-scalar-helper.py` are
+under `.analysis/angle-difference-input/`. The scalar helper does not change
+the PI/other-angle allocation, and result-object construction does not retain
+the original complete extent.
+
+A read-only baseline NColor link reproduces all 184 complete owners and
+finishes six complete phase walks through register allocation and PreEncode.
+The competing assignments are:
+
+| Value | Weighted use benefits | Live cost | Priority | Register |
+| --- | ---: | ---: | ---: | --- |
+| Other-angle value | 576 | 0 | 576 | XMM3 |
+| PI | 568 | -51 | 517 | XMM4 |
+
+The priorities are unequal. The other-angle lifetime has two uses in entry
+block 1, three each in the two adjustment blocks and one in the opposite
+comparison block. PI has four benefiting blocks, including one depth-1
+wrapping block, and five no-use penalties. Its lower priority combines
+eight fewer benefit points with 51 additional live-cost points. All recorded
+contributions sum to the observed native totals; the block weights and loop
+depths follow the same rule as the
+[player collision observation](player-context-trials.md#xy-projection-closes-circle-collision-2026-12-01).
+The complete trace, guarded link and contribution summary are in
+`.analysis/angle-difference-input/allocation/` (`ncolor-control.json` and
+`priority-summary.json`).
+
+Using `other.value` directly instead of its scalar snapshot also reproduces
+all 184 complete baseline bodies and metadata (`other-field-control.json`).
+Wrapping and returning the result in each of the three branches instead
+expands subtraction to 284 bytes and changes the complete `InterpAngle::step`
+caller (`0x464080`) from an 813-byte pass to an 811/813-byte mismatch.
+This control loses one preceding pass and is restored. The native priority
+explanation alone does not identify the original source boundary; preserve both the
+142-byte subtraction and its interpolation caller in subsequent work.
+
+`final-restored.json` retains all preceding passes and the original source
+input identity after these controls; no game source change is retained.
