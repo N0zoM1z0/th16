@@ -111,9 +111,11 @@ apply that method to Bullet tick's remaining movement branches.
    reviewed switch mapping. Combining the two menu source units in either order
    does not repair its copy or the caller/selector frame sizes.
    Resolve its folded destination offset and BOMB store together before
-   claiming the owner. Then recover real call/local shapes in
-   `do_player_data` (`0x452330`) and `do_score_name_entry` (`0x4532f0`).
-   Do not introduce dead arithmetic or
+   claiming the owner. `do_score_name_entry` (`0x4532f0`, 1,460 B) now passes
+   local strict comparison (`65bee27`) after replacing wrapper `create_effect`
+   calls with direct `title_anm->create_effect(...)`, and `do_player_data`
+   (`0x452330`, 2,304 B) now matches target size and alignment (2 bytes remain
+   in the vectorized cheat-key OR loop). Do not introduce dead arithmetic or
    dummy locals for stack alignment.
    `Ending::initialize` (`0x4191f0`) offers another measured lifetime question:
    its 593-byte body has seven diagnostic differences, all in the frame and
@@ -196,6 +198,6 @@ relocation, EH or switch requirements. Keep useful unsuccessful experiments
 under ignored evidence and retain only justified source changes.
 
 Record the result and next unresolved question in `docs/NEXT_AGENT.md`.
-Checkpoint coherent changes with `gpt-6.1-sol: ...` commit messages. Push only
+Checkpoint coherent changes using the user's requested commit prefix. Push only
 when requested. Refresh broad ledgers at a justified milestone; routine focused
 iterations do not require a full audit or cold replay.

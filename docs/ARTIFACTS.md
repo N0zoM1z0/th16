@@ -12,19 +12,46 @@ the dated records below describe earlier states, not current file availability.
 | `.tools/`, `.venv/` | Game-owned Wine runtime, shared-tool selectors and Python dependencies |
 | `ghidra-project/` | Imported and analyzed target database |
 | `build/reference-candidate/` | Current PE/MAP/PDB, receipt and incremental object/dependency graph |
+| `build/toolchain-smoke/` | Toolchain smoke test output |
 | `_reference/johnthreekay-th16/` | Pinned original reference checkout |
-| `.analysis/anm-radius-flow/final-polar-sample.*`, `handoff-restored.*` | Stable ANM source/native inputs and final affected comparison |
-| `.analysis/anm-radius-flow/allocation/`, `sse-regions/` | Complete raw traces, matched baseline/debug native pairs and controls |
-| `.analysis/anm-integer-inputs/baseline.*`, `shared-int-writeback.*` | Earlier integer-allocation baseline and retained writeback inputs |
-| Other `.analysis/` investigations | Source snapshots, raw traces, scripts, reports and selected final/debug native outputs |
-| `.analysis/claude-tools/`, Factory registration/validation files | Diagnostic scripts and private service inputs |
-| Historical source snapshots, small notes and receipts | Context for retained and reverted changes |
+| `.analysis/current-scan.json` | Latest full 1,215-function local strict audit matching current build |
+| `.analysis/reference-audit.json` | Historical broad import audit baseline |
+| `.analysis/step-back-compiler/c2.pdb`, `c2-publics.txt` | Pinned historical MSVC `c2.dll` PDB and symbol list |
+| `.analysis/claude-tools/` | Diagnostic scripts and `p/stub.obj` |
+| `.analysis/factory-registration.toml`, `factory-validation.toml`, `factory-runtime/`, `factory-native-ghidra/`, `ghidra/` | Private Factory service inputs and runtime/Ghidra caches |
+| `.analysis/th16-pilot-*`, `th16-follow-up-state/`, `cleanup-*` | Small historical receipts and cleanup manifests |
 
 The current game Wine prefix remains at `.tools/wine/`. Removing old archived
 pilot prefixes did not remove that runtime. Local audit reports and historical
 pilot receipts do not establish current shared Factory acceptance.
 
-## Handoff cleanup on 2026-12-01
+## Second handoff cleanup on 2026-12-01
+
+Removed **5,169 superseded trial files** and Python bytecode caches, reclaiming
+**1,504.0 MiB** (about **1.47 GiB**). `.analysis/` falls from **1,556.8 MiB**
+to **53.3 MiB** (~56 MiB on disk). The deletion manifest is
+`.analysis/cleanup-20261201b.txt.gz`; no archive was made.
+
+Deleted items are completed/superseded historical investigation directories
+under `.analysis/` (whose findings are already recorded in git commits and
+`docs/knowledge/`), loose temporary audit JSONs and logs (`batch*.json`,
+`test-*.json`, `trial-*.json`, `web-*.{json,log,txt,py}`, `now-scan.json`,
+per-function exact JSONs superseded by `current-scan.json`), old `.exe`/`.map`
+files under `.analysis/step-back-compiler/`, and `scripts/__pycache__/`.
+
+Retained intact: `build/reference-candidate/` (~103 MiB incremental build
+graph), `build/toolchain-smoke/` (~1.4 MiB), `resources/th16.exe`,
+`ghidra-project/` (~112 MiB), `.tools/` (~587 MiB), `.venv/` (~26 MiB),
+`_reference/johnthreekay-th16/` (~17 MiB), `.analysis/current-scan.json`,
+`.analysis/reference-audit.json`, `.analysis/step-back-compiler/c2.pdb` and
+`c2-publics.txt`, `.analysis/claude-tools/`, Factory inputs/runtime caches,
+small pilot receipts and cleanup manifests.
+
+Older notes in `docs/knowledge/` and `docs/HANDOFF_*.md` may cite paths removed
+in this pass; those citations record the historical experiment, not current
+file availability.
+
+## First handoff cleanup on 2026-12-01
 
 Removed **515 files**, reclaiming **1,402.6 MiB** (about **1.37 GiB**).
 `.analysis/` falls from 2,853.6 to 1,451.0 MiB of allocated storage. The

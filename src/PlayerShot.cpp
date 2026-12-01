@@ -376,8 +376,6 @@ i32 PlayerBullet::hit()
 }
 
 // Bursts into a damage source that grows and drifts upward for 20 frames.
-// TODO: the original pushes interrupt_tree's 1 between the stores to the new
-// damage source; ours pushes it first.
 // FUNCTION: TH16 0x446e20
 i32 __fastcall sht_on_hit_burst_rising(PlayerBullet *bullet, i32 enemy_pos, i32 enemy_size, f32 rotation,
                                        f32 radius)

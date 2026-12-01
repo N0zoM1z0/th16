@@ -1972,7 +1972,6 @@ i32 LaserInfiniteInf::check_graze_or_kill(i32 graze_only)
 
 // The same for curvy lasers, piece by piece past the first 16 units; one
 // graze per frame at most.
-// TODO: after the hit test the original reloads 0.5 and dist at the loop join, ours at the start of the result == 2 test (nested if or continue forms do not help).
 // FUNCTION: TH16 0x437cf0
 i32 LaserCurveInf::check_graze_or_kill(i32 graze_only)
 {

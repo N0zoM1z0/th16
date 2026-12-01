@@ -211,7 +211,6 @@ HARNESS_CALLED void AnmVm::set_pos_time(i32 end_time, i32 method, Float3 *initia
 // analysis leaves callers that pass a local's address without a cookie.
 // Each origin case returns on its own, which gives the original's separate
 // epilogues (one shared one when written as a single return).
-// TODO: the y and z scale multiplies and offset adds take their operands in the other order.
 // FUNCTION: TH16 0x406a70
 HARNESS_CALLED Float3 *AnmVm::transform_coords(Float3 *pos)
 {

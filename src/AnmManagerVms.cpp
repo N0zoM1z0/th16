@@ -19,7 +19,6 @@ static_assert(sizeof(AnmManager) == 0x1c7fd90, "AnmManager size");
 // GLOBAL: TH16 0x4c0f48
 AnmManager *g_AnmManager;
 
-// TODO: the original keeps the manager in edx and the node in ecx (ours swaps them).
 // FUNCTION: TH16 0x46e7d0
 HARNESS_CALLED AnmId AnmManager::insert_in_world_list_back(AnmVm *vm)
 {
@@ -45,7 +44,6 @@ HARNESS_CALLED AnmId AnmManager::insert_in_world_list_back(AnmVm *vm)
     return vm->id;
 }
 
-// TODO: the original keeps the manager in edx and the node in ecx (ours swaps them).
 // FUNCTION: TH16 0x46e890
 HARNESS_CALLED AnmId AnmManager::insert_in_world_list_front(AnmVm *vm)
 {
@@ -71,7 +69,6 @@ HARNESS_CALLED AnmId AnmManager::insert_in_world_list_front(AnmVm *vm)
     return vm->id;
 }
 
-// TODO: the original keeps the manager in edx and the node in ecx (ours swaps them).
 // FUNCTION: TH16 0x46e940
 HARNESS_CALLED AnmId AnmManager::insert_in_ui_list_back(AnmVm *vm)
 {
@@ -97,7 +94,6 @@ HARNESS_CALLED AnmId AnmManager::insert_in_ui_list_back(AnmVm *vm)
     return vm->id;
 }
 
-// TODO: the original keeps the manager in edx and the node in ecx (ours swaps them).
 // FUNCTION: TH16 0x46ea00
 HARNESS_CALLED AnmId AnmManager::insert_in_ui_list_front(AnmVm *vm)
 {

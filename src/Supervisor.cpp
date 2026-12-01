@@ -299,9 +299,6 @@ HARNESS_CALLED void Supervisor::swap_transform_matrices(Camera *camera)
 // LIBRARY: TH16 0x43dc90 SYMBOL
 // _tanf
 
-// TODO: the original keeps x and y in registers across the tanf call and
-// stores them to eye and at afterwards as one packed pair (unpcklps, movq);
-// ours stores eye.x and eye.y before the call.
 // FUNCTION: TH16 0x43c780
 void __stdcall camera_update_2d(Camera *camera)
 {
