@@ -313,3 +313,36 @@ bound to their original objects.
 Keep the common integer writeback as well as the input pair. The next useful
 compiler observation should follow the current radial sample and bound homes;
 the earlier allocation points describe the pre-writeback source.
+
+### Current polar stack allocation
+
+A read-only link of `c29ca83` reproduces all 164 complete ordinary bodies,
+linked fields, PDB contributions and relocation footprints. NColor's entry
+and return walks contain 5,652 and 5,019 tuples; StackPack's two walks each
+contain 5,019. All four terminate without a cap, and the link exits normally.
+Evidence is `allocation/stackpack-control.json`, `stackpack.jsonl` and
+`polar-stack-summary.json` under `.analysis/anm-radius-flow/`.
+
+The defining tuples still read argument 2 before argument 3. Their canonical
+stack symbols identify the actual minimum and maximum, rather than merely
+matching repeated local names. StackPack enumerates 87 objects:
+
+| Value | Element | Recorded references | Final compiler offset | Native ESP offset |
+| --- | ---: | ---: | ---: | ---: |
+| Minimum | 19 | 3 | -272 | 0x10 |
+| Maximum | 56 | 2 | -268 | 0x14 |
+| Radial sample | 57 | 2 | -208 | 0x50 |
+| Angle | 58 | 2 | -248 | 0x28 |
+
+Minimum and maximum conflict in the recorded graph. The minimum is enumerated
+before the maximum and receives the earlier slot; the angle and radial sample
+already occupy the target's homes. NColor's entry also already contains the
+SSE range subtraction, sample load, multiplication and addition. The remaining
+SSE operand choice therefore is not an x87-to-SSE lowering difference in this
+retained version. Removing bound volatility restores their target homes but
+folds the radial sample into memory MULSS, as the preceding source control shows.
+
+For future observers, read the short function name directly before enabling
+the cached tuple walker. Reading whole pages before filtering every function
+made this combined observation take about twelve minutes. Reuse its completed
+evidence rather than repeating that overhead.

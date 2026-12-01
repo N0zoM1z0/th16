@@ -300,6 +300,10 @@ ET_ON source form.
   pointer belongs to ISET_DIV (118), not MUL; actual MUL is 3276/ECX at
   1078–1091. Pointer/ref/getter/register and shared-pointer aliases are
   neutral and restored; the new shared-writeback priorities are unobserved.
+  A matched current-source StackPack link identifies min/max at elements 19/56
+  with three/two references and reversed homes; angle/radial homes already
+  match. See [the current allocation](knowledge/interpreter-and-laser-complete-owner-trials.md#current-polar-stack-allocation)
+  before repeating compiler observations.
   Removing the redundant `result = 0` before the freeze
   `goto finish` fixes the branch sense but makes `result` a constant in esi and
   un-merges the on_tick `return 1` tail; direct returns everywhere are much
