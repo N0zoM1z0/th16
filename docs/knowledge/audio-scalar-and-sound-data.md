@@ -177,3 +177,29 @@ scripts/repo-python scripts/progress.py
 ```
 
 Do not run ledger readers/tests concurrently with audit-reference.py --write-units.
+
+## Unpause time-result helpers (2026-12-01)
+
+The current DSUtil source unit has 27 local strict passes and one incomplete
+owner, `CSound::Unpause`: 107 bytes against the original 103. Passing the real
+runtime result to an inline `resumed_pause_total(CSound &, double now)` helper
+recovers the original memory add into XMM0. It also introduces an EBP frame
+with `and esp, -8`, producing 112 bytes. Giving that helper the existing
+`LTCG_VECTORCALL` convention produces the same complete 112-byte body after
+binding both external calls. The argument's register convention alone does
+not recover the original padded frame.
+
+A smaller inline `elapsed_pause_time(const CSound &)` helper returns
+`get_runtime() - m_pause_time`, which the caller adds to its accumulated total.
+It reproduces the complete baseline 107-byte body, including the undesired
+XMM1 load/add. The result needs both the original memory addition and its
+four-byte frame pad; neither helper satisfies both. All three controls are
+restored and all 27 earlier passes survive.
+
+Evidence is `.analysis/unpause-runtime-input/`: complete source/native
+snapshots and strict reports, `helper-controls.json` for the two paired
+complete-body comparisons, and `restored.json` for the final build. The old
+`up2.cpp` standalone probe no longer reproduces the ordinary caller: its known
+stand-in callees allow extra calling-convention optimization and remove the
+frame pad and saved registers. Its result is excluded; these controls use the
+normal incremental game build and complete PDB owners.

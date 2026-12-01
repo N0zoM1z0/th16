@@ -137,6 +137,13 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   a Y-address accessor both produce 319-byte owners. All controls are restored
   and three prior passes survive. Follow the helper's rejected output use
   in [the world-position note](knowledge/world-position-inputs.md).
+- `EclRunContext::get_int_arg_given_value` (`0x473e40`) remains 162/175
+  bytes in extent. A shared integer return recovers the target ECX/AL roles
+  at 165 bytes; an explicit value offset and offset helper each give 166.
+  None retains the target's separate index-times-eight-plus-four calculation.
+  All are restored and nineteen source-owner passes survive. See
+  [the ECL stack-value note](knowledge/ecl-stack-inputs.md) before more
+  equivalent-expression controls.
 - ANM vertex strip/fan remain 316/339 and 309/313 bytes matched. Read-only
   NColor observations find tied device/vtable priorities (134 and 105) and
   reproduce all 22 source owners. Five field/receiver controls do not close
@@ -240,6 +247,13 @@ ET_ON source form.
   never does because `instance_copy` occupies edi. Replacing the copy with
   `instance` changes allocation but does not restore the cache (900 -> 988
   matched bytes with `g_Supervisor.instance`, still mismatched). Worth a probe.
+- `CSound::Unpause` remains 107/103 bytes. A real runtime-result argument
+  passed to an inline helper fixes the memory addition but makes a 112-byte
+  aligned owner, with the same result under `LTCG_VECTORCALL`. An elapsed-time
+  helper reproduces the complete 107-byte baseline. All controls are restored
+  and 27 DSUtil passes survive. The old standalone `up2.cpp` probe no longer
+  reproduces the full calling context. See
+  [the audio follow-up](knowledge/audio-scalar-and-sound-data.md#unpause-time-result-helpers-2026-12-01).
 - Register-only tie-breaks that resisted 4-20 source variants each:
   `damage_source_on_hit_piercing`, `AsciiInf::tick`, `copy_screen_to_sprite`,
   `anm_gather_effect_on_copy` (natural indexed loops give identical code to the
