@@ -287,11 +287,14 @@ ET_ON source form.
 
 - `AnmVm::run` (`0x45f980`) now shares ADD/MUL integer result writeback.
   This recovers ADD's emitted sequence and both handlers' EAX destination /
-  ECX result roles. The complete owner is 14,173/14,177 bytes and remains
-  incomplete: MUL's constant reload, random radius, V-address merge and
-  the GameThread freeze branch still differ. All 138 preceding passes survive
-  in the 164-owner scope; the other 163 complete bodies remain equivalent.
-  Keep the common writeback and see [the interpreter inputs](knowledge/interpreter-and-laser-complete-owner-trials.md#retained-common-integer-writeback).
+  ECX result roles. A private angle/radius input pair restores the complete
+  14,177-byte owner and reviewed switch mapping, with 583 bound fields.
+  The strict local result is mismatch: 14,142 bytes match and 35 differ.
+  Remaining sites are MUL's constant reload, random-radius stack/SSE allocation,
+  V-address merge, the GameThread freeze branch and FSET_RAND's loop reentry.
+  All 138 preceding passes survive in the 164-owner scope; the other 163
+  complete bodies remain equivalent. Keep both source changes and see
+  [the polar input note](knowledge/interpreter-and-laser-complete-owner-trials.md#retained-polar-random-input-pair).
   Matched baseline observations establish that ADD/MUL prefer EAX but lose
   its needed interval to their short result temporaries. The old 2344/ECX
   pointer belongs to ISET_DIV (118), not MUL; actual MUL is 3276/ECX at

@@ -449,6 +449,20 @@ static __forceinline void anm_store_float(AnmVm *vm, AnmRawInstr *ins, i32 n, f3
     *((ins->var_mask & (1 << n)) ? vm->get_float_var_ptr(&ins->args[n].f) : &ins->args[n].f) = value;
 }
 
+struct AnmPolarSample
+{
+    f32 angle;
+    f32 radius;
+};
+
+static inline AnmPolarSample anm_random_polar_sample()
+{
+    AnmPolarSample sample;
+    sample.angle = g_replay_unsafe_rng.randf_neg_1_to_1() * ZUN_PI;
+    sample.radius = g_replay_unsafe_rng.randf_neg_1_to_1();
+    return sample;
+}
+
 // From a to b as t goes from 0 to 1.
 static inline f32 anm_lerp(f32 t, f32 a, f32 b)
 {
@@ -483,7 +497,8 @@ int __fastcall anm_fan_init(AnmVm *vm);
 // deleted. The interpreter is written inline as one function: its fmod and
 // trigonometry make run want an aligned stack, which its callers' frames
 // in the original show.
-// TODO: same cases and layout; differs in: 106/112 keep the store pointer in ecx (original eax), 121 stores the fmod result before the pointer test so 123 cross-jumps into its tail, 130/131 register use (the lerp multiplies t from memory), the GameThread check's branch sense and case 2 clearing eax itself instead of jumping to the final return 0.
+// TODO: match the freeze branch, MUL reload schedule, random-radius
+// stack/SSE allocation, scroll-mode merge and random-float loop reentry.
 // FUNCTION: TH16 0x45f980
 i32 AnmVm::run()
 {
@@ -823,12 +838,11 @@ i32 AnmVm::run()
             // Materialize both script-supplied bounds before drawing the angle and radius.
             volatile f32 min = ANM_FLOAT(2);
             volatile f32 max = ANM_FLOAT(3);
-            f32 angle = g_replay_unsafe_rng.randf_neg_1_to_1() * ZUN_PI;
-            f32 radius = g_replay_unsafe_rng.randf_neg_1_to_1();
+            AnmPolarSample sample = anm_random_polar_sample();
             f32 range = max - min;
-            radius = radius * range + min;
+            f32 radius = sample.radius * range + min;
             Float3 point;
-            anm_sincosmul(&point, angle, radius);
+            anm_sincosmul(&point, sample.angle, radius);
             *ANM_FLOAT_PTR(0) = point.x;
             *ANM_FLOAT_PTR(1) = point.y;
             break;

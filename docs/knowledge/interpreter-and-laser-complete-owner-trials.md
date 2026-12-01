@@ -125,8 +125,9 @@ ignored evidence are retained. Nothing is pushed or published.
 
 The historical 14,141-byte baseline above is superseded. The allocation
 baseline below owns 14,177 bytes and retains the target's 0x114 local frame,
-but its reviewed switch mapping still fails. The retained common writeback
-at the end of this note advances that source to 14,173 bytes. A 164-owner comparison
+but its reviewed switch mapping still fails. Common writeback first advances
+that source to 14,173 bytes; the retained polar input pair below restores
+14,177 bytes and passes the reviewed switch mapping. A 164-owner comparison
 of AnmVmRun, AnmLoaded, BulletManager, Laser, LaserInfinite and BombMain
 preserves 138 local passes, including the closed script start and Aya start.
 Factory acceptance remains `not-submitted`.
@@ -267,3 +268,48 @@ The shared writeback changes their control flow instead. Locating evidence
 is in `NColPrioritizeCandidates.txt`, `NColInitializeSyms.txt` and
 `priority-base-callers.txt`; these intervals do not infer cold compiler
 ownership.
+
+### Retained polar random input pair
+
+`CIRCLE_POS_RAND` now obtains its two real RNG draws through a private
+`AnmPolarSample` value. The helper draws the angle first, multiplies it by
+pi, then draws the signed radial sample. Script bounds are still read before
+either draw; scaling, coordinate calculation and destination resolution keep
+their order. The helper inlines into `run`.
+
+This separates the radial sample from its later scaling. C2 materializes
+the raw sample and emits register-to-register MULSS instead of folding it
+into a memory operand. The missing four bytes return, giving the complete
+14,177-byte owner, its 0x114 frame, reviewed switch map and 583 bound linked
+fields. The strict local result is mismatch: 14,142 matching bytes and 35
+different bytes. No complete-owner exact credit is added.
+
+The remaining differences are the freeze branch sense, MUL's constant reload
+schedule, the radial bound homes and SSE registers, V-address OR direction,
+and the FSET_RAND back edge. That last jump goes to offset 0x220 instead of
+the target's 0x21a, which initializes ESI to 0x100. The earlier locating diff
+hid this displacement by replacing large addresses with a common token;
+the complete strict comparison includes it.
+
+Evidence is under `.analysis/anm-radius-flow/`. `final-polar-sample.json`
+compares the affected 164 owners and preserves the same 138 local passes.
+The corresponding complete-body control checks the other 163 owners,
+including bound destinations, PDB ownership/extents and relocation footprints.
+One merged floating constant changes its contributing object from LaserLine
+to Laser; the control verifies its named bit pattern against actual bytes
+before pairing those equivalent copies. Ordinary function identities remain
+bound to their original objects.
+
+| Restored control | Complete bytes | Finding |
+| --- | ---: | --- |
+| Ordinary bounds, range computed between RNG draws | 14,169 | Shrinks the frame to 0x10c |
+| Radius field declared before angle | 14,177 | Same 35 differing bytes |
+| Ordinary bounds with the input pair | 14,173 | Loses the complete owner extent |
+| Braced aggregate return of the two RNG draws | 14,177 | Worsens to 54 differing bytes |
+| Pass sample and bounds through `anm_lerp` | 14,173 | Loses the complete owner extent |
+| FSET_RAND jumps outside the dispatch loop | 14,377 | Duplicates surrounding control flow |
+| Separate V-address mask and OR updates | 14,177 | All 164 complete bodies and bound destinations unchanged |
+
+Keep the common integer writeback as well as the input pair. The next useful
+compiler observation should follow the current radial sample and bound homes;
+the earlier allocation points describe the pre-writeback source.
