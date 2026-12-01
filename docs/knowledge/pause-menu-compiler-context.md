@@ -332,3 +332,39 @@ handling and checks that the selected statement still has its source
 provenance. Its additional LoptFoldIntoAddressMode and
 LoptGenAddressModeExpression cleanup sizes are verified as 20 and zero bytes.
 This fixes the prepared observer, not the unresolved source address choice.
+
+## Game-over BGM capture and global alignment (2026-12-01)
+
+A fresh complete `open_game_over_menu` baseline (`0x43f350`) is still
+425 bytes against the 428-byte target. The target has an EBP frame with a
+four-byte pad. The candidate omits that frame and fills seven earlier bytes
+with a NOP before the sound-thread loop; the rest of the suffix starts at
+the same owner-relative offsets until the final missing frame restoration.
+
+An inline helper saving the actual BGM name and play time reproduces all
+176 complete baseline bodies, PDB contributions, linked-field inventories
+and PE relocation footprints. A local lambda capturing the menu pointer by
+value does too. The scope includes PauseMenu, both direct caller units
+(Player and Gui), GameThread, SoundManager, DSUtil and AnmLoaded. All 155
+preceding local passes survive these two controls.
+
+The read-only link under `.analysis/menu-bgm-input/alignment/` observes the
+helper control and reproduces the same 176 complete owners. Five global
+alignment entry/return pairs complete, including the final decision nested
+inside hoisting. The game-over entry and the retained exact ANM script
+setter both receive node flag `0x1800` in `CgNewDoubleAlignDecision`, and
+both retain it through the final decision and hoisting return. The BGM
+helper has the same flag, while the ANM first-frame helper has `0x1000`.
+Thus this menu residual is not resolved by merely obtaining the setter's
+global alignment flag. Follow its native frame/FPO decision and real local
+lifetimes next.
+
+Source/native snapshots, incremental logs, focused reports and full raw
+controls are under `.analysis/menu-bgm-input/`; retain `save-helper.json`,
+`save-helper-control.json`, `value-capture-control.json` and
+`alignment/alignment-control.json`.
+
+A lambda capturing the same menu pointer by reference also reproduces all
+176 complete baseline bodies and metadata (`reference-capture-control.json`).
+All three controls are restored; `restored.json` retains every preceding pass
+and the original source input identity, including the exact ANM script setter.

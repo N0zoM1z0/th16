@@ -311,6 +311,12 @@ See [ROADMAP.md](ROADMAP.md): paired 2D interpolation (747/757 each), Ending
 and Stage EH-linked owners, Bullet tick/collision, Pause, Title, GUI notice,
 and the ECL dispatch owner (21,424 bytes against 21,408).
 
+Game-over entry remains 425/428 bytes. BGM-state helper and value/reference
+capture controls reproduce all 176 baseline owners. Its final global
+alignment flag already equals the exact ANM setter's `0x1800`; follow the
+native frame/FPO decision in
+[the menu observation](knowledge/pause-menu-compiler-context.md#game-over-bgm-capture-and-global-alignment-2026-12-01).
+
 ## Storage
 
 Historical trial evidence was permanently deleted on 2026-11-28 (two passes,

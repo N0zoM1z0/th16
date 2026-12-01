@@ -11,7 +11,8 @@ The preceding 362-byte candidate already had the target's instruction body.
 It lacked only the entry's `push ecx` and the corresponding `pop ecx` at
 both exits. Moving the actual first-frame operation into the inline helper
 recovers all three padding instructions without adding a stack object.
-The compiler's internal alignment decision was not traced for this input.
+The preceding 362-byte alignment graph was not traced. A later observation
+of the retained source is described below.
 
 The 124-owner comparison covers every annotated owner in AnmLoaded,
 BulletManager and Laser, including both direct caller units. All 104 earlier
@@ -24,3 +25,11 @@ Evidence is `.analysis/anm-script-input/`: `baseline.cpp/.txt/.json`,
 `first-frame-helper.cpp/.exe/.map/.pdb/.json`, incremental build logs and
 `run-provider.json`. For other missing-pad owners, inspect actual call
 boundaries before attributing the gap to a missing local object.
+
+In the later [menu-BGM observation](pause-menu-compiler-context.md#game-over-bgm-capture-and-global-alignment-2026-12-01),
+the retained first-frame helper receives global node flag `0x1000` and the
+setter receives `0x1800` during `CgNewDoubleAlignDecision`; both flags survive
+the final decision and hoisting return. The same read-only link reproduces
+all 176 selected owners, including this exact setter. The frameless game-over
+entry also has `0x1800`, so these global flags do not by themselves determine
+whether a native function retains EBP.
