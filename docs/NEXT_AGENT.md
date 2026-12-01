@@ -265,6 +265,12 @@ ET_ON source form.
   never does because `instance_copy` occupies edi. Replacing the copy with
   `instance` changes allocation but does not restore the cache (900 -> 988
   matched bytes with `g_Supervisor.instance`, still mismatched). Worth a probe.
+- `get_runtime` (`0x45b130`) remains 330/332 bytes. A read-only StackPack
+  link reproduces all 102 runtime/caller owners: its two double temporaries
+  share `EBP-8`, and both interfere with `now` at `EBP-0x10`. Fallback and
+  counter-sampling helpers reproduce all 102 baseline bodies and are restored.
+  Follow `now`'s alias/liveness sets in
+  [the runtime note](knowledge/conversion-runtime.md#runtime-stack-interference-2026-12-01).
 - `CSound::Unpause` remains 107/103 bytes. A real runtime-result argument
   passed to an inline helper fixes the memory addition but makes a 112-byte
   aligned owner, with the same result under `LTCG_VECTORCALL`. An elapsed-time

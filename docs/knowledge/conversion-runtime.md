@@ -116,3 +116,34 @@ Restoration, canonical and regression evidence is
 `.analysis/conversion-runtime-controls-summary.json`. Reproducers and all
 focused/build/control logs use the same prefix. Source-origin review remains
 open and Factory acceptance remains unsubmitted. Nothing is published.
+
+## Runtime stack interference (2026-12-01)
+
+The fresh complete `get_runtime` baseline remains 330/332 bytes. Only the
+fallback spill and reload displacements at `+0x129` and `+0x141` differ.
+The focused scope contains all 102 annotated owners in GameWindow and its
+six direct caller units, with 93 local passes retained.
+
+A read-only StackPack link reproduces all 102 complete raw bodies, PDB
+contributions, linked-field inventories and PE relocation footprints. It
+exits normally; both linear walks terminate after 94 tuples. StackPack
+enumerates three eight-byte objects and assigns two colors. The anonymous
+double temporaries for the counter and fallback paths share `EBP-8`.
+`now` gets `EBP-0x10`; its interference set contains both double objects,
+whereas those two do not interfere with each other. The target instead
+uses `EBP-0x10` for the fallback result. The candidate's graph therefore
+already prevents the required sharing before final frame placement.
+
+Extracting the complete millisecond fallback into an inline helper, and
+separately extracting the actual performance-counter sampling/conversion,
+each reproduce all 102 complete ordinary bodies and metadata above. Both
+are restored. The helper boundaries do not change the stack conflict.
+Follow `now` through local liveness and alias sets before trying another
+scope rewrite; the source-level cause of its fallback interference remains
+unresolved.
+
+Evidence is `.analysis/runtime-result-input/`: complete source/native
+snapshots and strict reports, `fallback-helper-control.json` and
+`counter-helper-control.json`. The `allocation/` directory retains the
+normal-exit debugger link, 30-event StackPack trace and
+`stackpack-control.json`.
