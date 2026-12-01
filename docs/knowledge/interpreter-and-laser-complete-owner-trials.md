@@ -177,19 +177,22 @@ The focused read-only NColor observation in `integer-allocation/` exits
 normally and reproduces all 164 complete ordinary bodies, PDB contributions,
 linked fields and relocation footprints. Its entry and return walks contain
 5,649 and 5,017 tuples and both terminate without a cap. The raw trace and
-`integer-priorities.json` identify the two destinations through their
-instruction-address definitions and final add/multiply stores:
+`integer-priorities.json` identify ADD and ISET_DIV through their
+instruction-address definitions and final add or sign-extension/divide stores.
+The second pointer was initially misidentified from its repeated `_p` name;
+points 737–751 belong to ISET_DIV (118). IMUL (106) instead has the pointer
+at 1078–1091. Match the operation as well as the pointer name:
 
 | Value | Points | Priority | Register |
 | --- | --- | ---: | --- |
 | ISET_ADD destination | 436–448 | 2440 | ECX |
 | ISET_ADD second value | 429–447 | 1812 | ESI |
 | ISET_ADD sum temporary | 447–448 | 5646 | EAX |
-| IMUL destination | 737–751 | 2344 | ECX |
-| IMUL multiplier | 730–750 | 1716 | ESI |
+| ISET_DIV destination | 737–751 | 2344 | ECX |
+| ISET_DIV divisor | 730–750 | 1716 | ESI |
 
-The ADD temporary is not tied with its destination. Availability regions and
-the MUL scratch choice still need separate observation; the scores alone do
+The ADD temporary is not tied with its destination. The corrected MUL
+region and scratch choice still need separate observation; the scores alone do
 not prove why the original source selects EAX for both pointers. An earlier
 observation of all costs and phases under `allocation/` hit its driver timeout
 after recording costs and part of allocation. It has no normal-exit control;

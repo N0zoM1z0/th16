@@ -294,7 +294,8 @@ ET_ON source form.
   controls change the owner. Explicit resolved/raw pointer arms duplicate
   the tails too. All are restored, preserving the 164-owner scope's 138 passes.
   A matched NColor link gives the ADD destination 2440/ECX and its short sum
-  5646/EAX; MUL's pointer gets 2344/ECX. Follow availability and return-value
+  5646/EAX. The 2344/ECX pointer was misidentified: it is ISET_DIV (118),
+  not MUL (106); MUL's actual pointer is at 1078–1091. Follow availability and return-value
   coalescing in [the current interpreter inputs](knowledge/interpreter-and-laser-complete-owner-trials.md#current-anm-integer-and-radius-inputs-2026-12-01).
   Removing the redundant `result = 0` before the freeze
   `goto finish` fixes the branch sense but makes `result` a constant in esi and
