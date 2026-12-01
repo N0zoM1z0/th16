@@ -77,6 +77,12 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   argument capture and an `if` chain change the extent; the blend bitfield
   is neutral. Follow [the instruction note](knowledge/infinite-laser-ex-inputs.md)
   before further lifetime controls.
+- `TextHelper::blur_alpha` (`0x458af0`) remains 366/388 bytes in a fresh
+  15-owner scope with thirteen passes. Separate pixel components, a real
+  row-copy helper, alpha bitfield writes and neighbour bitfield reads all
+  reproduce the complete baseline. Member receiver inputs give 376 bytes
+  and regress `draw_text`; all controls are restored. Follow destination
+  allocation and mask hoisting in [the text alpha note](knowledge/text-alpha-inputs.md).
 - `EnemyDrop::eject_extra_drops` (`0x41d700`) has a fresh complete baseline
   of 497/500 bytes. Only origin-X / scaled-X XMM roles differ. Removing its
   volatile distance read changes scheduling and gives 455/500. A validated
