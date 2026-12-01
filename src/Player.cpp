@@ -229,18 +229,26 @@ HARNESS_CALLED i32 Player::check_hit_rect(Float3 *pos, Float3 *size, i32 graze_o
     return 1;
 }
 
+static __forceinline Float2 circle_displacement(const Float3 &from, const Float3 &to)
+{
+    Float2 from_xy;
+    from_xy.y = from.y;
+    from_xy.x = from.x;
+    Float2 to_xy(to.x, to.y);
+    return from_xy - to_xy;
+}
+
 // g_Gui is read into a local: that gives the distance its original
 // registers.
 // Separate state tests keep the shared return 0 after the dialogue test.
-// Read the Y displacement before X; the squared-distance expression still
-// keeps the original X-then-Y accumulation and its register allocation.
+// Project the two XY inputs before constructing their displacement; the
+// squared-distance expression keeps its X-then-Y accumulation.
 // FUNCTION: TH16 0x4439e0
 HARNESS_CALLED i32 Player::check_hit_circle(Float3 *pos, f32 radius, i32 graze_only)
 {
-    f32 dy = inner.pos.y - pos->y;
-    f32 dx = inner.pos.x - pos->x;
+    Float2 displacement = circle_displacement(inner.pos, *pos);
     f32 hitbox = sht_file->hitbox_radius;
-    f32 dist_sq = dx * dx + dy * dy;
+    f32 dist_sq = displacement.x * displacement.x + displacement.y * displacement.y;
     if (inner.flags & PLAYER_FLAG_SCALED)
     {
         hitbox *= player_scale * 3.6f;

@@ -1,8 +1,9 @@
 # TH16 next-agent handoff
 
-Updated 2026-12-01. Latest source work closes the big-power pickup. World and
-circle input controls remain open. Recent source work covers shake timers,
-replay callbacks, file reading, crypt and laser motion/cancellation below.
+Updated 2026-12-01. Latest source work closes player circle collision and the
+big-power pickup. World-position and common-motion circle inputs remain open.
+Recent source work covers shake timers, replay callbacks, file reading, crypt
+and laser motion/cancellation below.
 The last broad local audit (`.analysis/reference-audit.json`, 2026-11-28) gives **1,069 exact,
 112 incomplete, 34 mismatch** of 1,215 annotated owners. The focused boss,
 Laser, crypt and file-read audits below are incremental; no full cold replay was run. Factory
@@ -58,6 +59,13 @@ acceptance remains `not-submitted`; the shared accepted snapshot is inventory-on
   volatile distance read changes scheduling and gives 455/500; normal vector
   and field-reference controls fail the extent. Source is restored. Follow
   [the offset evidence](knowledge/enemy-drop-offsets.md) before further trials.
+- `Player::check_hit_circle` (`0x4439e0`) now passes all 258 bytes and six
+  bound fields locally. Keep the two real projected XY input points in
+  `circle_displacement`, including the player's Y-first capture, before the
+  returned vector subtraction. Direct component differences recover the
+  registers but still read X too early. The final 142-owner comparison
+  preserves all 123 earlier passes and adds this collision check. See
+  [the XY projection note](knowledge/player-context-trials.md#xy-projection-closes-circle-collision-2026-12-01).
 - `EnemyManager::kill_all_in_group` (`0x41da30`) remains 301/305 bytes.
   A read-only NColor link reproduces 69 complete related owners: enemy gets
   EDI at priority 1996, node gets ECX at 1194. The next snapshot already comes

@@ -1,11 +1,11 @@
 # Player update and circle-check source contexts
 
-## Result
+## Historical source controls
 
 Four natural source contexts were compiled, compared over their complete
-affected owners and rejected. Player.cpp is restored byte for byte and freshly
-rebuilt. No game source change or exact credit is retained in this batch.
-Canonical results remain **815 exact, 63 mismatch and 337 incomplete**, covering
+affected owners and rejected. Player.cpp was restored byte for byte and
+rebuilt. No game source change or exact credit was retained in that batch.
+At that checkpoint, canonical results were **815 exact, 63 mismatch and 337 incomplete**, covering
 145,004 exact primary bytes and 878 retained comparison units.
 
 The full player update remains an independently reviewed **4,540-byte** original
@@ -108,4 +108,62 @@ an Oracle or an acceptance source. Restoration and canonical evidence are
 `.analysis/player-context-regression-check.json`. Suite logs use
 `.analysis/player-context-<suite>-controls.log`, matching `scripts/test-<suite>.py`.
 Source-origin review remains open; Factory acceptance remains unsubmitted.
-Nothing is published.
+That historical batch was not published.
+
+## XY projection closes circle collision (2026-12-01)
+
+`Player::check_hit_circle` (`0x4439e0`) now passes its complete 258-byte owner
+and all six bound linked fields in the local strict comparison. Keep
+`circle_displacement`: capture the player's Y and X coordinates in one
+`Float2`, construct the other point's XY value, and return their vector
+difference before computing squared distance. Both projected points and the
+returned displacement are used values. The public signature and headers are
+unchanged.
+
+The preceding scalar candidate matched 247/258 bytes. Its radius copy and
+squared distance occupied XMM4 and XMM3, opposite the target. A read-only C2
+link reproduces all 142 selected ordinary owners with their complete PDB
+extents, module/object identities, linked fields and PE relocations. Six
+complete walks cover register allocation, NColor and PreEncode. The baseline
+NColor assignments are explained by unequal priorities:
+
+| Lifetime | Weighted use benefits | Live cost | Priority | Register |
+| --- | ---: | ---: | ---: | --- |
+| Squared distance | 400 | -6 | 394 | XMM3 |
+| Radius copy | 376 | -6 | 370 | XMM4 |
+
+A second read-only link reproduces the same 142 owners and records every
+priority contribution for those two lifetimes. With budget 15, the distance
+has eight uses in entry block 1 and one each in blocks 3 and 4. Radius has
+one, two and three uses in those blocks. Both incur the same six-point
+penalty in block 2. The 24-point gap comes entirely from weighted use benefits,
+not a tie or extra live cost. The distance lifetime includes the X load,
+subtraction, square and accumulation after NColor combines those values.
+
+The returned XY displacement recovers the target radius/distance registers,
+but result construction and input capture must also agree. These complete
+258-byte controls distinguish them:
+
+| Source control | Matched bytes | Finding |
+| --- | ---: | --- |
+| Compute radius squared before the coordinate differences | 163 | Moves arithmetic and changes allocation |
+| Name radius squared at its original use | 247 | Complete body equals the scalar baseline |
+| Save the actual radius input before coordinate reads | 247 | Complete body also equals the scalar baseline |
+| Return component differences assigned Y then X | 242 | Recovers radius in XMM3 but reverses distance accumulation |
+| Return component differences assigned X then Y | 246 | Recovers the registers and accumulation, but reads X too early |
+| Construct that returned pair directly, or save scalar input Y first | 246 | Both reproduce the complete X/Y-assignment control |
+| Project both actual XY input points, then subtract | 258 | Complete local strict pass |
+
+The retained projection reads player Y before X while keeping X-first
+subtraction and accumulation. The helper with direct component differences
+and the scalar Y snapshot are not interchangeable with those input point
+values. All failed controls are restored.
+
+Evidence is `.analysis/player-circle-input/`: source/native snapshots,
+strict reports and `neutral-controls.json`; `allocation/` retains the first
+read-only link and `distance-chain.json`. `priority/priority-control.json`
+and `priority-summary.json` retain the fully reproduced contribution walk.
+The final 142-owner comparison is `exact-final.json`; `exact-retained.json`
+checks that all 123 preceding passes survive and adds this collision check.
+The scope includes Player, both known caller units (Enemy and BulletManager),
+and the preceding GameThread/BGM control group.
