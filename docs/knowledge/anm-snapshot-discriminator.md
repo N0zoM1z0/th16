@@ -18,3 +18,12 @@ baseline is also included in `.analysis/ecl-anm-front/baseline.json`. These
 were incremental builds and focused comparisons. Observe the competing
 member-store and ID-construction values in C2's scheduler before further
 source controls; a real local value alone does not recover their order.
+
+A 2026-12-02 control computes the output ID from a local discriminator before
+publishing that discriminator to the member, while preserving the two memory
+writes' order. This produces 234 bytes, changes the discriminator to EDX and
+uses EAX for the fallback value one. Pure-expression placement does not recover
+the target's EAX-to-ECX copy. The control is restored; its source, incremental
+build log, disassembly and strict result use the
+`.analysis/snapshot-id-before-publish` prefix. The restored owner remains
+235/227 in `.analysis/lzss-input-baseline.json`.

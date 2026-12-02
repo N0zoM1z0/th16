@@ -24,3 +24,16 @@ combined helper/vector control compares 65 complete related owners; the
 pointer-placement controls compare `load_from` alone. The next useful step
 is to follow the callback-field pointer and callback output together through
 stack packing, keeping their separate target homes and the timer frame.
+
+Further controls on 2026-12-02 separate initialization from cursor lifetime.
+Initializing `read` at entry instead of immediately before the callback retains
+650 bytes but matches only 136: the zero moves to entry, `read` occupies
+`EBP-4`, and the saved source and callback-field pointer change homes. A named
+serialized-data cursor shared by the extra-data copy and callback removes
+spills and shrinks the owner to 637 bytes, exchanging ESI/EDI roles. Naming
+that cursor only inside the callback branch leaves the original 650/647 result.
+All three controls are restored; none isolates the required stack assignment.
+Their source, build logs, disassembly and focused reports use the
+`.analysis/snapshot-read-init`, `snapshot-data-cursor` and
+`snapshot-callback-cursor` prefixes. The restored 43-owner source scope in
+`.analysis/lzss-input-baseline.json` preserves all 41 preceding passes.
