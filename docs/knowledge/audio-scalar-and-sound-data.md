@@ -206,8 +206,8 @@ normal incremental game build and complete PDB owners.
 
 ## Sound-thread queue inputs
 
-`SoundManager::update_sound_thread` (`0x45e330`) remains a complete 1,428-byte
-owner matching 1,418 bytes. Three sites remain in the baseline:
+Before the count accessor below, `SoundManager::update_sound_thread`
+(`0x45e330`) has a complete 1,428-byte owner matching 1,418 bytes. Three sites remain in the baseline:
 
 | Site | Target | Candidate |
 | --- | --- | --- |
@@ -247,6 +247,96 @@ raw equality. The guarded and standard-library reductions retain complete
 native snapshots. Earlier all-local-count and duplicated-clear controls are
 recorded in [the handoff](../HANDOFF_20261202.md#earlier-candidate-leads).
 
-Trace the baseline count read and ID clear through lowering and native
-scheduling before choosing another reduction spelling. The restored source
-and 144 related owners are checked in `.analysis/queue-bullet-restored.json`.
+The pre-accessor restored source and 144 related owners are checked in
+`.analysis/queue-bullet-restored.json`. The compiler observation and retained
+count-read change follow below.
+
+## Queue order through the compiler
+
+The pre-accessor read-only `.analysis/sound-queue-phases/` link reproduces
+complete ordinary text and relocations, rdata outside debug identity, and all 144
+selected PDB owners. All eight tuple walks terminate (428–706 tuples), and
+the link exits normally. Its source input is the 1,418/1,428-byte baseline.
+
+ID clear tuple `0x3d36d44` precedes the count comparison at PreLower entry.
+PreLower creates a separate cached-count load, `0x3d532a4`, after that clear.
+Their order then remains unchanged through Lower, NColor and PreEncode.
+PreEncode return has the clear at row 359, count load at 360 and test at 361.
+The target's opposite read/store order therefore needs an earlier input;
+these observed native phases do not exchange the pair.
+
+The outer comparison (`0x3d4bef4`) also changes inside PreLower. It starts
+as `i < 12` at row 678 and returns as a comparison using the pan induction
+variable at row 557. That variable advances by 512 at `0x3d7d03c`. NColor
+later places it in ECX, matching the retained candidate's wrong end test.
+
+The copy store (`0x3d1e91c`) returns from PreLower with the destination-minus-
+source delta as base and the source cursor as index. Its definitions are
+rows 371 and 370, with ordinals 877 and 216. Those roles survive allocation;
+ESI holds the delta and EDX the cursor. PreEncode only changes displacement
+zero to minus one while advancing the cursor. The target uses the cursor
+as base and delta as index. `queue-order-summary.json` records the three
+boundaries and their tuple identities; `control.json` binds the observations
+to the ordinary complete code.
+
+The count-read accessor changes this early input successfully. A small forced-
+inline `queued_sound_count(const SoundManager &, i32)` supplies every count
+read in the play path, while stores remain direct field writes. Capture its
+stop predicate before clearing the ID. The complete owner then has 1,425 of
+1,428 bytes matching, with the target count load, ID clear, countdown sum and
+division. Only the copy SIB and outer-loop end comparison remain. The other
+110 related owner results, extents and matched-byte counts are unchanged in
+`sound-count-accessor.json`; `sound-count-accessor-native/` retains its native
+image, map, PDB and receipt. This is a source candidate, not a complete closure.
+
+These preceding controls also preserve the other 110 related owners:
+
+| Source control | Complete extent | Observation |
+| --- | ---: | --- |
+| Stop predicate captured before clearing ID | 1,424 bytes | Direct count reads still reload on play path |
+| Clear ID after stop/play action | 1,432 bytes | Clear remains after the action calls |
+| Cached count, one-based summation index | 1,672 bytes | Different extent |
+| Forced-inline BGM-stream accessor | 1,428 bytes | Only 1,217 bytes match |
+| Reference to count field | 1,672 bytes | Different extent |
+| Consume count field while summing | 1,432 bytes | Writes count on each iteration |
+
+Sources and reports use `sound-stop-bool`, `sound-id-after-action`,
+`sound-pan-one-based`, `sound-stream-view`, `sound-count-reference` and
+`sound-consume-count` prefixes. Retain the successful count accessor while
+following the copy address and the loop induction choice.
+
+Two follow-up controls retain the accessor. Using a separate count pointer
+as the outer-loop end expands the owner to 1,468 bytes (`sound-count-end`).
+A forced-inline name-copy helper taking the manager and source name leaves
+all three differing bytes unchanged (`sound-name-copy-helper`). Both preserve
+the other 110 related owners; both are restored.
+
+Passing the count array instead of the manager into the read accessor also
+loses the result: the complete owner becomes 1,424 bytes, with the other 110
+owners unchanged (`sound-count-array-accessor`). It is restored.
+
+The read-only `.analysis/sound-loop-choices/` link observes the retained
+1,425/1,428-byte candidate. It reproduces complete text, relocations, rdata
+outside debug identity and all 111 affected PDB owners. The eight full phase
+walks and sixty loop-pass walks terminate; loop-pass operands are expanded
+only for the final 190 tuples. The queue comparison is `0x3d3c064` in this
+observation. It still compares `_i < 12` at `28-combine-return`, row 725, but
+already uses the pan induction symbol `0x3d90e48` at `29-eliminate-entry`,
+row 730. Neither of those observed invocations performs the replacement.
+`outer-comparison-history.json` records the complete sequence.
+
+Read-only Ghidra output `lftr.c` places `LoptLinearFunctionTestReplace`
+(RVA `0x86b07`) between those two calls. Its `LoptLFTRCmp` (`0x86dcc`) asks
+`LoptFindBestIV` (`0x87246`) for replacement inductions; `LoptFindNextIV`
+(`0x87de2`) examines dependent inductions and their derivation depth. Follow
+that queue comparison's actual candidate list and depth results next. These
+static functions identify the next observation; they do not yet explain why
+the count cursor loses to the pan cursor. The copy SIB remains a separate
+address-formation question.
+
+The final ordinary incremental build and `sound-count-accessor-final.json`
+retain 103 exact, three incomplete and five mismatch owners in the affected
+111-owner scope. Sound-thread offsets `0x3c7`, `0x53e` and `0x540` alone
+remain different; all other owner results, extents and matched-byte counts
+survive. Complete raw text equals the retained accessor candidate, and the
+three protected dirty files are unchanged.

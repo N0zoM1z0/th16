@@ -940,14 +940,19 @@ static inline IDirectSoundBuffer *bgm_buffer(CStreamingSound *sound)
 // bgm_stream as what it is.
 #define BGM_STREAM ((CStreamingSound *)g_SoundManager.bgm_stream)
 
+static __forceinline i32 queued_sound_count(const SoundManager &manager, i32 index)
+{
+    return manager.queued_counts[index];
+}
+
 // Runs the first queued BGM command one step further (commands take several
 // calls, counted in step) and plays or stops the queued sound effects.
 // Returns the BGM command now first in the queue.
 // The steps are if chains: as switches they become jump tables where the
 // original compares.
-// TODO: 1,418/1,428 B (exact size); only +03c5 (strcpy SIB order), +04a1
-// (queued_ids[i] = -1 scheduled before reading queued_counts[i]), and +053d
-// (loop end compares ecx instead of esi) remain.
+// TODO: 1,425/1,428 B (exact size); +03c7 (strcpy SIB order) and +053d
+// (loop end compares ecx instead of esi) remain. The queue accessor preserves
+// scalar summation and the count read before clearing the queued ID.
 // FUNCTION: TH16 0x45e330
 i32 SoundManager::update_sound_thread()
 {
@@ -1199,8 +1204,9 @@ done:
             {
                 break;
             }
+            bool stop = queued_sound_count(g_SoundManager, i) < 0;
             g_SoundManager.queued_ids[i] = -1;
-            if (g_SoundManager.queued_counts[i] < 0)
+            if (stop)
             {
                 SoundBufferEntry *entry = &g_SoundManager.sound_buffers[id];
                 entry->was_playing = 0;
@@ -1216,13 +1222,13 @@ done:
             else
             {
                 i32 pan = 0;
-                for (i32 j = 0; j < g_SoundManager.queued_counts[i]; j++)
+                for (i32 j = 0; j < queued_sound_count(g_SoundManager, i); j++)
                 {
                     pan += g_SoundManager.queued_pans[i][j];
                 }
-                if (g_SoundManager.queued_counts[i] > 0)
+                if (queued_sound_count(g_SoundManager, i) > 0)
                 {
-                    pan /= g_SoundManager.queued_counts[i];
+                    pan /= queued_sound_count(g_SoundManager, i);
                 }
                 g_SoundManager.queued_counts[i] = 0;
                 g_SoundManager.sound_buffers[id].play(pan);

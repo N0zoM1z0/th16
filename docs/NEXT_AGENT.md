@@ -1,16 +1,19 @@
 # TH16 next-agent handoff
 
-Updated 2026-12-02 after the handoff cleanup. Start with [AGENTS.md](../AGENTS.md)
-and the shared Factory workflow named there.
+Updated 2026-12-02 after recovering the sound queue count-read order.
+Start with [AGENTS.md](../AGENTS.md) and the shared Factory workflow named there.
 The retained build and source trials are settled; no reconstruction experiment
 is pending.
 
 ## Current baseline
 
-A fresh full **local strict linked-owner audit** of the existing incremental
-build reports **1,100 / 1,215 exact**, **29 mismatch** and **86 incomplete** in
-`.analysis/current-scan.json`. It matches the current source plus the three
-preserved dirty files. No clean build or cold replay was performed.
+The latest full **local strict linked-owner audit** reports **1,100 / 1,215
+exact**, **29 mismatch** and **86 incomplete** in
+`.analysis/current-scan.json`. It precedes the retained sound count accessor.
+The subsequent 111-owner affected comparison keeps every other owner result
+and narrows the sound-thread mismatch; no complete owner is newly exact.
+Its retained report is `.analysis/sound-count-accessor-final.json`.
+No clean build or cold replay was performed.
 Of the 115 non-exact candidates, 107 are outside those dirty files; eight
 are in them, four each in EclRunContext.cpp and Enemy.cpp.
 
@@ -20,10 +23,11 @@ Oracle results; acceptance remains `not-submitted`. `config/functions.csv`
 is the target inventory. `config/reference-functions.csv`,
 `.analysis/reference-audit.json` and the README chart are older snapshots.
 
-The latest source checkpoint is `108c8bf`, which retains alpha-blur destination
-indexing. `3d5c55b` records the following compiler investigation. All failed
-source controls were restored. The previous 1,097-pass full report is retained
-as `.analysis/full-scan-98e4642.json.gz`.
+The retained source includes alpha-blur destination indexing (`108c8bf`)
+and the partial sound count-accessor improvement below. `3d5c55b` records
+the earlier compiler investigation.
+All failed source controls were restored. The previous 1,097-pass full report
+is retained as `.analysis/full-scan-98e4642.json.gz`.
 
 ## Worktree and preserved inputs
 
@@ -64,7 +68,7 @@ read them before repeating a source form. These are leads, not a required order.
 | `LaserLineInf::on_tick`, `0x432f40` | 1,473 | 1,473 | 1,429 bytes match. Movement/offscreen SSE inputs and acceleration-call register remain. [Line tick](knowledge/line-tick-inputs.md) |
 | `AnmLoaded::load`, `0x46cdd0` | 461 | 430 | Script total beats entry count in allocation; the first null guard disappears before Lower. [Loader inputs](knowledge/anm-loader-compiler-inputs.md) |
 | `AnmManager::draw_text`, `0x46d990` | 281 | 281 | 255 bytes match. Initial font index receives EAX while height receives EDI. [Formatting inputs](knowledge/anm-text-format-inputs.md) |
-| `SoundManager::update_sound_thread`, `0x45e330` | 1,428 | 1,428 | 1,418 bytes match. A branch-only count snapshot reloads the play count; private reduction inputs alter loop optimization. Trace count-read/ID-clear ordering through lowering and scheduling. [Queue inputs](knowledge/audio-scalar-and-sound-data.md#sound-thread-queue-inputs) |
+| `SoundManager::update_sound_thread`, `0x45e330` | 1,428 | 1,428 | 1,425 bytes match. The count accessor recovers read-before-clear order and scalar summation. Copy SIB and outer-loop bound remain; follow the queue comparison through LoptLinearFunctionTestReplace / FindBestIV. [Queue inputs](knowledge/audio-scalar-and-sound-data.md#queue-order-through-the-compiler) |
 | `TitleInf::do_player_data`, `0x452330` | 2,304 | 2,304 | 2,302 bytes match; the intrinsic argument sort exchanges inputs using keys derived from partial-accumulator ordinals shifted left six bits. Follow their real source inputs. [Menu inputs](knowledge/title-menu-compiler-context.md#vector-reduction-formation) |
 
 Other subsystem work and inventory closure are in [ROADMAP.md](ROADMAP.md).
