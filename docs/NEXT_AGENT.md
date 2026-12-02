@@ -207,6 +207,12 @@ and `tick_nested()`).
 
 ## Open deep-compiler frontiers
 
+- **ANM loading**: a calibrated C2 observation gives the script total priority
+  829 and the entry count 801 in `AnmLoaded::load` (`0x46cdd0`, 461/430 bytes).
+  EDI therefore holds the script total instead of the target's entry count.
+  Source controls are restored; follow their use/live-cost contributions.
+  Fresh texture-reload controls also fail to recover its receiver lifetimes.
+  See [the loader input note](knowledge/anm-loader-compiler-inputs.md).
 - **`AnmVm::run` (`0x45f980`, 14,177 B)**: owns all 14,177 bytes and passes
   switch/583 field bindings (`14,142 / 14,177 B` match; 35 bytes differ).
   Preserve common ADD/MUL integer writeback (`43c2380`) and `AnmPolarSample`
