@@ -328,7 +328,7 @@ HARNESS_CALLED bool TextHelper::bleed_color(i32 rows)
 // direct ones count twice, the sum divided by 14), soft text edges.
 // The neighbour offsets come from g_TextHelper.width each (up_left from w):
 // that keeps up = -width as its own variable, as in the original.
-// TODO: the original keeps dst and a 0xfff mask in stack slots and leaves ebx free; ours keeps dst in ebx.
+// TODO: width and copy allocation still differ from the original.
 // FUNCTION: TH16 0x458af0
 HARNESS_CALLED bool TextHelper::blur_alpha(i32 rows)
 {
@@ -346,8 +346,7 @@ HARNESS_CALLED bool TextHelper::blur_alpha(i32 rows)
     i32 down_right = g_TextHelper.width + 1;
     i32 down_left = g_TextHelper.width - 1;
     u16 *src = copy + w;
-    dst += w;
-    for (i32 i = 0; i < (rows - 2) * g_TextHelper.width; i++, src++, dst++)
+    for (i32 i = 0; i < (rows - 2) * g_TextHelper.width; i++, src++)
     {
         if (*src >= 0x1000)
         {
@@ -359,7 +358,7 @@ HARNESS_CALLED bool TextHelper::blur_alpha(i32 rows)
         }
         u32 a = (src[up] >> 12) + (src[w] >> 12) + (src[-1] >> 12) + (src[1] >> 12);
         a = a * 2 + (src[down_left] >> 12) + (src[down_right] >> 12) + (src[up_left] >> 12) + (src[up_right] >> 12);
-        *dst = (*dst & 0xfff) | ((a / 14) << 12);
+        dst[i + w] = (dst[i + w] & 0xfff) | ((a / 14) << 12);
     }
     if (copy != NULL)
     {

@@ -143,3 +143,28 @@ First-element dereference syntax and `ex_state + 2u` pointer syntax are neutral
 at 309/323 (`first-element-deref.json`, `state-pointer-add.json`). Repeating
 pointer spelling changes is less useful than preserving declared field
 identity through the compiler's early precision pass.
+
+## Curve state vector controls (2026-12-02)
+
+`LaserCurveNode::get_state` (`0x437ee0`) remains 1,168 bytes against the
+1,164-byte target. The angular-acceleration loop's instruction sequence agrees
+apart from its vector homes: the initial position starts at ESP+0x18 and
+its polar step at ESP+0x28, rather than ESP+0x28 and ESP+0x34. These offsets
+use ESP after the prologue, before call arguments. The general acceleration
+branch also differs in the sum's X/Y evaluation and register allocation.
+The straight and sentinel-angle acceleration branches already agree.
+
+Three ordinary-source controls are restored:
+
+| Control | Candidate bytes | Finding |
+| --- | ---: | --- |
+| Construct `sum` with `b + a` instead of `D3DXVec3Add` | 1,168 | Retains the homes and reverses the X input order |
+| Copy `a` into `sum`, then apply `sum += b` | 1,184 | Expands the frame from 0x3c to 0x7c and retains vector copies |
+| Initialize the polar step before the initial position | 1,152 | Reuses the switch's zero in EAX and changes loop alignment; does not recover the homes |
+
+Every control preserves all 68 preceding passes in the complete 81-owner
+Laser scope. Private evidence uses `.analysis/curve-state-` prefixes, with
+`baseline.json`, the three source snapshots and their strict reports.
+The subsequent `.analysis/text-blur-indexed.json` includes all 81 restored
+Laser owners. Follow the real vector objects' stack interference and the
+sum's scalar lifetimes before another declaration-order control.

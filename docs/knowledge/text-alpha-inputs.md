@@ -73,3 +73,52 @@ correctly refuses it.
 Follow the destination and RGB mask through native allocation and loop
 constant hoisting before adding more aliases. The target's absence of EBX
 alone does not establish a reserved register or a compiler option.
+
+## Retained destination indexing (2026-12-02)
+
+`blur_alpha` now writes `dst[i + w]` while advancing only the source cursor.
+The destination remains based at the original buffer; `i + w` identifies the
+same pixel as the former separately advanced pointer. This recovers the
+0x24-byte frame, a generated destination cursor in the incoming `rows` slot,
+a stack-resident RGB mask and the target's counter/destination/source loop
+updates. The owner grows from 366 to 389 bytes against the 388-byte target
+and remains incomplete. The mask's stack displacement still differs.
+
+The complete 103-owner comparison in `.analysis/text-blur-final.json`
+contains all TextHelper and AnmText owners, the four text callers and all
+81 Laser owners restored after the curve-state controls. It preserves all
+86 preceding passes; only blur's extent changes. The build is incremental.
+The first indexed report is `.analysis/text-blur-indexed.json`.
+
+Pre-shifting the destination base and writing `dst[i]` gives 368 bytes,
+retains a fixed destination base plus scaled index, and loses the generated
+cursor and mask spill. Indexing the source and all eight neighbours as well
+gives 457 bytes with several additional neighbour induction pointers.
+Both controls are restored. Source snapshots, build logs, diagnostic diffs
+and complete reports use `text-blur-shifted-index` and
+`text-blur-both-indexed` under `.analysis/`.
+
+The calibrated read-only C2 observation under `.analysis/blur-c2-allocation/`
+explains the retained native allocation:
+
+| Lifetime | Priority | Assigned register |
+| --- | ---: | --- |
+| Source cursor | 2,916 | ECX |
+| Pixel counter | 2,320 | EDI |
+| Width | 1,856 | EBX |
+| Generated destination cursor | 1,533 | EDX |
+| Original destination base, through `memcpy` | 512 | EBX |
+| Allocated copy, through source-cursor initialization | 435 | EDI |
+
+The initial buffer and width regions do not overlap, so they can reuse EBX.
+The target instead reads the original buffer into EDI, keeps the allocation
+in a stack home and uses ESI for the loop's fresh width. Its doubled initial
+width is also in a stack slot; the candidate reloads that value into ESI.
+Follow these initial-width and fresh-global-width lifetimes together.
+The different register choices already exist at `NColor` return.
+
+`control.json` verifies all 103 complete PDB owners, identical raw `.text`
+and PE relocations, and `.rdata` equality apart from debug identity. All
+four blur and four font walks reach their ends; the debug link exits normally.
+The observer predates only the final TODO correction, whose ordinary rebuild
+retains the same code and relocation records.

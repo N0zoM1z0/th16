@@ -28,7 +28,7 @@ close no complete owner; their detailed findings remain in the linked notes.
 | [Replay save](knowledge/replay-save-inputs.md) | 2,052 against 2,061 bytes; snapshot/chunk rereads, count arithmetic and main register/stack layout recovered; shared close call preserves all code bytes | `.analysis/replay-save-shared-close-final.json`: 85 owners, all 79 preceding passes preserved |
 | [Piercing shot](knowledge/table-entry-scopes.md#piercing-source-inputs) | 34/39 bytes; complete extent and direct EAX damage return recovered | `.analysis/piercing-retained.json`: 62 owners, 53 preceding passes preserved |
 | [Line laser tick](knowledge/line-tick-inputs.md) | 1,429/1,473 bytes; complete extent, VM scale tail and branch layout recovered | `.analysis/line-tick-retained.json`: 81 owners, 68 preceding passes preserved |
-| [Text pixels](knowledge/text-alpha-inputs.md) | Color bleed: 933 against 954 bytes; byte channel writes and left-neighbor inputs recovered | `.analysis/text-color-retained.json`: 15 owners, 13 preceding passes preserved |
+| [Text pixels](knowledge/text-alpha-inputs.md) | Color bleed: 933/954 bytes; alpha blur: 389/388 bytes, destination induction and mask spill recovered | `.analysis/text-blur-final.json`: 103 owners, all 86 preceding passes preserved |
 | [Player](knowledge/player-bullet-age-compiler.md) / [ASCII](knowledge/ascii-position-compiler.md) | Bullet age writeback: 856/861 bytes; ASCII drawing: 2,204 against 2,128 bytes | `.analysis/reconstruction-focused.json`: 107 owners, 90 preceding passes preserved |
 | [Dialogue](knowledge/dialogue-position-array-exact.md) | Raw-byte argument addressing recovers ADD at `GuiMsgVm::run +0x34c` | `.analysis/ui-followup-final.json`: 99 owners, 88 preceding passes preserved |
 | [Item](knowledge/item-tick-inputs.md) | Tick: 3,132 against 3,100 bytes, with the target's `0x20`-byte frame | `.analysis/item-tick-retained.json`: 34 owners, 31 preceding passes preserved |
@@ -214,6 +214,13 @@ and `tick_nested()`).
 
 ## Open deep-compiler frontiers
 
+- **Left-aligned ANM text** (`0x46d990`, 255/281 bytes): the height receives
+  EDI with priority 474; the initial font-argument region receives EAX with
+  priority 179. The difference already exists at NColor. Four formatting
+  controls preserve all 18 passes in the 22-owner scope and are restored.
+  The calibrated font/blur observer covers 103 complete owners; follow the
+  initial index and result lifetimes. See
+  [the formatting input note](knowledge/anm-text-format-inputs.md).
 - **Replay save** (`0x448400`, 2,052/2,061 bytes): remaining snapshot-read
   scheduling, two output-address SIBs and cached header writes are isolated.
   A calibrated C2 pair explains the header reload control: the compressed
