@@ -28,6 +28,7 @@ requires an input-matched audit before reporting project totals.
 | ANM loading | [Counts, guard removal and compiler inputs](anm-loader-compiler-inputs.md) |
 | ANM text formatting | [Font index and height allocation](anm-text-format-inputs.md) |
 | ANM fan drawing | [Device/vtable numbering, equal priorities and operation order](anm-device-context.md#fan-lifetime-numbering-2026-12-02) |
+| Collision geometry | [Endpoint lifetimes and the independently derived edge-array limit](collision-predicate-endpoints.md#edge-array-limit-identity) |
 | Piercing damage | [Input overlap before allocation](table-entry-scopes.md#compiler-input-lifetimes) |
 | Line laser motion | [Geometry and scale inputs](line-tick-inputs.md) |
 | Player bullet ages | [Timer induction and stack storage](player-bullet-age-compiler.md) |

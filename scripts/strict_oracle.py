@@ -329,6 +329,166 @@ def expected_fields(unit):
     return sorted(fields, key=lambda r: (r["offset"], r["type"]))
 
 
+def leaf_preserves_cursor(code, register):
+    """Prove a saved nonvolatile cursor in a complete framed scalar/SSE leaf."""
+    import capstone
+    from capstone import x86
+
+    aliases = {x86.X86_REG_EBX: {x86.X86_REG_EBX, x86.X86_REG_BX, x86.X86_REG_BL, x86.X86_REG_BH},
+               x86.X86_REG_ESI: {x86.X86_REG_ESI, x86.X86_REG_SI},
+               x86.X86_REG_EDI: {x86.X86_REG_EDI, x86.X86_REG_DI}}
+    frame_registers = {x86.X86_REG_ESP, x86.X86_REG_SP, x86.X86_REG_EBP, x86.X86_REG_BP}
+    if register not in aliases:
+        return False
+    decoder = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
+    decoder.detail = True
+    instructions = list(decoder.disasm(code, 0))
+    if not instructions or sum(i.size for i in instructions) != len(code):
+        return False
+
+    def reg_operand(instruction, n, value):
+        return (len(instruction.operands) > n and instruction.operands[n].type == x86.X86_OP_REG
+                and instruction.operands[n].reg == value and instruction.operands[n].size == 4)
+
+    if (len(instructions) < 4 or instructions[0].mnemonic != "push"
+            or not reg_operand(instructions[0], 0, x86.X86_REG_EBP)
+            or instructions[1].mnemonic != "mov"
+            or not reg_operand(instructions[1], 0, x86.X86_REG_EBP)
+            or not reg_operand(instructions[1], 1, x86.X86_REG_ESP)):
+        return False
+    position, padding = 2, range(1)
+    instruction = instructions[position]
+    if instruction.mnemonic == "and" and reg_operand(instruction, 0, x86.X86_REG_ESP):
+        if (instruction.operands[1].type != x86.X86_OP_IMM
+                or instruction.operands[1].imm & 0xffffffff != 0xfffffff8):
+            return False
+        padding = range(8)
+        position += 1
+    instruction = instructions[position]
+    if (instruction.mnemonic != "sub" or not reg_operand(instruction, 0, x86.X86_REG_ESP)
+            or instruction.operands[1].type != x86.X86_OP_IMM
+            or not 0 < instruction.operands[1].imm < 0x10000):
+        return False
+    local_size = instruction.operands[1].imm
+    position += 1
+    by_address = {i.address: n for n, i in enumerate(instructions)}
+    # Pointer outputs may use unchanged incoming ECX/EDX. No computed address
+    # may write through an alias of the private save slot.
+    outputs = {x86.X86_REG_ECX: {x86.X86_REG_ECX, x86.X86_REG_CX, x86.X86_REG_CL, x86.X86_REG_CH},
+               x86.X86_REG_EDX: {x86.X86_REG_EDX, x86.X86_REG_DX, x86.X86_REG_DL, x86.X86_REG_DH}}
+    outputs = {r for r, names in outputs.items()
+               if not any(names.intersection(i.regs_access()[1]) for i in instructions)}
+    # Only explicit scalar/SSE operations are supported. Calls, string operations,
+    # implicit stack transfers and system instructions need separate contracts.
+    arithmetic = {"mov", "movss", "movsd", "movaps", "movups", "movq", "movd",
+                  "add", "sub", "and", "or", "xor", "cmp", "test", "lea", "lahf", "nop",
+                  "addss", "subss", "mulss", "divss", "comiss", "ucomiss", "xorps", "andps",
+                  "cvtps2pd", "cvtpd2ps", "cvtsd2ss", "cvtss2sd"}
+    pending, seen, covered = [(position, False, True)], set(), set(range(position))
+    returns = 0
+    while pending:
+        n, saved, input_live = pending.pop()
+        if (n, saved, input_live) in seen:
+            continue
+        if not 0 <= n < len(instructions):
+            return False
+        seen.add((n, saved, input_live))
+        covered.add(n)
+        instruction = instructions[n]
+        if (instruction.mnemonic == "mov" and reg_operand(instruction, 0, x86.X86_REG_ESP)
+                and reg_operand(instruction, 1, x86.X86_REG_EBP)):
+            if (saved or n + 2 >= len(instructions) or instructions[n + 1].mnemonic != "pop"
+                    or not reg_operand(instructions[n + 1], 0, x86.X86_REG_EBP)
+                    or instructions[n + 2].mnemonic != "ret"
+                    or instructions[n + 2].bytes[0] not in {0xc2, 0xc3}):
+                return False
+            covered.update((n + 1, n + 2))
+            returns += 1
+            continue
+        if instruction.mnemonic in {"push", "pop"}:
+            if not reg_operand(instruction, 0, register) or saved != (instruction.mnemonic == "pop"):
+                return False
+            pending.append((n + 1, not saved, True))
+            continue
+        reads, writes = instruction.regs_access()
+        if (frame_registers.intersection(writes)
+                or not saved and aliases[register].intersection(writes)):
+            return False
+        # Saving/restoring the incoming value is allowed; consuming it as an
+        # undeclared register argument is not a cursor-preservation contract.
+        zero = (instruction.mnemonic == "xor" and reg_operand(instruction, 0, register)
+                and reg_operand(instruction, 1, register))
+        if input_live and aliases[register].intersection(reads) and not zero:
+            return False
+        if register in writes and reg_operand(instruction, 0, register):
+            input_live = False
+        if instruction.mnemonic == "movsd" and all(op.type == x86.X86_OP_MEM for op in instruction.operands):
+            return False
+        for operand in instruction.operands:
+            if operand.type == x86.X86_OP_REG and operand.reg in frame_registers:
+                return False
+            if operand.type != x86.X86_OP_MEM:
+                continue
+            memory = operand.mem
+            if (memory.segment or memory.index in frame_registers or memory.base in {x86.X86_REG_BP, x86.X86_REG_SP}
+                    or not operand.access and instruction.mnemonic != "nop"):
+                return False
+            if memory.base in {x86.X86_REG_ESP, x86.X86_REG_EBP}:
+                if instruction.mnemonic == "lea" or memory.index:
+                    return False
+                begin, end = memory.disp, memory.disp + operand.size
+                if memory.base == x86.X86_REG_ESP:
+                    if not (4 * saved <= begin < end <= local_size + 4 * saved):
+                        return False
+                elif not (begin >= 8 or all(
+                        -local_size - pad <= begin < end <= -pad for pad in padding)):
+                    return False
+            elif operand.access & capstone.CS_AC_WRITE:
+                if memory.base not in outputs or memory.index or memory.disp or operand.size != 4:
+                    return False
+        if instruction.group(capstone.CS_GRP_JUMP):
+            if len(instruction.operands) != 1 or instruction.operands[0].type != x86.X86_OP_IMM:
+                return False
+            destination = by_address.get(instruction.operands[0].imm)
+            if destination is None or destination < position:
+                return False
+            pending.append((destination, saved, input_live))
+            if instruction.mnemonic != "jmp":
+                pending.append((n + 1, saved, input_live))
+        elif instruction.mnemonic in arithmetic:
+            pending.append((n + 1, saved, input_live))
+        else:
+            return False
+    return returns > 0 and covered == set(range(len(instructions)))
+
+
+def leaf_call_preserves_cursor(context, call, destination, register):
+    """Pair complete annotated owners before checking their cursor preservation."""
+    from reference_bindings import function_map
+
+    symbol, target = call.get("symbol"), call.get("target")
+    if (call.get("type") != "REL32" or call.get("width", 4) != 4 or call.get("addend", 0)
+            or any(call.get(key) for key in ("local", "pointer_limit", "reviewed_static"))):
+        return False
+    bindings = [(a, b) for a, b, name in function_map(context) if name == symbol]
+    owners = [f for f in context.linked["functions"] if f["symbol"] == symbol]
+    boundary = context.boundaries.get(target)
+    if (bindings != [(target, destination)] or len(owners) != 1
+            or int(owners[0]["address"], 0) != destination or not boundary
+            or target in context.switch_owners):
+        return False
+    size = int(boundary["size"])
+    if size <= 0 or int(boundary["span_end"], 0) != target + size - 1:
+        return False
+    try:
+        context.check_owner_evidence(target)
+        context.check_boundary(dict(target_address=target, compare_size=size))
+        return (leaf_preserves_cursor(context.target.read_address(target, size), register)
+                and leaf_preserves_cursor(context.image.read_address(destination, owners[0]["size"]), register))
+    except (Incomplete, ValueError):
+        return False
+
+
 def pointer_limit(context, function, field, linkages):
     """Prove a non-dereferenced limit for a bounded field cursor over typed storage."""
     import capstone
@@ -355,13 +515,17 @@ def pointer_limit(context, function, field, linkages):
             or branch.mnemonic != "jl" or branch.operands[0].type != x86.X86_OP_IMM):
         return None
     register = compare.operands[0].reg
-    if register not in {x86.X86_REG_EBX, x86.X86_REG_ESI, x86.X86_REG_EDI}:
+    aliases = {x86.X86_REG_EBX: {x86.X86_REG_EBX, x86.X86_REG_BX, x86.X86_REG_BL, x86.X86_REG_BH},
+               x86.X86_REG_ESI: {x86.X86_REG_ESI, x86.X86_REG_SI},
+               x86.X86_REG_EDI: {x86.X86_REG_EDI, x86.X86_REG_DI}}
+    if register not in aliases:
         return None
+    cursor = aliases[register]
     loop_start = branch.operands[0].imm
     if loop_start not in positions or not start < loop_start < compare.address:
         return None
     body = instructions[positions[loop_start]:n]
-    writes = [i for i in body if register in i.regs_access()[1]]
+    writes = [i for i in body if cursor.intersection(i.regs_access()[1])]
     if len(writes) != 1:
         return None
     step = writes[0]
@@ -370,7 +534,7 @@ def pointer_limit(context, function, field, linkages):
             or step.operands[1].type != x86.X86_OP_IMM or step.operands[1].imm <= 0):
         return None
     stride = step.operands[1].imm
-    prior = [i for i in instructions[:positions[loop_start]] if register in i.regs_access()[1]]
+    prior = [i for i in instructions[:positions[loop_start]] if cursor.intersection(i.regs_access()[1])]
     if not prior:
         return None
     initial = prior[-1]
@@ -380,15 +544,23 @@ def pointer_limit(context, function, field, linkages):
         return None
     initial_offset = initial.address - start + initial.imm_offset
     anchors = [f for f in linkages if f["offset"] == initial_offset and f["type"] == "DIR32"
-               and "storage_name" in f and "storage_size" in f and not f.get("pointer_limit")]
+               and not f.get("pointer_limit")]
     if len(anchors) != 1:
         return None
-    anchor = anchors[0]
-    offset, extent = anchor.get("addend", 0), anchor["storage_size"]
+    anchor = dict(anchors[0])
     publics = [p for p in context.publics if p["symbol"] == anchor["symbol"]]
-    if len(publics) != 1 or not 0 <= offset < stride or extent <= 0 or extent % stride:
+    if len(publics) != 1:
         return None
     base = publics[0]["address"]
+    if "storage_name" not in anchor or "storage_size" not in anchor:
+        typed = [g for g in context.typed_globals if g["address"] == base and (
+            anchor["symbol"] == "_" + g["name"] or anchor["symbol"].startswith("?" + g["name"] + "@@3"))]
+        if len(typed) != 1:
+            return None
+        anchor.update(storage_name=typed[0]["name"], storage_size=typed[0]["size"])
+    offset, extent = anchor.get("addend", 0), anchor["storage_size"]
+    if not 0 <= offset < stride or extent <= 0 or extent % stride:
+        return None
     if (initial.operands[1].imm != base + offset or compare.operands[1].imm != base + extent + offset
             or not 0 <= base < base + extent + offset < 0x80000000
             or not 0 <= anchor["target"] < anchor["target"] + extent + offset < 0x80000000):
@@ -404,12 +576,35 @@ def pointer_limit(context, function, field, linkages):
             if instruction.address < initial.address and initial.address < destination <= branch.address:
                 return None
     # Once the limit is reached, the old cursor may only be discarded/reset.
-    for instruction in instructions[n + 2:]:
+    pending, seen = [n + 2], set()
+    while pending:
+        tail = pending.pop()
+        if tail in seen:
+            continue
+        if not n + 2 <= tail < len(instructions):
+            return None
+        seen.add(tail)
+        instruction = instructions[tail]
         reads, writes = instruction.regs_access()
-        if register in reads:
+        if cursor.intersection(reads):
             return None
         if register in writes:
-            break
+            if instruction.mnemonic not in {"mov", "movzx", "movsx", "lea", "pop"}:
+                return None
+            continue
+        if cursor.intersection(writes) or instruction.group(capstone.CS_GRP_RET):
+            return None
+        if instruction.group(capstone.CS_GRP_JUMP):
+            if not instruction.operands or instruction.operands[0].type != x86.X86_OP_IMM:
+                return None
+            destination = positions.get(instruction.operands[0].imm, -1)
+            if destination <= tail:
+                return None
+            pending.append(destination)
+            if instruction.mnemonic != "jmp":
+                pending.append(tail + 1)
+        else:
+            pending.append(tail + 1)
     by_offset = {f["offset"]: f for f in linkages}
     count = extent // stride
     for instruction in body:
@@ -421,7 +616,8 @@ def pointer_limit(context, function, field, linkages):
             return None
         if instruction.group(capstone.CS_GRP_JUMP):
             if (instruction.operands[0].type != x86.X86_OP_IMM
-                    or not instruction.address < instruction.operands[0].imm <= step.address):
+                    or not (instruction.address < instruction.operands[0].imm <= step.address
+                            or instruction.operands[0].imm == branch.address + branch.size)):
                 return None
         if instruction.group(capstone.CS_GRP_CALL):
             operand = instruction.operands[0]
@@ -439,17 +635,18 @@ def pointer_limit(context, function, field, linkages):
             # nonvolatile cursor. Other private runtime conventions need review.
             runtime = (symbol == "__libm_sse2_sqrt_precise"
                        and context.reviewed_linkages.get(symbol, {}).get("kind") == "runtime-function")
-            if addresses != [destination] or call.get("addend", 0) or not (stdcall_import or runtime):
+            leaf = leaf_call_preserves_cursor(context, call, destination, register)
+            if addresses != [destination] or call.get("addend", 0) or not (stdcall_import or runtime or leaf):
                 return None
-        if (register in instruction.regs_access()[0] and not any(
-                op.type == x86.X86_OP_REG and op.reg == register or
-                op.type == x86.X86_OP_MEM and register in {op.mem.base, op.mem.index}
+        if (cursor.intersection(instruction.regs_access()[0]) and not any(
+                op.type == x86.X86_OP_REG and op.reg in cursor or
+                op.type == x86.X86_OP_MEM and cursor.intersection({op.mem.base, op.mem.index})
                 for op in instruction.operands)):
             return None
         for operand in instruction.operands:
-            if operand.type == x86.X86_OP_REG and operand.reg == register and instruction is not step:
+            if operand.type == x86.X86_OP_REG and operand.reg in cursor and instruction is not step:
                 return None
-            if operand.type == x86.X86_OP_MEM and register in {operand.mem.base, operand.mem.index}:
+            if operand.type == x86.X86_OP_MEM and cursor.intersection({operand.mem.base, operand.mem.index}):
                 if (instruction.mnemonic == "lea" or operand.mem.base != register or operand.mem.index
                         or operand.mem.segment or operand.size <= 0 or offset + operand.mem.disp < 0
                         or offset + (count - 1) * stride + operand.mem.disp + operand.size > extent):

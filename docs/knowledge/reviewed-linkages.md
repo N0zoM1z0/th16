@@ -419,8 +419,11 @@ acyclic loop body, no edge bypassing initialization and no escaped cursor.
 Every cursor-relative memory operand must fit inside the real object for all
 iterations. The old cursor must be discarded or reset after the loop. Calls
 must have a supported preservation contract: decorated
-stdcall imports or the specifically reviewed SSE2 square-root helper. Counted
-secondary loops, unknown callees and implicit cursor uses are rejected.
+stdcall imports, the specifically reviewed SSE2 square-root helper, or a
+complete framed scalar/SSE leaf checked on both sides. The later
+[collision limit correction](collision-predicate-endpoints.md#edge-array-limit-identity)
+also covers base-address initializers and exits that discard the old cursor.
+Counted secondary loops, unsupported callees and implicit cursor uses remain rejected.
 
 Ordinary data addends still must remain inside their typed storage. A computed
 limit is eligible only as the proven comparison immediate; putting the flag on
