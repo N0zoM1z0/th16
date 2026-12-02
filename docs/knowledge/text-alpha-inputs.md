@@ -216,11 +216,9 @@ definition is at rows 45–46. Counter zeroing remains before the guard.
 The debugger link exits normally and reproduces the ordinary complete text,
 relocations and rdata outside debug identity fields, plus all 22 selected
 complete owners. All twelve walks terminate. `control.json`, `loop-summary.json`
-and the phase snapshots preserve this boundary. This bounds the change to the
-strength-reduction invocation; it does not yet distinguish initial insertion
-from its internal cleanup. The bounded `strength-listing.txt` identifies the
-`LoptMakeIVorRC` call at `0x18eefd` and subsequent `LoptOptimizeBlocks` calls as
-the next places to observe for this destination candidate.
+and the phase snapshots preserve this boundary. The bounded
+`strength-listing.txt` identifies the insertion and cleanup calls followed
+below.
 
 Two further source controls are restored. A top-tested infinite `for` with an
 explicit trip-condition `break` retains 389 bytes. A real pixel helper owning
@@ -230,3 +228,31 @@ Reports and source snapshots use `.analysis/blur-top-break` and
 `blur-pixel-reference` prefixes; both retain the eighteen preceding passes in
 the 22-owner text/caller scope. `.analysis/blur-prehead-restored.json` checks
 the restored source.
+
+## Destination insertion inside strength reduction
+
+The completed `.analysis/blur-iv-placement2/` observer follows the three
+`LoptInsertIVUpdates` calls (C2 RVA `0x88777`) and their three
+`LoptOptimizeBlocks` calls (`0x18e911`) inside the selected strength-reduction
+invocation. The third insertion directly creates `dst + 2*i + 2*w` at rows
+68–72 of `05-insert-return.json`, after the trip guard at row 42. The final
+cursor is `0x3d58cbc`; the following cleanup removes redundant body
+expressions without moving its initialization. Thus internal cleanup does
+not turn an unconditional initialization into the candidate's conditional
+one. Follow the insertion block selected for this destination expression.
+
+The fixed observer disables its hooks at the selected invocation's return.
+It exits normally; `control.json` verifies identical complete `.text`, PE
+relocations and `.rdata` outside debug identity, plus all 22 complete selected
+owners. All twelve inner walks terminate. The earlier attempt under
+`blur-iv-placements/` missed that outer scope fence and timed out after C2
+reused the FUNC address for other functions; its partial observations are
+excluded.
+
+Reading the original destination pixel at the top of the loop, before both
+skip guards, reproduces the complete 389-byte baseline. Binding its address
+there instead does too. Both agree in raw bytes, extent and PDB object with
+the ordinary image saved in `blur-iv-placement2/normal.*`. The compiler does
+not retain an earlier destination initialization for either spelling. Their
+sources, incremental logs, 22-owner strict reports and raw owner controls use
+`blur-header-pixel` and `blur-header-address` prefixes. Both are restored.

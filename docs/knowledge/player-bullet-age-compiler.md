@@ -29,3 +29,43 @@ local passes in the 33-owner Player translation unit. Reports and controls are
 under `.analysis/player-tick-*`; the final combined affected comparison is
 `.analysis/reconstruction-focused.json`. Follow stack allocation of the counter
 and saved VM together; declaration placement alone does not select their homes.
+
+Extracting the complete per-bullet update into `tick_player_bullet`, with each
+loop skip expressed as a helper return, also retains 861 bytes with 856 matching bytes and the same
+five stack differences. The 55-owner report combines Player's full source
+scope with the restored text/caller scope; every prior verdict, extent and
+matched-byte count survives. The control is restored. Its source, build logs
+and reports use `.analysis/player-bullet-body` prefixes. Follow the counter
+and saved VM through stack-element enumeration and coloring rather than
+another equivalent inline boundary.
+
+## Stack-element order
+
+The read-only `.analysis/bullet-stack-order/` link follows the selected
+`StackPack::StackPacking` invocation (C2 RVA `0x1dbd04`), its
+`ColorStackElements` entry and four `colorElemental` calls. Both complete
+317-tuple walks terminate. `control.json` verifies the ordinary complete
+`.text`, relocations and `.rdata` outside debug identity, plus all 55 scoped
+complete PDB owners; the link exits normally.
+
+At coloring entry, the saved VM precedes an anonymous loop-counter spill.
+Both have size four and a reference count of six in their stack elements.
+The bullet cursor has nine references and precedes both. The resulting homes
+are `EBP-0x38` for the cursor, `EBP-0x3c` for the VM and `EBP-0x40` for the
+counter. The 48-byte corner array occupies `EBP-0x34`. The target exchanges
+only the VM and counter homes. `summary.json` records the four elements,
+including ordinals 470 and 1117 for the VM and counter.
+
+This bounds the remaining difference to the two equally counted stack
+elements; it does not establish how the original source produced their order.
+Follow their collection and the color tie ordering, or a real counter/cursor
+source relationship that changes those inputs without changing the machine
+loop.
+
+Writing the traversal as `bullet = &inner.bullets[i]` inside the loop gives
+842 bytes. It replaces the incrementing index with an iteration countdown
+initialized to 256; the complete owner therefore differs before the stack
+question can close. All other 54 scoped results remain unchanged. The source,
+strict report and native diagnostic diff use `.analysis/player-bullet-indexed`
+prefixes. This control is restored. The final restored comparison is
+`.analysis/player-bullet-stack-restored.json`.
