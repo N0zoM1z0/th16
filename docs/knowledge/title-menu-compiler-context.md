@@ -12,8 +12,62 @@ bytes, gives a 2,368-byte owner and is rejected.
 Both controls are restored. `.analysis/cheat-byte-baseline.json` and
 `cheat-byte-restored.json` preserve the same results and extents for all
 26 MainMenuStates/caller owners. The subsequent sound-loader final report
-includes this complete owner as a guard. Follow the vectorizer's operand
-formation before repeating signedness or paired-reduction controls.
+includes this complete owner as a guard.
+
+### Vector reduction formation
+
+The read-only `player-data-vector` link reproduces the ordinary build's entire
+`.text`, base relocations and `.rdata` outside verified debug identity fields.
+Its control also checks all 26 complete MainMenuStates/caller owners. All twelve
+phase walks terminate, with 599–1,207 tuples per snapshot; none reaches the
+2,400-tuple limit. The evidence is in `.analysis/player-data-vector/`, including
+`control.json`, `reduction-summary.json` and the phase snapshots.
+
+At Vectorize return (C2 RVA `0x1cc605`), the first partial accumulator reads
+`g_cheat_keys_pressed + i`; the second reads `+ i + 16`. The final packed OR
+combines the first accumulator before the second (snapshot row 972). At
+AddrModes entry (`0x173f40`), that combine already reads the second partial
+before the first (row 609). The same order survives Lower and supplies the
+final `MOVUPS +16` / `POR +0` sequence. The target instead loads `+0` before
+the memory-source OR at `+16`.
+
+The follow-up `.analysis/player-data-canonical/` observation locates the swap
+inside the first `OptFuncExpr` call (`0xd7600`) after Vectorize. The same packed
+OR tuple and two argument objects survive the call; its source-list head changes
+from the first argument to the second. Their returned `+0x18` keys are
+`0x2e116` and `0x2eb56`. `GoptCanonicalize` and all four observed SDSU rebuilds
+already receive the exchanged order. Seventeen complete walks and the raw
+bytes/extents of all 26 selected owners pass `owner-control.json`.
+
+This follow-up's broader image check fails: its longer CodeView path shifts
+later debug records and RTC table markers by four bytes, changing four text
+bytes in RTC boundary pointers. Its calibration covers the 26 selected owners,
+not whole-image equality. The first observation above retains its full-text
+equality control.
+
+Static inspection finds a specific next observation point in `OptFuncExpr`:
+an intrinsic-table flag enables `MscMergeSort` at `0xd7b4d`, then `0xd7b52`
+stores the returned source-list head. Its comparator at `0xd7ee7` orders
+arguments by their `+0x18` fields, descending. Observe this call and the input
+key formation for the surviving packed OR before attributing the exchange to
+the separate `FactCanonSort` path. `intrinsic-sort-window.txt` and
+`reversal-summary.json` retain the static window and selected tuple identities.
+
+Five further natural source controls were restored:
+
+| Control | Complete owner | Result |
+| --- | ---: | --- |
+| Unsigned reduction index | 2,304 bytes | Same two vector differences plus `JB` instead of the scalar tail's `JL`; 2,301 matching bytes |
+| Seed from key zero and start the loop at one | 2,320 bytes | Complete extent differs from the 2,304-byte target |
+| Share one index between the keyboard-edge and reduction loops | 2,304 bytes | Same 2,302 matching bytes |
+| Declare the pressed-key storage and remapping cursor as signed bytes | 2,304 bytes | Same 2,302 matching bytes |
+| Name the actual pressed byte as a local signed input | 2,304 bytes | Same 2,302 matching bytes |
+
+Each control compares the same 26 complete owners and preserves the twenty
+preceding local passes. Sources, incremental build logs and strict reports use
+`.analysis/player-data-{unsigned,seeded,shared-index,signed-storage,named-byte}` prefixes.
+The restored-source comparison is `.analysis/player-data-final.json`: twenty
+local passes, five incomplete owners and the unchanged player-data mismatch.
 
 ## Difficulty selection closure
 

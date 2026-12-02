@@ -64,7 +64,7 @@ read them before repeating a source form. These are leads, not a required order.
 | `AnmLoaded::load`, `0x46cdd0` | 461 | 430 | Script total beats entry count in allocation; the first null guard disappears before Lower. [Loader inputs](knowledge/anm-loader-compiler-inputs.md) |
 | `AnmManager::draw_text`, `0x46d990` | 281 | 281 | 255 bytes match. Initial font index receives EAX while height receives EDI. [Formatting inputs](knowledge/anm-text-format-inputs.md) |
 | `SoundManager::update_sound_thread`, `0x45e330` | 1,428 | 1,428 | 1,418 bytes match; copy addressing, queue scheduling and loop comparison remain. [Earlier controls](HANDOFF_20261202.md#earlier-candidate-leads) |
-| `TitleInf::do_player_data`, `0x452330` | 2,304 | 2,304 | 2,302 bytes match; SIMD key-reduction block order differs. [Menu inputs](knowledge/title-menu-compiler-context.md#player-data-key-reduction-controls-2026-12-02) |
+| `TitleInf::do_player_data`, `0x452330` | 2,304 | 2,304 | 2,302 bytes match; the first post-vectorization OptFuncExpr exchanges the packed-OR inputs. Observe its intrinsic argument sort and key formation. [Menu inputs](knowledge/title-menu-compiler-context.md#vector-reduction-formation) |
 
 Other subsystem work and inventory closure are in [ROADMAP.md](ROADMAP.md).
 The [detailed 2026-12-02 notes](HANDOFF_20261202.md) retain older candidate
