@@ -1,6 +1,6 @@
 # TH16 next-agent handoff
 
-Updated 2026-12-02 after tracing the sound queue induction choice.
+Updated 2026-12-02 after matching ASCII string compaction.
 Start with [AGENTS.md](../AGENTS.md) and the shared Factory workflow named there.
 The retained build and source trials are settled; no reconstruction experiment
 is pending.
@@ -9,13 +9,15 @@ is pending.
 
 The latest full **local strict linked-owner audit** reports **1,100 / 1,215
 exact**, **29 mismatch** and **86 incomplete** in
-`.analysis/current-scan.json`. It precedes the retained sound count accessor.
-The subsequent 111-owner affected comparison keeps every other owner result
-and narrows the sound-thread mismatch; no complete owner is newly exact.
-Its restored report is `.analysis/sound-iv-restored.json`.
-No clean build or cold replay was performed.
-Of the 115 non-exact candidates, 107 are outside those dirty files; eight
-are in them, four each in EclRunContext.cpp and Enemy.cpp.
+`.analysis/current-scan.json`. It precedes the sound count accessor and ASCII
+closure below.
+The subsequent sound comparisons narrow that mismatch to three bytes.
+The latest nineteen-owner ASCII comparison closes `AsciiInf::tick` at all
+120 raw bytes, preserving the other eighteen owner results. Its report is
+`.analysis/ascii-tick-final.json`; the restored sound report is
+`.analysis/sound-iv-restored.json`. No new full audit, clean build or cold replay
+was performed. The older full report includes eight non-exact owners in the
+protected dirty files, four each in EclRunContext.cpp and Enemy.cpp.
 
 These are candidate-owner results, not whole-image completion or Factory
 acceptance. The shared Factory accepted snapshot is inventory-only, with no
@@ -23,9 +25,9 @@ Oracle results; acceptance remains `not-submitted`. `config/functions.csv`
 is the target inventory. `config/reference-functions.csv`,
 `.analysis/reference-audit.json` and the README chart are older snapshots.
 
-The retained source includes alpha-blur destination indexing (`108c8bf`)
-and the partial sound count-accessor improvement below. `3d5c55b` records
-the earlier compiler investigation.
+The retained source includes alpha-blur destination indexing (`108c8bf`),
+the ASCII source-index correction and the partial sound count-accessor
+improvement below. `3d5c55b` records the earlier compiler investigation.
 All failed source controls were restored. The previous 1,097-pass full report
 is retained as `.analysis/full-scan-98e4642.json.gz`.
 
@@ -47,6 +49,7 @@ is retained as `.analysis/full-scan-98e4642.json.gz`.
 
 | Owner | Complete bytes | Linked fields | Retained evidence |
 | --- | ---: | ---: | --- |
+| `AsciiInf::tick`, `0x408fb0` | 120 | 0 | `.analysis/ascii-tick-final.json`; [indexed source traversal](knowledge/ascii-position-compiler.md#matching-the-source-traversal) |
 | `lzss_decompress`, `0x457f00` | 469 | 4 | `.analysis/lzss-final.json`; [bit-result inputs](knowledge/lzss-bit-result-inputs.md) |
 | `SoundBufferEntry::load`, `0x45e990` | 702 | 37 | `.analysis/sound-com-final.json`; [COM loader inputs](knowledge/sound-buffer-load-inputs.md) |
 | `AnmManager::convert_texture`, `0x46c0d0` | 2,014 | 9 | `.analysis/texels-final.json`; [texture inputs](knowledge/texture-channel-inputs.md) |

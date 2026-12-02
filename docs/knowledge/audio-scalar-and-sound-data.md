@@ -421,9 +421,12 @@ extents and matched-byte counts. All failed source changes are restored.
 count-zero address and inner-loop pan invariant in the actual block scan;
 source reference bindings and an early `continue` alone reproduce the same
 native result. Any next source control must keep the scalar count cache as
-well as the induction relation. A real inline sound-effect queue helper with
-one manager receiver is an untried lead: the current function mixes direct
-global queue fields with the count reader's receiver parameter.
+well as the induction relation.
+
+A forced-inline sound-effect queue helper with one manager receiver also
+reproduces the complete raw baseline text (`sound-queue-receiver`). All 111
+owner results, extents and matched-byte counts are unchanged. The helper is
+restored; this receiver boundary does not repair the remaining differences.
 
 The restored ordinary build is checked in `sound-iv-restored.json`. Its complete
 raw text equals the retained count-accessor image, and all 111 owner results,

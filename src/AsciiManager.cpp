@@ -96,9 +96,7 @@ AsciiInf::~AsciiInf()
 }
 
 // Drops the strings whose time ran out, keeping the others in order.
-// TODO: same loop shape, but i and the remaining_time pointer trade eax and
-// edx, and esi is pushed before the loop guard (for/while, index copies and a
-// separate decrement do not change it).
+// Copy through the read index to preserve the independent cursor lifetimes.
 // FUNCTION: TH16 0x408fb0
 void AsciiInf::tick()
 {
@@ -108,20 +106,18 @@ void AsciiInf::tick()
     if (i < num_strings)
     {
         i32 *remaining_time = &dst->remaining_time;
-        AsciiStr *src = dst;
         do
         {
             if (--*remaining_time >= 0)
             {
                 if (kept != i)
                 {
-                    *dst = *src;
+                    *dst = strings[i];
                 }
                 kept++;
                 dst++;
             }
             i++;
-            src++;
             remaining_time = (i32 *)((u8 *)remaining_time + sizeof(AsciiStr));
         } while (i < num_strings);
     }

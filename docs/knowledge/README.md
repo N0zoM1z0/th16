@@ -21,6 +21,7 @@ requires an input-matched audit before reporting project totals.
 | Complete LZSS decompression | [Shared bit-result lifetime](lzss-bit-result-inputs.md) |
 | Complete sound-buffer loading | [COM receiver and cleanup inputs](sound-buffer-load-inputs.md) |
 | Complete texture conversion | [Byte channels and neighbor cursors](texture-channel-inputs.md) |
+| Complete ASCII compaction | [Independent timer and indexed source traversal](ascii-position-compiler.md#matching-the-source-traversal) |
 | Replay saving | [Snapshot/chunk inputs, header writes and allocation](replay-save-inputs.md) |
 | Text pixel processing | [Bleed channels, blur induction and width lifetimes](text-alpha-inputs.md) |
 | ANM interpreter and freeze guard | [Complete-owner trials and bounded compiler trace](interpreter-and-laser-complete-owner-trials.md#freeze-branch-formation-2026-12-02) |
@@ -29,7 +30,7 @@ requires an input-matched audit before reporting project totals.
 | Piercing damage | [Input overlap before allocation](table-entry-scopes.md#compiler-input-lifetimes) |
 | Line laser motion | [Geometry and scale inputs](line-tick-inputs.md) |
 | Player bullet ages | [Timer induction and stack storage](player-bullet-age-compiler.md) |
-| ASCII and polar motion | [ASCII cursor inputs](ascii-position-compiler.md), [angle inputs](angle-difference-inputs.md) |
+| ASCII and polar motion | [ASCII drawing and compaction inputs](ascii-position-compiler.md), [angle inputs](angle-difference-inputs.md) |
 
 ## Ownership and other subsystem evidence
 
