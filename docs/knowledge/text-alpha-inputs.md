@@ -201,3 +201,32 @@ All three trials preserve the eighteen preceding local passes in the 22-owner
 text/caller scope. The source is restored and compared in
 `.analysis/blur-entry-restored.json`. The remaining input question is the
 preheader that owns destination initialization, rather than update spelling.
+
+## Strength-reduction boundary
+
+The read-only `.analysis/blur-loop-preheads/` observation narrows destination
+initialization to `LoptStrengthReduce` (C2 RVA `0x18ede5`). Its entry still has
+the indexed destination expression inside the pixel body. At return, a new
+cursor (`0x3d58cbc` in this run) is initialized by
+`dst + 2*i + 2*w` after the trip guard. Induction elimination simplifies the
+zero-index terms to `dst + 2*w`, and the later combine/eliminate calls retain
+that conditional preheader. At Lower entry the guard is row 43 and the cursor
+definition is at rows 45–46. Counter zeroing remains before the guard.
+
+The debugger link exits normally and reproduces the ordinary complete text,
+relocations and rdata outside debug identity fields, plus all 22 selected
+complete owners. All twelve walks terminate. `control.json`, `loop-summary.json`
+and the phase snapshots preserve this boundary. This bounds the change to the
+strength-reduction invocation; it does not yet distinguish initial insertion
+from its internal cleanup. The bounded `strength-listing.txt` identifies the
+`LoptMakeIVorRC` call at `0x18eefd` and subsequent `LoptOptimizeBlocks` calls as
+the next places to observe for this destination candidate.
+
+Two further source controls are restored. A top-tested infinite `for` with an
+explicit trip-condition `break` retains 389 bytes. A real pixel helper owning
+the transparency checks, blending and advancement of a destination passed by
+reference instead gives 366 bytes. Neither matches the 388-byte target.
+Reports and source snapshots use `.analysis/blur-top-break` and
+`blur-pixel-reference` prefixes; both retain the eighteen preceding passes in
+the 22-owner text/caller scope. `.analysis/blur-prehead-restored.json` checks
+the restored source.
