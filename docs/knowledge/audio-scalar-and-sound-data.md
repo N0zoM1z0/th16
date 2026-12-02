@@ -203,3 +203,50 @@ complete-body comparisons, and `restored.json` for the final build. The old
 stand-in callees allow extra calling-convention optimization and remove the
 frame pad and saved registers. Its result is excluded; these controls use the
 normal incremental game build and complete PDB owners.
+
+## Sound-thread queue inputs
+
+`SoundManager::update_sound_thread` (`0x45e330`) remains a complete 1,428-byte
+owner matching 1,418 bytes. Three sites remain in the baseline:
+
+| Site | Target | Candidate |
+| --- | --- | --- |
+| Copy store `+0x3c5`, SIB at `+0x3c7` | EDX base, ESI index | ESI base, EDX index |
+| Queue consumption `+0x4a1` | Read count, then clear ID | Clear ID, then read count |
+| Queue-loop end `+0x53d` | Compare count cursor in ESI | Compare pan cursor in ECX |
+
+The target retains the loaded count in EDI through summation and division.
+A source snapshot used only for the stop/play decision recovers the read
+before the ID clear, but gives 1,424 bytes: ID moves to EDI and the play path
+reloads count for the loop and divisor. Making count a private loop input
+also changes reduction optimization. These inputs need to agree together.
+Complete ordinary diagnostic listings are `sound-thread-target.asm`,
+`sound-thread-baseline.asm` and `sound-queue-guard.asm` under `.analysis/`.
+
+The following controls are restored. Each compares all 111 owners in
+SoundManager and its direct caller units, Supervisor, GameThread and PauseMenu.
+The first additionally covers all 33 restored Player owners. Every other
+verdict, extent and matched-byte count survives.
+
+| Source control | Complete owner | Observation |
+| --- | ---: | --- |
+| Count snapshot for the branch only | 1,424 bytes | Count reloads in play path |
+| Cached count and pointer/countdown summation | 1,516 bytes | Different extent |
+| Explicit count-field cursor, original inner loop | 1,460 bytes | Different extent |
+| Read-only BGM name pointer | 1,428 bytes | Same 1,418-byte match |
+| Explicit branches selecting the BGM name | 1,428 bytes | Complete raw baseline reproduced |
+| Cached count and guarded do/while summation | 1,424 bytes | Rising inner index; second positive-count test removed |
+| `std::accumulate` over the pan range | 1,424 bytes | Separate reduction call remains |
+| Forced-inline pointer/count sum helper | 1,684 bytes | Different extent |
+
+Sources, incremental logs and strict reports use `sound-queue-guard`,
+`sound-pan-countdown`, `sound-count-cursor`, `sound-name-const`,
+`sound-name-branches`, `sound-pan-guarded`, `sound-pan-accumulate` and
+`sound-pan-helper` prefixes. `sound-name-branches-control.json` checks the
+raw equality. The guarded and standard-library reductions retain complete
+native snapshots. Earlier all-local-count and duplicated-clear controls are
+recorded in [the handoff](../HANDOFF_20261202.md#earlier-candidate-leads).
+
+Trace the baseline count read and ID clear through lowering and native
+scheduling before choosing another reduction spelling. The restored source
+and 144 related owners are checked in `.analysis/queue-bullet-restored.json`.

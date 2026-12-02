@@ -33,9 +33,8 @@ and saved VM together; declaration placement alone does not select their homes.
 Extracting the complete per-bullet update into `tick_player_bullet`, with each
 loop skip expressed as a helper return, leaves the full owner at 861 bytes
 with the same five stack differences. The 55-owner report combines Player's
-full source
-scope with the restored text/caller scope; every prior verdict, extent and
-matched-byte count survives. The control is restored. Its source, build logs
+full source scope with the restored text/caller scope; every prior verdict,
+extent and matched-byte count survives. The control is restored. Its source, build logs
 and reports use `.analysis/player-bullet-body` prefixes. Follow the counter
 and saved VM through stack-element enumeration and coloring rather than
 another equivalent inline boundary.
@@ -65,7 +64,7 @@ countdown initialized to 256. The indexed form removes the separately spilled
 bullet cursor and its advance; the retained baseline advances that cursor
 alongside the timer-based induction pointer. All other 54 scoped results
 remain unchanged. The source, strict report and native diagnostic diff use
-the `.analysis/player-bullet-indexed` prefix. This control is restored. The final restored comparison is
+the `.analysis/player-bullet-indexed` prefix. The restored comparison is
 `.analysis/player-bullet-stack-restored.json`.
 
 ## Collection changes the tie order
@@ -110,3 +109,35 @@ Sources, incremental logs, reports and selected native diagnostics use
 checks have `-control.json` suffixes. The final restored comparison is
 `.analysis/player-stack-collection-restored.json`. The original source inputs
 to the edge copies remain unresolved.
+
+## Sources of the edge reloads
+
+The complete `bullet-stack-usage/stack-entry.json` records each label's incoming
+edge tuples. Following those pointers back to their branch tuples identifies
+all five VM reload paths without another debugger link:
+
+| Reload row | Incoming branch row | Last comparison |
+| --- | ---: | --- |
+| 207 | 182 | Corner 3 Y boundary, `_corners$8` |
+| 211 | 164 | Corner 2 Y boundary, `_corners$6` |
+| 215 | 145 | Corner 1 Y boundary, `_corners$4` |
+| 219 | 112 | Corner 0 Y boundary, `_corners$2` |
+| 223 | 90 | Age against 15, immediately after corner generation |
+
+Each branch destination agrees with the label it enters. These are the final
+Y comparisons in the four point predicates and the age bypass.
+`.analysis/bullet-edge-sources.json` retains
+the row and label mapping from the calibrated `bullet-stack-usage` packet.
+
+Further source controls cover Player's 33 owners and preserve every other
+result. Reading age through `inner.bullets[i]` gives 887 bytes; passing that
+indexed timer to the tick helper gives 898. A post-screen-check VM update
+helper taking the VM and bullet by reference reproduces the complete raw
+861-byte baseline. Passing position and angle by value instead gives 869.
+The explicit `remaining != 0` countdown retains 861 bytes but matches 841,
+with the same wrong homes and a different loop-end sequence. Capturing the
+fractional timer input before the speed branches gives 863 bytes. All are
+restored. Evidence uses `player-bullet-index-age`, `player-bullet-index-tick`,
+`player-bullet-vm-reference`, `player-bullet-vm-values`,
+`player-bullet-countdown-zero` and `player-bullet-fraction-input` prefixes.
+The reference-helper raw equality check is `-control.json`.
