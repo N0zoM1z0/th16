@@ -2,11 +2,12 @@
 
 Updated 2026-12-02. Current full local strict linked-owner audit
 (`.analysis/current-scan.json`) against `build/reference-candidate/th16.exe`
-(at commit `fcfb504` plus the 3 preserved dirty files) reports
-**1,096 / 1,215 exact** (`95 incomplete`, `24 mismatch`). Local strict audits
-do not constitute Factory acceptance: Factory acceptance remains
-`not-submitted`, and the shared Factory accepted snapshot is inventory-only and
-returns no Oracle results.
+(at commit `98e4642` plus the 3 preserved dirty files) reports
+**1,097 / 1,215 exact** (`93 incomplete`, `25 mismatch`; `110` non-exact outside
+the 3 preserved dirty files and `8` inside them: 4 in `src/EclRunContext.cpp`,
+4 in `src/Enemy.cpp`). Local strict audits do not constitute Factory acceptance:
+Factory acceptance remains `not-submitted`, and the shared Factory accepted
+snapshot is inventory-only and returns no Oracle results.
 
 ## Worktree and build state
 
@@ -34,6 +35,7 @@ scopes (not Factory acceptance):
 
 | Commit | Function | Address | Size | Key recovery |
 | --- | --- | --- | ---: | --- |
+| `3b9b3df` | `Bullet::step_ex_08` | `0x4162d0` | 1,390 B | Recovered exact ex-08 movement/timer control flow and vector expressions |
 | `fcfb504` | `PopupManager::on_tick` | `0x449ea0` | 342 B | `previous = current; i32 cur = current;` switched both loops' induction bases to `&timer.current`; `popup_tick_nested` matched hoisted float regs and `&str->time` local matched both `addss` forms |
 | `575399e` | `anm_masked_effect_on_switch` | `0x407900` | 336 B | Moved `D3DXVECTOR3(320, 240, 0)` loop into cases 7–10 (tail-merged by MSVC), matching load order and reverse `movq` stores |
 | `fff60f4` | `collision_test_points_in_rect` | `0x403a90` | 661 B | Recovered exact coordinate expressions and branch/loop structure |
@@ -54,6 +56,15 @@ cancellation (`633 / 657 B`), replay destructor with EH (`416 B`),
 decrypt/encrypt (`264 / 262 B`), file read (`444 B`), shake callback (`476 B`)
 and `InterpInt3::step` (`926 B`).
 
+Commit `98e4642` also lands four verified, zero-regression near-exact refinements
+(no exact credit claimed): `SoundManager::update_sound_thread` (`0x45e330`,
+`1,418 / 1,428 B`, exact size, `#pragma loop(no_vector)` removed),
+`SoundBufferEntry::load` (`0x45e990`, `701 / 702 B`),
+`Bullet::check_player_collision` (`0x4124b0`, `HARNESS_CALLED`, `449 / 448 B`),
+`AnmManager::draw_3d_vertex_strip` (`0x467d00`, `HARNESS_CALLED`, `1,280 / 1,255 B`),
+and `GuiMsgVm::run` (`0x42a1d0`, `4,780 / 4,780 B`, direct `create_effect` calls
+and `tick_nested()`).
+
 ## Highest-ROI next targets
 
 1. **`Stage::on_draw_03` (`0x409f90`, `src/Stage.cpp`, `1,144 / 1,147 B`, delta `+3`)**:
@@ -62,57 +73,90 @@ and `InterpInt3::step` (`926 B`).
    candidate pops `operator new`'s argument immediately (`add esp, 4`) and spills
    `esi` before `and [esi+0x3c], -2` and `push 0x40, 0, esi`, whereas target
    defers the pop into `add esp, 0x10` after `memset` (and spills `esi` to
-   `[esp+0x18]` after the pushes and `and`). Test non-`__forceinline` / constructor
-   allocation forms without regressing other `create_inline` callers.
-2. **`Player::tick_bullets` (`0x4456d0`, `src/Player.cpp`, `861 / 863 B`, delta `+2`)**:
-   Applying the `ZunTimer` induction-base pattern (`timer->previous = timer->current;
-   i32 cur = timer->current;` in a `__forceinline` helper) reaches `856 / 861 B`
-   (`delta = +0`): every single instruction matches except two swapped stack
-   slots (`i` at `[ebp-0x40]` vs target `[ebp-0x3c]`, `vm` at `[ebp-0x3c]` vs
-   target `[ebp-0x40]`). Non-LTCG and `tick_in_place` already place `vm` at
-   `-0x40` and `i` at `-0x3c`; check member-method vs local-lifetime ordering
-   under LTCG.
-3. **`PopupManager::on_draw` (`0x44a000`, `src/PopupManager.cpp`, `1,086 / 1,087 B`, delta `+1`)**:
+   `[esp+0x18]` after the pushes and `and`). Note `Stage::start_exit` (`0x40c0d0`,
+   exact) already defers `add esp, 0x10` with an `ebp`-indexed frame; `on_draw_03`
+   uses an `esp`-indexed `and esp, -8` frame where the `mov [esp+8], esi` spill
+   sits before the pushes. Test without regressing other `create_inline` callers.
+2. **`Bullet::check_player_collision` (`0x4124b0`, `src/BulletManager.cpp`, `448 / 449 B`, delta `+1`)**:
+   `HARNESS_CALLED` is now committed (`98e4642`), eliminating `and esp, -8` and
+   matching `T+0000..T+0128` and `T+0185..T+01bd` 100% byte-for-byte. Only two
+   items remain around `goal`: stack slot `[ebp-0x10]` vs candidate `[ebp-0xc]`,
+   and `movaps xmm1, xmm0; mulss xmm1, [esi+0xc2c]` (`11 B`) vs candidate
+   `movss xmm1, [esi+0xc2c]; mulss xmm1, xmm0` (`12 B`). Chaining
+   `create_vm(...).find_or_clear()->set_pos_time(...)` evaluates args before
+   `create_vm`, and a named `AnmId id` local breaks `ecx`/`eax` order.
+3. **`SoundManager::update_sound_thread` (`0x45e330`, `src/SoundManager.cpp`, `1,418 / 1,428 B`, delta `+0`)**:
+   Now exact size (`1,428 B`) with the natural `for` pan loop (`#pragma loop(no_vector)`
+   removed). Only three tiny diffs remain: `+03c5` (`strcpy` SIB `[edx+esi-1]` vs
+   `[esi+edx-1]`), `+04a1` (`queued_ids[i] = -1` scheduled before reading
+   `queued_counts[i]`), and `+053d` (`cmp esi, ...` vs `cmp ecx, ...`). Note
+   duplicating `queued_ids[i] = -1` into both branches changes register coloring
+   (`1,424 B`).
+4. **`GuiMsgVm::run` (`0x42a1d0`, `src/Gui.cpp`, `4,780 / 4,780 B`, delta `+0`)**:
+   1,103 / 1,106 instructions match (with direct `create_effect` calls and
+   `tick_nested()` committed in `98e4642`). Only three spots differ: `+034c`
+   (`add ecx, 4` vs `lea ecx, [ecx+4]` before `decode_msg_string`), `+10af`
+   (`entity_pos.x + pos.x` operand order), and `+111e` (`movaps+mulss` for
+   `scale * pos.x`, +1 B shortening the pre-jump-table NOP from 3 B to 2 B).
+5. **`Player::tick_bullets` (`0x4456d0`, `src/Player.cpp`, `861 / 863 B`, delta `+2`)**:
+   Switching `bullet->age.tick_in_place()` to `bullet->age.tick()` matches the
+   exact `861 B` size and every instruction in `+02ce..+0328`, but creates a
+   3-vs-3 tie between `&age.current` (`+0x10`) and `&age.speed_index` (`+0x18`),
+   biasing `esi` to `+0x18` and swapping `i`/`vm` at `[ebp-0x3c]`/`[ebp-0x40]`.
+   Applying the `ZunTimer` induction-base pattern (`previous = current; i32 cur = current;`)
+   gives `856 / 861 B` (`delta = +0`), leaving only the swapped `i`/`vm` slots.
+6. **`PopupManager::on_draw` (`0x44a000`, `src/PopupManager.cpp`, `1,086 / 1,087 B`, delta `+1`)**:
    Moving `PopupString *s = strings;` before the fog check, writing `spacing` as
    `(s->time.current < 8) ? (8.0f / s->time.current_f) : 8.0f`, and ordering
    `v->sprite_size.x = ...;` before `v->flags_lo |= ANM_VM_SCALE_CHANGED;`
    matches the prologue, spacing computation and sprite-setup stores. Only
    `esi`/`edi` register coloring (`g_AnmManager` stealing a callee-saved reg
    from `0x3c - j*2`) remains.
-4. **`Bullet::check_player_collision` (`0x4124b0`, `src/BulletManager.cpp`, 448 B)**:
-   Only called within `src/BulletManager.cpp`, but currently lacks `HARNESS_CALLED`,
-   so `/INCLUDE` forces `and esp, -8` (`460 B`). Adding `HARNESS_CALLED` drops
-   alignment and brings it to `449 / 448 B` (`+1 B`), leaving only `goal` slot
-   placement (`[ebp-0x10]` vs `[ebp-0xc]`), `g_game_speed * velocity.x` multiply
-   operand order, and tail-return merging on `result == 1`.
-5. **`TitleInf::do_player_data` (`0x452330`, `src/MainMenuStates.cpp`, `2,302 / 2,304 B`)**:
+7. **`TitleInf::do_player_data` (`0x452330`, `src/MainMenuStates.cpp`, `2,302 / 2,304 B`)**:
    Exact size and stack alignment; only 2 bytes differ in the auto-vectorized
    cheat-key OR loop (candidate loads `g_cheat_keys_pressed + 0x10` before
    `+ 0x00`, target loads `+ 0x00` first).
-6. **`AnmManager::draw_3d_vertex_strip` (`0x467d00`, `src/AnmDraw.cpp`, 1,255 B)**
-   and **`AnmManager::draw_3d` (`0x467410`, 2,280 B)**:
-   Adding `HARNESS_CALLED` and `build_world_matrix`'s `D3DXMATRIX *world_mat`
-   pattern to `draw_3d_vertex_strip` aligns almost the entire body, dropping
-   `and esp, -16` to `EBX_ALIGN` (`and esp, -8`). Investigate why both `draw_3d`
-   and `draw_3d_vertex_strip` still emit `EBX_ALIGN` when called only by
-   `draw_vm` (`0x468490`, already 8-aligned), whereas `build_world_matrix`
-   (`0x466f00`) emits no realignment (`mov [ebp-8], eax`).
-7. **Other tight-delta / structural candidates**:
-   - `AnmManager::render_sprite_2d` (`0x465280`, `src/AnmDraw.cpp`, `1,937 / 1,936 B`, `-1`)
-   - `AnmManager::draw_billboard_fog` (`0x466820`, `src/AnmDraw.cpp`, `1,735 / 1,736 B`, `+1`)
-   - `LaserLineInf::on_tick` (`0x432f40`, `src/Laser.cpp`, `1,473 / 1,475 B`, `+2`)
-   - `sht_on_hit_laser` (`0x446870`, `src/PlayerShot.cpp`, `1,409 / 1,404 B`, `-5`):
-     circle branch `ry * ry + rx * rx` vs `rx * rx + ry * ry`, `rx` reload
-   - `AsciiInf::draw_string` (`0x408650`, `src/AsciiManager.cpp`, `2,128 B`, `+92`):
-     direct `*p` reads, unfolded unsigned bounds checks, `addss` instead of `subss`
-   - `anm_on_tick_fan` (`0x46a0b0`, `src/AnmRender.cpp`, `583 / 639 B`): 3 `addss` operand swaps
-   - `BombReimuAInf::on_tick` (`0x410de0`, `937 / 1,145 B`) and `BombReimuAOrb::update` (`0x410550`, `959 / 1,148 B`)
-   - Large structural owners: `ItemManager::on_tick_body` (`0x42f4e0`, `3,100 B`),
-     `LaserInfiniteInf::cancel_as_bomb_rectangle` (`0x435880`, `1,922 B`),
-     `Bullet::step_ex_08` (`0x4162d0`, `1,390 B`), `ReplayManager::save` (`0x448400`, `2,061 B`),
-     `PlayerInner::repopulate_options` (`0x4440e0`, `2,244 B`),
-     `Player::compute_damage_to_enemy` (`0x445a30`, `774 B`),
-     `SoundBufferEntry::load` (`0x45e990`, `702 B`).
+8. **`_WinMain@16` (`0x459830`, `src/WinMain.cpp`, `2,919 B`)**:
+   Reverted in `HEAD` to preserve exact synthetic EH sibling `0x45a3a0`
+   (`??_GUpdateFuncRegistry`, 162 B), which failed its complete-PDB-owner EH
+   check when `_WinMain@16` grew to `2,935 B`. Known clean improvements ready to
+   re-apply once `T+06b4..T+0780` is closed to `2,919 B`: fix
+   `hw->prev = hw->cur; hw->cur = input;`, remove `instance_copy`, and hoist
+   `i32 width = g_resolution_x; i32 height = g_resolution_y;` before
+   `SetWindowLongA` in the fullscreen branch — that matches `T+0000..T+06b4`
+   (415 insns) and `T+0780..T+0b64` (222 insns) 100%, leaving only
+   `T+06b4..T+0780` where candidate keeps `result` in `esi` instead of `ecx`
+   (`+16 B`). Always audit `0x45a3a0` alongside `0x459830`.
+9. **`AnmManager::draw_3d_vertex_strip` (`0x467d00`, `src/AnmDraw.cpp`, `1,255 / 1,280 B`, delta `+25`)**
+   and **`AnmManager::draw_3d` (`0x467410`, `2,280 / 2,308 B`, delta `+28`)**:
+   `HARNESS_CALLED` on `draw_3d_vertex_strip` is now committed (`98e4642`),
+   dropping `and esp, -16` and `movaps` down to `EBX_ALIGN` (`sub esp, 0xd8`),
+   matching `draw_3d`. Investigate why both still emit `EBX_ALIGN` when called
+   only by `draw_vm` (`0x468490`, already 8-aligned), whereas `build_world_matrix`
+   (`0x466f00`) emits no realignment.
+10. **Other tight-delta / structural candidates**:
+    - `Player::update_options` (`0x442380`, `src/Player.cpp`, `480 / 485 B`, `+5`):
+      `__declspec(safebuffers)` cleanly drops the spurious `/GS` cookie (`485 -> 469 B`),
+      `if (dx == 0 && dy == 0) { snap } else { add }` eliminates `goto place`, and
+      target adds `inner.pos_subpixel.x + rel[focused].x` / `rel[focused].y + inner.pos_subpixel.y`;
+      remaining gap is register coloring (`ebx = this`, `edi = option+0x60`, `esi` spilled to `[ebp+8]`).
+    - `SoundBufferEntry::load` (`0x45e990`, `src/SoundManager.cpp`, `702 / 701 B`, `-1`)
+    - `AnmManager::render_sprite_2d` (`0x465280`, `src/AnmDraw.cpp`, `1,937 / 1,936 B`, `-1`)
+    - `AnmManager::draw_billboard_fog` (`0x466820`, `src/AnmDraw.cpp`, `1,735 / 1,736 B`, `+1`)
+    - `LaserLineInf::on_tick` (`0x432f40`, `src/Laser.cpp`, `1,473 / 1,475 B`, `+2`)
+    - `sht_on_hit_laser` (`0x446870`, `src/PlayerShot.cpp`, `1,409 / 1,404 B`, `-5`):
+      circle branch `ry * ry + rx * rx` vs `rx * rx + ry * ry`, `rx` reload
+    - `AsciiInf::draw_string` (`0x408650`, `src/AsciiManager.cpp`, `2,128 B`, `+92`):
+      direct `*p` reads, unfolded unsigned bounds checks, `addss` instead of `subss`
+    - `anm_on_tick_fan` (`0x46a0b0`, `src/AnmRender.cpp`, `583 / 639 B`): 3 `addss` operand swaps
+    - `BombReimuAInf::on_tick` (`0x410de0`, `937 / 1,145 B`) and `BombReimuAOrb::update` (`0x410550`, `959 / 1,148 B`)
+    - Large structural owners: `Gui::on_tick_body` (`0x427cf0`, `4,469 B`),
+      `Player::on_tick_body` (`0x442560`, `4,540 B`),
+      `ItemManager::on_tick_body` (`0x42f4e0`, `3,100 B`),
+      `LaserInfiniteInf::cancel_as_bomb_rectangle` (`0x435880`, `1,922 B`),
+      `ReplayManager::save` (`0x448400`, `2,061 B`),
+      `PlayerInner::repopulate_options` (`0x4440e0`, `2,244 B`),
+      `Player::compute_damage_to_enemy` (`0x445a30`, `774 B`).
 
 ## Open deep-compiler frontiers
 
@@ -171,6 +215,17 @@ and `InterpInt3::step` (`926 B`).
   - `InterpStrange1::step` (`0x4258b0`, `1,113/1,232 B`): direct `initial`/`bezier_2`/`goal`
     updates match `CONSTANT_ACCEL` naturally, and `InterpMode m = methods_1d[i]`
     fixes `esi`/`edi` in non-LTCG, but LTCG still assigns `this` to `edi` (`1,245 B`).
+  - `HARNESS_CALLED` probes already verified: adding `HARNESS_CALLED` has no
+    effect on `Gui::update_season_gauge` (`0x42c600`), `PlayerInner::repopulate_options`
+    (`0x4440e0`), `TitleInf::on_tick` (`0x44af80`), `TitleInf::do_key_config`
+    (`0x44e930`), `TitleInf::do_practice_stage_select` (`0x450ef0`), or
+    `BulletManager::destroy_all` (`0x411b70`), and converts `AnmManager::preload_anm`
+    (`0x46d020`) to `__fastcall` (`145 B -> 125 B`).
+  - `_WinMain@16` (`0x459830`): `run_game_frame()` helper, ternary, `i32 r` temp,
+    and `if (result == 0) { ... continue; } break;` all keep `result` in `esi`
+    (`2,935 B`); per-branch `if (result != 0) break;` / `goto frame_exit;` fixes
+    `result` to `ecx` and merges `T+0778` but lets `ShowCursor` beat `PeekMessageA`
+    for `edi` (`2,903 B`).
 - **Always run a full audit** (`scripts/repo-python scripts/audit-reference.py --json .analysis/current-scan.json`)
   after any cross-TU, header, `HARNESS_CALLED` or stack-alignment change, and
   audit all `// FUNCTION: TH16 0x...` in the modified TU before every commit.
@@ -179,9 +234,10 @@ and `InterpInt3::step` (`926 B`).
 
 - Incremental build: `scripts/repo-python scripts/build.py` (without `--clean`,
   typically ~15–25 s).
-- Focused audit: `scripts/repo-python scripts/audit-reference.py --address 0x... --json .analysis/<name>.json`.
+- Focused audit: `scripts/repo-python scripts/audit-reference.py --address 0x... --json .analysis/<name>.json`
+  (repeat `--address` once per address).
 - Full audit (~10 s): `scripts/repo-python scripts/audit-reference.py --json .analysis/current-scan.json`.
-- Storage was cleaned on 2026-12-01 (1.47 GiB reclaimed) and topped off on
-  2026-12-02 (6.50 MiB of temp JSONs, root `vc140.pdb` and bytecode caches
-  removed; `.analysis/` ~56 MiB, `build/reference-candidate/` ~103 MiB intact).
-  See [ARTIFACTS.md](ARTIFACTS.md).
+- Storage was cleaned on 2026-12-01 (1.47 GiB reclaimed) and on 2026-12-02
+  (second pass reclaimed 38.44 MiB / 102 temp workspace files plus 1.40 MiB / 64
+  scratch probe files; `.analysis/` ~56 MiB, `build/reference-candidate/` ~103 MiB
+  intact). See [ARTIFACTS.md](ARTIFACTS.md).

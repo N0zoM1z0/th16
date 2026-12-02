@@ -26,7 +26,22 @@ The current game Wine prefix remains at `.tools/wine/`. Removing old archived
 pilot prefixes did not remove that runtime. Local audit reports and historical
 pilot receipts do not establish current shared Factory acceptance.
 
-## Handoff cleanup on 2026-12-02
+## Second handoff cleanup on 2026-12-02
+
+Removed **102 temporary and stray workspace files**, reclaiming **38.44 MiB**
+(plus 64 temporary probe outputs / 1.40 MiB in the external agent scratch
+directory): loose session audit JSONs under `.analysis/` (`tmp_*.json`,
+`batch*.json`, `sky_step*.json`, `gui_msg_run*.json`, `gui_tu.json`,
+`check_bm.json`, `anmload.json`), stray root `vc140.pdb`, and
+`scripts/__pycache__/`.
+
+Retained intact: `.analysis/` (~56 MiB, containing only the preserved working
+state listed above, with `.analysis/current-scan.json` refreshed at `98e4642`),
+`build/reference-candidate/` (~103 MiB incremental build graph),
+`build/toolchain-smoke/`, `resources/th16.exe`, `ghidra-project/`, `.tools/`,
+`.venv/` and `_reference/johnthreekay-th16/`.
+
+## First handoff cleanup on 2026-12-02
 
 Removed **32 temporary and stray workspace files**, reclaiming **6.50 MiB**
 (plus 403 temporary probe outputs / 17.00 MiB in the external agent scratch
