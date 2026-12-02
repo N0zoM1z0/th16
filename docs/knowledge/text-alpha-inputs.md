@@ -122,3 +122,39 @@ and PE relocations, and `.rdata` equality apart from debug identity. All
 four blur and four font walks reach their ends; the debug link exits normally.
 The observer predates only the final TODO correction, whose ordinary rebuild
 retains the same code and relocation records.
+
+## Initial and refreshed width (2026-12-02)
+
+The retained observer's `NColor` entry separates the local `w` copy from
+reads of the global width. At return, the initial global read and the reload
+after pixel writeback both define `_w$1`. The fixed initial width survives
+separately as the doubled offset used for the lower neighbour and initial
+cursor positions. The backend name therefore also carries refreshed global
+values; it does not mean the original C++ local changes.
+
+A named width local at the modulus, an explicit loop-carried width refreshed
+after writeback, six named neighbour-offset fields and a six-element offset
+array all retain 389 bytes and the width in EBX. The aggregate forms are
+scalarized; neither needs a security cookie. All four controls preserve the
+18 preceding passes in the 22-owner text/caller scope and are restored.
+Their sources and reports use `.analysis/blur-row-width`,
+`blur-width-phi`, `blur-offset-fields` and `blur-offset-array`.
+
+Writing by `src - copy` instead of `i + w` gives 395 bytes. It selects EDI
+for the initial buffer but computes a signed halfword offset with SAR inside
+the loop. Using a byte difference removes that unit conversion and gives
+382 bytes, whether the pixel address is named or written directly. The latter
+forms recover ESI for the fresh width, but keep the destination cursor in EBX,
+materialize the RGB mask in EDX and use a 0x20-byte frame. A guarded do/while
+using the retained `i + w` expression stays at 389 bytes. These controls are
+restored; their evidence uses `blur-source-offset`, `blur-byte-offset`,
+`blur-byte-expression` and `blur-guarded-loop` prefixes.
+
+The retained allocation record exposes another distinction to follow: the
+initial buffer lifetime spans locations 5–56, while the pixel counter begins
+at 49. Its selected register regions split the buffer around `memcpy`.
+Native destination induction is initialized after the first count test and
+counter zeroing. The target forms that cursor before zeroing EDI, allowing
+the initial buffer and counter to use EDI in succession. Inspect induction
+preheader placement and these overlapping lifetimes before more width-local
+spellings.

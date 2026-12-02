@@ -254,8 +254,11 @@ and `tick_nested()`).
   (`c29ca83`). Remaining sites: GameThread freeze branch, MUL constant reload
   schedule, random-radius SSE conflict (`Range` prio 5646 takes `XMM0` ahead of
   `Radius` prio 5644 in `XMM1`), `SCROLL_MODE` V-address merge, and `FSET_RAND`
-  back edge (`0x220` vs `0x21a`). See
-  [interpreter-and-laser-complete-owner-trials.md](knowledge/interpreter-and-laser-complete-owner-trials.md#current-radial-sse-allocation).
+  back edge (`0x220` vs `0x21a`). The last freeze guard already has its
+  final equality sense and shared false target at InitialOpts entry, and
+  retains both through Lower. Return/arm-order controls are restored; see
+  [the freeze trace](knowledge/interpreter-and-laser-complete-owner-trials.md#freeze-branch-formation-2026-12-02)
+  and [radial allocation](knowledge/interpreter-and-laser-complete-owner-trials.md#current-radial-sse-allocation).
 - **ECL boss (`EnemyData::ecl_run_over_300`, `0x41dcb0`)**: committed
   branch-local opcode-601 vectors (`ef65dfc`), `21,424 / 21,408 B`, EH3 and
   switch gates pass. See [ecl-boss-eh.md](knowledge/ecl-boss-eh.md).

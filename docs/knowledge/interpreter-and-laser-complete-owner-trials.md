@@ -417,3 +417,53 @@ plan is removed. No source trial remains pending at handoff.
 against the retained polar source. Its small private helper and both native
 input sets survive the cleanup, as do the complete `allocation/` and
 `sse-regions/` observation/control pairs.
+
+## Freeze branch formation (2026-12-02)
+
+The current 14,177-byte interpreter still matches 14,142 bytes. At +0x13b,
+the target branches on a set GameThread flag to the zero-return path and
+otherwise jumps to script dispatch. The candidate branches on a clear flag
+to dispatch and otherwise jumps to the zero-return path. Both sequences have
+the same extent. This entrance pair accounts for five differing bytes.
+
+A read-only observation now follows this condition through `InitialOpts`,
+`PreLower` and `Lower`. At `InitialOpts` entry, the VM-mask, null-thread and
+final thread-flag guards already share one false-path label. The final guard
+has condition code 1, consistent with its eventual JE. Its tuple identity,
+condition and shared guard destination survive through `Lower` return; the
+four hooked inversion helpers never receive this tuple during those phases.
+The hooks do fire on other branches. This does not establish the target's IR
+or cover transformations after lowering.
+
+Evidence is under `.analysis/anm-freeze-tracing/`: `freeze-summary.json`
+selects the three guards and the six snapshots; `events.jsonl` retains the
+inversion calls. Each snapshot deliberately covers only the first 800 tuples.
+The observer exits normally. `control.json` verifies identical raw `.text`,
+relocations and all 98 complete related PDB owners; `.rdata` differs only in
+debug identity. `.analysis/freeze-width-final.json` restores all 98 verdicts,
+extents and matching-byte counts, including all 76 preceding passes.
+`final-code-control.json` also verifies the final raw code and relocations
+against that observer's ordinary image.
+
+The following source controls are restored. Every completed 98-owner replay
+preserves all 76 preceding passes. The scope includes all AnmVmRun owners,
+61 unique caller names found in target/candidate direct-call scans, and the
+22-owner text scope restored after the width controls.
+
+| Source control | Interpreter bytes | Result |
+| --- | ---: | --- |
+| Read the full GameThread flag word | 14,177 | Same 35 differing bytes |
+| Process the interrupt arm first | 14,177 | Same 35 differing bytes |
+| Route freeze to a separate zero-result label | 14,177 | Same 35 differing bytes |
+| Put the final thread flag in an inner `if` | 14,177 | Same 35 differing bytes |
+| Remove only freeze's redundant `result = 0` | 14,185 | Extends the entry zero's lifetime and changes the prefix |
+| Restore game speed and return zero inside freeze | 14,209 | Adds an early game-speed reload and changes return sharing |
+| Test the two VM flag fields separately | 14,193 | Does not retain the combined-mask prefix |
+
+Sources, build logs and full reports use `.analysis/anm-freeze-` prefixes.
+The policy-helper audit is excluded: a subsequent source/build change began
+before it returned, and the Oracle refused it with `Oracle inputs changed
+during evaluation`. Its failed log and diagnostic-only native diff remain;
+no complete-scope result is claimed for it. Follow branch-target forwarding
+and initial guard construction before repeating return-value or arm-order
+rewrites.
