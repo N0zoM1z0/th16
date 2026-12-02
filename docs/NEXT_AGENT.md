@@ -14,11 +14,12 @@ passes preserved, one new pass). See
 [the texture input note](knowledge/texture-channel-inputs.md). The full baseline
 has not been replayed.
 
-Earlier focused checkpoints retain the following partial improvements. They
+Focused checkpoints retain the following partial improvements. They
 close no complete owner; their detailed findings remain in the linked notes.
 
 | Work | Retained result | Focused evidence |
 | --- | --- | --- |
+| [Text pixels](knowledge/text-alpha-inputs.md) | Color bleed: 933 against 954 bytes; byte channel writes and left-neighbor inputs recovered | `.analysis/text-color-retained.json`: 15 owners, 13 preceding passes preserved |
 | [Player](knowledge/player-bullet-age-compiler.md) / [ASCII](knowledge/ascii-position-compiler.md) | Bullet age writeback: 856/861 bytes; ASCII drawing: 2,204 against 2,128 bytes | `.analysis/reconstruction-focused.json`: 107 owners, 90 preceding passes preserved |
 | [Dialogue](knowledge/dialogue-position-array-exact.md) | Raw-byte argument addressing recovers ADD at `GuiMsgVm::run +0x34c` | `.analysis/ui-followup-final.json`: 99 owners, 88 preceding passes preserved |
 | [Item](knowledge/item-tick-inputs.md) | Tick: 3,132 against 3,100 bytes, with the target's `0x20`-byte frame | `.analysis/item-tick-retained.json`: 34 owners, 31 preceding passes preserved |

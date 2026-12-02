@@ -1,4 +1,41 @@
-# Text alpha inputs
+# Text pixel inputs
+
+## Color channels and neighbor pointers
+
+`TextHelper::bleed_color` (`0x458730`) has a 954-byte target. The retained
+candidate grows from 816 to 933 bytes and remains incomplete. The fresh
+before/after comparisons, `.analysis/text-color-baseline-fresh.json` and
+`.analysis/text-color-retained.json`, cover all fifteen TextHelper owners
+and preserve all thirteen preceding passes. `blur_alpha` remains 366 bytes
+against 388. This work closes no complete owner.
+
+The target narrows each halved A4R4G4B4 channel to a byte before merging it
+into the packed pixel. Explicit `(u8)(channel / 2)` assignments recover
+the low-byte masks and 16-bit shifts/ORs, as in the texture conversion
+routine. Byte conversion alone gives 874 bytes. Keep the sums wide: four
+neighbors contribute at most 60 to an A4 channel, and averaging leaves
+at most 15 before halving.
+
+Each format now checks `x > 0` before forming a scoped left-neighbor
+pointer. The first contributing neighbor assigns R, G, B and count rather
+than adding to their zero values. In the 32-bit loop this recovers the
+target's separate saved pixel cursor and neighbor-channel induction base
+at pixel minus two bytes. Keeping the old R/G/B initialization and
+column-first increment with this pointer gives 891 bytes. The retained
+version clears B/G/R/count and advances the pixel before the column,
+giving 933 bytes.
+
+The remaining gap concerns real allocation and scheduling. The target has
+a `0x20`-byte frame and never uses EBX; the candidate has a `0x1c`-byte
+frame and retains the blue sum in EBX. The target's A4 pixel cursor and
+more of its channel state live in stack homes. Follow those actual
+lifetimes before further source changes; the missing bytes are not padding.
+
+Separate declarations inside each format case and a typed A8R8G8B8 pixel
+view both retain the 933-byte extent and are restored. Iteration sources,
+build logs, locating dumps and focused reports use `.analysis/text-color-*`.
+
+## Alpha blur inputs
 
 `TextHelper::blur_alpha` (`0x458af0`) has a complete 388-byte target and a
 366-byte candidate. The fresh 15-owner TextHelper scope has thirteen local

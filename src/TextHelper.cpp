@@ -190,22 +190,26 @@ HARNESS_CALLED bool TextHelper::bleed_color(i32 rows)
         A4R4G4B4 *p = (A4R4G4B4 *)g_TextHelper.buffer;
         for (y = 0; y < (u32)rows; y++)
         {
-            for (x = 0; x < (u32)g_TextHelper.width; x++, p++)
+            for (x = 0; x < (u32)g_TextHelper.width; p++, x++)
             {
                 if (*(u16 *)p >= 0x1000)
                 {
                     continue;
                 }
-                r = 0;
-                g = 0;
                 b = 0;
+                g = 0;
+                r = 0;
                 n = 0;
-                if (x > 0 && *(u16 *)&p[-1] >= 0x1000)
+                if (x > 0)
                 {
-                    r += p[-1].red;
-                    g += p[-1].green;
-                    b += p[-1].blue;
-                    n++;
+                    A4R4G4B4 *left = p - 1;
+                    if (*(u16 *)left >= 0x1000)
+                    {
+                        r = left->red;
+                        g = left->green;
+                        b = left->blue;
+                        n = 1;
+                    }
                 }
                 if (x < (u32)g_TextHelper.width - 1 && *(u16 *)&p[1] >= 0x1000)
                 {
@@ -242,9 +246,9 @@ HARNESS_CALLED bool TextHelper::bleed_color(i32 rows)
                     g /= n;
                     b /= n;
                 }
-                p->red = r / 2;
-                p->green = g / 2;
-                p->blue = b / 2;
+                p->red = (u8)(r / 2);
+                p->green = (u8)(g / 2);
+                p->blue = (u8)(b / 2);
             }
         }
         break;
@@ -253,22 +257,26 @@ HARNESS_CALLED bool TextHelper::bleed_color(i32 rows)
         u8 *p = (u8 *)g_TextHelper.buffer;
         for (y = 0; y < (u32)rows; y++)
         {
-            for (x = 0; x < (u32)g_TextHelper.width; x++, p += 4)
+            for (x = 0; x < (u32)g_TextHelper.width; p += 4, x++)
             {
                 if (p[3] != 0)
                 {
                     continue;
                 }
-                r = 0;
-                g = 0;
                 b = 0;
+                g = 0;
+                r = 0;
                 n = 0;
-                if (x > 0 && p[-1] != 0)
+                if (x > 0)
                 {
-                    r += p[-2];
-                    g += p[-3];
-                    b += p[-4];
-                    n++;
+                    u8 *left = p - 4;
+                    if (left[3] != 0)
+                    {
+                        r = left[2];
+                        g = left[1];
+                        b = left[0];
+                        n = 1;
+                    }
                 }
                 if (x < (u32)g_TextHelper.width - 1 && p[7] != 0)
                 {
