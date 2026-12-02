@@ -170,6 +170,54 @@ complete-owner reports and listings use `.analysis/piercing-{order-input,
 direct-input,player-input,exchange,value-helper,byte-input,byte-player,
 byte-order,byte-owner,unsigned-index}*`.
 
+### Compiler input lifetimes
+
+The read-only observations in `.analysis/piercing-c2-traces/` (retained
+39-byte source) and `.analysis/piercing-c2-direct/` (40-byte uncached-owner
+control) reproduce their ordinary raw `.text`, relocations and all 62 related
+complete PDB owners. All tuple walks terminate and each debugger exits
+normally. The qualified private sin/cos owner is included.
+
+At NColor entry, the 39-byte source reads `g_Player` before reading the
+source's bullet index. Its observed allocator intervals are:
+
+| Value | Tuple range | Priority | Physical register |
+| --- | --- | ---: | --- |
+| Source argument | 5–8 | 17 | ECX |
+| Player owner | 7–14 | 15 | EDX |
+| Byte offset | 9–14 | 17 | ECX |
+| Returned damage | 13–15 | 18 | EAX |
+
+These are compiler tuple indices. The source and player intervals overlap,
+so the player cannot reuse the incoming ECX at that point. The emitted body
+reads the index first, while its register choices still reflect the earlier
+overlap. The 40-byte control instead loads the global into an anonymous
+11–12 temporary with priority 19. It gets EAX before the returned damage,
+whose priority is 18 and whose final register is ECX.
+
+The completed `.analysis/piercing-c2-phases/` observation localizes the
+ordering change. All sixteen entry/return walks terminate and its ordinary
+image/owner control also passes. Initial optimization and PreLower entry
+still read the index before the player. The first
+`GoptSingleUseCopyProp` (`0x13c210`) substitutes the one-use index definition
+into its later multiplication, placing the field read after the player
+load. This is already visible at that routine's return, before Lower or
+NColor. The first `OptFuncExpr` also changes the address addition from
+player-first to offset-first, without changing the field-read order.
+
+Further complete-owner controls preserve 34/39 for an earlier offset
+declaration, a const source view, a shared byte base, a signed offset, an
+inline index reader and a four-byte `memcpy` index read. Using the uncached
+global at the offset accesses, a const reference to the global pointer, or
+the actual bullet-array byte base gives 40 bytes. These controls are
+restored; their sources and reports use the corresponding
+`.analysis/piercing-*` prefixes. Combining a direct member load with the byte
+address store, or a byte address load with the direct member store, gives
+41 bytes (`piercing-typed-load*` and `piercing-typed-store*`). The restored
+PlayerShot scope is `.analysis/piercing-lifetime-final.json`: 21 complete
+owners, with all eighteen preceding local passes preserved and the piercing
+owner still 34/39.
+
 ### Earlier source contexts
 
 The complete original piercing hit callback is 39 bytes. The preceding source

@@ -208,6 +208,13 @@ and `tick_nested()`).
 
 ## Open deep-compiler frontiers
 
+- **Piercing damage** (`0x4474a0`, 34/39 bytes): the first
+  `GoptSingleUseCopyProp` moves the index read after the player load.
+  This keeps the source in ECX across the player load before NColor;
+  the final native load order hides that overlap. Declaration, const-view,
+  reader-helper, copy and mixed member/byte-address controls are restored.
+  Follow the pass's substitution and move-safety decisions; see
+  [the callback input note](knowledge/table-entry-scopes.md#compiler-input-lifetimes).
 - **ANM loading**: a calibrated C2 observation gives the script total priority
   829 and the entry count 801 in `AnmLoaded::load` (`0x46cdd0`, 461/430 bytes).
   EDI therefore holds the script total instead of the target's entry count.
