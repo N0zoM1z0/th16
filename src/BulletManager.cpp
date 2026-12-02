@@ -1992,90 +1992,95 @@ HARNESS_CALLED i32 Bullet::on_tick()
     return 0;
 }
 
+static i32 outside_range_val(f32 x, f32 size, f32 lo, f32 hi)
+{
+    f32 half = size * 0.5f;
+    if (x + half <= lo)
+    {
+        return 1;
+    }
+    if (x - half >= hi)
+    {
+        return 1;
+    }
+    return 0;
+}
+
+static __forceinline void decrement_timer_nested(ZunTimer *timer, i32 frames)
+{
+    f32 delta = (f32)-frames;
+    f32 *speed = timer->speed();
+    timer->previous = timer->current;
+    f32 cur_f;
+    if (speed != NULL)
+    {
+        if (*speed > 0.99f && *speed < 1.01f)
+        {
+            cur_f = timer->current_f + delta;
+        }
+        else
+        {
+            cur_f = timer->current_f + *speed * delta;
+        }
+    }
+    else
+    {
+        cur_f = timer->current_f + delta;
+    }
+    timer->current_f = cur_f;
+    timer->current = (i32)cur_f;
+}
+
 // HARNESS_CALLED: see Bullet::on_tick (otherwise it realigns its frame for
 // corner).
-// TODO: the original puts dir and corner at the top of the frame (ebp-0x10,
-// ebp-8) and adds half + pos.y.
 // FUNCTION: TH16 0x4162d0
 HARNESS_CALLED i32 Bullet::step_ex_08()
 {
-    ex_state[11].timer.decrement(1);
+    decrement_timer_nested(&ex_state[11].timer, 1);
     if (ex_state[11].ints[0] != 0 &&
         (outside_range(&pos.x, vm_sprite(&vm0)->sprite_width, -192.0f, 192.0f) ||
-         outside_range(&pos.y, vm_sprite(&vm0)->sprite_height, 0.0f, 448.0f)))
+         outside_range_val(pos.y, vm_sprite(&vm0)->sprite_height, 0.0f, 448.0f)))
     {
-        struct DirectionCornerFields
-        {
-            f32 direction_x;
-            f32 direction_y;
-            D3DXVECTOR2 corner;
-        };
-        union DirectionCornerScratch
-        {
-            D3DXVECTOR3 direction;
-            DirectionCornerFields fields;
-            DirectionCornerScratch() {}
-        } scratch;
-        // The corner starts in the direction vector's unused Z slot; the
-        // extra fourth word stores the corner Y without aliasing direction XY.
-        static_assert(offsetof(DirectionCornerFields, corner) == sizeof(f32) * 2,
-                      "bullet corner begins after the two direction components");
-        static_assert(sizeof(DirectionCornerScratch) == sizeof(f32) * 4,
-                      "bullet direction/corner scratch occupies four floats");
-        bullet_sincosmul_2(&scratch.direction, angle, 1.0f);
-        scratch.fields.corner.x = (-384.0f - vm_sprite(&vm0)->sprite_width) * 0.5f - pos.x;
-        scratch.fields.corner.y = 224.0f - (vm_sprite(&vm0)->sprite_height + 448.0f) * 0.5f - pos.y;
-        D3DXVec2Normalize(&scratch.fields.corner, &scratch.fields.corner);
-        f32 cross_0 = scratch.fields.direction_x * scratch.fields.corner.y - scratch.fields.direction_y * scratch.fields.corner.x;
-        f32 dot_0 = scratch.fields.direction_y * scratch.fields.corner.y + scratch.fields.direction_x * scratch.fields.corner.x;
-        scratch.fields.corner.x = (vm_sprite(&vm0)->sprite_width + 384.0f) * 0.5f - pos.x;
-        scratch.fields.corner.y = 224.0f - (vm_sprite(&vm0)->sprite_height + 448.0f) * 0.5f - pos.y;
-        D3DXVec2Normalize(&scratch.fields.corner, &scratch.fields.corner);
-        f32 cross_1 = scratch.fields.direction_x * scratch.fields.corner.y - scratch.fields.direction_y * scratch.fields.corner.x;
-        f32 dot_1 = scratch.fields.direction_y * scratch.fields.corner.y + scratch.fields.direction_x * scratch.fields.corner.x;
-        scratch.fields.corner.x = (-384.0f - vm_sprite(&vm0)->sprite_width) * 0.5f - pos.x;
-        scratch.fields.corner.y = (vm_sprite(&vm0)->sprite_height + 448.0f) * 0.5f + 224.0f - pos.y;
-        D3DXVec2Normalize(&scratch.fields.corner, &scratch.fields.corner);
-        f32 cross_2 = scratch.fields.direction_x * scratch.fields.corner.y - scratch.fields.direction_y * scratch.fields.corner.x;
-        f32 dot_2 = scratch.fields.direction_y * scratch.fields.corner.y + scratch.fields.direction_x * scratch.fields.corner.x;
-        scratch.fields.corner.x = (vm_sprite(&vm0)->sprite_width + 384.0f) * 0.5f - pos.x;
-        scratch.fields.corner.y = (vm_sprite(&vm0)->sprite_height + 448.0f) * 0.5f + 224.0f - pos.y;
-        D3DXVec2Normalize(&scratch.fields.corner, &scratch.fields.corner);
-        f32 cross_3 = scratch.fields.direction_x * scratch.fields.corner.y - scratch.fields.direction_y * scratch.fields.corner.x;
-        f32 dot_3 = scratch.fields.direction_y * scratch.fields.corner.y + scratch.fields.direction_x * scratch.fields.corner.x;
+        D3DXVECTOR2 direction;
+        D3DXVECTOR2 corner;
+        f32 cross[4];
+        f32 dot[4];
+        bullet_sincosmul_2((Float3 *)&direction, angle, 1.0f);
+        corner.x = (-384.0f - vm_sprite(&vm0)->sprite_width) * 0.5f - pos.x;
+        corner.y = 224.0f - (vm_sprite(&vm0)->sprite_height + 448.0f) * 0.5f - pos.y;
+        D3DXVec2Normalize(&corner, &corner);
+        cross[0] = direction.x * corner.y - direction.y * corner.x;
+        dot[0] = direction.y * corner.y + direction.x * corner.x;
+        corner.x = (vm_sprite(&vm0)->sprite_width + 384.0f) * 0.5f - pos.x;
+        corner.y = 224.0f - (vm_sprite(&vm0)->sprite_height + 448.0f) * 0.5f - pos.y;
+        D3DXVec2Normalize(&corner, &corner);
+        cross[1] = direction.x * corner.y - direction.y * corner.x;
+        dot[1] = direction.y * corner.y + direction.x * corner.x;
+        corner.x = (-384.0f - vm_sprite(&vm0)->sprite_width) * 0.5f - pos.x;
+        corner.y = (vm_sprite(&vm0)->sprite_height + 448.0f) * 0.5f + 224.0f - pos.y;
+        D3DXVec2Normalize(&corner, &corner);
+        cross[2] = direction.x * corner.y - direction.y * corner.x;
+        dot[2] = direction.y * corner.y + direction.x * corner.x;
+        corner.x = (vm_sprite(&vm0)->sprite_width + 384.0f) * 0.5f - pos.x;
+        corner.y = (vm_sprite(&vm0)->sprite_height + 448.0f) * 0.5f + 224.0f - pos.y;
+        D3DXVec2Normalize(&corner, &corner);
+        cross[3] = direction.x * corner.y - direction.y * corner.x;
+        dot[3] = direction.y * corner.y + direction.x * corner.x;
         f32 best_left = -999.0f;
-        if (0.0f >= cross_0 && dot_0 > best_left && dot_0 >= 0.0f)
+        for (i32 i = 0; i < 4; i++)
         {
-            best_left = dot_0;
-        }
-        if (0.0f >= cross_1 && dot_1 > best_left && dot_1 >= 0.0f)
-        {
-            best_left = dot_1;
-        }
-        if (0.0f >= cross_2 && dot_2 > best_left && dot_2 >= 0.0f)
-        {
-            best_left = dot_2;
-        }
-        if (0.0f >= cross_3 && dot_3 > best_left && dot_3 >= 0.0f)
-        {
-            best_left = dot_3;
+            if (0.0f >= cross[i] && dot[i] > best_left && dot[i] >= 0.0f)
+            {
+                best_left = dot[i];
+            }
         }
         f32 best_right = -999.0f;
-        if (cross_0 >= 0.0f && dot_0 > best_right && dot_0 >= 0.0f)
+        for (i32 i = 0; i < 4; i++)
         {
-            best_right = dot_0;
-        }
-        if (cross_1 >= 0.0f && dot_1 > best_right && dot_1 >= 0.0f)
-        {
-            best_right = dot_1;
-        }
-        if (cross_2 >= 0.0f && dot_2 > best_right && dot_2 >= 0.0f)
-        {
-            best_right = dot_2;
-        }
-        if (cross_3 >= 0.0f && dot_3 > best_right && dot_3 >= 0.0f)
-        {
-            best_right = dot_3;
+            if (cross[i] >= 0.0f && dot[i] > best_right && dot[i] >= 0.0f)
+            {
+                best_right = dot[i];
+            }
         }
         if (-998.0f > best_left || -998.0f > best_right)
         {
