@@ -84,7 +84,7 @@ i32 Globals::add_power(i32 amount)
 // One more point of season power: returns whether the season level went
 // up.
 // FUNCTION: TH16 0x43de50
-i32 Globals::collect_season_item(i32 unused)
+i32 __stdcall Globals::collect_season_item(i32 unused)
 {
     if (g_Globals.season_power >= g_Globals.max_season_power)
     {
@@ -131,7 +131,7 @@ HARNESS_CALLED f32 get_season_gauge_fill_ratio()
 
 // One more life, up to MAX_LIVES: returns whether there was room for it.
 // FUNCTION: TH16 0x43df70
-i32 Globals::collect_extend(i32 unused)
+i32 __stdcall Globals::collect_extend(i32 unused)
 {
     if (g_Globals.lives >= MAX_LIVES)
     {
@@ -146,9 +146,13 @@ i32 Globals::collect_extend(i32 unused)
     return 1;
 }
 
+// Keep this entry through its real callers without preventing the inlined
+// copy in collect_bomb_fragment.
+#define HARNESS_CALLED_INLINE
+
 // One more bomb, up to MAX_BOMBS (with a sound when it fits).
 // FUNCTION: TH16 0x43dfb0
-void Globals::collect_bomb(i32 unused)
+HARNESS_CALLED_INLINE void Globals::collect_bomb(i32 unused)
 {
     g_Globals.bombs++;
     if (g_Globals.bombs > MAX_BOMBS)
@@ -165,7 +169,7 @@ void Globals::collect_bomb(i32 unused)
 // One more bomb fragment; five make a bomb. None count with the bombs
 // full.
 // FUNCTION: TH16 0x43dff0
-void Globals::collect_bomb_fragment(i32 unused)
+void __stdcall Globals::collect_bomb_fragment(i32 unused)
 {
     if (g_Globals.bombs >= MAX_BOMBS)
     {

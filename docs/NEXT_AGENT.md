@@ -13,9 +13,16 @@ bytes. Neither closes a complete owner. The affected comparison is
 preserved); the full baseline has not been replayed.
 The later dialogue follow-up retains raw-byte argument addressing, recovering
 the ADD instruction at `GuiMsgVm::run +0x34c`. Its remaining floating differences
-are unchanged. The latest affected comparison is `.analysis/ui-followup-final.json`;
+are unchanged. Its affected comparison is `.analysis/ui-followup-final.json`;
 it covers 99 owners and preserves all 88 preceding passes. The earlier
 Player/ASCII report remains separate evidence.
+The Item follow-up recovers selective release inlining, cached player/velocity
+inputs, outside-based rectangle tests, Y-before-X jitter and receiver-free pickup
+entries. Item tick is now 3,132 bytes against 3,100, with the target's `0x20`-byte
+frame; it remains incomplete. `.analysis/item-tick-retained.json` covers 34 Item
+and Globals owners and preserves all 31 preceding passes. See
+[the Item input note](knowledge/item-tick-inputs.md) for retained controls and
+remaining differences. None of these follow-ups closes a new complete owner.
 Local strict audits do not constitute Factory acceptance:
 Factory acceptance remains `not-submitted`, and the shared Factory accepted
 snapshot is inventory-only and returns no Oracle results.
@@ -169,11 +176,15 @@ and `tick_nested()`).
       preserve negative multiplication and addition for shadow reversal.
       Scale setup, sprite dimensions and SSE allocation remain open. See
       [the ASCII note](knowledge/ascii-position-compiler.md).
+    - `ItemManager::on_tick_body` (`0x42f4e0`, `src/Item.cpp`, `3,100 / 3,132 B`, `+32`):
+      retained input/ABI and behavior fixes preserve all 31 related passes.
+      Movement order, focused attraction continuation, PIV SIMD allocation,
+      timer addition and call-site constant reloads remain open. See
+      [the Item note](knowledge/item-tick-inputs.md).
     - `anm_on_tick_fan` (`0x46a0b0`, `src/AnmRender.cpp`, `583 / 639 B`): 3 `addss` operand swaps
     - `BombReimuAInf::on_tick` (`0x410de0`, `937 / 1,145 B`) and `BombReimuAOrb::update` (`0x410550`, `959 / 1,148 B`)
     - Large structural owners: `Gui::on_tick_body` (`0x427cf0`, `4,469 B`),
       `Player::on_tick_body` (`0x442560`, `4,540 B`),
-      `ItemManager::on_tick_body` (`0x42f4e0`, `3,100 B`),
       `LaserInfiniteInf::cancel_as_bomb_rectangle` (`0x435880`, `1,922 B`),
       `ReplayManager::save` (`0x448400`, `2,061 B`),
       `PlayerInner::repopulate_options` (`0x4440e0`, `2,244 B`),

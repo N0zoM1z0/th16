@@ -186,12 +186,13 @@ struct Globals
         u32 flags_45c;
     };
 
-    // Members that do not use this; LTCG dropped it. The item code passes
-    // an argument these never read (callers push whatever is in ecx).
-    i32 collect_extend(i32 unused);
+    // These entries use g_Globals and pop one unused integer stack slot.
+    // Static stdcall expresses the receiver-free ABI for the three generic
+    // roots. collect_bomb gets the same ABI through caller-only LTCG visibility.
+    static i32 __stdcall collect_extend(i32 unused);
     void collect_bomb(i32 unused);
-    void collect_bomb_fragment(i32 unused);
-    i32 collect_season_item(i32 unused);
+    static void __stdcall collect_bomb_fragment(i32 unused);
+    static i32 __stdcall collect_season_item(i32 unused);
     HARNESS_CALLED void init_season_level_delta(i32 level, i32 delta);
 
     // Returns whether the power level changed.

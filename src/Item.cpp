@@ -108,10 +108,10 @@ ItemManager *ItemManager::create()
 extern const f32 g_cancel_item_piv[6] = {5.0f, 10.0f, 20.0f, 30.0f, 40.0f, 50.0f};
 
 // Player::angle_to_player as LTCG inlined it into on_tick_body's state 4.
-static __forceinline f32 angle_to_player_inline(Float3 *pos)
+static __forceinline f32 angle_to_player_inline(Player *player, Float3 *pos)
 {
-    f32 dy = g_Player->inner.pos.y - pos->y;
-    f32 dx = g_Player->inner.pos.x - pos->x;
+    f32 dy = player->inner.pos.y - pos->y;
+    f32 dx = player->inner.pos.x - pos->x;
     if (dy == 0.0f && dx == 0.0f)
     {
         return ZUN_PI / 2;
@@ -134,6 +134,23 @@ static inline ItemInitAnmFunc item_init_anm_func()
 static __forceinline i32 item_offscreen(Item *item)
 {
     return item->position.y > 472.0f || (f32)fabs(item->position.x) >= 200.0f;
+}
+
+static __forceinline void release_item_inline(Item *item)
+{
+    ItemList *head = item->node.head;
+    item->state = ITEM_STATE_FREE;
+    if (head->next != NULL)
+    {
+        item->node.next = head->next;
+        head->next->prev = &item->node;
+    }
+    if (head->unk_c != NULL)
+    {
+        head->unk_c = &item->node;
+    }
+    head->next = &item->node;
+    item->node.prev = head;
 }
 
 // Moves every item: delayed spawns (state 6), falling items (1), cancel
@@ -184,17 +201,18 @@ i32 ItemManager::on_tick_body()
             }
             if (item_offscreen(item))
             {
-                item->release();
+                release_item_inline(item);
                 continue;
             }
             goto collect;
         }
         if (item->state == ITEM_STATE_SEASON)
         {
-            item->position += item->velocity * g_game_speed;
+            Float3 *velocity = &item->velocity;
+            item->position += *velocity * g_game_speed;
             item->velocity.y += g_game_speed * 0.03f;
             item->speed -= 0.03f;
-            item_sincosmul(&item->velocity, item->angle, item->speed);
+            item_sincosmul(velocity, item->angle, item->speed);
             if ((g_MainBomb->in_use == 1 && g_MainBomb->timer.current < 60) ||
                 (g_SubseasonBomb->in_use == 1 && g_SubseasonBomb->timer.current < 10000))
             {
@@ -277,7 +295,10 @@ i32 ItemManager::on_tick_body()
         {
             if (inner.slowdown < 1.0f)
             {
-                item->vm.pos = Float3(g_replay_unsafe_rng.randf_neg_1_to_1(), g_replay_unsafe_rng.randf_neg_1_to_1(), 0.0f);
+                // The first draw is the Y coordinate; keep the RNG order explicit.
+                f32 y = g_replay_unsafe_rng.randf_neg_1_to_1();
+                f32 x = g_replay_unsafe_rng.randf_neg_1_to_1();
+                item->vm.pos = Float3(x, y, 0.0f);
                 item->vm.color_1.g = 0xa0;
                 item->vm.color_1.r = 0xff;
             }
@@ -315,7 +336,7 @@ i32 ItemManager::on_tick_body()
         {
             g_Globals.unk_dc = 8;
         }
-        item_sincosmul(&item->velocity, angle_to_player_inline(&item->position), item->speed_towards_player);
+        item_sincosmul(&item->velocity, angle_to_player_inline(player, &item->position), item->speed_towards_player);
         item->position += item->velocity * g_game_speed;
         if (item->speed_towards_player < 12.0f)
         {
@@ -333,10 +354,14 @@ i32 ItemManager::on_tick_body()
         if (player->inner.state != PLAYER_STATE_DEAD)
         {
             Float3 half(0.0f, 0.0f, 0.0f);
-            if (player->item_collect_box.min_pos.x <= item->position.x + half.x &&
-                player->item_collect_box.min_pos.y <= item->position.y + half.y &&
-                item->position.x <= player->item_collect_box.max_pos.x &&
-                item->position.y <= player->item_collect_box.max_pos.y)
+            f32 x = item->position.x;
+            f32 y = item->position.y;
+            f32 hi_x = x + half.x;
+            f32 hi_y = y + half.y;
+            if (!(player->item_collect_box.min_pos.x > hi_x ||
+                  player->item_collect_box.min_pos.y > hi_y ||
+                  x > player->item_collect_box.max_pos.x ||
+                  y > player->item_collect_box.max_pos.y))
             {
                 switch (item->item_type)
                 {
@@ -401,14 +426,14 @@ i32 ItemManager::on_tick_body()
             if (item->state != ITEM_STATE_ATTRACTED && item->state != ITEM_STATE_AUTOCOLLECT && item->state != ITEM_STATE_SEASON)
             {
                 u32 focused = g_InputState.input & INPUT_FOCUS;
-                if ((focused && player->item_attract_box_focused.min_pos.x <= item->position.x + half.x &&
-                     player->item_attract_box_focused.min_pos.y <= item->position.y + half.y &&
-                     item->position.x <= player->item_attract_box_focused.max_pos.x &&
-                     item->position.y <= player->item_attract_box_focused.max_pos.y) ||
-                    (!focused && player->item_attract_box_unfocused.min_pos.x <= item->position.x + half.x &&
-                     player->item_attract_box_unfocused.min_pos.y <= item->position.y + half.y &&
-                     item->position.x <= player->item_attract_box_unfocused.max_pos.x &&
-                     item->position.y <= player->item_attract_box_unfocused.max_pos.y))
+                if ((focused && !(player->item_attract_box_focused.min_pos.x > hi_x ||
+                                  player->item_attract_box_focused.min_pos.y > hi_y ||
+                                  x > player->item_attract_box_focused.max_pos.x ||
+                                  y > player->item_attract_box_focused.max_pos.y)) ||
+                    (!focused && !(player->item_attract_box_unfocused.min_pos.x > hi_x ||
+                                   player->item_attract_box_unfocused.min_pos.y > hi_y ||
+                                   x > player->item_attract_box_unfocused.max_pos.x ||
+                                   y > player->item_attract_box_unfocused.max_pos.y)))
                 {
                     if (item->item_type != ITEM_PIV_5 && item->item_type != ITEM_PIV_10 && item->item_type != ITEM_PIV_20 &&
                         item->item_type != ITEM_PIV_30 && item->item_type != ITEM_PIV_40 && item->item_type != ITEM_PIV_50)
@@ -531,19 +556,7 @@ i32 __fastcall ItemManager::on_draw_2_callback(ItemManager *mgr)
 // FUNCTION: TH16 0x430d90
 void Item::release()
 {
-    ItemList *head = node.head;
-    state = ITEM_STATE_FREE;
-    if (head->next != NULL)
-    {
-        node.next = head->next;
-        head->next->prev = &node;
-    }
-    if (head->unk_c != NULL)
-    {
-        head->unk_c = &node;
-    }
-    head->next = &node;
-    node.prev = head;
+    release_item_inline(this);
 }
 
 // FUNCTION: TH16 0x430dc0
