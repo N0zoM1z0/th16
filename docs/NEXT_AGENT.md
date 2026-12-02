@@ -5,30 +5,25 @@ Updated 2026-12-02. The latest full baseline local strict linked-owner audit
 (at commit `98e4642` plus the 3 preserved dirty files) reports
 **1,097 / 1,215 exact** (`93 incomplete`, `25 mismatch`; `110` non-exact outside
 the 3 preserved dirty files and `8` inside them: 4 in `src/EclRunContext.cpp`,
-4 in `src/Enemy.cpp`). Subsequent focused work retains the exact-size bullet-age
-writeback (`856/861` matching bytes, five stack-slot bytes open) and improves
-ASCII drawing from `2,220` to `2,204` candidate bytes against `2,128` target
-bytes. Neither closes a complete owner. The affected comparison is
-`.analysis/reconstruction-focused.json` (107 owners, all 90 preceding passes
-preserved); the full baseline has not been replayed.
-The later dialogue follow-up retains raw-byte argument addressing, recovering
-the ADD instruction at `GuiMsgVm::run +0x34c`. Its remaining floating differences
-are unchanged. Its affected comparison is `.analysis/ui-followup-final.json`;
-it covers 99 owners and preserves all 88 preceding passes. The earlier
-Player/ASCII report remains separate evidence.
-The Item follow-up recovers selective release inlining, cached player/velocity
-inputs, outside-based rectangle tests, Y-before-X jitter and receiver-free pickup
-entries. Item tick is now 3,132 bytes against 3,100, with the target's `0x20`-byte
-frame; it remains incomplete. `.analysis/item-tick-retained.json` covers 34 Item
-and Globals owners and preserves all 31 preceding passes. See
-[the Item input note](knowledge/item-tick-inputs.md) for retained controls and
-remaining differences.
-The Collision follow-up retains direct orientation rejection and a line
-endpoint calculation boundary. Segment intersection is 863/860 candidate/target
-bytes; line–rectangle intersection now owns the full 947 bytes, with 704 matching.
-`.analysis/collision-retained.json` checks 152 related owners and preserves all
-122 preceding passes. See [the collision note](knowledge/collision-predicate-endpoints.md).
-None of these follow-ups closes a new complete owner.
+4 in `src/Enemy.cpp`).
+
+The newest local strict closure is `AnmManager::convert_texture` (`0x46c0d0`):
+all 2,014 bytes and its linked fields and dispatch mapping pass. The affected
+comparison is `.analysis/texels-final.json` (18 owners, all 13 preceding
+passes preserved, one new pass). See
+[the texture input note](knowledge/texture-channel-inputs.md). The full baseline
+has not been replayed.
+
+Earlier focused checkpoints retain the following partial improvements. They
+close no complete owner; their detailed findings remain in the linked notes.
+
+| Work | Retained result | Focused evidence |
+| --- | --- | --- |
+| [Player](knowledge/player-bullet-age-compiler.md) / [ASCII](knowledge/ascii-position-compiler.md) | Bullet age writeback: 856/861 bytes; ASCII drawing: 2,204 against 2,128 bytes | `.analysis/reconstruction-focused.json`: 107 owners, 90 preceding passes preserved |
+| [Dialogue](knowledge/dialogue-position-array-exact.md) | Raw-byte argument addressing recovers ADD at `GuiMsgVm::run +0x34c` | `.analysis/ui-followup-final.json`: 99 owners, 88 preceding passes preserved |
+| [Item](knowledge/item-tick-inputs.md) | Tick: 3,132 against 3,100 bytes, with the target's `0x20`-byte frame | `.analysis/item-tick-retained.json`: 34 owners, 31 preceding passes preserved |
+| [Collision](knowledge/collision-predicate-endpoints.md) | Segment: 863 against 860 bytes; line–rectangle: 704/947 bytes matched | `.analysis/collision-retained.json`: 152 owners, 122 preceding passes preserved |
+
 Local strict audits do not constitute Factory acceptance:
 Factory acceptance remains `not-submitted`, and the shared Factory accepted
 snapshot is inventory-only and returns no Oracle results.
