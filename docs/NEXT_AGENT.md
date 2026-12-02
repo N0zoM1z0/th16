@@ -11,6 +11,11 @@ ASCII drawing from `2,220` to `2,204` candidate bytes against `2,128` target
 bytes. Neither closes a complete owner. The affected comparison is
 `.analysis/reconstruction-focused.json` (107 owners, all 90 preceding passes
 preserved); the full baseline has not been replayed.
+The later dialogue follow-up retains raw-byte argument addressing, recovering
+the ADD instruction at `GuiMsgVm::run +0x34c`. Its remaining floating differences
+are unchanged. The latest affected comparison is `.analysis/ui-followup-final.json`;
+it covers 99 owners and preserves all 88 preceding passes. The earlier
+Player/ASCII report remains separate evidence.
 Local strict audits do not constitute Factory acceptance:
 Factory acceptance remains `not-submitted`, and the shared Factory accepted
 snapshot is inventory-only and returns no Oracle results.
@@ -99,13 +104,17 @@ and `tick_nested()`).
    `[esi+edx-1]`), `+04a1` (`queued_ids[i] = -1` scheduled before reading
    `queued_counts[i]`), and `+053d` (`cmp esi, ...` vs `cmp ecx, ...`). Note
    duplicating `queued_ids[i] = -1` into both branches changes register coloring
-   (`1,424 B`).
+   (`1,424 B`). Capturing `queued_counts[i]` and using that local throughout
+   the pan loop enables vectorization and grows the owner to 1,672 bytes.
+   A manual byte-copy loop does not reproduce the intrinsic's induction form.
+   These controls are restored.
 4. **`GuiMsgVm::run` (`0x42a1d0`, `src/Gui.cpp`, `4,780 / 4,780 B`, delta `+0`)**:
-   1,103 / 1,106 instructions match (with direct `create_effect` calls and
-   `tick_nested()` committed in `98e4642`). Only three spots differ: `+034c`
-   (`add ecx, 4` vs `lea ecx, [ecx+4]` before `decode_msg_string`), `+10af`
-   (`entity_pos.x + pos.x` operand order), and `+111e` (`movaps+mulss` for
-   `scale * pos.x`, +1 B shortening the pre-jump-table NOP from 3 B to 2 B).
+   Raw-byte argument addressing now recovers `add ecx, 4` at `+034c`.
+   Two floating sites remain: `+10af` (`entity_pos.x + pos.x` operand order)
+   and `+111e` (`movaps+mulss` for `scale * pos.x`, +1 B shortening the
+   pre-jump-table NOP from 3 B to 2 B). Scalar scaling helpers, a local X
+   result and vector-copy/expression controls do not close the owner. See
+   [the dialogue controls](knowledge/dialogue-position-array-exact.md#dialogue-argument-and-position-controls-2026-12-02).
 5. **`Player::tick_bullets` (`0x4456d0`, `src/Player.cpp`, `856 / 861 B`, delta `+0`)**:
    The inline age helper now retains the target's induction base and complete
    timer sequence. Only the swapped counter/VM stack slots remain. Hoisted
@@ -113,12 +122,12 @@ and `tick_nested()`).
    extracted off-screen helper do not recover the homes. See
    [the bullet-age note](knowledge/player-bullet-age-compiler.md).
 6. **`PopupManager::on_draw` (`0x44a000`, `src/PopupManager.cpp`, `1,086 / 1,087 B`, delta `+1`)**:
-   Moving `PopupString *s = strings;` before the fog check, writing `spacing` as
-   `(s->time.current < 8) ? (8.0f / s->time.current_f) : 8.0f`, and ordering
-   `v->sprite_size.x = ...;` before `v->flags_lo |= ANM_VM_SCALE_CHANGED;`
-   matches the prologue, spacing computation and sprite-setup stores. Only
-   `esi`/`edi` register coloring (`g_AnmManager` stealing a callee-saved reg
-   from `0x3c - j*2`) remains.
+   The earlier setup prescription is a historical trial lead. Fresh combined
+   controls (string pointer before fog, ternary spacing, size before scale flag)
+   produce 1,082 bytes and exchange outer string/player registers and stack homes.
+   Moving the spacing declaration before the active test, naming the fade
+   threshold and extracting digit rendering do not close the owner. All are
+   restored. Re-establish the prefix and input lifetimes before allocation work.
 7. **`TitleInf::do_player_data` (`0x452330`, `src/MainMenuStates.cpp`, `2,302 / 2,304 B`)**:
    Exact size and stack alignment; only 2 bytes differ in the auto-vectorized
    cheat-key OR loop (candidate loads `g_cheat_keys_pressed + 0x10` before
@@ -202,6 +211,10 @@ and `tick_nested()`).
   strict Oracle checks. Write natural C/C++. (Note: earlier commits `e47c261`
   and `9371059` used `volatile` operand-order casts; do not copy that pattern
   for new matches, and replace them when a natural C++ form is found.)
+  Fresh `world_pos` controls remain 289/297 bytes: scalar helpers for both
+  components or a by-value parent vector leave Y reversed; removing only Z's
+  volatile access instead reverses Z. The input definitions interact, so a
+  component that matches in one control is not independently removable.
 - **Removing `HARNESS_CALLED` from `EnemyManager::get_boss` (`0x417580`)** helps
   `LaserInfiniteInf::on_tick` (`0x4352f0`, 792/800 B) but regresses 4 exact
   functions in `src/Enemy.cpp` (`0x423810`, `0x423f80`, `0x424110`, `0x424c10`).

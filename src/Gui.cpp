@@ -331,8 +331,8 @@ extern const i32 g_msg_player_face_scripts[4] = {26, 16, 22, 35};
 // text next to the speech bubble.
 // TODO: without __declspec(safebuffers) (see Gui.h) ours gets a /GS cookie
 // from the Float3 copies of MSG_TEXT_ADD and the bubble code; remaining code
-// diffs in the 4,780-byte owner are +034c (lea vs add ecx, 4), +10af
-// (pos.x + entity_pos.x order), and +111e (scale * pos.x movaps+mulss order).
+// diffs in the 4,780-byte owner are +10af (pos.x + entity_pos.x order)
+// and +111e (scale * pos.x movaps+mulss order).
 // FUNCTION: TH16 0x42a1d0
 HARNESS_CALLED i32 GuiMsgVm::run()
 {
@@ -362,7 +362,7 @@ HARNESS_CALLED i32 GuiMsgVm::run()
         case MSG_TEXT_LINE_1:
         {
             AnmVm *vm = get_vm_or_clear(text_line_1);
-            const char *text = decode_msg_string(instr()->args.s);
+            const char *text = decode_msg_string((const char *)current_instr + offsetof(MsgRawInstr, args));
             g_AnmManager->draw_text(vm, MSG_TEXT_COLOR(), 0, MSG_TEXT_FONT() + 4, 0, 0, text);
             AnmManager::interrupt_tree(text_line_1, MSG_ANM_ACTIVE);
             break;
@@ -370,7 +370,7 @@ HARNESS_CALLED i32 GuiMsgVm::run()
         case MSG_TEXT_LINE_2:
         {
             AnmVm *vm = get_vm_or_clear(text_line_2);
-            const char *text = decode_msg_string(instr()->args.s);
+            const char *text = decode_msg_string((const char *)current_instr + offsetof(MsgRawInstr, args));
             g_AnmManager->draw_text(vm, MSG_TEXT_COLOR(), 0, MSG_TEXT_FONT() + 4, 0, 0, text);
             AnmManager::interrupt_tree(text_line_2, MSG_ANM_ACTIVE);
             break;
@@ -401,7 +401,7 @@ HARNESS_CALLED i32 GuiMsgVm::run()
                     AnmManager::interrupt_tree(furigana_1, MSG_ANM_INACTIVE);
                     AnmManager::interrupt_tree(furigana_2, MSG_ANM_INACTIVE);
                 }
-                const char *text = decode_msg_string(instr()->args.s);
+                const char *text = decode_msg_string((const char *)current_instr + offsetof(MsgRawInstr, args));
                 if (text[0] == '|')
                 {
                     i32 x = atoi(text + 1);
@@ -443,7 +443,7 @@ HARNESS_CALLED i32 GuiMsgVm::run()
             }
             else
             {
-                const char *text = decode_msg_string(instr()->args.s);
+                const char *text = decode_msg_string((const char *)current_instr + offsetof(MsgRawInstr, args));
                 if (text[0] == '|')
                 {
                     i32 x = atoi(text + 1);

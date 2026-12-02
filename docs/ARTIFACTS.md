@@ -15,7 +15,7 @@ current file availability.
 | `build/reference-candidate/` | Current PE/MAP/PDB, receipt and incremental object/dependency graph |
 | `build/toolchain-smoke/` | Toolchain smoke test output |
 | `_reference/johnthreekay-th16/` | Pinned original reference checkout |
-| `.analysis/current-scan.json` | Latest full 1,215-function local strict audit matching current build |
+| `.analysis/current-scan.json` | Full 1,215-function baseline audit; later focused comparisons are listed in `NEXT_AGENT.md` |
 | `.analysis/reference-audit.json` | Historical broad import audit baseline |
 | `.analysis/step-back-compiler/c2.pdb`, `c2-publics.txt` | Pinned historical MSVC `c2.dll` PDB and symbol list |
 | `.analysis/claude-tools/` | Diagnostic scripts and `p/stub.obj` |

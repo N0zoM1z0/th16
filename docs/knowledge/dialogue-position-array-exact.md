@@ -98,3 +98,37 @@ source snapshots/build logs, focused/canonical/standalone reports and both
 image regressions. Preserve `.analysis/boss-statistics-call-work/` and
 `.analysis/reimu-bomb-tick-work/`, including failed source forms, complete
 packets, focused reports and trial images. Keep the current incremental graph.
+
+## Dialogue argument and position controls, 2026-12-02
+
+The four text-decoding sites in `GuiMsgVm::run` now address variable-length
+arguments as raw bytes plus `offsetof(MsgRawInstr, args)`, rather than through
+the nominal one-element string member. The site at `+0x34c` changes from
+`8d 49 04` to the target's `83 c1 04`. The other three pointer adjustments
+retain their existing ADD instructions. The complete owner remains 4,780 bytes
+and still fails the reviewed switch-padding check because the coordinate
+scaling sequence consumes one extra code byte before the table.
+
+Capturing the raw pointer in `text`, advancing it, then assigning the decoded
+result back to `text` is a different control: it shrinks the owner to 4,776
+bytes and changes the timer's floating addition. Keep the single-expression
+argument view instead.
+
+The following position controls are restored:
+
+- Scaling both coordinates through one scalar-argument helper gives 4,776
+  bytes; both multiplies fold their coordinate loads into memory operands.
+  Extracting only X, or merely exchanging the X/Y statements, retains the
+  original unwanted X load and 4,780-byte extent.
+- Combining all three vectors into one constructor expression gives 4,776
+  bytes and changes the stores before `transform_coords`.
+- Reversing the SDK addition's two vector arguments repairs X but reverses
+  Y and Z. Copying the first vector into `pos` before an in-place SDK addition,
+  combined with Y-first scaling, instead gives 4,804 bytes and stack copies.
+
+Focused reports and locating disassembly use `.analysis/gui-run-*` and
+`.analysis/gui-popup-*`. These controls distinguish a real argument-view
+improvement from changes that merely move the floating differences elsewhere.
+The final 99-owner comparison, `.analysis/ui-followup-final.json`, preserves
+all 88 preceding passes across Gui, PopupManager, AnmManager, Interp and
+SoundManager. Only the dialogue argument-view source change is retained.

@@ -5,11 +5,20 @@
 > addition. The compiler-context notes below remain relevant if replacing that
 > cast with a natural non-volatile C++ form.
 
-The maintained `InterpFloat2::step` (`0x463d40`) and radial entry (`0x425570`)
-now generate complete 757-byte candidates matching 747 bytes each, with six
+A later cleanup control passes the helper's first vector by value and removes
+the volatile read. Both complete owners become 758 bytes and change Hermite
+scheduling as well as the acceleration sum. Writing the acceleration addition
+directly into `self->initial` with `D3DXVec2Add` instead produces 747-byte
+owners, losing the target's temporary stores. Both controls are restored;
+reports are `.analysis/gui-sound-interp-trial.json` and
+`.analysis/gui-sound-interp-cache.json`.
+
+Before `9371059`, `InterpFloat2::step` (`0x463d40`) and the radial entry
+(`0x425570`) generated complete 757-byte candidates matching 747 bytes each, with six
 independently bound linkages. All ten remaining differences are at
 `+0x145..+0x153`, in the constant-acceleration X addition. The Hermite branch
-and every other byte agree after replay. Neither complete owner passes yet.
+and every other byte agreed after replay. Neither complete owner passed at
+that checkpoint.
 
 The incremental report
 `.analysis/title-compiler/float2-curve-inputs-related-strict.json` covers 203
