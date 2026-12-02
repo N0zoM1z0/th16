@@ -158,3 +158,21 @@ counter zeroing. The target forms that cursor before zeroing EDI, allowing
 the initial buffer and counter to use EDI in succession. Inspect induction
 preheader placement and these overlapping lifetimes before more width-local
 spellings.
+
+## Separate read and write cursors
+
+An explicit pixel cursor initialized to `dst + w` before the loop does not
+recover the preheader. Advancing it alongside `src`, reading through it and
+writing through `dst[i + w]` gives 395 bytes. Exchanging the read and write
+forms gives 396 bytes. Both exceed the target's complete 388-byte extent.
+Naming `&dst[i + w]` only at writeback and using that pointer for both accesses
+instead reproduces every byte of the retained 389-byte owner, including its
+PDB extent and object identity (`.analysis/blur-pixel-local-control.json`).
+
+All three controls are restored. Their sources, incremental logs and strict
+reports use `.analysis/blur-cursor-read`, `blur-cursor-write` and
+`blur-pixel-local` prefixes. Each compares 48 complete related owners, combining
+the 22 text/caller owners with the contemporaneous title controls and two
+providers. All 38 preceding local passes survive. The restored report is
+`.analysis/title-text-restored.json`. These pointer spellings do not resolve
+the initial-buffer/counter overlap.

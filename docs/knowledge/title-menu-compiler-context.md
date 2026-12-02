@@ -78,6 +78,24 @@ sources and reports use `.analysis/player-data-remap-helper` and
 `player-data-remap-inputs` prefixes. These interfaces do not recover the target
 order. The restored comparison is `.analysis/player-data-hash-restored.json`.
 
+Extracting the complete keyboard read, remapping and edge computation into
+`read_cheat_keyboard()` also retains the 2,304-byte owner and both differences
+(`.analysis/player-keyboard-helper.json`). The calibrated observation in
+`.analysis/player-data-keybrd/` reproduces the complete ordinary text, relocation
+records and selected owners. Its two walks terminate. The partial ordinals
+increase only from `0x384`/`0x3ad` to `0x385`/`0x3ae`; the keys become
+`0x2e156`/`0x2eb96` and the same descending sort exchanges the inputs.
+The helper changes the compiler inputs without recovering the target order.
+Trace partial-accumulator construction before repeating keyboard wrappers.
+
+A separate inline return-value helper around the thirteen title-ANM creation
+calls grows the owner to 2,320 bytes. Its 28-owner comparison additionally
+checks `AnmLoaded::create_effect` and `get_keyboard_state`, preserving all
+twenty-two preceding passes (`.analysis/player-data-effect-helper.json`).
+Both source controls are restored. Sources and incremental logs use the same
+report prefixes; `.analysis/title-text-restored.json` checks their restoration
+together with the later text-cursor controls.
+
 Five further natural source controls were restored:
 
 | Control | Complete owner | Result |
