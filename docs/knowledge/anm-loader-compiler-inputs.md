@@ -27,9 +27,51 @@ store at pinned C2 RVA `0x78e58`. In the count loop:
 | Entry count, `_num_entries$1` | 801 | EDX |
 
 The target instead keeps the entry count in EDI and both totals on the stack.
-The 28-point gap is not an allocation-address tie. Follow the use-benefit and
-live-cost contributions in `NColPrioritizeCandidates` (`0x2460c5`) before
-trying more equivalent loop forms.
+The 28-point gap is not an allocation-address tie.
+
+The completed follow-up in `.analysis/anm-costs-compiler/` observes
+`NColPrioritizeCandidates` (`0x2460c5`) at its credit, cost and final-store
+sites. Its read-only link reproduces the ordinary raw `.text`, relocations
+and all 29 ANM/help PDB owners; both tuple walks terminate and the debugger
+exits normally. Every captured term reproduces its final priority, including
+the index's 1,466. The maximum block weight is 17, giving a benefit base of 21.
+
+| Contribution | Script total | Sprite total / entry count |
+| --- | ---: | ---: |
+| Definition, scan loop and intervening blocks | 705 | 705 |
+| Allocation/owner stores, block 12 | 64 (two uses) | 96 (three uses) |
+| Live across loading-loop blocks 13–16 | -68 | 0 |
+| VM allocation, block 18 | 128 | 0 |
+| Total | 829 | 801 |
+
+The scan loop contributes 640 equally to all three counts. The difference
+comes from the script total surviving to VM allocation, not from a missing
+count-loop use. Its later use earns 128 but costs 68 in intervening blocks;
+its allocation-block credit is 32 lower. Together these give `128 - 68 - 32 = 28`.
+
+The following follow-up controls are restored. Each complete loader owner
+was compared; no control closes it.
+
+| Source control | Candidate extent | Observation |
+| --- | ---: | --- |
+| Direct returns at the three loading-loop exits | 461 | Unchanged count allocation and loop form |
+| Reuse one entry cursor for both traversals | 461 | Variable scope alone makes no difference |
+| Extract entry loading and VM allocation into one inline helper | 331 | Helper remains a separate call |
+| Force-inline that entry-loading helper | 455 | Changes the receiver, index and count lifetimes; wrong register/frame layout |
+| Extract only zeroed VM allocation into a forced-inline helper | 461 | No change |
+| Allocate VMs after the successful traversal, with a separate null exit | 461 | No change |
+| Keep file contents as `void *` until reading structured entries | 461 | No change to the initial null fact or count allocation |
+
+Snapshots, listings and reports use `.analysis/anm-exits-direct*`,
+`anm-cursor-reused*`, `anm-entry-helper*`, `anm-vm-allocation-helper*`,
+`anm-terminal-allocation*` and `anm-raw-buffer*`. The restored 30-owner
+comparison is `.analysis/anm-costs-restored.json`.
+
+The target still tests the entry pointer before the first loading iteration;
+the baseline removes that test and folds the backedge into ADD/JNE. Trace
+where this pointer fact and loop shape are established before NColor. More
+count-variable spelling changes do not address that remaining control-flow
+input.
 
 Explicit counting/loading while loops, an output-parameter count helper,
 a forced-inline count record and reuse of the count as allocation bytes all

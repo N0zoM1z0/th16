@@ -210,7 +210,10 @@ and `tick_nested()`).
 - **ANM loading**: a calibrated C2 observation gives the script total priority
   829 and the entry count 801 in `AnmLoaded::load` (`0x46cdd0`, 461/430 bytes).
   EDI therefore holds the script total instead of the target's entry count.
-  Source controls are restored; follow their use/live-cost contributions.
+  Per-block observation attributes the 28-point gap to the script total's
+  lifetime through VM allocation; count-loop contributions are equal.
+  Return, cursor, helper, terminal-allocation and raw-buffer controls are
+  restored. Trace the earlier loss of the first loading-loop null test.
   Fresh texture-reload controls also fail to recover its receiver lifetimes.
   See [the loader input note](knowledge/anm-loader-compiler-inputs.md).
 - **`AnmVm::run` (`0x45f980`, 14,177 B)**: owns all 14,177 bytes and passes
