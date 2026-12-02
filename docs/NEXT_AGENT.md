@@ -7,12 +7,13 @@ Updated 2026-12-02. The latest full baseline local strict linked-owner audit
 the 3 preserved dirty files and `8` inside them: 4 in `src/EclRunContext.cpp`,
 4 in `src/Enemy.cpp`).
 
-The newest local strict closure is `AnmManager::convert_texture` (`0x46c0d0`):
-all 2,014 bytes and its linked fields and dispatch mapping pass. The affected
-comparison is `.analysis/texels-final.json` (18 owners, all 13 preceding
-passes preserved, one new pass). See
-[the texture input note](knowledge/texture-channel-inputs.md). The full baseline
-has not been replayed.
+The newest local strict closure is `SoundBufferEntry::load` (`0x45e990`):
+all 702 bytes and 37 linked fields pass. `.analysis/sound-com-final.json`
+checks 27 related owners, preserves all 23 preceding SoundManager passes
+and adds this loader. See [the loader input note](knowledge/sound-buffer-load-inputs.md).
+The preceding texture-conversion closure remains in
+`.analysis/texels-final.json` (18 owners, all 13 preceding passes preserved,
+one new pass). The full baseline has not been replayed.
 
 Focused checkpoints retain the following partial improvements. They
 close no complete owner; their detailed findings remain in the linked notes.
@@ -56,6 +57,7 @@ scopes (not Factory acceptance):
 
 | Commit | Function | Address | Size | Key recovery |
 | --- | --- | --- | ---: | --- |
+| `2f3e7b4` | `AnmManager::convert_texture` | `0x46c0d0` | 2,014 B | Byte channel writes, scoped left-neighbor inputs and cursor-first loop updates |
 | `3b9b3df` | `Bullet::step_ex_08` | `0x4162d0` | 1,390 B | Recovered exact ex-08 movement/timer control flow and vector expressions |
 | `fcfb504` | `PopupManager::on_tick` | `0x449ea0` | 342 B | `previous = current; i32 cur = current;` switched both loops' induction bases to `&timer.current`; `popup_tick_nested` matched hoisted float regs and `&str->time` local matched both `addss` forms |
 | `575399e` | `anm_masked_effect_on_switch` | `0x407900` | 336 B | Moved `D3DXVECTOR3(320, 240, 0)` loop into cases 7–10 (tail-merged by MSVC), matching load order and reverse `movq` stores |
@@ -143,7 +145,8 @@ and `tick_nested()`).
    cheat-key OR loop (candidate loads `g_cheat_keys_pressed + 0x10` before
    `+ 0x00`, target loads `+ 0x00` first). Extracting the reduction into an
    inline helper leaves the same two differences; a pointer loop grows the
-   owner to 2,356 bytes. Both controls are restored.
+   owner to 2,356 bytes. Signed-input and paired-reduction controls also fail;
+   see [the key reduction note](knowledge/title-menu-compiler-context.md#player-data-key-reduction-controls-2026-12-02).
 8. **`_WinMain@16` (`0x459830`, `src/WinMain.cpp`, `2,919 B`)**:
    Reverted in `HEAD` to preserve exact synthetic EH sibling `0x45a3a0`
    (`??_GUpdateFuncRegistry`, 162 B), which failed its complete-PDB-owner EH
@@ -168,7 +171,6 @@ and `tick_nested()`).
       `if (dx == 0 && dy == 0) { snap } else { add }` eliminates `goto place`, and
       target adds `inner.pos_subpixel.x + rel[focused].x` / `rel[focused].y + inner.pos_subpixel.y`;
       remaining gap is register coloring (`ebx = this`, `edi = option+0x60`, `esi` spilled to `[ebp+8]`).
-    - `SoundBufferEntry::load` (`0x45e990`, `src/SoundManager.cpp`, `702 / 701 B`, `-1`)
     - `AnmManager::render_sprite_2d` (`0x465280`, `src/AnmDraw.cpp`, `1,937 / 1,936 B`, `-1`)
     - `AnmManager::draw_billboard_fog` (`0x466820`, `src/AnmDraw.cpp`, `1,735 / 1,736 B`, `+1`)
     - `LaserLineInf::on_tick` (`0x432f40`, `src/Laser.cpp`, `1,429 / 1,473 B` matched):

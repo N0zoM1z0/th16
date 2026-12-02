@@ -1,5 +1,22 @@
 # Title menu address context
 
+## Player-data key reduction controls (2026-12-02)
+
+The player-data owner (`0x452330`) still matches 2,302/2,304 bytes. Its
+two differing fields exchange the first and second sixteen-byte blocks of
+`g_cheat_keys_pressed` between MOVUPS and POR. A signed-byte input view
+with the same indexed loop leaves both differences unchanged. Pairing the
+first sixteen inputs with the next sixteen, then reducing the remaining
+bytes, gives a 2,368-byte owner and is rejected.
+
+Both controls are restored. `.analysis/cheat-byte-baseline.json` and
+`cheat-byte-restored.json` preserve the same results and extents for all
+26 MainMenuStates/caller owners. The subsequent sound-loader final report
+includes this complete owner as a guard. Follow the vectorizer's operand
+formation before repeating signedness or paired-reduction controls.
+
+## Difficulty selection closure
+
 `TitleInf::do_difficulty_select` now passes the local strict comparison for
 its complete 1,180-byte owner, 81 linked fields and reviewed switch table. The retained source
 shares the cancellation paths' menu-pop exit. The final comparison covers
