@@ -7,11 +7,16 @@ Updated 2026-12-02. The latest full baseline local strict linked-owner audit
 the 3 preserved dirty files and `8` inside them: 4 in `src/EclRunContext.cpp`,
 4 in `src/Enemy.cpp`).
 
-The newest local strict closure is `SoundBufferEntry::load` (`0x45e990`):
-all 702 bytes and 37 linked fields pass. `.analysis/sound-com-final.json`
-checks 27 related owners, preserves all 23 preceding SoundManager passes
-and adds this loader. See [the loader input note](knowledge/sound-buffer-load-inputs.md).
-The preceding texture-conversion closure remains in
+The newest local strict closure is `lzss_decompress` (`0x457f00`): all 469
+bytes and four linked fields pass. `.analysis/lzss-final.json` checks all
+eight LZSS owners and six callers, preserves all 12 preceding passes and adds
+decompression. `ReplayManager::save` remains incomplete at 2,020 bytes. See
+[the bit-result note](knowledge/lzss-bit-result-inputs.md).
+The preceding `SoundBufferEntry::load` closure (`0x45e990`, 702 bytes,
+37 fields) remains in `.analysis/sound-com-final.json` (27 related owners,
+23 preceding passes preserved); see
+[the loader note](knowledge/sound-buffer-load-inputs.md).
+The texture-conversion closure remains in
 `.analysis/texels-final.json` (18 owners, all 13 preceding passes preserved,
 one new pass). The full baseline has not been replayed.
 

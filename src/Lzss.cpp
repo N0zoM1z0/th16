@@ -176,8 +176,6 @@ HARNESS_CALLED i32 lzss_add_string(i32 new_node, i32 *match_position)
     }
 }
 
-// TODO: register allocation differs (the original keeps each bit-reading
-// loop's result in edi and spills less).
 // FUNCTION: TH16 0x457f00
 u8 *LTCG_FASTCALL lzss_decompress(u8 *in, i32 in_size, u8 *dest, i32 out_size)
 {
@@ -185,6 +183,7 @@ u8 *LTCG_FASTCALL lzss_decompress(u8 *in, i32 in_size, u8 *dest, i32 out_size)
     i32 c;
     i32 match_length;
     i32 match_position;
+    u32 bits;
     u32 m;
     u8 mask = 0x80;
     u32 rack = 0;
@@ -215,16 +214,17 @@ u8 *LTCG_FASTCALL lzss_decompress(u8 *in, i32 in_size, u8 *dest, i32 out_size)
                 p++;
             }
         }
-        u32 bit = rack & mask;
+        bits = rack & mask;
         mask >>= 1;
         if (mask == 0)
         {
             mask = 0x80;
         }
-        if (bit)
+        if (bits)
         {
-            c = 0;
-            for (m = 0x80; m != 0; m >>= 1)
+            m = 0x80;
+            bits = 0;
+            while (m != 0)
             {
                 if (mask == 0x80)
                 {
@@ -240,22 +240,24 @@ u8 *LTCG_FASTCALL lzss_decompress(u8 *in, i32 in_size, u8 *dest, i32 out_size)
                 }
                 if (rack & mask)
                 {
-                    c |= m;
+                    bits |= m;
                 }
                 mask >>= 1;
                 if (mask == 0)
                 {
                     mask = 0x80;
                 }
+                m >>= 1;
             }
-            g_lzss_window[current_position] = c;
-            *out++ = c;
+            g_lzss_window[current_position] = bits;
+            *out++ = bits;
             current_position = LZSS_MOD_WINDOW(current_position + 1);
         }
         else
         {
-            match_position = 0;
-            for (m = 1 << (LZSS_INDEX_BITS - 1); m != 0; m >>= 1)
+            m = 1 << (LZSS_INDEX_BITS - 1);
+            bits = 0;
+            while (m != 0)
             {
                 if (mask == 0x80)
                 {
@@ -271,20 +273,23 @@ u8 *LTCG_FASTCALL lzss_decompress(u8 *in, i32 in_size, u8 *dest, i32 out_size)
                 }
                 if (rack & mask)
                 {
-                    match_position |= m;
+                    bits |= m;
                 }
                 mask >>= 1;
                 if (mask == 0)
                 {
                     mask = 0x80;
                 }
+                m >>= 1;
             }
+            match_position = bits;
             if (match_position == LZSS_END_OF_STREAM)
             {
                 break;
             }
-            match_length = 0;
-            for (m = 1 << (LZSS_LENGTH_BITS - 1); m != 0; m >>= 1)
+            m = 1 << (LZSS_LENGTH_BITS - 1);
+            bits = 0;
+            while (m != 0)
             {
                 if (mask == 0x80)
                 {
@@ -300,15 +305,16 @@ u8 *LTCG_FASTCALL lzss_decompress(u8 *in, i32 in_size, u8 *dest, i32 out_size)
                 }
                 if (rack & mask)
                 {
-                    match_length |= m;
+                    bits |= m;
                 }
                 mask >>= 1;
                 if (mask == 0)
                 {
                     mask = 0x80;
                 }
+                m >>= 1;
             }
-            match_length += LZSS_BREAK_EVEN;
+            match_length = bits + LZSS_BREAK_EVEN;
             for (i = 0; i <= match_length; i++)
             {
                 c = g_lzss_window[LZSS_MOD_WINDOW(match_position + i)];
