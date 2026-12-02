@@ -45,13 +45,38 @@ bytes in RTC boundary pointers. Its calibration covers the 26 selected owners,
 not whole-image equality. The first observation above retains its full-text
 equality control.
 
-Static inspection finds a specific next observation point in `OptFuncExpr`:
-an intrinsic-table flag enables `MscMergeSort` at `0xd7b4d`, then `0xd7b52`
-stores the returned source-list head. Its comparator at `0xd7ee7` orders
-arguments by their `+0x18` fields, descending. Observe this call and the input
-key formation for the surviving packed OR before attributing the exchange to
-the separate `FactCanonSort` path. `intrinsic-sort-window.txt` and
-`reversal-summary.json` retain the static window and selected tuple identities.
+The subsequent `.analysis/player-data-hashes/` trace confirms the actual
+intrinsic sort. At `0xd7b4d`, `MscMergeSort` receives the surviving packed OR's
+two arguments; at `0xd7b52` it returns the second argument as the source-list
+head. Its comparator at `0xd7ee7` orders `+0x18` keys descending. Both keys
+are copied from argument definitions after `OptLeftWeightTree` returns, through
+the write at `0xd7957`; neither uses the direct-key write at `0xd7841`.
+
+The first partial accumulator has temporary ordinal `0x384`, and the second
+has `0x3ad`. The temporary branch in `OptLeftWeightTree` (`0xd6af1`) shifts
+the ordinal left six bits. The captured temporary-read keys are `0x1e100`
+and `0x1eb40`; their argument-definition keys become `0x2e116` and `0x2eb56`.
+For these two definitions, the low hash is `(ordinal << 6) & 0xffff`, with
+`0x16` added by the argument node. This explains the exchange through an
+intrinsic-specific sort rather than the separate `FactCanonSort` path.
+Follow partial-accumulator creation and its real source inputs before native
+allocation; declaration counts alone are not a reconstruction rule.
+
+The hash trace exits normally and reproduces the ordinary build's complete
+`.text`, relocations and `.rdata` outside debug identity fields, as well as all
+26 complete selected owners. Both full tuple walks terminate. `control.json`,
+`events.jsonl` and `key-summary.json` retain the calibration, sort events and
+key derivation. The earlier packet's `intrinsic-sort-window.txt` and
+`reversal-summary.json` preserve the static window and tuple identities.
+
+Two source controls extract the existing 26 letter-remapping assignments into
+an inline helper. One passes the pressed byte by value; the other passes both
+keyboard arrays and the two key codes so the helper owns the read. Both retain
+the complete 2,304-byte owner and the same two differences, preserving all
+twenty preceding passes in the 26-owner comparison. Both are restored. Their
+sources and reports use `.analysis/player-data-remap-helper` and
+`player-data-remap-inputs` prefixes. These interfaces do not recover the target
+order. The restored comparison is `.analysis/player-data-hash-restored.json`.
 
 Five further natural source controls were restored:
 
