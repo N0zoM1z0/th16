@@ -650,16 +650,6 @@ extern const char *g_chara_names_short[4];
 
 extern HANDLE g_file;
 
-// file_close as LTCG inlined it.
-static __forceinline void file_close_inline()
-{
-    if (g_file != INVALID_HANDLE_VALUE)
-    {
-        CloseHandle(g_file);
-        LEAVE_CS(CS_FILE);
-    }
-}
-
 // Writes to the file file_create opened, giving the file up on a short
 // write.
 static __forceinline void write_to_file(const void *data, DWORD size)
@@ -851,7 +841,7 @@ HARNESS_CALLED i32 ReplayManager::save(const char *path, const char *name, i32 u
     user_size = finish_user_section(user, text);
     write_to_file(user, user_size);
     free(user);
-    file_close_inline();
+    file_close();
     _chdir(g_GameWindow.exe_dir);
     replay->save_flags |= 1;
     return 0;

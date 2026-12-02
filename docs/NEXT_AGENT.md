@@ -25,7 +25,7 @@ close no complete owner; their detailed findings remain in the linked notes.
 
 | Work | Retained result | Focused evidence |
 | --- | --- | --- |
-| [Replay save](knowledge/replay-save-inputs.md) | 2,052 against 2,061 bytes; snapshot/chunk rereads, count arithmetic and main register/stack layout recovered | `.analysis/replay-save-final.json`: 73 owners, all 62 preceding passes preserved |
+| [Replay save](knowledge/replay-save-inputs.md) | 2,052 against 2,061 bytes; snapshot/chunk rereads, count arithmetic and main register/stack layout recovered; shared close call preserves all code bytes | `.analysis/replay-save-shared-close-final.json`: 85 owners, all 79 preceding passes preserved |
 | [Piercing shot](knowledge/table-entry-scopes.md#piercing-source-inputs) | 34/39 bytes; complete extent and direct EAX damage return recovered | `.analysis/piercing-retained.json`: 62 owners, 53 preceding passes preserved |
 | [Line laser tick](knowledge/line-tick-inputs.md) | 1,429/1,473 bytes; complete extent, VM scale tail and branch layout recovered | `.analysis/line-tick-retained.json`: 81 owners, 68 preceding passes preserved |
 | [Text pixels](knowledge/text-alpha-inputs.md) | Color bleed: 933 against 954 bytes; byte channel writes and left-neighbor inputs recovered | `.analysis/text-color-retained.json`: 15 owners, 13 preceding passes preserved |
@@ -216,10 +216,12 @@ and `tick_nested()`).
 
 - **Replay save** (`0x448400`, 2,052/2,061 bytes): remaining snapshot-read
   scheduling, two output-address SIBs and cached header writes are isolated.
-  Restoring the header's two pointer reloads and compressed-size field read
-  gives 2,069 bytes, changes stack packing and promotes CloseHandle to EDI.
-  Direct, reassigned-local and inline-helper controls are restored. Follow
-  header reads, file-write output homes and import promotion together; see
+  A calibrated C2 pair explains the header reload control: the compressed
+  size's priority falls from 1,406 to 1,174, below CloseHandle's 1,188.
+  CloseHandle takes EDI, giving a 2,069-byte body with different stack homes.
+  Scalar-copy, count-type and shared-writer controls are restored. The shared
+  `file_close()` call is retained with identical native code. Follow real
+  compressed-length uses and value merges; see
   [the save input note](knowledge/replay-save-inputs.md).
 - **Piercing damage** (`0x4474a0`, 34/39 bytes): the first
   `GoptSingleUseCopyProp` moves the index read after the player load.

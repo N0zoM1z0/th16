@@ -47,8 +47,77 @@ ReplayManager translation-unit owners and both direct save callers; it has
 22 preceding passes. The other open owners are recording tick, PauseMenu's
 open tick and the title replay-save screen.
 
-`.analysis/replay-save-final.json` binds the formatted source. Its 73-owner
-scope adds the restored ASCII and PosVel/motion checks and both LZSS guards.
+`.analysis/replay-save-final.json` records the preceding counter-input
+checkpoint. Its 73-owner scope adds the restored ASCII and PosVel/motion
+checks and both LZSS guards.
 All 62 preceding passes survive, including decompression; every other owner's
 verdict, extent and match count is preserved. Save remains incomplete at
 2,052 bytes. All builds use the retained incremental graph.
+
+## Header reads change the competing allocator priorities
+
+Two successful read-only v141 observations bind the 2,052-byte baseline and
+the 2,069-byte header-reload control. Each reproduces its ordinary raw `.text`,
+PE relocations and `.rdata` except debug timestamps and the CodeView identity.
+Complete PDB owners agree for 26 baseline functions and 28 reload functions,
+including the two added LZSS guards. Four entry/return walks complete in each
+case. Evidence is under `.analysis/replay-c2-baseline/` and
+`.analysis/replay-c2-reloaded/`, with calibration in `control.json`.
+
+`Globregs` creates fifteen preload markers in each variant, including the
+CloseHandle candidate. The following priorities and physical assignments are
+recorded inside NColor:
+
+| Value | Cached-header baseline | Header reloads |
+| --- | ---: | ---: |
+| `compressed_size` | 1,406 | 1,174 |
+| CloseHandle import value | 1,204; EAX | 1,188; EDI |
+
+The reload control removes the compressed-size value's use in the
+`user_offset` calculation. Its priority falls below the competing import by
+14. The encoded control caches CloseHandle in EDI around the first file
+writes and moves the compressed size to a stack home. This connects the
+header and I/O differences to an observed allocation decision. Follow the
+real compressed-length uses and value merges when choosing the next source
+control; declaration order alone does not explain this priority gap.
+
+A broader cost-sampling attempt reaches all four owner walks but exceeds
+the launcher's 240-second limit before the diagnostic link finishes. Those
+partial files remain in `replay-c2-reloaded/costs-timeout/`. The successful
+pair records phase boundaries, candidate priorities and actual assignments;
+the reload launch has a 480-second limit.
+
+The following source controls are restored:
+
+| Control | Save extent | Finding |
+| --- | ---: | --- |
+| Snapshot the addressable compression output into a signed or unsigned scalar | 2,069 | Header-reload layout remains |
+| Signed byte-count parameter in the write helper | 2,069 | No recovered layout |
+| Ordinary inline write helper | 2,069 | Fully inlined, same unresolved layout |
+| One FileSystem write implementation shared by Replay, Scorefile and screenshots | 2,069 | All 85 scoped verdicts, extents and match counts unchanged; 79 preceding passes preserved |
+| Integer output-buffer addresses in all three copies, without header reloads | 2,052 | Both SIB exchanges remain |
+
+The shared-writer experiment is retained under
+`.analysis/replay-shared-stream/`; the narrower controls use
+`.analysis/replay-save-size-value*`, `unsigned-size-value*`,
+`signed-write-size*`, `ordinary-write-inline*` and `integer-address*`.
+A bounded C2 locating dump, `replay-c2-baseline/priority-locating.asm`,
+places the per-lifetime loop head at RVA `0x2461ea`. A future cost capture
+can enable term probes only for the selected lifetime there, instead of
+stopping on every variable's terms.
+
+## Use the existing close routine
+
+Calling `file_close()` at the end of save fully inlines its existing
+implementation and permits removal of the private forced-inline copy.
+`.analysis/replay-save-shared-close-native-control.json` verifies identical
+raw `.text`, relocations and `.rdata` except debug identity against the
+2,052-byte checkpoint. The 2,069-byte global-close control also inlines the
+routine without changing the unresolved layout; it is restored.
+
+The final `.analysis/replay-save-shared-close-final.json` compares 85 owners:
+the four I/O/Replay translation units, both direct save callers and the two
+LZSS guards. All 79 preceding passes survive, including the 46-byte
+`file_close` owner. Other verdicts, extents and match counts are preserved;
+save returns to its retained 2,052-byte incomplete result. This simplifies
+the source without closing another exact owner.
