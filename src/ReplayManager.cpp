@@ -689,8 +689,7 @@ static __forceinline i32 finish_user_section(RpyUserSectionHeader *section, char
     return size;
 }
 
-// TODO: 76%; registers are allocated differently (the original keeps 0 in
-// ebx for the stage counters and spills path; ours keeps path in ebx).
+// TODO: snapshot-read scheduling, output-buffer addresses and header reloads differ.
 // FUNCTION: TH16 0x448400
 HARNESS_CALLED i32 ReplayManager::save(const char *path, const char *name, i32 unused, i32 add_end_marker)
 {
@@ -742,8 +741,11 @@ HARNESS_CALLED i32 ReplayManager::save(const char *path, const char *name, i32 u
                     chunk->fps_counts;
             if (!(replay->save_flags & 1))
             {
-                gamestate->data_size += ((u8 *)chunk->next_input_write_pos - (u8 *)chunk) / 6 * 6 +
-                                        chunk->next_fps_count_write_pos - chunk->fps_counts;
+                gamestate = (RpyGamestate *)replay->stage_gamestate_snapshots[i];
+                gamestate->data_size +=
+                    ((u8 *)node->entry->next_input_write_pos - (u8 *)node->entry) / 6 * 6 +
+                    node->entry->next_fps_count_write_pos - node->entry->fps_counts;
+                gamestate = (RpyGamestate *)replay->stage_gamestate_snapshots[i];
                 gamestate->num_frames += ((u8 *)node->entry->next_input_write_pos - (u8 *)node->entry) / 6;
             }
         }

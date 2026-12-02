@@ -10,7 +10,7 @@ the 3 preserved dirty files and `8` inside them: 4 in `src/EclRunContext.cpp`,
 The newest local strict closure is `lzss_decompress` (`0x457f00`): all 469
 bytes and four linked fields pass. `.analysis/lzss-final.json` checks all
 eight LZSS owners and six callers, preserves all 12 preceding passes and adds
-decompression. `ReplayManager::save` remains incomplete at 2,020 bytes. See
+decompression. See
 [the bit-result note](knowledge/lzss-bit-result-inputs.md).
 The preceding `SoundBufferEntry::load` closure (`0x45e990`, 702 bytes,
 37 fields) remains in `.analysis/sound-com-final.json` (27 related owners,
@@ -25,6 +25,7 @@ close no complete owner; their detailed findings remain in the linked notes.
 
 | Work | Retained result | Focused evidence |
 | --- | --- | --- |
+| [Replay save](knowledge/replay-save-inputs.md) | 2,052 against 2,061 bytes; snapshot/chunk rereads, count arithmetic and main register/stack layout recovered | `.analysis/replay-save-final.json`: 73 owners, all 62 preceding passes preserved |
 | [Piercing shot](knowledge/table-entry-scopes.md#piercing-source-inputs) | 34/39 bytes; complete extent and direct EAX damage return recovered | `.analysis/piercing-retained.json`: 62 owners, 53 preceding passes preserved |
 | [Line laser tick](knowledge/line-tick-inputs.md) | 1,429/1,473 bytes; complete extent, VM scale tail and branch layout recovered | `.analysis/line-tick-retained.json`: 81 owners, 68 preceding passes preserved |
 | [Text pixels](knowledge/text-alpha-inputs.md) | Color bleed: 933 against 954 bytes; byte channel writes and left-neighbor inputs recovered | `.analysis/text-color-retained.json`: 15 owners, 13 preceding passes preserved |
@@ -207,12 +208,19 @@ and `tick_nested()`).
     - Large structural owners: `Gui::on_tick_body` (`0x427cf0`, `4,469 B`),
       `Player::on_tick_body` (`0x442560`, `4,540 B`),
       `LaserInfiniteInf::cancel_as_bomb_rectangle` (`0x435880`, `1,922 B`),
-      `ReplayManager::save` (`0x448400`, `2,061 B`),
+      `ReplayManager::save` (`0x448400`, `2,052 / 2,061 B`; see the replay-save note),
       `PlayerInner::repopulate_options` (`0x4440e0`, `2,244 B`),
       `Player::compute_damage_to_enemy` (`0x445a30`, `774 B`).
 
 ## Open deep-compiler frontiers
 
+- **Replay save** (`0x448400`, 2,052/2,061 bytes): remaining snapshot-read
+  scheduling, two output-address SIBs and cached header writes are isolated.
+  Restoring the header's two pointer reloads and compressed-size field read
+  gives 2,069 bytes, changes stack packing and promotes CloseHandle to EDI.
+  Direct, reassigned-local and inline-helper controls are restored. Follow
+  header reads, file-write output homes and import promotion together; see
+  [the save input note](knowledge/replay-save-inputs.md).
 - **Piercing damage** (`0x4474a0`, 34/39 bytes): the first
   `GoptSingleUseCopyProp` moves the index read after the player load.
   This keeps the source in ECX across the player load before NColor;
