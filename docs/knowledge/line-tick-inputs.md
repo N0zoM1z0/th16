@@ -1,0 +1,61 @@
+# Line laser tick inputs
+
+`LaserLineInf::on_tick` (`0x432f40`) now reaches a complete local strict
+comparison at the target's 1,473-byte extent: 1,429 bytes agree, all 36 linked
+fields bind, and 44 bytes remain different. It previously failed the extent
+check at 1,475 bytes. This is a partial source improvement, with no newly
+exact owner or Factory acceptance.
+
+`.analysis/line-tick-scope-baseline.json` and `line-tick-retained.json` compare
+all 81 Laser.cpp owners. The final scope preserves all 68 preceding passes,
+with eleven incomplete owners and two mismatches. The existing 84-byte
+`LaserLineInf::get_point` still passes. Builds are incremental.
+
+## Retained inputs
+
+The two VM size helpers each read the sprite dimensions, calculate the scale,
+mark `ANM_VM_SCALE_CHANGED`, and store their axis. They recover the target's
+separate sprite-index reads and keep the VM in EDI and manager in ESI. The
+previous direct field expressions marked the flags before division and
+shared the sprite lookup between axes. Merely introducing local scale values
+and one VM pointer gives 1,472 bytes, destructively rebases EBX onto the VM,
+and moves the laser receiver to EDI; that control is restored.
+
+The offscreen check uses the existing qualified `LaserLineInf::get_point`
+call. It inlines, leaving the same polar helper call, and recovers the
+target's zero in XMM5 and the bounding-check layout. It does not independently
+recover the X coordinate's register roles. Without the size and offset
+helpers it already gives 1,473 bytes, but only 777 agree.
+
+`line_step_offset` constructs the complete scaled tip vector before the
+in-place position addition. Together with the two preceding changes it
+recovers the complete extent and branch offsets. All bytes after the last
+difference at `+0x342` agree after encoding the verified fields, including
+the VM scaling and timer tail. This is a locating observation within the
+complete mismatch, not independent exact credit for that suffix.
+
+## Remaining native differences
+
+| Site | Target and candidate |
+| --- | --- |
+| `+0x43..+0x49` | The acceleration virtual-call address is in EAX in the target and EDX in the candidate. |
+| `+0x1f1..+0x22c` | Target loads tip Y/X/Z into XMM1/2/3 and completes all three multiplications before position writeback. Candidate uses XMM1/3/2 for X/Y/Z and interleaves the X addition with multiplication. |
+| `+0x2a8..+0x342` | The two X coordinate lifetimes exchange XMM3/XMM4. The target holds 192 in XMM7 and 448 in XMM6; the candidate exchanges these constant roles and their loads. |
+
+The literal-load differences matter even when a locating dump prints the
+same instruction after replacing large addresses. The strict report compares
+their bound identities. `.analysis/line-tick-remaining.txt` lists all 44
+differing offsets, independently reproduced from the current image using
+only the report's verified fields.
+
+Further ordinary controls are restored: capturing tip components before
+multiplication retains 1,429/1,473; a returned XY endpoint gives 1,413/1,473;
+a shared offscreen predicate gives 656/1,473. An acceleration wrapper changes
+the call into a memory-indirect form and gives 1,466 bytes. A by-value offset
+adds a GS cookie and gives 1,521 bytes; combining the offset and position
+writeback in one helper gives 1,477. Sources, builds and focused reports use
+`.analysis/line-tick-*`.
+
+Follow these three native lifetime groups before trying more equivalent
+vector expressions. The full control-flow layout and the VM tail are now
+available as constraints for that work.

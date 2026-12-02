@@ -3017,11 +3017,34 @@ void LaserCurveNode::get_state(Float3 *out_pos, f32 *out_speed, f32 *out_angle, 
     }
 }
 
+static inline Float3 line_step_offset(const Float3 &tip, f32 speed)
+{
+    Float3 offset;
+    offset.y = tip.y * speed;
+    offset.x = tip.x * speed;
+    offset.z = tip.z * speed;
+    return offset;
+}
+
+static inline void line_vm_set_width(AnmVm *vm, AnmManager *manager, f32 width)
+{
+    f32 scale = width / manager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id].sprite_width;
+    vm->flags_lo |= ANM_VM_SCALE_CHANGED;
+    vm->scale.x = scale;
+}
+
+static inline void line_vm_set_height(AnmVm *vm, AnmManager *manager, f32 height)
+{
+    f32 scale = height / manager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id].sprite_height;
+    vm->flags_lo |= ANM_VM_SCALE_CHANGED;
+    vm->scale.y = scale;
+}
+
 // One frame: the et_ex steps until none asks to run again, growth (or, at
 // full length, moving and shrinking to laser_new_arg_3), leaving the screen
 // once the two delay timers ran out, then the graze check and the VMs.
 // Nonzero once the laser is done.
-// TODO: the original adds the tip offset's x component into its own register, and keeps the zero constant in xmm5 (ours xmm6).
+// TODO: recover the movement/offscreen SSE inputs and acceleration-call register.
 // FUNCTION: TH16 0x432f40
 i32 LaserLineInf::on_tick()
 {
@@ -3097,9 +3120,8 @@ i32 LaserLineInf::on_tick()
     else
     {
         start_offset += length * g_game_speed;
-        // Scale the tip offset once, then add it to the current position.
-        // Keep the in-place D3DXVec3Add operand order from the original.
-        Float3 v = tip_offset * g_game_speed;
+        // Snapshot the scaled tip before updating the position.
+        Float3 v = line_step_offset(tip_offset, g_game_speed);
         D3DXVec3Add(&position, &position, &v);
         if (inner.laser_new_arg_3 > 0.0f && hit_length + start_offset > inner.laser_new_arg_3)
         {
@@ -3125,23 +3147,18 @@ i32 LaserLineInf::on_tick()
     else
     {
         Float3 tip;
-        laser_sincosmul(&tip, angle, hit_length);
-        f32 tip_x = position.x + tip.x;
-        f32 tip_y = position.y + tip.y;
+        LaserLineInf::get_point(hit_length, &tip);
         if ((position.x + width <= -192.0f || position.x - width >= 192.0f || position.y + width <= 0.0f ||
              position.y - width >= 448.0f) &&
-            (tip_x + width <= -192.0f || tip_x - width >= 192.0f || tip_y + width <= 0.0f || tip_y - width >= 448.0f))
+            (tip.x + width <= -192.0f || tip.x - width >= 192.0f || tip.y + width <= 0.0f || tip.y - width >= 448.0f))
         {
             return 1;
         }
     }
     check_graze_or_kill(0);
     AnmManager *manager = g_AnmManager;
-    vm_92c.flags_lo |= ANM_VM_SCALE_CHANGED;
-    vm_92c.scale.x = width / manager->loaded_anms[vm_92c.anm_loaded_index]->sprites[vm_92c.sprite_id].sprite_width;
-    vm_92c.flags_lo |= ANM_VM_SCALE_CHANGED;
-    vm_92c.scale.y =
-        hit_length / manager->loaded_anms[vm_92c.anm_loaded_index]->sprites[vm_92c.sprite_id].sprite_height;
+    line_vm_set_width(&vm_92c, manager, width);
+    line_vm_set_height(&vm_92c, manager, hit_length);
     vm_92c.run();
     if (start_offset == 0.0f)
     {

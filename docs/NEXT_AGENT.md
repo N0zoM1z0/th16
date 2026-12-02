@@ -19,6 +19,7 @@ close no complete owner; their detailed findings remain in the linked notes.
 
 | Work | Retained result | Focused evidence |
 | --- | --- | --- |
+| [Line laser tick](knowledge/line-tick-inputs.md) | 1,429/1,473 bytes; complete extent, VM scale tail and branch layout recovered | `.analysis/line-tick-retained.json`: 81 owners, 68 preceding passes preserved |
 | [Text pixels](knowledge/text-alpha-inputs.md) | Color bleed: 933 against 954 bytes; byte channel writes and left-neighbor inputs recovered | `.analysis/text-color-retained.json`: 15 owners, 13 preceding passes preserved |
 | [Player](knowledge/player-bullet-age-compiler.md) / [ASCII](knowledge/ascii-position-compiler.md) | Bullet age writeback: 856/861 bytes; ASCII drawing: 2,204 against 2,128 bytes | `.analysis/reconstruction-focused.json`: 107 owners, 90 preceding passes preserved |
 | [Dialogue](knowledge/dialogue-position-array-exact.md) | Raw-byte argument addressing recovers ADD at `GuiMsgVm::run +0x34c` | `.analysis/ui-followup-final.json`: 99 owners, 88 preceding passes preserved |
@@ -170,7 +171,10 @@ and `tick_nested()`).
     - `SoundBufferEntry::load` (`0x45e990`, `src/SoundManager.cpp`, `702 / 701 B`, `-1`)
     - `AnmManager::render_sprite_2d` (`0x465280`, `src/AnmDraw.cpp`, `1,937 / 1,936 B`, `-1`)
     - `AnmManager::draw_billboard_fog` (`0x466820`, `src/AnmDraw.cpp`, `1,735 / 1,736 B`, `+1`)
-    - `LaserLineInf::on_tick` (`0x432f40`, `src/Laser.cpp`, `1,473 / 1,475 B`, `+2`)
+    - `LaserLineInf::on_tick` (`0x432f40`, `src/Laser.cpp`, `1,429 / 1,473 B` matched):
+      the extent, branch layout, XMM5 zero and VM scale tail now agree. Remaining
+      sites are the acceleration-call register, movement SSE inputs and
+      offscreen coordinate/constant roles. See [the tick note](knowledge/line-tick-inputs.md).
     - `sht_on_hit_laser` (`0x446870`, `src/PlayerShot.cpp`, `1,409 / 1,404 B`, `-5`):
       circle branch `ry * ry + rx * rx` vs `rx * rx + ry * ry`, `rx` reload
     - `AsciiInf::draw_string` (`0x408650`, `src/AsciiManager.cpp`, `2,128 / 2,204 B`, `+76`):
