@@ -68,10 +68,22 @@ Snapshots, listings and reports use `.analysis/anm-exits-direct*`,
 comparison is `.analysis/anm-costs-restored.json`.
 
 The target still tests the entry pointer before the first loading iteration;
-the baseline removes that test and folds the backedge into ADD/JNE. Trace
-where this pointer fact and loop shape are established before NColor. More
-count-variable spelling changes do not address that remaining control-flow
-input.
+the baseline removes that test and folds the backedge into ADD/JNE.
+The completed `.analysis/anm-loops-compiler/` observation locates the loss
+between PreLower entry and return. Initial optimization retains the first
+check and adds a backedge copy. All eight phase walks terminate; the diagnostic
+reproduces the ordinary raw `.text`, relocations and 29 complete ANM/help owners.
+
+The matching read-only watch under `.analysis/anm-guard-compiler/` follows
+the first compare and conditional branch. After `GoptCopyPropagation` changes
+the compare input, `GoptCommonSubExpression` calls `GoptRemoveRedundantCmp`
+(`0x19b9a7`), which removes both nodes. Their frees return to `0x19b9ed` and
+`0x19ba1f`. Later writes reuse the freed addresses and are not changes to the
+original guard. This link also reproduces the baseline and exits normally.
+The watch does not capture which preceding comparison was reused. Record
+those inputs before choosing a source change that preserves the first guard.
+A shared status result and common function exit expand the loader to 486 bytes
+and are restored (`.analysis/anm-result-exit*`).
 
 Explicit counting/loading while loops, an output-parameter count helper,
 a forced-inline count record and reuse of the count as allocation bytes all

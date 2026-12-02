@@ -323,14 +323,18 @@ static_assert(offsetof(Player, inner) + offsetof(PlayerInner, bullets) + offseto
 
 // Piercing bullets deal their full damage on the first hit and 1 on
 // subsequent hits. The source identifies its owning player bullet.
+// TODO: the player base and byte offset still trade ECX and EDX.
 // FUNCTION: TH16 0x4474a0
 i32 __fastcall damage_source_on_hit_piercing(PlayerDamageSource *source, i32 enemy_pos, i32 enemy_size,
                                              f32 rotation, f32 radius)
 {
-    Player *player = g_Player;
     i32 bullet_index = source->bullet_index;
-    i32 previous_damage = player->inner.bullets[bullet_index].damage;
-    player->inner.bullets[bullet_index].damage = 1;
+    Player *player = g_Player;
+    u32 bullet_offset = bullet_index * sizeof(PlayerBullet);
+    const size_t damage_offset = offsetof(Player, inner) + offsetof(PlayerInner, bullets) +
+                                 offsetof(PlayerBullet, damage);
+    i32 previous_damage = *(i32 *)((u8 *)player + bullet_offset + damage_offset);
+    *(i32 *)((u8 *)player + bullet_offset + damage_offset) = 1;
     return previous_damage;
 }
 

@@ -136,7 +136,41 @@ mnemonic, address and read width. No new literal validation rule is added.
 Negative controls reject an adjacent member read, an instruction-interior
 witness, a wrong mnemonic and a wrong width for this binding.
 
-## Rejected piercing-source contexts
+## Piercing-source inputs
+
+The 2026-12-02 source retains a complete 39-byte piercing hit callback
+(`0x4474a0`), matching 34 bytes locally. Its fresh baseline was 41 bytes.
+An explicit unsigned byte offset separates the scaled index from the old
+returned damage. The owner now returns that damage directly in EAX;
+the target's one linked `g_Player` field also binds. Existing assertions check
+the `0xc0` stride and `0x11ac` damage displacement.
+
+Only the player base and byte offset still exchange ECX/EDX. The five differing
+bytes are at `+0x7`, `+0xd`, `+0x10`, `+0x14` and `+0x1b`. This closes the extent,
+not the exact owner. `.analysis/piercing-retained.json` compares 62 related
+owners from PlayerShot, EffectManager and the preceding ANM/help/sound guard
+scope against `.analysis/piercing-baseline-scope.json`, retaining all 53 local
+passes. Every other owner's verdict, extent, matched count and linked fields
+is unchanged.
+
+| Source control | Candidate bytes | Finding |
+| --- | ---: | --- |
+| Load the index before the cached player pointer | 41 | Same allocation |
+| Read both the player and index at each use | 40 | Scaled index gets EDX, but player base occupies EAX |
+| Cache only the player pointer | 41 | Same as baseline |
+| Use `std::exchange` on the damage field | 37 | Old damage goes directly to EAX; base and offset combine |
+| Inline a damage setter taking the player, index and replacement | 41 | Same allocation |
+| Compute a byte offset before reading the player | 40 | Same return-value conflict as direct reads |
+| Read the index, then player, then compute an unsigned byte offset | 39 | Retained; five register-role bytes remain |
+| Use an unsigned index with the ordinary bullet subscript | 41 | Does not reproduce the explicit offset lifetime |
+
+The retained form keeps a `Player *` owner and casts to its byte view only at
+the field accesses. A byte-pointer owner gives the same 34/39 result. Sources,
+complete-owner reports and listings use `.analysis/piercing-{order-input,
+direct-input,player-input,exchange,value-helper,byte-input,byte-player,
+byte-order,byte-owner,unsigned-index}*`.
+
+### Earlier source contexts
 
 The complete original piercing hit callback is 39 bytes. The preceding source
 produces a complete 40-byte owner: it computes the index in EDX, loads g_Player

@@ -40,3 +40,10 @@ return-value and callback-field definitions before repeating those forms.
 Keep the opaque ANM member-pointer creator wrapper: replacing it with a
 direct call previously regressed eleven other owners. No new exact owner or
 Factory acceptance results from this investigation.
+
+A fresh 2026-12-02 control makes both table receivers `const EffectData *`;
+a separate control reuses one scalar temporary for the last five copies.
+Both retain the 171/175-byte world/UI extents and the same register differences,
+with all nine other EffectManager passes preserved. They are restored;
+reports and source snapshots use `.analysis/effect-const-input*` and
+`.analysis/effect-copy-temporary*`.

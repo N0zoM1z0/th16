@@ -20,6 +20,7 @@ close no complete owner; their detailed findings remain in the linked notes.
 
 | Work | Retained result | Focused evidence |
 | --- | --- | --- |
+| [Piercing shot](knowledge/table-entry-scopes.md#piercing-source-inputs) | 34/39 bytes; complete extent and direct EAX damage return recovered | `.analysis/piercing-retained.json`: 62 owners, 53 preceding passes preserved |
 | [Line laser tick](knowledge/line-tick-inputs.md) | 1,429/1,473 bytes; complete extent, VM scale tail and branch layout recovered | `.analysis/line-tick-retained.json`: 81 owners, 68 preceding passes preserved |
 | [Text pixels](knowledge/text-alpha-inputs.md) | Color bleed: 933 against 954 bytes; byte channel writes and left-neighbor inputs recovered | `.analysis/text-color-retained.json`: 15 owners, 13 preceding passes preserved |
 | [Player](knowledge/player-bullet-age-compiler.md) / [ASCII](knowledge/ascii-position-compiler.md) | Bullet age writeback: 856/861 bytes; ASCII drawing: 2,204 against 2,128 bytes | `.analysis/reconstruction-focused.json`: 107 owners, 90 preceding passes preserved |
@@ -212,8 +213,10 @@ and `tick_nested()`).
   EDI therefore holds the script total instead of the target's entry count.
   Per-block observation attributes the 28-point gap to the script total's
   lifetime through VM allocation; count-loop contributions are equal.
-  Return, cursor, helper, terminal-allocation and raw-buffer controls are
-  restored. Trace the earlier loss of the first loading-loop null test.
+  PreLower copy propagation and `GoptRemoveRedundantCmp` remove the first
+  loading-loop null guard; initial optimization still retains it.
+  Source controls, including a 486-byte common-result exit, are restored.
+  Record the reused comparison's inputs before another source change.
   Fresh texture-reload controls also fail to recover its receiver lifetimes.
   See [the loader input note](knowledge/anm-loader-compiler-inputs.md).
 - **`AnmVm::run` (`0x45f980`, 14,177 B)**: owns all 14,177 bytes and passes
