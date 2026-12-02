@@ -27,6 +27,7 @@ requires an input-matched audit before reporting project totals.
 | ANM interpreter and freeze guard | [Complete-owner trials and bounded compiler trace](interpreter-and-laser-complete-owner-trials.md#freeze-branch-formation-2026-12-02) |
 | ANM loading | [Counts, guard removal and compiler inputs](anm-loader-compiler-inputs.md) |
 | ANM text formatting | [Font index and height allocation](anm-text-format-inputs.md) |
+| ANM fan drawing | [Device/vtable numbering, equal priorities and operation order](anm-device-context.md#fan-lifetime-numbering-2026-12-02) |
 | Piercing damage | [Input overlap before allocation](table-entry-scopes.md#compiler-input-lifetimes) |
 | Line laser motion | [Geometry and scale inputs](line-tick-inputs.md) |
 | Player bullet ages | [Timer induction and stack storage](player-bullet-age-compiler.md) |

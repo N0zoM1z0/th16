@@ -1,6 +1,6 @@
 # TH16 next-agent handoff
 
-Updated 2026-12-02 after matching ASCII string compaction.
+Updated 2026-12-02 after the fan device-lifetime investigation.
 Start with [AGENTS.md](../AGENTS.md) and the shared Factory workflow named there.
 The retained build and source trials are settled; no reconstruction experiment
 is pending.
@@ -71,6 +71,7 @@ read them before repeating a source form. These are leads, not a required order.
 | `LaserLineInf::on_tick`, `0x432f40` | 1,473 | 1,473 | 1,429 bytes match. Movement/offscreen SSE inputs and acceleration-call register remain. [Line tick](knowledge/line-tick-inputs.md) |
 | `AnmLoaded::load`, `0x46cdd0` | 461 | 430 | Script total beats entry count in allocation; the first null guard disappears before Lower. [Loader inputs](knowledge/anm-loader-compiler-inputs.md) |
 | `AnmManager::draw_text`, `0x46d990` | 281 | 281 | 255 bytes match. Initial font index receives EAX while height receives EDI. [Formatting inputs](knowledge/anm-text-format-inputs.md) |
+| `AnmManager::draw_vertex_fan`, `0x468350` | 313 | 313 | 309 bytes match. Device/vtable get consecutive ordinals and equal single-block priorities before any relevant lifetime merge. Reading the device before the cache write recovers EDI/ESI but changes load/store order; naming both inputs after the write returns to baseline. [Numbering and complete controls](knowledge/anm-device-context.md#fan-lifetime-numbering-2026-12-02) |
 | `SoundManager::update_sound_thread`, `0x45e330` | 1,428 | 1,428 | 1,425 bytes match. LFTR keeps the first equal-depth candidate; inserting the count-zero index before the pan index puts pan first. Preserve the scalar count cache while changing that relation. The copy SIB also remains. [Queue candidates](knowledge/audio-scalar-and-sound-data.md#equal-depth-queue-candidates) |
 | `TitleInf::do_player_data`, `0x452330` | 2,304 | 2,304 | 2,302 bytes match; the intrinsic argument sort exchanges inputs using keys derived from partial-accumulator ordinals shifted left six bits. Follow their real source inputs. [Menu inputs](knowledge/title-menu-compiler-context.md#vector-reduction-formation) |
 

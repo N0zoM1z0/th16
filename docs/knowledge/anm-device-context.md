@@ -45,3 +45,54 @@ functional controls are restored; only the stale TODO is corrected.
 Follow creation and coalescing of the device and vtable lifetimes inside
 NColor before repeating these field-read forms. These findings add no exact
 owner or Factory acceptance.
+
+## Fan lifetime numbering (2026-12-02)
+
+The new read-only observation in `.analysis/render-device-life/` follows the
+fan through lowering, lifetime numbering, allocation and encoding. Its
+`control.json` verifies the entire ordinary `.text`, PE relocations, `.rdata`
+outside explicit debug identity fields, and all 24 complete AnmRender and
+known caller owners. All ten tuple walks terminate below the 2,400-row limit.
+The older `anm-device-inputs` packet cited above is absent and is not in the
+December 2 evidence archive; the new packet supplies current fan evidence.
+
+`NColInitializeSyms` (C2 RVA `0x23fb8f`) assigns the promoted device read
+`g_Supervisor$2` ordinal 15 and its anonymous vtable ordinal 16. The corresponding
+lifetimes occupy adjacent 0x5c-byte array entries. Neither is passed to the
+one observed `NColCombineLifetimes` call; that merge concerns another pair.
+The ordering therefore precedes that lifetime merge.
+
+Both candidates enter group 2 at priority 105. Their initial tuple intervals
+are 45–57 and 46–58: each spans twelve positions in the 117-tuple function.
+The single-block priority formula in `NColPrioritizeCandidates` gives
+`117 - 12 = 105`. The group list initially holds the vtable before the device.
+`NColMdAdjustPriority` leaves it unchanged, then `NColSortAndOrderLists` reverses
+the pair through its equal-priority lifetime-address comparison. Device gets
+ESI, then vtable gets EDI. Later processing extends the vtable endpoint to 59;
+that later endpoint does not explain the earlier priority. `pair-summary.json`
+and the complete snapshots retain these distinctions.
+
+Further natural-source controls are restored:
+
+| Fan source control | Complete result |
+| --- | --- |
+| Invoke SetTexture through its C++ member-function pointer | 297-byte owner; additional unresolved call target |
+| Inline wrapper receiving the device and texture pointer | Same 309/313 mismatch |
+| Inline wrapper receiving the D3D image record | Same 309/313 mismatch |
+| Read the device immediately before the changed-texture condition | 313 bytes, 23 matching; different frame and receiver allocation |
+| Read the device inside that branch, before writing last_texture_id | 313 bytes, 287 matching; recovers EDI/ESI but loads the device too early and changes the cache-store receiver |
+| Read device, then texture pointer in separate statements after the cache write | Same 309/313 mismatch |
+| Perform the cache assignment in the texture argument's ANM index | Same 309/313 mismatch |
+
+The member-pointer trial compares 23 owners; the others compare all 24, adding
+the curve-laser drawing caller at `0x438750`. Every result outside the fan
+is unchanged. Reports, source snapshots and incremental logs use the
+`.analysis/render-fan-` prefixes. The final restored comparison is
+`.analysis/render-device-final.json`: 21 exact and three mismatches, with the
+fan still matching 309 of 313 bytes.
+
+Moving the device read before the cache write changes the allocation in the
+needed direction but fails the complete owner. The remaining source question
+is how virtual-call expansion and earlier optimization can shorten the vtable
+interval while preserving the target's cache-store and device-load order.
+Naming both inputs alone does not preserve such a separation.
