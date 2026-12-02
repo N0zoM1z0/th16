@@ -959,11 +959,30 @@ static __forceinline i32 is_off_screen(Float3 *pos)
            pos->y <= g_early_arcade_offset_y || pos->y >= g_early_arcade_offset_y + 448.0f;
 }
 
+static __forceinline void tick_bullet_age(ZunTimer *timer)
+{
+    f32 *speed = timer->speed();
+    timer->previous = timer->current;
+    i32 cur = timer->current;
+    f32 cur_f;
+    if (speed == NULL || (*speed > 0.99f && *speed < 1.01f))
+    {
+        cur++;
+        cur_f = timer->current_f + 1.0f;
+    }
+    else
+    {
+        cur_f = timer->current_f + *speed;
+        cur = (i32)cur_f;
+    }
+    timer->current = cur;
+    timer->current_f = cur_f;
+}
+
 // The bullet pointer is advanced with the counter, and the off-screen test
 // is written as the negated comparisons, as the original's code shows.
-// The age ticks with tick_in_place (each branch updates the fields).
-// TODO: the tick stores previous before looking up the speed pointer and
-// current_f before current, where the original does the opposite.
+// The age tick keeps the integer and fractional results until their common
+// writeback. The loop counter and VM pointer still use exchanged stack slots.
 // FUNCTION: TH16 0x4456d0
 i32 Player::tick_bullets()
 {
@@ -997,19 +1016,17 @@ i32 Player::tick_bullets()
             Float3 corners[4];
             vm->write_sprite_corners(corners);
             // Bullets (other than lasers) older than 15 frames go away once
-        // their sprite is entirely off screen.
-        if (bullet->age.current >= 15 && is_off_screen(&corners[0]) && is_off_screen(&corners[1]) &&
+            // their sprite is entirely off screen.
+            if (bullet->age.current >= 15 && is_off_screen(&corners[0]) && is_off_screen(&corners[1]) &&
                 is_off_screen(&corners[2]) && is_off_screen(&corners[3]))
             {
+                delete_vm_and_clear(bullet->anm_id);
+                bullet->state = PLAYER_BULLET_FREE;
+                if (bullet->damage_source_index != 0)
                 {
-                    delete_vm_and_clear(bullet->anm_id);
-                    bullet->state = PLAYER_BULLET_FREE;
-                    if (bullet->damage_source_index != 0)
-                    {
-                        g_Player->inner.damage_sources[bullet->damage_source_index - 1].flags &= ~DAMAGE_SOURCE_ACTIVE;
-                    }
-                    continue;
+                    g_Player->inner.damage_sources[bullet->damage_source_index - 1].flags &= ~DAMAGE_SOURCE_ACTIVE;
                 }
+                continue;
             }
         }
         if (bullet->damage_source_index != 0 && (bullet->flags & PLAYER_BULLET_MOVES_DAMAGE_SOURCE))
@@ -1028,7 +1045,7 @@ i32 Player::tick_bullets()
             vm->rotation.z = bullet->pos.angle.value;
             vm->flags_lo |= ANM_VM_ROTATION_CHANGED;
         }
-        bullet->age.tick_in_place();
+        tick_bullet_age(&bullet->age);
     }
     return 0;
 }

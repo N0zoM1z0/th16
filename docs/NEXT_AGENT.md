@@ -1,11 +1,17 @@
 # TH16 next-agent handoff
 
-Updated 2026-12-02. Current full local strict linked-owner audit
+Updated 2026-12-02. The latest full baseline local strict linked-owner audit
 (`.analysis/current-scan.json`) against `build/reference-candidate/th16.exe`
 (at commit `98e4642` plus the 3 preserved dirty files) reports
 **1,097 / 1,215 exact** (`93 incomplete`, `25 mismatch`; `110` non-exact outside
 the 3 preserved dirty files and `8` inside them: 4 in `src/EclRunContext.cpp`,
-4 in `src/Enemy.cpp`). Local strict audits do not constitute Factory acceptance:
+4 in `src/Enemy.cpp`). Subsequent focused work retains the exact-size bullet-age
+writeback (`856/861` matching bytes, five stack-slot bytes open) and improves
+ASCII drawing from `2,220` to `2,204` candidate bytes against `2,128` target
+bytes. Neither closes a complete owner. The affected comparison is
+`.analysis/reconstruction-focused.json` (107 owners, all 90 preceding passes
+preserved); the full baseline has not been replayed.
+Local strict audits do not constitute Factory acceptance:
 Factory acceptance remains `not-submitted`, and the shared Factory accepted
 snapshot is inventory-only and returns no Oracle results.
 
@@ -76,7 +82,9 @@ and `tick_nested()`).
    `[esp+0x18]` after the pushes and `and`). Note `Stage::start_exit` (`0x40c0d0`,
    exact) already defers `add esp, 0x10` with an `ebp`-indexed frame; `on_draw_03`
    uses an `esp`-indexed `and esp, -8` frame where the `mov [esp+8], esi` spill
-   sits before the pushes. Test without regressing other `create_inline` callers.
+   sits before the pushes. Expanding allocation, memset and initialization
+   directly in this caller leaves the same 1,147-byte candidate; that control is
+   restored. Test without regressing other `create_inline` callers.
 2. **`Bullet::check_player_collision` (`0x4124b0`, `src/BulletManager.cpp`, `448 / 449 B`, delta `+1`)**:
    `HARNESS_CALLED` is now committed (`98e4642`), eliminating `and esp, -8` and
    matching `T+0000..T+0128` and `T+0185..T+01bd` 100% byte-for-byte. Only two
@@ -98,13 +106,12 @@ and `tick_nested()`).
    (`add ecx, 4` vs `lea ecx, [ecx+4]` before `decode_msg_string`), `+10af`
    (`entity_pos.x + pos.x` operand order), and `+111e` (`movaps+mulss` for
    `scale * pos.x`, +1 B shortening the pre-jump-table NOP from 3 B to 2 B).
-5. **`Player::tick_bullets` (`0x4456d0`, `src/Player.cpp`, `861 / 863 B`, delta `+2`)**:
-   Switching `bullet->age.tick_in_place()` to `bullet->age.tick()` matches the
-   exact `861 B` size and every instruction in `+02ce..+0328`, but creates a
-   3-vs-3 tie between `&age.current` (`+0x10`) and `&age.speed_index` (`+0x18`),
-   biasing `esi` to `+0x18` and swapping `i`/`vm` at `[ebp-0x3c]`/`[ebp-0x40]`.
-   Applying the `ZunTimer` induction-base pattern (`previous = current; i32 cur = current;`)
-   gives `856 / 861 B` (`delta = +0`), leaving only the swapped `i`/`vm` slots.
+5. **`Player::tick_bullets` (`0x4456d0`, `src/Player.cpp`, `856 / 861 B`, delta `+0`)**:
+   The inline age helper now retains the target's induction base and complete
+   timer sequence. Only the swapped counter/VM stack slots remain. Hoisted
+   declarations, an unsigned counter, a bullet-parameter timer helper and an
+   extracted off-screen helper do not recover the homes. See
+   [the bullet-age note](knowledge/player-bullet-age-compiler.md).
 6. **`PopupManager::on_draw` (`0x44a000`, `src/PopupManager.cpp`, `1,086 / 1,087 B`, delta `+1`)**:
    Moving `PopupString *s = strings;` before the fog check, writing `spacing` as
    `(s->time.current < 8) ? (8.0f / s->time.current_f) : 8.0f`, and ordering
@@ -115,7 +122,9 @@ and `tick_nested()`).
 7. **`TitleInf::do_player_data` (`0x452330`, `src/MainMenuStates.cpp`, `2,302 / 2,304 B`)**:
    Exact size and stack alignment; only 2 bytes differ in the auto-vectorized
    cheat-key OR loop (candidate loads `g_cheat_keys_pressed + 0x10` before
-   `+ 0x00`, target loads `+ 0x00` first).
+   `+ 0x00`, target loads `+ 0x00` first). Extracting the reduction into an
+   inline helper leaves the same two differences; a pointer loop grows the
+   owner to 2,356 bytes. Both controls are restored.
 8. **`_WinMain@16` (`0x459830`, `src/WinMain.cpp`, `2,919 B`)**:
    Reverted in `HEAD` to preserve exact synthetic EH sibling `0x45a3a0`
    (`??_GUpdateFuncRegistry`, 162 B), which failed its complete-PDB-owner EH
@@ -146,8 +155,11 @@ and `tick_nested()`).
     - `LaserLineInf::on_tick` (`0x432f40`, `src/Laser.cpp`, `1,473 / 1,475 B`, `+2`)
     - `sht_on_hit_laser` (`0x446870`, `src/PlayerShot.cpp`, `1,409 / 1,404 B`, `-5`):
       circle branch `ry * ry + rx * rx` vs `rx * rx + ry * ry`, `rx` reload
-    - `AsciiInf::draw_string` (`0x408650`, `src/AsciiManager.cpp`, `2,128 B`, `+92`):
-      direct `*p` reads, unfolded unsigned bounds checks, `addss` instead of `subss`
+    - `AsciiInf::draw_string` (`0x408650`, `src/AsciiManager.cpp`, `2,128 / 2,204 B`, `+76`):
+      direct `*p` reads recover the receiver/frame; coordinate-delta arguments
+      preserve negative multiplication and addition for shadow reversal.
+      Scale setup, sprite dimensions and SSE allocation remain open. See
+      [the ASCII note](knowledge/ascii-position-compiler.md).
     - `anm_on_tick_fan` (`0x46a0b0`, `src/AnmRender.cpp`, `583 / 639 B`): 3 `addss` operand swaps
     - `BombReimuAInf::on_tick` (`0x410de0`, `937 / 1,145 B`) and `BombReimuAOrb::update` (`0x410550`, `959 / 1,148 B`)
     - Large structural owners: `Gui::on_tick_body` (`0x427cf0`, `4,469 B`),
@@ -226,9 +238,11 @@ and `tick_nested()`).
     (`2,935 B`); per-branch `if (result != 0) break;` / `goto frame_exit;` fixes
     `result` to `ecx` and merges `T+0778` but lets `ShowCursor` beat `PeekMessageA`
     for `edi` (`2,903 B`).
-- **Always run a full audit** (`scripts/repo-python scripts/audit-reference.py --json .analysis/current-scan.json`)
-  after any cross-TU, header, `HARNESS_CALLED` or stack-alignment change, and
-  audit all `// FUNCTION: TH16 0x...` in the modified TU before every commit.
+- Compare complete affected owners and all annotated owners in each modified TU
+  before committing. For shared headers, `HARNESS_CALLED` or alignment changes,
+  include known affected callers and consumers; widen the scope when dependencies
+  cannot be bounded. Follow the Factory lightweight workflow rather than making
+  a full audit or cold build a routine gate.
 
 ## Workflow and storage
 

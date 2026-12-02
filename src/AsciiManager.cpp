@@ -286,9 +286,15 @@ __forceinline void AnmVm::set_sprite_uvs_inline(AnmManager *anm, i32 sprite)
     uv_quad_of_sprite[2].y = uv_quad_of_sprite[3].y = s->uv_end.y;
 }
 
+// Keep the delta separate so negative scale factors survive inlining.
+static __forceinline void ascii_add_offset(f32 *coordinate, f32 offset)
+{
+    *coordinate += offset;
+}
+
 // Draws one string a character at a time with glyph_vm: picks the glyph for
 // the font, aligns the string and draws an optional shadow first.
-// TODO: same structure; the original keeps this in ecx (ours edx) and numbers the xmm registers differently, which shifts most of the function.
+// TODO: recover the remaining extent, scale setup, sprite-dimension reads and SSE allocation.
 // FUNCTION: TH16 0x408650
 void AsciiInf::draw_string(AsciiStr *str)
 {
@@ -354,18 +360,18 @@ void AsciiInf::draw_string(AsciiStr *str)
         case ASCII_FONT_SMALL_POINT:
             for (p = str->text; *p != '\0'; p++)
             {
-                vm->pos.x += (*p == '.' ? str->scale.x * -4.0f * 0.5f : advance * -0.5f) * g_screen_coord_scale;
+                ascii_add_offset(&vm->pos.x, (*p == '.' ? str->scale.x * -4.0f * 0.5f : advance * -0.5f) * g_screen_coord_scale);
             }
             break;
         case ASCII_FONT_LARGE:
         case ASCII_FONT_LARGE_POINT:
             for (p = str->text; *p != '\0'; p++)
             {
-                vm->pos.x += (*p == ',' ? str->scale.x * -4.0f * 0.5f : advance * -0.5f) * g_screen_coord_scale;
+                ascii_add_offset(&vm->pos.x, (*p == ',' ? str->scale.x * -4.0f * 0.5f : advance * -0.5f) * g_screen_coord_scale);
             }
             break;
         default:
-            vm->pos.x += -(i32)len * advance * 0.5f * g_screen_coord_scale;
+            ascii_add_offset(&vm->pos.x, -(i32)len * advance * 0.5f * g_screen_coord_scale);
             break;
         }
         break;
@@ -376,18 +382,18 @@ void AsciiInf::draw_string(AsciiStr *str)
         case ASCII_FONT_SMALL_POINT:
             for (p = str->text; *p != '\0'; p++)
             {
-                vm->pos.x += *p == '.' ? str->scale.x * -4.0f * g_screen_coord_scale : -(g_screen_coord_scale * advance);
+                ascii_add_offset(&vm->pos.x, *p == '.' ? str->scale.x * -4.0f * g_screen_coord_scale : -(g_screen_coord_scale * advance));
             }
             break;
         case ASCII_FONT_LARGE:
         case ASCII_FONT_LARGE_POINT:
             for (p = str->text; *p != '\0'; p++)
             {
-                vm->pos.x += *p == ',' ? str->scale.x * -4.0f * g_screen_coord_scale : -(g_screen_coord_scale * advance);
+                ascii_add_offset(&vm->pos.x, *p == ',' ? str->scale.x * -4.0f * g_screen_coord_scale : -(g_screen_coord_scale * advance));
             }
             break;
         default:
-            vm->pos.x += -(i32)len * advance * g_screen_coord_scale;
+            ascii_add_offset(&vm->pos.x, -(i32)len * advance * g_screen_coord_scale);
             break;
         }
         break;
@@ -395,102 +401,101 @@ void AsciiInf::draw_string(AsciiStr *str)
     switch (str->align_v)
     {
     case ASCII_ALIGN_CENTER:
-        vm->pos.y += line_height * -0.5f * g_screen_coord_scale;
+        ascii_add_offset(&vm->pos.y, line_height * -0.5f * g_screen_coord_scale);
         break;
     case ASCII_ALIGN_END:
-        vm->pos.y += -(g_screen_coord_scale * line_height);
+        ascii_add_offset(&vm->pos.y, -(g_screen_coord_scale * line_height));
         break;
     }
     for (p = str->text; *p != '\0'; p++)
     {
-        char c = *p;
-        if (c == '\n')
+        if (*p == '\n')
         {
-            vm->pos.y += str->scale.y * line_height * g_screen_coord_scale;
+            ascii_add_offset(&vm->pos.y, str->scale.y * line_height * g_screen_coord_scale);
             glyph_vm.pos.x = str->pos.x;
             continue;
         }
-        if (c != ' ')
+        if (*p != ' ')
         {
             AnmManager *anm = g_AnmManager;
             switch (str->font_id)
             {
             case ASCII_FONT_DEFAULT:
-                vm->set_sprite_uvs_inline(anm, (u8)c - 0x20);
+                vm->set_sprite_uvs_inline(anm, (u8)*p - 0x20);
                 break;
             case ASCII_FONT_DEBUG:
-                vm->set_sprite_uvs_inline(anm, (u8)c + 0x42);
+                vm->set_sprite_uvs_inline(anm, (u8)*p + 0x42);
                 break;
             case ASCII_FONT_SMALL:
             case ASCII_FONT_SMALL_POINT:
                 advance = str->scale.x * 7.0f;
-                if (c >= 'a' && c <= 'z')
+                if ((u8)*p >= 'a' && (u8)*p <= 'z')
                 {
-                    vm->set_sprite_uvs((u8)c + 0x74);
+                    vm->set_sprite_uvs((u8)*p + 0x74);
                 }
-                else if (c >= 'A' && c <= 'Z')
+                else if ((u8)*p >= 'A' && (u8)*p <= 'Z')
                 {
-                    vm->set_sprite_uvs((u8)c + 0x94);
+                    vm->set_sprite_uvs((u8)*p + 0x94);
                 }
-                else if (c == '/')
+                else if (*p == '/')
                 {
                     vm->set_sprite_uvs(0xce);
                 }
-                else if (c == ':')
+                else if (*p == ':')
                 {
                     vm->set_sprite_uvs(0xcf);
                 }
-                else if (c == '-')
+                else if (*p == '-')
                 {
                     vm->set_sprite_uvs(0xd0);
                 }
-                else if (c == '*')
+                else if (*p == '*')
                 {
                     vm->set_sprite_uvs(0xd1);
                 }
-                else if (c == '%')
+                else if (*p == '%')
                 {
                     vm->set_sprite_uvs(0xd2);
                 }
-                else if (c == '$')
+                else if (*p == '$')
                 {
                     vm->set_sprite_uvs(0x101);
                 }
-                else if (c == '.')
+                else if (*p == '.')
                 {
                     vm->set_sprite_uvs(0xd3);
                     advance = str->scale.x * 4.0f;
                 }
-                else if (c == '+')
+                else if (*p == '+')
                 {
                     vm->set_sprite_uvs(0xd4);
                 }
                 else
                 {
-                    vm->set_sprite_uvs((u8)c + 0x94);
+                    vm->set_sprite_uvs((u8)*p + 0x94);
                 }
                 break;
             case ASCII_FONT_LARGE:
             case ASCII_FONT_LARGE_POINT:
                 advance = str->scale.x * 12.0f;
                 glyph_vm.pos.y = str->pos.y;
-                if (c == '/')
+                if (*p == '/')
                 {
                     vm->set_sprite_uvs(0xf9);
                 }
-                else if (c == '.')
+                else if (*p == '.')
                 {
                     vm->set_sprite_uvs(0xfa);
                 }
-                else if (c == 's')
+                else if (*p == 's')
                 {
                     vm->set_sprite_uvs(0xfb);
                 }
-                else if (c == '*')
+                else if (*p == '*')
                 {
                     vm->set_sprite_uvs(0xfc);
                 }
-                else if (c == ',')
+                else if (*p == ',')
                 {
                     vm->set_sprite_uvs(0xfd);
                     advance = str->scale.x * 4.0f;
@@ -498,7 +503,7 @@ void AsciiInf::draw_string(AsciiStr *str)
                 }
                 else
                 {
-                    vm->set_sprite_uvs((u8)c + 0xbf);
+                    vm->set_sprite_uvs((u8)*p + 0xbf);
                 }
                 break;
             }
@@ -511,16 +516,16 @@ void AsciiInf::draw_string(AsciiStr *str)
             {
                 glyph_vm.color_1.d3d = str->color & 0xff000000;
                 glyph_vm.color_1.a = str->color >> 25;
-                vm->pos.x += g_screen_coord_scale * 2.0f;
-                vm->pos.y += g_screen_coord_scale * 2.0f;
+                ascii_add_offset(&vm->pos.x, g_screen_coord_scale * 2.0f);
+                ascii_add_offset(&vm->pos.y, g_screen_coord_scale * 2.0f);
                 AnmVm::write_sprite_corners__without_rot(vm, (Float3 *)&g_sprite_temp_buffer[0],
                                                          (Float3 *)&g_sprite_temp_buffer[1],
                                                          (Float3 *)&g_sprite_temp_buffer[2],
                                                          (Float3 *)&g_sprite_temp_buffer[3]);
                 anm->render_sprite_2d(vm, ANM_SPRITE_SNAP_TO_PIXELS);
                 anm = g_AnmManager;
-                vm->pos.x += g_screen_coord_scale * -2.0f;
-                vm->pos.y += g_screen_coord_scale * -2.0f;
+                ascii_add_offset(&vm->pos.x, g_screen_coord_scale * -2.0f);
+                ascii_add_offset(&vm->pos.y, g_screen_coord_scale * -2.0f);
             }
             glyph_vm.color_1.d3d = str->color;
             AnmVm::write_sprite_corners__without_rot(vm, (Float3 *)&g_sprite_temp_buffer[0],
@@ -529,7 +534,7 @@ void AsciiInf::draw_string(AsciiStr *str)
                                                      (Float3 *)&g_sprite_temp_buffer[3]);
             anm->render_sprite_2d(vm, ANM_SPRITE_SNAP_TO_PIXELS);
         }
-        vm->pos.x += g_screen_coord_scale * advance;
+        ascii_add_offset(&vm->pos.x, g_screen_coord_scale * advance);
     }
 }
 
