@@ -328,10 +328,8 @@ row 730. Neither of those observed invocations performs the replacement.
 Read-only Ghidra output `lftr.c` places `LoptLinearFunctionTestReplace`
 (RVA `0x86b07`) between those two calls. Its `LoptLFTRCmp` (`0x86dcc`) asks
 `LoptFindBestIV` (`0x87246`) for replacement inductions; `LoptFindNextIV`
-(`0x87de2`) examines dependent inductions and their derivation depth. Follow
-that queue comparison's actual candidate list and depth results next. These
-static functions identify the next observation; they do not yet explain why
-the count cursor loses to the pan cursor. The copy SIB remains a separate
+(`0x87de2`) examines dependent inductions and their derivation depth. The
+observations below resolve that selection. The copy SIB remains a separate
 address-formation question.
 
 The final ordinary incremental build and `sound-count-accessor-final.json`
@@ -340,3 +338,94 @@ retain 103 exact, three incomplete and five mismatch owners in the affected
 remain different; all other owner results, extents and matched-byte counts
 survive. Complete raw text equals the retained accessor candidate, and the
 three protected dirty files are unchanged.
+
+## Equal-depth queue candidates
+
+The read-only `.analysis/sound-lftr-choices/` link reproduces complete ordinary
+text, relocations, rdata outside debug identity and all 111 affected owners.
+All six phase walks terminate. At the selected queue comparison, `_i` is
+symbol `0x3d07380`. Its dependency list starts with the pan-scaled induction
+`0x3d9000c`, then the count/ID-scaled induction `0x3d8ff44`.
+
+The actual recursive `LoptDerivationDepth` returns two for both branches.
+The pan cursor `0x3d90e48` and count cursor `0x3d90d80` each provide depth two;
+another dependent cursor, `0x3d90f10`, returns minus one. `LoptFindNextIV` uses a
+strict greater-than depth test, so the second equal-depth branch cannot
+replace the first. `LoptFindBestIV` returns the pan-scaled induction followed
+by its pan cursor. LFTR then substitutes that chain into the outer comparison.
+This explains the choice from the existing list. The insertion order and
+originating expressions are traced next.
+
+`events.jsonl` retains the BestIV return, recursive depth entry/return pairs
+and raw NextIV entries. Use the packet's README for the entry-only NextIV
+capture limitation. The complete comparison snapshots are `lftr-entry.json`
+and `lftr-return.json`. Compiler pointers identify only this observation.
+
+The follow-up `.analysis/sound-iv-insertion/` link also reproduces complete
+ordinary code and all 111 owners, with six terminating phase walks.
+`HshInsertKill` (`0x89840`) receives the `_i` / count-scaled pair first and
+the `_i` / pan-scaled pair second. The captured list updates put each new
+node at the front. Both calls return to `LoptMakeIVorRC` at `0x894f8`.
+Its first originating candidate is tuple `0x3d3c394`, `i * 4`, source location
+278. The PreLower-entry walk shows its address ADD followed by the count-zero
+store at rows 679–681. The second candidate is `0x3d7d88c`, `i * 512`, source
+location 269; that multiplication is produced during inner-loop optimization
+before the outer strength pass. `insertion-summary.json` joins the actual
+original operands to both insertions. The packet README records the TupleType
+fastcall argument interpretation.
+
+The subsequent source controls all compare the complete 111-owner scope:
+
+| Source control | Complete sound-thread extent | Observation |
+| --- | ---: | --- |
+| Bind a pan-row pointer before the count read | 1,424 bytes | Indexed sum and different allocation; outer bound still uses pan cursor |
+| Bind the row pointer before the ID read | 1,424 bytes | Same instruction listing as the preceding control |
+| Use an array reference for that early row | 1,424 bytes | Different extent |
+| Read ID through a forced-inline manager accessor | 1,428 bytes | All three differences remain; complete raw text is unchanged |
+| Bind a count-field reference only for reset stores | 1,428 bytes | All three differences remain |
+
+Every other owner result, extent and matched-byte count survives these
+controls. Sources and reports use `sound-pan-row-before-count`,
+`sound-pan-row-before-id`, `sound-pan-row-reference`, `sound-id-accessor` and
+`sound-count-reset-reference` prefixes. These controls are restored.
+
+An explicit count cursor used only for reset stores (`sound-count-write-cursor`)
+produces 1,456 bytes. The ordinary listing retains one count cursor for reads
+and another for writes, including extra stack saves and updates. Feeding the
+same cursor into the read accessor (`sound-count-cursor-accessor`) reduces
+this to 1,440 bytes, but the ID cursor remains separate and the play path
+reloads count after clearing the ID. Both complete reports preserve the other
+110 owner results, extents and matched-byte counts. Their native listings
+are retained beside the sources and reports.
+
+Deriving the index from the count cursor (`sound-count-derived-index`) gives
+1,432 bytes. It retains an index computation at the loop latch, a per-play
+pan-row computation and repeated count reads. The remaining controls also
+fail to improve the retained complete owner:
+
+| Source control | Complete sound-thread result |
+| --- | --- |
+| Inline count-clear interface | 1,425 / 1,428 matching bytes; same three differences |
+| Continue immediately after handling a stop request | 1,425 / 1,428; complete raw text unchanged |
+| Direct count snapshot for the branch, accessor for loop and divisor | 1,424-byte extent; play path reloads count |
+| Keep that snapshot for the positive test and divisor | 1,380 / 1,428 matching bytes |
+
+Reports and sources use `sound-count-clear-accessor`, `sound-stop-continue`,
+`sound-count-snapshot-query` and `sound-count-snapshot-divisor` prefixes.
+Every one of the twelve controls above preserves the other 110 owner results,
+extents and matched-byte counts. All failed source changes are restored.
+
+`candidate-worklist.c` decompiles the pinned compiler's `LoptFindCandidates`,
+`LoptAddCandidate` and `LoptGetCandidate`. Candidate insertion uses
+`GoptListPush`, and retrieval uses `GoptListPop`. Follow the ordering of the
+count-zero address and inner-loop pan invariant in the actual block scan;
+source reference bindings and an early `continue` alone reproduce the same
+native result. Any next source control must keep the scalar count cache as
+well as the induction relation. A real inline sound-effect queue helper with
+one manager receiver is an untried lead: the current function mixes direct
+global queue fields with the count reader's receiver parameter.
+
+The restored ordinary build is checked in `sound-iv-restored.json`. Its complete
+raw text equals the retained count-accessor image, and all 111 owner results,
+extents and matched-byte counts return to that baseline. The three protected
+dirty files remain unchanged.
