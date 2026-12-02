@@ -821,10 +821,8 @@ void SoundManager::modify_bgm(i32 command, i32 arg, const char *name)
         (p) = NULL; \
     }
 
-// The three "not a wav" failures share one copy, as the original's do.
-// TODO: 71%; the original keeps name in ebx and the first failure path
-// inline (the later ones jump into it); ours spills name and moves the
-// shared failure code to the end.
+// TODO: 701/702 B; remaining diffs are small scheduling/register choices around
+// the WAV chunk checks and buffer creation.
 // FUNCTION: TH16 0x45e990
 i32 SoundBufferEntry::load(const char *name)
 {
@@ -865,7 +863,6 @@ i32 SoundBufferEntry::load(const char *name)
     file += 4;
     if (strncmp((char *)file, "WAVE", 4) != 0)
     {
-    not_wave:
         g_GameErrorContext.log("Wav \x83t\x83@\x83" "C\x83\x8b\x82\xb6\x82\xe1\x82\xc8\x82\xa2? %s\r\n", name);
         SAFE_FREE(SOUND_FILE_DATA(this));
         return -1;
@@ -875,13 +872,17 @@ i32 SoundBufferEntry::load(const char *name)
     WAVEFORMATEX *fmt = get_wav_chunk(file, "fmt ", &chunk_size, riff_size - 12);
     if (fmt == NULL)
     {
-        goto not_wave;
+        g_GameErrorContext.log("Wav \x83t\x83@\x83" "C\x83\x8b\x82\xb6\x82\xe1\x82\xc8\x82\xa2? %s\r\n", name);
+        SAFE_FREE(SOUND_FILE_DATA(this));
+        return -1;
     }
     WAVEFORMATEX wfx = *fmt;
     u8 *samples = (u8 *)get_wav_chunk(file, "data", &chunk_size, riff_size - 12);
     if (samples == NULL)
     {
-        goto not_wave;
+        g_GameErrorContext.log("Wav \x83t\x83@\x83" "C\x83\x8b\x82\xb6\x82\xe1\x82\xc8\x82\xa2? %s\r\n", name);
+        SAFE_FREE(SOUND_FILE_DATA(this));
+        return -1;
     }
     DSBUFFERDESC desc;
     memset(&desc, 0, sizeof(desc));
@@ -941,9 +942,9 @@ static inline IDirectSoundBuffer *bgm_buffer(CStreamingSound *sound)
 // Returns the BGM command now first in the queue.
 // The steps are if chains: as switches they become jump tables where the
 // original compares.
-// TODO: 95%; in the sound effect loop the original keeps the count in edi
-// and spills the id (ours does the reverse), and tests the count again
-// before the division.
+// TODO: 1,418/1,428 B (exact size); only +03c5 (strcpy SIB order), +04a1
+// (queued_ids[i] = -1 scheduled before reading queued_counts[i]), and +053d
+// (loop end compares ecx instead of esi) remain.
 // FUNCTION: TH16 0x45e330
 i32 SoundManager::update_sound_thread()
 {
@@ -1195,9 +1196,8 @@ done:
             {
                 break;
             }
-            i32 count = g_SoundManager.queued_counts[i];
             g_SoundManager.queued_ids[i] = -1;
-            if (count < 0)
+            if (g_SoundManager.queued_counts[i] < 0)
             {
                 SoundBufferEntry *entry = &g_SoundManager.sound_buffers[id];
                 entry->was_playing = 0;
@@ -1213,21 +1213,13 @@ done:
             else
             {
                 i32 pan = 0;
-                // A do-while: as a for loop the sum is vectorized or
-                // unrolled, where the original adds one pan at a time.
-                i32 *pans = g_SoundManager.queued_pans[i];
-                if (count > 0)
+                for (i32 j = 0; j < g_SoundManager.queued_counts[i]; j++)
                 {
-                    i32 j = count;
-#pragma loop(no_vector)
-                    do
-                    {
-                        pan += *pans++;
-                    } while (--j != 0);
+                    pan += g_SoundManager.queued_pans[i][j];
                 }
-                if (count > 0)
+                if (g_SoundManager.queued_counts[i] > 0)
                 {
-                    pan /= count;
+                    pan /= g_SoundManager.queued_counts[i];
                 }
                 g_SoundManager.queued_counts[i] = 0;
                 g_SoundManager.sound_buffers[id].play(pan);

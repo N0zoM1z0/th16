@@ -1714,7 +1714,7 @@ i32 Bullet::step_ex_17()
 // TODO: the original puts goal 4 bytes lower and multiplies goal.x from a copy
 // of the game speed.
 // FUNCTION: TH16 0x4124b0
-i32 Bullet::check_player_collision(i32 graze_only)
+HARNESS_CALLED i32 Bullet::check_player_collision(i32 graze_only)
 {
     vm0.flags_lo &= ~ANM_VM_COLOR_MODE_MASK;
     vm0.pos = g_zero_vec;

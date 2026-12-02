@@ -840,9 +840,10 @@ HARNESS_CALLED i32 AnmManager::draw_3d(AnmVm *vm)
 // The identity is written through D3DXMatrixIdentity's return value: as a
 // separate statement followed by `world_matrix = sprite_matrix`, our build
 // dropped the identity stores entirely (sprite_matrix kept its old contents).
-// TODO: 31%; ours realigns the frame to 16 for the rotation matrix (the original does not realign) and keeps vm in esi (original ebx).
+// TODO: ours still realigns the frame via ebx (and esp, -8, like draw_3d) where
+// the original does not realign, and keeps vm in esi (original ebx).
 // FUNCTION: TH16 0x467d00
-i32 AnmManager::draw_3d_vertex_strip(AnmVm *vm, RenderVertexXyzDiffuseTex *vertices, i32 vertex_count)
+HARNESS_CALLED i32 AnmManager::draw_3d_vertex_strip(AnmVm *vm, RenderVertexXyzDiffuseTex *vertices, i32 vertex_count)
 {
     if (!(vm->flags_lo & ANM_VM_VISIBLE))
     {

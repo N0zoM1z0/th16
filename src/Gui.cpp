@@ -330,9 +330,9 @@ extern const i32 g_msg_player_face_scripts[4] = {26, 16, 22, 35};
 // instruction at once, and MSG_TEXT_PAUSE waits for a key. Then keeps the
 // text next to the speech bubble.
 // TODO: without __declspec(safebuffers) (see Gui.h) ours gets a /GS cookie
-// from the Float3 copies of MSG_TEXT_ADD and the bubble code, still
-// unexplained; the original also keeps the instruction pointer in ecx and
-// reloads it after calls, where ours keeps it in esi.
+// from the Float3 copies of MSG_TEXT_ADD and the bubble code; remaining code
+// diffs in the 4,780-byte owner are +034c (lea vs add ecx, 4), +10af
+// (pos.x + entity_pos.x order), and +111e (scale * pos.x movaps+mulss order).
 // FUNCTION: TH16 0x42a1d0
 HARNESS_CALLED i32 GuiMsgVm::run()
 {
@@ -494,8 +494,8 @@ HARNESS_CALLED i32 GuiMsgVm::run()
         case MSG_PLAYER_SHOW:
             if (instr()->args.i[0] == 0)
             {
-                player_face = create_effect_via_pointer(g_Player->anm_file,
-                                                        g_msg_player_face_scripts[g_Globals.character], -1, NULL);
+                AnmLoaded *anm = g_Player->anm_file;
+                player_face = anm->create_effect(g_msg_player_face_scripts[g_Globals.character], -1, NULL);
             }
             else
             {
@@ -505,17 +505,15 @@ HARNESS_CALLED i32 GuiMsgVm::run()
         case MSG_BOSS_SHOW:
         {
             i32 i = instr()->args.i[0];
-            StageBoss *boss = &g_stage_data->bosses[i];
-            enemy_faces[i] = create_effect_via_pointer(g_EnemyManager->anim_statement_anms[boss->face_anm_slot],
-                                                       boss->face_script, -1, NULL);
+            AnmLoaded *anm = g_EnemyManager->anim_statement_anms[g_stage_data->bosses[i].face_anm_slot];
+            enemy_faces[i] = anm->create_effect(g_stage_data->bosses[i].face_script, -1, NULL);
             unk_1c0 = 0;
             break;
         }
         case MSG_BOSS_SHOW_SECOND:
         {
-            StageBoss *boss = &g_stage_data->bosses[1];
-            enemy_faces[1] = create_effect_via_pointer(g_EnemyManager->anim_statement_anms[boss->face_anm_slot],
-                                                       boss->face_script, -1, NULL);
+            AnmLoaded *anm = g_EnemyManager->anim_statement_anms[g_stage_data->bosses[1].face_anm_slot];
+            enemy_faces[1] = anm->create_effect(g_stage_data->bosses[1].face_script, -1, NULL);
             unk_1c0 = 0;
             break;
         }
@@ -716,9 +714,9 @@ HARNESS_CALLED i32 GuiMsgVm::run()
         // The boss's name and title, and the boss marker.
         case MSG_INTRO:
         {
-            StageBoss *boss = &g_stage_data->bosses[instr()->args.i[0]];
-            intro = create_effect_via_pointer(g_EnemyManager->anim_statement_anms[boss->intro_anm_slot],
-                                              boss->intro_script, -1, NULL);
+            i32 i = instr()->args.i[0];
+            AnmLoaded *anm = g_EnemyManager->anim_statement_anms[g_stage_data->bosses[i].intro_anm_slot];
+            intro = anm->create_effect(g_stage_data->bosses[i].intro_script, -1, NULL);
             g_Gui->show_boss_marker();
             break;
         }
@@ -753,7 +751,7 @@ HARNESS_CALLED i32 GuiMsgVm::run()
         }
         current_instr = (u8 *)current_instr + instr()->args_size + 4;
     }
-    time_in_script.tick();
+    time_in_script.tick_nested();
 waiting:
     // Keep the text next to the speech bubble.
     i32 script = textbox_kind + FRONT_ANM_BUBBLE_BODY;
@@ -767,13 +765,11 @@ waiting:
         return 0;
     }
     Float3 pos;
-    // D3DXVec3Add form as in update_callout: the original's operand order.
     D3DXVec3Add(&pos, &bubble->pos, &bubble->entity_pos);
     pos = pos + bubble->pos_2;
     bubble->transform_coords(&pos);
-    f32 scale = 2.0f / g_screen_coord_scale;
-    pos.y *= scale;
-    pos.x *= scale;
+    pos.x *= 2.0f / g_screen_coord_scale;
+    pos.y *= 2.0f / g_screen_coord_scale;
     if (active_side >= 1)
     {
         if (bubble->scale.x < 1.0f)
@@ -789,23 +785,22 @@ waiting:
     {
         pos.x -= 36.0f;
     }
-    AnmManager *anm = g_AnmManager;
-    AnmVm *vm = anm->get_vm_with_id(text_line_1);
+    AnmVm *vm = g_AnmManager->get_vm_with_id(text_line_1);
     if (vm != NULL)
     {
         vm->entity_pos = pos;
     }
-    vm = anm->get_vm_with_id(furigana_1);
+    vm = g_AnmManager->get_vm_with_id(furigana_1);
     if (vm != NULL)
     {
         vm->entity_pos = pos;
     }
-    vm = anm->get_vm_with_id(text_line_2);
+    vm = g_AnmManager->get_vm_with_id(text_line_2);
     if (vm != NULL)
     {
         vm->entity_pos = pos;
     }
-    vm = anm->get_vm_with_id(furigana_2);
+    vm = g_AnmManager->get_vm_with_id(furigana_2);
     if (vm != NULL)
     {
         vm->entity_pos = pos;
