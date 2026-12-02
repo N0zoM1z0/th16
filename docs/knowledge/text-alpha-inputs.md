@@ -176,3 +176,28 @@ the 22 text/caller owners with the contemporaneous title controls and two
 providers. All 38 preceding local passes survive. The restored report is
 `.analysis/title-text-restored.json`. These pointer spellings do not resolve
 the initial-buffer/counter overlap.
+
+## Absolute indexing and loop-entry controls
+
+Starting the destination index at `w`, using `i - w` for the trip test and
+column modulus, and writing `dst[i]` preserves the pixel addresses but still
+generates 389 bytes. The complete diagnostic listing shows real scheduling
+changes: counter zeroing moves inside the positive-trip branch, the doubled
+width's spill precedes source-cursor formation, and the allocation remains in
+EDI through the final null check and free. Destination induction is still
+initialized after the trip guard. The target forms both the destination and
+zero counter before that guard. This control does not recover its entry.
+
+Subtracting the two excluded border rows from `rows` immediately after the
+copy, then using `rows * g_TextHelper.width` as the loop bound, gives 375 bytes.
+Exchanging `i++, src++` for `src++, i++` instead reproduces all 389 baseline
+bytes, the complete PDB extent and object identity.
+
+Sources, incremental logs, strict reports and selected diagnostic listings use
+`.analysis/blur-absolute-index`, `blur-interior-rows` and `blur-cursor-first`
+prefixes. `blur-absolute-diagnostic.diff` records the absolute-index schedule;
+`blur-cursor-first-owner.json` records the complete baseline equality control.
+All three trials preserve the eighteen preceding local passes in the 22-owner
+text/caller scope. The source is restored and compared in
+`.analysis/blur-entry-restored.json`. The remaining input question is the
+preheader that owns destination initialization, rather than update spelling.
