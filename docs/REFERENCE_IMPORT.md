@@ -21,31 +21,33 @@ upstream comparator. The candidate graph retains its LTCG, non-LTCG support,
 stand-in callers and `/INCLUDE` choices so their effects remain visible. This
 graph is an experiment, not a recovered production translation-unit partition.
 
-```sh
-scripts/repo-python scripts/build.py
-scripts/repo-python scripts/audit-reference.py --write-units
-scripts/repo-python scripts/compare-linked-function.py reference-00401300
-scripts/repo-python scripts/check-frontier.py
-scripts/repo-python scripts/run-tests.py
-```
-
-The individual unit name is an example; select one actually retained in
-`config/match-units.toml`. Build outputs live in `build/reference-candidate/`.
+Build outputs live in `build/reference-candidate/`.
 The build receipt binds source inputs, profiles and PE/MAP/PDB/function-map
 hashes and records whether the full output graph was cleaned.
 Use incremental builds for source iterations. Reserve `--clean` and a broad
 replay for a meaningful milestone or a demonstrated dependency/cache problem.
 Focused comparison reuses the current build and checks its input identity.
-For an annotated owner without a retained unit, use a separate diagnostic:
+After a source change, build and select the complete affected owner scopes:
 
 ```sh
+scripts/repo-python scripts/build.py
 scripts/repo-python scripts/audit-reference.py --address 0x407900 --json .analysis/masked-switch-focused.json
 ```
 
-Repeat `--address` for a focused batch. All independent bindings remain available;
+The address is an example. Repeat `--address` for a focused batch, including
+all annotated owners in the edited translation unit and known affected callers.
+All independent bindings remain available;
 each selected candidate still requires a complete owner. Focused output cannot
 replace the canonical report, units or ledgers. Refresh those with a full audit
-after a coherent milestone.
+after a coherent milestone. Wait for linking to finish before starting an audit,
+and for the audit to finish before changing its inputs.
+
+For an already retained unit, `scripts/compare-linked-function.py <unit-name>`
+replays its stored comparison; select a unit from `config/match-units.toml`.
+`scripts/audit-reference.py --write-units` refreshes the canonical full report,
+units and ledgers. It is a catalog-maintenance operation, not an iteration gate.
+Run `scripts/run-tests.py` for relevant tooling changes. Documentation edits
+need diff review without compiler or receipt refreshes.
 
 Use `scripts/check-frontier.py --report .analysis/<audit>.json` to check a
 separately saved full audit. For a focused report, also pass the frontier

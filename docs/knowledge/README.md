@@ -2,16 +2,36 @@
 
 Start with [the current handoff](../NEXT_AGENT.md). These notes document compiler
 investigations, source trials and evidence used by the Oracle review profiles.
-Measurements belong to the checkpoint named in each note. Current focused
-results are in the handoff; the saved global audit is historical.
-The shared Factory accepted snapshot remains inventory-only, with no Oracle results.
+Measurements belong to the checkpoint named in each note. The handoff links
+the refreshed full local audit and current frontiers. The shared Factory accepted
+snapshot remains inventory-only, with no Oracle results.
 
 Retained compiler evidence and private inputs live under `.analysis/`.
-Superseded trial payloads and temporary outputs were removed across the
-2026-11-26 through 2026-12-02 cleanups at the user's request; see
-[artifact availability](../ARTIFACTS.md).
+The latest bulk reports and native/trace packets are archived losslessly;
+summaries, sources and selected reports remain directly available. Older
+cleanups permanently removed some historical payloads. Read
+[artifact availability and recovery](../ARTIFACTS.md) before rerunning a control.
 Earlier tracked notes remain searchable in Git history. `scripts/progress.py`
 requires an input-matched audit before reporting project totals.
+
+## Recent source work
+
+| Topic | Files |
+| --- | --- |
+| Complete LZSS decompression | [Shared bit-result lifetime](lzss-bit-result-inputs.md) |
+| Complete sound-buffer loading | [COM receiver and cleanup inputs](sound-buffer-load-inputs.md) |
+| Complete texture conversion | [Byte channels and neighbor cursors](texture-channel-inputs.md) |
+| Replay saving | [Snapshot/chunk inputs, header writes and allocation](replay-save-inputs.md) |
+| Text pixel processing | [Bleed channels, blur induction and width lifetimes](text-alpha-inputs.md) |
+| ANM interpreter and freeze guard | [Complete-owner trials and bounded compiler trace](interpreter-and-laser-complete-owner-trials.md#freeze-branch-formation-2026-12-02) |
+| ANM loading | [Counts, guard removal and compiler inputs](anm-loader-compiler-inputs.md) |
+| ANM text formatting | [Font index and height allocation](anm-text-format-inputs.md) |
+| Piercing damage | [Input overlap before allocation](table-entry-scopes.md#compiler-input-lifetimes) |
+| Line laser motion | [Geometry and scale inputs](line-tick-inputs.md) |
+| Player bullet ages | [Timer induction and stack storage](player-bullet-age-compiler.md) |
+| ASCII and polar motion | [ASCII cursor inputs](ascii-position-compiler.md), [angle inputs](angle-difference-inputs.md) |
+
+## Ownership and other subsystem evidence
 
 | Topic | Files |
 | --- | --- |

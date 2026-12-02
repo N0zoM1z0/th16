@@ -1,206 +1,88 @@
 # Local artifacts and storage
 
-Updated 2026-12-02. Keep the current reconstruction inputs and incremental
-build. The latest user-authorized cleanup removes superseded native outputs and
-temporary audit files; the dated records below describe earlier states, not
-current file availability.
+Updated 2026-12-02 for the agent handoff. The current incremental build and
+private reconstruction inputs are retained. Bulk diagnostic evidence is
+compressed losslessly; current summaries and selected reports remain directly
+readable.
 
-## Preserved working state
+## Current working state
 
-| Path | Purpose |
+| Path | Retained purpose |
 | --- | --- |
-| `resources/th16.exe`, `../game_exe/` | Canonical private target and supplied game files |
-| `.tools/`, `.venv/` | Game-owned Wine runtime, shared-tool selectors and Python dependencies |
-| `ghidra-project/` | Imported and analyzed target database |
-| `build/reference-candidate/` | Current PE/MAP/PDB, receipt and incremental object/dependency graph |
-| `build/toolchain-smoke/` | Toolchain smoke test output |
-| `_reference/johnthreekay-th16/` | Pinned original reference checkout |
-| `.analysis/current-scan.json` | Full 1,215-function baseline audit; later focused comparisons are listed in `NEXT_AGENT.md` |
-| `.analysis/reference-audit.json` | Historical broad import audit baseline |
-| `.analysis/step-back-compiler/c2.pdb`, `c2-publics.txt` | Pinned historical MSVC `c2.dll` PDB and symbol list |
-| `.analysis/claude-tools/` | Diagnostic scripts and `p/stub.obj` |
-| `.analysis/factory-registration.toml`, `factory-validation.toml`, `factory-runtime/`, `factory-native-ghidra/`, `ghidra/` | Private Factory service inputs and runtime/Ghidra caches |
-| `.analysis/th16-pilot-*`, `th16-follow-up-state/`, `cleanup-*` | Small historical receipts and cleanup manifests |
+| `resources/th16.exe`, `../game_exe/` | Canonical target and supplied game files |
+| `build/reference-candidate/` | Current PE/MAP/PDB, receipt, objects and incremental dependencies |
+| `build/toolchain-smoke/` | Existing toolchain smoke output |
+| `.tools/`, `.venv/` | Game-owned Wine state, shared-tool selectors and Python environment |
+| `ghidra-project/` | Game and compiler analyzer projects |
+| `_reference/johnthreekay-th16/` | Unmodified pinned reference checkout |
+| `.analysis/current-scan.json` | Current full local strict audit: 1,100 exact, 29 mismatch, 86 incomplete |
+| `.analysis/reference-audit.json` | Historical import audit used by diagnostic scripts |
+| `.analysis/full-scan-98e4642.json.gz` | Superseded 1,097-pass full report |
+| `.analysis/step-back-compiler/` | Pinned C2 PDB, public symbols, symbol index and local scripts |
+| `.analysis/claude-tools/` | Existing diagnostics, including required `p/stub.obj` |
+| `.analysis/factory-*`, `.analysis/ghidra/` | Operator registration, runtime/analyzer state and cached context |
+| `.analysis/th16-pilot-*`, `.analysis/th16-follow-up-state/` | Historical isolated pilot receipts |
+| `.analysis/handoff-evidence-20261202.tar.xz` | Archived bulk reports, native observer images/PDBs/MAPs and raw traces |
 
-The current game Wine prefix remains at `.tools/wine/`. Removing old archived
-pilot prefixes did not remove that runtime. Local audit reports and historical
-pilot receipts do not establish current shared Factory acceptance.
+Current closure and frontier reports named in [NEXT_AGENT.md](NEXT_AGENT.md)
+remain uncompressed, including LZSS, sound load, texture conversion, replay
+save, piercing, line tick and text blur. `anm-freeze-restored.json` and
+`text-blur-retained.json`, required by the current observer controls, remain
+available. Source snapshots, scripts, response files, logs, diagnostic diffs,
+small summaries and control receipts remain at their original paths.
 
-## Second handoff cleanup on 2026-12-02
+## Recover archived evidence
 
-Removed **102 temporary and stray workspace files**, reclaiming **38.44 MiB**
-(plus 64 temporary probe outputs / 1.40 MiB in the external agent scratch
-directory): loose session audit JSONs under `.analysis/` (`tmp_*.json`,
-`batch*.json`, `sky_step*.json`, `gui_msg_run*.json`, `gui_tu.json`,
-`check_bm.json`, `anmload.json`), stray root `vc140.pdb`, and
-`scripts/__pycache__/`.
+Run these commands from the repository root. Archive members use their original
+`.analysis/...` paths.
 
-Retained intact: `.analysis/` (~56 MiB, containing only the preserved working
-state listed above, with `.analysis/current-scan.json` refreshed at `98e4642`),
-`build/reference-candidate/` (~103 MiB incremental build graph),
-`build/toolchain-smoke/`, `resources/th16.exe`, `ghidra-project/`, `.tools/`,
-`.venv/` and `_reference/johnthreekay-th16/`.
+```sh
+# List the stored members.
+tar -tJf .analysis/handoff-evidence-20261202.tar.xz
 
-## First handoff cleanup on 2026-12-02
+# Restore one report.
+tar -xJf .analysis/handoff-evidence-20261202.tar.xz .analysis/anm-freeze-baseline.json
 
-Removed **32 temporary and stray workspace files**, reclaiming **6.50 MiB**
-(plus 403 temporary probe outputs / 17.00 MiB in the external agent scratch
-directory): `.analysis/check-tmp.json`, `.analysis/focused.json`,
-`.analysis/cleanup-20261201-plan.json`, stray root `vc140.pdb`,
-`scripts/__pycache__/`, and 3 stray probe files in `.analysis/claude-tools/p/`
-(`up2.map`, `za.cpp.tmp`, `za.cpp.bak`).
+# Restore a compiler packet before running its control.py.
+tar -xJf .analysis/handoff-evidence-20261202.tar.xz --wildcards '.analysis/anm-freeze-tracing/*'
+```
 
-Retained intact: `.analysis/` (~56 MiB, containing only the preserved working
-state listed above, with `.analysis/current-scan.json` refreshed at `fcfb504`),
-`build/reference-candidate/` (~103 MiB incremental build graph),
-`build/toolchain-smoke/`, `resources/th16.exe`, `ghidra-project/`, `.tools/`,
-`.venv/` and `_reference/johnthreekay-th16/`.
+The same packet extraction works for `blur-c2-allocation`, `replay-c2-baseline`,
+`replay-c2-reloaded`, the piercing packets and the ANM loader packets. A script
+that needs another archived report must have that report restored too. Preserve
+the original input identities; do not rewrite old receipts for a new build.
 
-## Second handoff cleanup on 2026-12-01
+This archive contains the recent evidence that existed at this cleanup. It
+cannot recover payloads permanently removed by earlier cleanups. Historical
+notes may cite those older missing paths; their findings and source checkpoints
+remain in the notes and Git history.
 
-Removed **5,169 superseded trial files** and Python bytecode caches, reclaiming
-**1,504.0 MiB** (about **1.47 GiB**). `.analysis/` falls from **1,556.8 MiB**
-to **53.3 MiB** (~56 MiB on disk). The deletion manifest is
-`.analysis/cleanup-20261201b.txt.gz`; no archive was made.
+## Handoff cleanup on 2026-12-02
 
-Deleted items are completed/superseded historical investigation directories
-under `.analysis/` (whose findings are already recorded in git commits and
-`docs/knowledge/`), loose temporary audit JSONs and logs (`batch*.json`,
-`test-*.json`, `trial-*.json`, `web-*.{json,log,txt,py}`, `now-scan.json`,
-per-function exact JSONs superseded by `current-scan.json`), old `.exe`/`.map`
-files under `.analysis/step-back-compiler/`, and `scripts/__pycache__/`.
+The cleanup archived **299 files**, approximately **293.4 MiB** before
+compression, into a **15.94 MiB** archive. Every member was checked against its
+original SHA-256 before the loose copy was removed. It also deleted **28
+regenerable Python cache files**. Allocated storage under `.analysis/` fell
+from about **381.3 MiB to 103.3 MiB**, reclaiming approximately **278.0 MiB**.
 
-Retained intact: `build/reference-candidate/` (~103 MiB incremental build
-graph), `build/toolchain-smoke/` (~1.4 MiB), `resources/th16.exe`,
-`ghidra-project/` (~112 MiB), `.tools/` (~587 MiB), `.venv/` (~26 MiB),
-`_reference/johnthreekay-th16/` (~17 MiB), `.analysis/current-scan.json`,
-`.analysis/reference-audit.json`, `.analysis/step-back-compiler/c2.pdb` and
-`c2-publics.txt`, `.analysis/claude-tools/`, Factory inputs/runtime caches,
-small pilot receipts and cleanup manifests.
+The exact member list, hashes, cache deletions and byte counts are in
+`.analysis/cleanup-20261202-handoff.json`. The archive SHA-256 is recorded there.
+`.analysis/handoff-cleanup-protected.json.gz` records the protected build,
+inputs, analyzer state, tools, reference checkout and tracked machine inputs.
+All 3,205 protected files were checked after cleanup. The three pre-existing
+source modifications and the stash remain untouched.
 
-Older notes in `docs/knowledge/` and `docs/HANDOFF_*.md` may cite paths removed
-in this pass; those citations record the historical experiment, not current
-file availability.
-
-## First handoff cleanup on 2026-12-01
-
-Removed **515 files**, reclaiming **1,402.6 MiB** (about **1.37 GiB**).
-`.analysis/` falls from 2,853.6 to 1,451.0 MiB of allocated storage. The
-deletion manifest is `.analysis/cleanup-20261201.json`; no archive was made.
-The retained incremental `build/` is about 104 MiB.
-
-The deleted set is 480 superseded native trial files, four unexecuted ANM
-scratch plans and 31 regenerated Python bytecode files. Executed trial source
-snapshots, MAPs, JSON/JSONL, disassembly and logs remain. Selected final,
-retained, exact and observer images remain, including the current ANM pairs
-listed above. Web investigation directories, Factory/Ghidra runtime caches,
-the pinned C2 PDB, `claude-tools/p/stub.obj`, tools, prefixes, reference checkout,
-target and analyzer project were excluded from deletion. The old Git stash
-was left untouched.
-
-The source is restored to the retained `c29ca83` form. One incremental rebuild
-and the 164-owner `handoff-restored.json` comparison restore the matching build
-inputs; the all-owner control preserves the preceding 138 local passes and
-all complete native bodies/bound destinations. Cleanup then verifies 625
-retained file hashes, including the entire build tree, target, Factory inputs,
-current ANM native pairs and raw observations, unchanged.
-
-For the current ANM evidence, run
-`scripts/repo-python .analysis/anm-radius-flow/control-handoff-restored.py`.
-It uses retained inputs and checks all 164 owners. Older private controls may
-refer to deleted EXE/PDB/OBJ files: regenerate those native inputs from the
-recorded source and recipe before rerunning them. Saved reports retain their
-original identities; do not rewrite their hashes to reuse a different build.
-
-## Permanent cleanup on 2026-11-26
-
-Two cleanup passes were performed on 2026-11-26:
-
-1. **First pass**: removed retired large native fixtures, expected/output files,
-   historical audit reports, PDBs and trial binaries, plus their compressed
-   copies and old pilot-prefix archives (reclaiming **2.44 GiB**; record in
-   `.analysis/cleanup-deleted-20261126.json`).
-2. **Second pass (handoff cleanup)**: removed 3 detached historical git
-   worktrees (`.analysis/factory-replay-th16`,
-   `.analysis/factory-replay-th16-follow-up`, `.analysis/worktrees/de0cb82`),
-   76 obsolete `*-work` and old baseline directories, 13,740 loose `.analysis/`
-   trial files, stray `print_enemy_offsets.obj`, and `scripts/__pycache__/`.
-   This reclaimed another **~1.55 GiB**, bringing `.analysis/` down to
-   **467 MiB**.
-
-Sizes immediately after the 2026-11-26 cleanup: `.analysis/` ~467 MiB (dominated by the preserved
-`*-compiler/` evidence directories, `claude-tools/`, and `archives/`),
-`build/reference-candidate/` ~108 MiB, `.tools/` ~586 MiB, `.venv/` ~26 MiB,
-`ghidra-project/` ~14 MiB, and `_reference/johnthreekay-th16/` ~17 MiB.
-
-Deleted evidence is not recoverable through the archive helper. Older notes
-may still cite its historical paths; those citations record the experiment,
-not present file availability. Recovery records for removed payloads were
-pruned from the ignored `cleanup-handoff-*.json` indexes. The temporary archive
-set created earlier in this cleanup was also deleted, with no retained backup.
-
-## Handoff cleanup on 2026-11-28
-
-Later investigations grew `.analysis/` again. The handoff cleanup removed
-258 files and reclaimed **388 MiB** of allocated storage. The ignored
-`.analysis/cleanup-20261128.json` records the exact deleted paths and retained
-build hashes. Deleted items were completed title/interpolation/Ending trial
-EXEs, PDBs and objects, plus regenerated Python bytecode caches. No archive
-was retained for this set.
-
-All trial source snapshots, response files, MAPs, logs, disassembly, JSON/JSONL
-reports and guarded observer images remain. Full native payloads were also
-kept for `ecl-601-{current,head}`, `int3-operator-{baseline,memberwise}` and
-`radial-call-curve-inputs`. The current incremental graph and receipt, canonical
-target, dirty ECL source and private Factory inputs were hash-checked unchanged.
-Tools, reference checkout and analyzer projects were not cleaned.
-
-After cleanup `.analysis/` is about **1.01 GiB** and
-`build/reference-candidate/` about **101 MiB**. Older sizes above describe their
-dated checkpoints. A private comparison script that opens a removed trial
-PE/PDB needs its native outputs regenerated from the retained source/recipe;
-its saved result remains historical evidence. Do not mistake that for a missing
-ordinary build dependency.
-
-## Second handoff cleanup on 2026-11-28
-
-Removed 266 paths (196 MiB), listed in `.analysis/cleanup-20261128b.txt`:
-completed trial EXE/PDB/OBJ payloads under `.analysis/*-compiler/`, LTCG
-probe outputs in `.analysis/claude-tools/p/`, superseded audit copies
-(`claude-*.json`, `claude-tools/exp.json`, `cur-audit.json`,
-`oracle-follow-up/full*.json`), loose `build/` diagnostics (`EnemyEcl-*`
-objects, the preprocessed listing, `ecl-experiments/`, vectorcall and
-offset probes) and bytecode caches. Kept: `step-back-compiler/c2.pdb`, the
-`title-compiler/ecl-601-*` and `radial-*` native sets, `p/stub.obj`, all
-trace JSONL, logs and source snapshots, `build/toolchain-smoke/` and the
-incremental `build/reference-candidate/` graph. Afterwards `.analysis/` is
-about 874 MiB and `build/reference-candidate/` about 102 MiB.
-
-## Third cleanup on 2026-11-28
-
-At the user's request all historical trial evidence was permanently deleted
-(5,742 paths, 703 MiB; list in `.analysis/cleanup-20261128c.txt.gz`): the
-top-level audit/variant JSON and `ecl-align-*.txt` reports, `archives/`,
-`oracle-follow-up/`, `th16-follow-up-evidence/`, `factory-native-ghidra/`
-call outputs, non-script files in `claude-tools/`, and everything in the
-`*-compiler/` directories except `.py`/`.sh` scripts, `step-back-compiler/c2.pdb`
-and `c2-publics.txt`, and the active-frontier `title-compiler` files
-(`radial*`, `float2*`, `ecl-601*`). Kept: `reference-audit.json`,
-`factory-registration.toml`, `factory-validation.toml`, `factory-runtime/`,
-`ghidra/`, `claude-tools/p/stub.obj` and the small `th16-pilot-*` and
-`th16-follow-up-state` receipts. `.analysis/` is now about 149 MiB.
-Knowledge notes still cite deleted report paths; those citations record past
-experiments, and their conclusions are in the notes themselves. Most kept
-comparison scripts need their inputs regenerated before they run again.
-
-## Remaining archives
-
-None: `.analysis/archives/` was deleted in the third 2026-11-28 cleanup.
+The full audit was refreshed against the existing build for this handoff.
+No source implementation, compiler recipe or incremental build output changed.
+The earlier 2026-11-26 through 2026-12-02 storage figures are historical;
+prior versions of this document and surviving `cleanup-*` manifests retain
+those records.
 
 ## Further cleanup
 
-Regenerated Python bytecode caches and known temporary outputs can be removed.
-Check references and build dependencies before deleting other files. Preserve
-source snapshots and concise findings that explain the current reconstruction.
-Do not delete the entire `.analysis/` tree, current build graph, toolchain,
-canonical target or analyzer project as part of artifact cleanup.
+Keep the current build graph, target, tools, environments, projects, reference
+checkout and Factory registration. Keep the evidence archive and its manifest.
+Check packet dependencies before removing other ignored files. Python caches
+and confirmed temporary outputs can be regenerated. An archived report remains
+evidence for its recorded checkpoint, not a fresh Oracle result or Factory
+acceptance.

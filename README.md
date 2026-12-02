@@ -50,15 +50,17 @@ above is composited from the game's own textures for identification only.
 
 ## Current status (2026-12-02)
 
-The retained incremental build has **1,166 annotated functions**. The current
-full local strict linked-owner audit (`.analysis/current-scan.json`) reports
-**1,096 / 1,215 exact** (`95 incomplete`, `24 mismatch`). Recent local strict
-closures include `PopupManager::on_tick` (`0x449ea0`, 342 B),
-`anm_masked_effect_on_switch` (`0x407900`, 336 B),
-`collision_test_points_in_rect` (`0x403a90`, 661 B), `CSound::Unpause`
-(`0x471380`, 103 B), `init_d3d` (`0x45b7d0`, 673 B), `AnmVm::world_pos`
-(`0x40e490`, 297 B) and both 2D interpolators (`0x425570` / `0x463d40`, 757 B;
-the last two currently use `volatile` operand-order casts noted in the handoff).
+The existing incremental build was audited for this handoff without rebuilding.
+The full local strict linked-owner report (`.analysis/current-scan.json`) records
+**1,100 / 1,215 exact**, **29 mismatch** and **86 incomplete**. This is the
+annotated candidate comparison set; target-inventory and whole-image closure
+remain separate work.
+
+Recent complete local closures are `lzss_decompress` (`0x457f00`, 469 B),
+`SoundBufferEntry::load` (`0x45e990`, 702 B) and
+`AnmManager::convert_texture` (`0x46c0d0`, 2,014 B). The complete affected
+comparisons and source findings are linked from the
+[current handoff](docs/NEXT_AGENT.md).
 
 The ANM interpreter (`AnmVm::run`, `0x45f980`) covers its complete 14,177-byte
 extent and reviewed switch mapping with 583 bound fields (`14,142 / 14,177 B`
@@ -67,8 +69,8 @@ matched; 35 bytes differ). The ECL boss owner (`EnemyData::ecl_run_over_300`,
 pass.
 
 The older `.analysis/reference-audit.json`, `config/reference-functions.csv`
-and `resources/progress.svg` retain historical checkpoints and were not
-refreshed for subsequent source changes. The [current handoff](docs/NEXT_AGENT.md)
+and `resources/progress.svg` retain historical checkpoints. They are not the
+current full-audit totals. The [current handoff](docs/NEXT_AGENT.md)
 summarizes the current build, recent closures and next targets, and the
 [roadmap](docs/ROADMAP.md) orders the remaining subsystem work. Ordinary
 iterations use incremental builds and affected scopes.
@@ -79,10 +81,10 @@ pilot receipts are separate evidence; full production closure remains open.
 
 For the next agent, read [AGENTS.md](AGENTS.md), then the
 [current handoff](docs/NEXT_AGENT.md) and
-[artifact and recovery notes](docs/ARTIFACTS.md). The dated
-[2026-11-21 handoff](docs/HANDOFF_20261121.md) and
-[2026-11-19 chronology](docs/HANDOFF_20261119.md) are historical records;
-their checkpoint hashes and measurements have been superseded.
+[artifact and recovery notes](docs/ARTIFACTS.md). The
+[detailed 2026-12-02 notes](docs/HANDOFF_20261202.md) preserve earlier candidate
+leads. Older dated handoffs are historical records; their checkpoint
+hashes and measurements do not describe the current worktree.
 
 ## Project map
 
