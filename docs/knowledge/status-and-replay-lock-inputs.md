@@ -164,3 +164,62 @@ All three controls are restored. Sources, build logs and complete reports
 remain under `.analysis/score-status-rng/`; `expanded-rng.json` additionally
 checks restoration of the ReplayManager unit. Earlier exposure of the RNG
 body alone does not explain the missing import cache.
+
+### Status excludes EBX before allocating the imports (2026-12-03)
+
+The fresh status baseline is still 181 bytes against the complete 183-byte
+target. The target caches the enter import in EBX after `memset`; the
+candidate uses the IAT operand inside the loop. The current source scope
+contains all twelve annotated Scorefile, RNG and CriticalSections owners.
+
+Four read-only C2 links under `.analysis/status-enter-cache/` reproduce the
+full ordinary `.text`, relocations, read-only data outside verified debug
+identity, and all twelve complete PDB owners. Every link exits normally;
+all eighteen phase walks terminate. The retained collections distinguish
+promotion, allocation costs, region selection and frame initialization.
+
+`AvoidAirlocks` creates both import preload markers. They survive
+`NColHandleWorthlessCandidates` and reach NColor. Both priorities are 312:
+32 from the preheader definition, 384 from the call use and 104 in
+live-through costs. The observed budget is 17. All six captured multi-block
+priorities reproduce their actual terms; eight other totals have no captured
+per-block terms. Enter is processed first and receives no assignment. Leave
+receives a one-tuple EAX assignment; its native call still uses the IAT operand.
+
+The usable register sets explain why priority alone cannot recover the target.
+Both imports get EAX, ECX, EDX, ESI and EDI; EBX is absent. The cursor and
+remaining count already use ESI and EDI. Physical ordinals are checked against
+the actual assignment records: ordinal four is EBX, physical ID three.
+
+The frame trace locates its removal in `NColMdPerFuncInit`, C2 RVA
+`0x1b6a7f`. At `0x1b6afd`, the selected function has raw words `+0xb8 =
+0x104800`, `+0xbc = 0`, `+0xc0 = 0`. The predicate
+`(word_bc & 5) == 0 && (word_b8 & 0x28000000) == 0` selects the common
+branch. The set contains ordinals `{1,2,3,4,6,7,8}` before its first clear
+and `{1,2,3,6,7,8}` immediately afterward at `0x1b6b0b`. EBX is therefore
+removed before either import's region selection. Both observed
+`MdmDetermineDoubleAlignAndFpo` calls leave the relevant masked fields
+unchanged. Those fields already select this branch at PreLower entry;
+follow their producers before PreLower and the real frame/alignment context.
+The public compiler PDB has no TPI records, so the raw offsets are retained
+without inventing field names.
+
+Further source controls are all restored:
+
+| Control | Complete status bytes | Result |
+| --- | ---: | --- |
+| Explicit enter-function value before the expanded RNG loop | 181 | Import remains inside the loop |
+| Cursor/countdown loop | 181 | Import remains inside the loop |
+| `HARNESS_CALLED` through the real constructor caller | 181 | No closure |
+| Fill helper taking the enter API as a parameter | 69 | Helper stays out of line; constructor also loses its pass |
+| Force-inline that parameterized helper | 181 | No closure |
+| Fixed nine-byte name `memcpy` | 181 | No closure |
+| Copy from a used local constant name array | 181 | No closure |
+| Local `Rng &` receiver | 183 | 36 bytes match; enter remains an IAT call |
+| Scoped RNG lock ending before the seed read | 181 | Entire native `.text` and relocation table equal baseline |
+
+Sources and disassembly are in `.analysis/status-enter/`; focused reports and
+incremental logs use `.analysis/status-enter-*`. The out-of-line helper
+retains ten passes; the other controls retain eleven. The final restored
+report is `.analysis/status-enter-last-restored.json`, with eleven exact
+owners and status still incomplete. No new owner closes here.
