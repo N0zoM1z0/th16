@@ -498,6 +498,15 @@ unchanged. The focused scope includes the PosVel/angle unit owners and the
 direct motion callers found in the original inventory. Both controls are
 restored; neither changes the polar X input's emitted role.
 
+A later `circle_position(const Float3 &, f32, f32)` inline helper owns the
+polar temporary and returns the translated vector. It retains 700 bytes but
+matches only 665, leaving the circle X inputs reversed while also reversing
+the velocity case's X addition and changing the wave case's load/store order.
+This boundary affects unedited branches within the same owner and is restored.
+The source, incremental build, disassembly and complete-owner result use
+the `.analysis/posvel-circle-return-helper` prefix; the fresh 26-owner motion
+baseline is `.analysis/posvel-circle-return-baseline.json`.
+
 At that checkpoint `ZunAngle::operator-` (`0x405390`) remained at 130/142
 bytes, with the PI constant and other-angle value assigned opposite XMM3/XMM4
 roles.

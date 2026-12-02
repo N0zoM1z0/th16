@@ -33,3 +33,18 @@ All seventeen preceding ASCII passes survive. The restored Stage/menu controls
 and Player work bring the affected scope to 107 owners, preserving all ninety
 preceding passes. Existing reviewed-linkage positive and wrong-witness controls
 also pass with the new literal row.
+
+## Tick cursor inputs
+
+The fresh `.analysis/ascii-tick-input-baseline.json` compares all nineteen
+ASCII owners: seventeen pass, while `draw_string` and the 119-byte `tick`
+remain incomplete. The target tick owns 120 bytes and keeps its index in EAX
+and timer cursor in EDX; the candidate exchanges those registers. Both now
+save ESI below the initial loop guard.
+
+Replacing the independent timer cursor with `src->remaining_time` reduces
+the owner to 104 bytes. It combines the two source cursors, removes the saved
+string-pointer home, and derives the copy source from the timer cursor only
+when needed. The target retains both cursors. All seventeen preceding passes
+survive; the control is restored. Source, build log, disassembly and strict
+report use the `.analysis/ascii-tick-field-cursor` prefix.
