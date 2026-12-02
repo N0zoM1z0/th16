@@ -182,7 +182,11 @@ static __forceinline i32 segments_cross(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, 
     }
     f32 c3 = (x3 - x1) * (y3 - y4) + (y1 - y3) * (x3 - x4);
     f32 c4 = (x3 - x2) * (y3 - y4) + (y2 - y3) * (x3 - x4);
-    return !(c3 * c4 > 0.0f);
+    if (c3 * c4 > 0.0f)
+    {
+        return 0;
+    }
+    return 1;
 }
 
 // FUNCTION: TH16 0x403a90
@@ -191,7 +195,7 @@ HARNESS_CALLED i32 __stdcall collision_test_points_in_rect(f32 x, f32 y, f32 w, 
     return points_in_rect(x, y, w, h, angle, points);
 }
 
-// TODO: same tests and formulas; register allocation and stack slots differ (the original spills x4 - x3 into the x4 argument slot).
+// TODO: the first segment's dx/intercept register and stack homes differ.
 // FUNCTION: TH16 0x403ec0
 HARNESS_CALLED i32 __stdcall collision_segment_intersection(f32 *out_x, f32 *out_y, f32 x1, f32 y1, f32 x2, f32 y2,
                                                             f32 x3, f32 y3, f32 x4, f32 y4)
@@ -331,7 +335,21 @@ HARNESS_CALLED i32 __stdcall collision_line_intersection(f32 *out_x, f32 *out_y,
     return 1;
 }
 
-// TODO: the rotation loop stores x before y, pos is loaded later (eax, not esi) with y read first, and start_x/start_y swap stack slots.
+static __forceinline void line_endpoints(Float3 *pos, f32 angle, f32 &start_x, f32 &start_y,
+                                         f32 &end_x, f32 &end_y)
+{
+    f32 s = sinf(angle);
+    f32 c = cosf(angle);
+    f32 dx = 1000.0f * c - 0.0f * s;
+    f32 dy = 0.0f * c + 1000.0f * s;
+    end_x = pos->x + dx;
+    end_y = pos->y + dy;
+    start_x = pos->x - dx;
+    start_y = pos->y - dy;
+}
+
+// TODO: pos is loaded after the trigonometric calls; the start coordinates
+// and distance terms still have different homes and input order.
 // FUNCTION: TH16 0x404600
 HARNESS_CALLED i32 __stdcall collision_line_rect(Float2 *near_point, Float2 *far_point, Float3 *pos, f32 line_angle,
                                                  f32 rect_x, f32 rect_y, f32 w, f32 h, f32 rect_angle)
@@ -349,14 +367,11 @@ HARNESS_CALLED i32 __stdcall collision_line_rect(Float2 *near_point, Float2 *far
         corners[i].x += rect_x;
         corners[i].y += rect_y;
     }
-    f32 s = sinf(line_angle);
-    f32 c = cosf(line_angle);
-    f32 dx = 1000.0f * c - 0.0f * s;
-    f32 dy = 0.0f * c + 1000.0f * s;
-    f32 end_x = pos->x + dx;
-    f32 end_y = pos->y + dy;
-    f32 start_x = pos->x - dx;
-    f32 start_y = pos->y - dy;
+    f32 start_x;
+    f32 start_y;
+    f32 end_x;
+    f32 end_y;
+    line_endpoints(pos, line_angle, start_x, start_y, end_x, end_y);
     i32 n = 0;
     // An index loop: MSVC walks the edge table with a pointer it compares
     // signed (jl), as in the original; a pointer loop compares unsigned.

@@ -22,7 +22,13 @@ entries. Item tick is now 3,132 bytes against 3,100, with the target's `0x20`-by
 frame; it remains incomplete. `.analysis/item-tick-retained.json` covers 34 Item
 and Globals owners and preserves all 31 preceding passes. See
 [the Item input note](knowledge/item-tick-inputs.md) for retained controls and
-remaining differences. None of these follow-ups closes a new complete owner.
+remaining differences.
+The Collision follow-up retains direct orientation rejection and a line
+endpoint calculation boundary. Segment intersection is 863/860 candidate/target
+bytes; line–rectangle intersection now owns the full 947 bytes, with 704 matching.
+`.analysis/collision-retained.json` checks 152 related owners and preserves all
+122 preceding passes. See [the collision note](knowledge/collision-predicate-endpoints.md).
+None of these follow-ups closes a new complete owner.
 Local strict audits do not constitute Factory acceptance:
 Factory acceptance remains `not-submitted`, and the shared Factory accepted
 snapshot is inventory-only and returns no Oracle results.
@@ -182,7 +188,14 @@ and `tick_nested()`).
       timer addition and call-site constant reloads remain open. See
       [the Item note](knowledge/item-tick-inputs.md).
     - `anm_on_tick_fan` (`0x46a0b0`, `src/AnmRender.cpp`, `583 / 639 B`): 3 `addss` operand swaps
-    - `BombReimuAInf::on_tick` (`0x410de0`, `937 / 1,145 B`) and `BombReimuAOrb::update` (`0x410550`, `959 / 1,148 B`)
+    - `collision_segment_intersection` (`0x403ec0`, 863/860 candidate/target bytes)
+      and `collision_line_rect` (`0x404600`, 704/947 matching bytes): direct
+      rejection and endpoint inputs are retained; register and stack homes remain
+      open. See [the collision note](knowledge/collision-predicate-endpoints.md).
+    - `BombReimuAInf::on_tick` (`0x410de0`, 937/1,145 matching bytes) and
+      `BombReimuAOrb::update` (`0x410550`, 959/1,148 matching bytes): both already
+      have the correct complete extent. A frame-input helper leaves the same
+      register and scheduling differences and is restored.
     - Large structural owners: `Gui::on_tick_body` (`0x427cf0`, `4,469 B`),
       `Player::on_tick_body` (`0x442560`, `4,540 B`),
       `LaserInfiniteInf::cancel_as_bomb_rectangle` (`0x435880`, `1,922 B`),
