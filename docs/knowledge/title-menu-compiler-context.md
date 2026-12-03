@@ -144,6 +144,33 @@ bit before reducing, using a cursor range, and forcing a separate scalar tail
 all change the native body. These trials are restored; the reports and
 26-owner scope are in `.analysis/title-roi/`.
 
+### Operand order and the XMM1 reservation
+
+The recursive letter-map control in `.analysis/title-roi-provider/` raises
+both partial ordinals by `0x40` without changing raw text. Outlining the
+same keyboard update with direct letter writes (`title-roi-directmk/`)
+leaves both ordinals unchanged, so the update helper alone does not explain
+the increase. Splitting polling from processing gives `0x3a5`/`0x3ce`; a
+recursive list of title animation calls leaves `0x3c4`/`0x3ed` unchanged.
+
+The three-field adjacent-letter descriptor control
+(`.analysis/title-roi/cheat-provider-full-pair-ref.json`) reaches
+`0x3f1`/`0x41a` and recovers the target load order and complete extent. Its
+11 differences are all encodings of XMM2 in place of XMM1. It is not a
+better complete match and was restored.
+
+The paired read-only allocator links (`.analysis/title-roi-ncolbase/` and
+`.analysis/title-roi-ncolpass/`) each reproduce their own ordinary image
+and 26 selected owners. At allocator input the baseline's combined vector
+already uses the zero-initialization lifetime and receives XMM1 for
+562–595. In the descriptor control the zero seed and combined value reach
+the allocator separately. The seed (`0x7fa`, priority 745) gets XMM1 for
+562–568, while the combined value (`0x833`, priority 720) needs 564–595.
+XMM0 also overlaps. The allocator assigns XMM2 before later cleanup removes
+the zero-seed instructions. Trace why the second half becomes an independent
+direct load before allocation rather than testing more final register choices.
+The restored audit is `.analysis/title-roi/restored-after-color.json`.
+
 ## Difficulty selection closure
 
 `TitleInf::do_difficulty_select` now passes the local strict comparison for
