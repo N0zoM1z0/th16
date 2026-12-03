@@ -415,6 +415,23 @@ source target is a shorter X interval **within** the product interval, not
 another X snapshot into a scalar local. All pose and scalar trials are
 restored; see `.analysis/bullet-run-ex-focus/anim-copyprop-restored.json`.
 
+### Keep the ANIM advance explicit
+
+ANIM can advance `ex_index` and continue directly, as the other transforms
+with their own exits do. Keep the original vector expression. In the
+calibrated `.analysis/bullet-ex-afinl/` link the explicit reentry leaves a
+separate path for allocation. The factor's short range (slots 88–94) gets
+XMM7; X/Y/Z products get XMM1–3, and the position temporaries reuse XMM0.
+The scheduler can now load X before the remaining multiplies. Late flow
+merges ANIM's advance into the shared increment, so the final jump still
+goes to `+0x1401`.
+
+`.analysis/bullet-run-ex-focus/anim-final.json` passes the full 5,436-byte
+owner and 143 linked fields. The three dispatch tables and outer 128-byte
+index map also agree. The candidate changes only the 20 ANIM bytes that
+previously differed; PE relocations and the other 40 scoped results are
+unchanged.
+
 ## Clear-all allocation and movement controls
 
 `clear_all` (`0x416f40`) now passes all 500 bytes and 11 linked fields locally;

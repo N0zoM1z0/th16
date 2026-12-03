@@ -744,7 +744,6 @@ i32 BulletManager::shoot_one(EnemyBulletShooter *props, i32 i, i32 layer, f32 an
     return 0;
 }
 
-// TODO: recover ANIM's factor lifetime and arithmetic schedule.
 // Paired commands advance the same command pointer.
 // Starts the et_ex transforms from ex_index on, until one has to wait: an
 // empty slot, a slot-0 transform while others still run, or a transform of
@@ -778,7 +777,9 @@ void Bullet::run_ex()
             vm0.interrupt_out_of_line((i16)ex->a + 7);
             state = BULLET_STATE_SPAWNING;
             pos -= velocity * 4.0f;
-            break;
+            // Allocation sees this reentry before the common tail is merged.
+            ++ex_index;
+            continue;
         case BULLET_EX_SPEEDUP:
             active_ex_flags |= BULLET_EX_SPEEDUP;
             ex_state[0].timer.set_value(0);

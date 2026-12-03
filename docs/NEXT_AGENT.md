@@ -52,6 +52,7 @@ and is not the current handoff baseline.
 
 | Owner | Complete bytes | Linked fields | Retained evidence |
 | --- | ---: | ---: | --- |
+| `Bullet::run_ex`, `0x413860` | 5,436 | 143 | `.analysis/bullet-run-ex-focus/anim-final.json`; [explicit ANIM advance](knowledge/bullet-compiler-context.md#keep-the-anim-advance-explicit) |
 | `TitleInf::do_player_data`, `0x452330` | 2,304 | 159 | `.analysis/title-roi/consecutive-map-final.json`; [contiguous scancode runs](knowledge/title-menu-compiler-context.md#use-a-run-for-contiguous-scancodes) |
 | `PauseMenu::tick_open`, `0x43f980` | 4,676 | 306 | `.analysis/pause-roi/final.json`; [copy address ordering](knowledge/pause-menu-compiler-context.md#close-the-two-name-copy-addresses-together) |
 | `AnmVm::run`, `0x45f980` | 14,177 | 583 | `.analysis/anm-large-owner/run-exact.json`; [scalar writeback and reentry](knowledge/interpreter-and-laser-complete-owner-trials.md#share-the-scalar-writeback-and-advance) |
@@ -68,7 +69,6 @@ read them before repeating a source form. These are leads, not a required order.
 
 | Owner | Candidate B | Target B | Current question and evidence |
 | --- | ---: | ---: | --- |
-| `Bullet::run_ex`, `0x413860` | 5,436 | 5,436 | 5,416 bytes match. SIZE is closed; only ANIM remains. The pose-record control keeps the X load early and the three products live, but the factor still takes XMM4 after the call. The enemy member call retains the third argument at the two GameThread spawn sites. [ANIM allocation](knowledge/bullet-compiler-context.md#keep-a-distinct-x-load-through-global-optimization) · [enemy parameter home](knowledge/bullet-compiler-context.md#recover-the-enemy-parameter-home) |
 | `GuiMsgVm::run`, `0x42a1d0` | 4,780 | 4,780 | The VM position helper matches the entire bubble sum. `FactCanonSort` flips both multiplies after the division is shared; only X needs factor-first inputs. The extra scale byte consumes switch padding. [Coordinate operands](knowledge/dialogue-position-array-exact.md#reuse-the-vms-position-transform) |
 | `ReplayManager::save`, `0x448400` | 2,052 | 2,061 | Separating the header pointer reads reaches 2,058 in a restored control. Reloading the stored length then promotes CloseHandle and changes the write stack homes. [Replay inputs](knowledge/replay-save-inputs.md#separate-pointer-reads-from-the-size-read) |
 | `TextHelper::blur_alpha`, `0x458af0` | 389 | 388 | The third LoptInsertIVUpdates directly initializes the destination cursor after the trip guard; cleanup does not move it. Follow its insertion block. [Text pixels](knowledge/text-alpha-inputs.md#destination-insertion-inside-strength-reduction) |
