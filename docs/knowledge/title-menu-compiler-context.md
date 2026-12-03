@@ -171,6 +171,33 @@ the zero-seed instructions. Trace why the second half becomes an independent
 direct load before allocation rather than testing more final register choices.
 The restored audit is `.analysis/title-roi/restored-after-color.json`.
 
+### The in-loop POR must keep its accumulator first
+
+The calibrated `title-roi-keybasev` and `title-roi-keytrace` packets capture
+both in-loop PORs as well as their final combine. At AddrModes entry the
+baseline already has accumulator-first operands in both in-loop operations.
+The descriptor control has the desired final combine but its second in-loop
+POR is memory-first. The XMM2 allocation follows that different input shape;
+changing only the final sort is not sufficient.
+
+`GoptCopyPropagation` creates the 16-byte aliases at offsets 0 and 16 of
+`g_cheat_keys_pressed` during loop optimization, through `SymMakeEquiv`.
+The `title-roi-rootpath` control records the call chain and reproduces all
+26 owners. The second alias is `0x41f` in the baseline and `0x85f` in the
+control. Their argument keys are `0x283f6` and `0x20bf7`, respectively. In
+the control the second accumulator's `0x20696` key loses to `0x20bf7`, even
+though it sorts behind the first accumulator (`0x2fc56`) in the final combine.
+With those accumulator keys unchanged, an alias ordinal in `0x800`–`0x833`
+would retain accumulator-first in the second in-loop POR. This describes the
+copy-propagation input to recover, not a reason to add symbols to tune keys.
+
+Changing the pressed-buffer type, moving the scratch buffers to Input, or
+passing the pressed buffer into the inlined update does not recover XMM1.
+The counted scan, explicit SIMD edge update and array-value clear change the
+owner extent. All trials are restored; `.analysis/title-roi/alias-restored.json`
+checks both edited units and the title caller, with raw text and relocations
+back to baseline.
+
 ## Difficulty selection closure
 
 `TitleInf::do_difficulty_select` now passes the local strict comparison for
