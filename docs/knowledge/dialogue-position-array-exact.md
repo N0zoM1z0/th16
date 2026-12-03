@@ -155,7 +155,25 @@ the X/Z registers and moves the receiver setup. An in-place third-vector
 addition admits the switch proof but matches only 4,640 of 4,780 bytes;
 it changes the position schedule beyond the residual two sites.
 
-All new controls are restored in
-`.analysis/gui-run-focus/coordinate-output-restored.json`. Its 101 strict
-outcomes and bindings, source input hash, raw text and PE relocations agree
-with the starting build.
+All those controls were restored in
+`.analysis/gui-run-focus/coordinate-output-restored.json`.
+
+### Reuse the VM's position transform
+
+`GuiMsgVm::run` now uses `AnmVm::get_own_transformed_pos` for the bubble.
+LTCG inlines the position sum and leaves the original `transform_coords`
+call. All 18 previously differing bytes in the position sum now match,
+with no other raw text or relocation changes. The 149-owner report
+`.analysis/gui-run-focus/bubble-transform-retained.json` preserves every
+outcome, including both VM position helpers. `GuiMsgVm::run` still fails
+the table-padding check on the scale sequence.
+
+The calibrated `.analysis/gui-run-fporder/` trace of the pre-change
+coordinate code follows the two `OptExpr2` assignments, not the standalone
+multiply tuples. The first `FactCanonSort` call orders the coordinate ahead
+of the shared factor on both axes: keys `0x18120` (X) and `0x18140` (Y)
+beat `0x165c0` (factor). Changing C++ multiplication spelling or declaring
+an early factor does not change the emitted order. Reading X through the
+returned coordinate pointer of `transform_coords` does fold the X operand,
+but retains the EAX alias and grows the owner to 4,820 bytes. The retained
+position helper leaves only the asymmetric scale input to recover.

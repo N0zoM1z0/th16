@@ -330,9 +330,8 @@ extern const i32 g_msg_player_face_scripts[4] = {26, 16, 22, 35};
 // instruction at once, and MSG_TEXT_PAUSE waits for a key. Then keeps the
 // text next to the speech bubble.
 // TODO: without __declspec(safebuffers) (see Gui.h) ours gets a /GS cookie
-// from the Float3 copies of MSG_TEXT_ADD and the bubble code; remaining code
-// diffs in the 4,780-byte owner are +10af (pos.x + entity_pos.x order)
-// and +111e (scale * pos.x movaps+mulss order).
+// from the Float3 copies of MSG_TEXT_ADD and the bubble code. The remaining
+// scale sequence at +0x111e consumes one byte of switch-table padding.
 // FUNCTION: TH16 0x42a1d0
 HARNESS_CALLED i32 GuiMsgVm::run()
 {
@@ -765,9 +764,7 @@ waiting:
         return 0;
     }
     Float3 pos;
-    D3DXVec3Add(&pos, &bubble->pos, &bubble->entity_pos);
-    pos = pos + bubble->pos_2;
-    bubble->transform_coords(&pos);
+    bubble->get_own_transformed_pos(&pos);
     pos.x *= 2.0f / g_screen_coord_scale;
     pos.y *= 2.0f / g_screen_coord_scale;
     if (active_side >= 1)
