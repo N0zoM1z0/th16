@@ -1,9 +1,8 @@
 # TH16 next-agent handoff
 
-Updated 2026-12-03 for the documentation and storage handoff.
-Start with [AGENTS.md](../AGENTS.md) and the shared Factory workflow named there.
-The retained build and source trials are settled; no reconstruction experiment
-is pending.
+Updated 2026-12-03. Start with [AGENTS.md](../AGENTS.md) and the shared
+Factory workflow named there. Prioritize large owners, one function at a time.
+The latest trial sources are restored and the incremental build is ready.
 
 ## Current baseline
 
@@ -54,7 +53,7 @@ source input identity. WinMain and sound-name trials added no exact closure.
   `ghidra-project/`, the pinned reference checkout and Factory registration.
 - Bulk reports and compiler-observer payloads are archived losslessly. Read
   [ARTIFACTS.md](ARTIFACTS.md) before rerunning their scripts or cleaning more.
-- Commit coherent checkpoints with the user's prefix `gpt-6.1-sol:`. Push only
+- Commit coherent checkpoints with the user's prefix `gpt-6.2-sol:`. Push only
   when the user asks. Write maintained source and notes in English.
 
 ## Recent complete local closures
@@ -74,7 +73,7 @@ read them before repeating a source form. These are leads, not a required order.
 
 | Owner | Candidate B | Target B | Current question and evidence |
 | --- | ---: | ---: | --- |
-| `AnmVm::run`, `0x45f980` | 14,177 | 14,177 | 14,142 bytes match; five sites remain. The last freeze guard already has its final equality sense and shared false target at InitialOpts entry, through Lower. [Interpreter trace](knowledge/interpreter-and-laser-complete-owner-trials.md#freeze-branch-formation-2026-12-02) |
+| `AnmVm::run`, `0x45f980` | 14,177 | 14,177 | 14,142 bytes match; five sites differ. Sharing the random-float instruction advance merges its dedicated tail; reversing bound declarations leaves the radial mismatch unchanged. [Latest controls](knowledge/interpreter-and-laser-complete-owner-trials.md#random-float-reentry-and-polar-bounds-2026-12-03) |
 | `ReplayManager::save`, `0x448400` | 2,052 | 2,061 | Snapshot/chunk rereads recovered; header reloads alter compressed-length versus CloseHandle allocation. Shared `file_close()` preserves native code. [Replay inputs](knowledge/replay-save-inputs.md) |
 | `TextHelper::blur_alpha`, `0x458af0` | 389 | 388 | The third LoptInsertIVUpdates directly initializes the destination cursor after the trip guard; cleanup does not move it. Follow its insertion block. [Text pixels](knowledge/text-alpha-inputs.md#destination-insertion-inside-strength-reduction) |
 | `Player::tick_bullets`, `0x4456d0` | 861 | 861 | 856 bytes match. Five VM reload paths come from the age bypass and final Y comparisons of the four corners. They determine the stack order before native merging. [Bullet edge inputs](knowledge/player-bullet-age-compiler.md#sources-of-the-edge-reloads) |

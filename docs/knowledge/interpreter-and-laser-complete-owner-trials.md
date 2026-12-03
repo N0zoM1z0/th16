@@ -467,3 +467,31 @@ during evaluation`. Its failed log and diagnostic-only native diff remain;
 no complete-scope result is claimed for it. Follow branch-target forwarding
 and initial guard construction before repeating return-value or arm-order
 rewrites.
+
+## Random-float reentry and polar bounds (2026-12-03)
+
+The FSET_RAND tail at `+0xb6d` differs only in its jump displacement.
+The target goes to `+0x21a` (reload ESI with `0x100`); the candidate goes to
+`+0x220`, after the reload. The instructions in the native handler do not
+write ESI. Other case tails already reach both dispatch entries, so this is
+not a reason to change the whole interpreter loop.
+
+Replacing the local advance and `continue` with the shared advance via
+`break` makes C2 jump from `+0xb43` into an earlier floating writeback tail
+at `+0x7ba`. It removes the target's dedicated store/advance path and shrinks
+`run` to 14,133 bytes. A distinct jump into the shared advance would not by
+itself explain how the original retained the dedicated native tail.
+
+| Other source control | Complete `run` result |
+| --- | --- |
+| Update `address_v` in a local copy of the flags word | Unchanged: 14,142/14,177 |
+| Put the existing volatile bounds in a maximum-first record | 14,073/14,177; bounds move to ESP+`0x4c`/`0x50` and other cases' shared stack homes change |
+| Declare separate maximum and minimum before reading either bound | Unchanged: 14,142/14,177 |
+| Scale the radius inside the polar sample producer, taking ordinary bounds by value | 14,169 bytes; complete extent differs |
+
+All controls are restored. `.analysis/anm-large-owner/restored.json` checks
+98 owners and reproduces the preceding verdicts, extents and linked-field
+results, including 76 passes and all 583 fields in `run`. Trial snapshots and
+reports are beside it. Follow the FSET_RAND reentry through branch forwarding
+or the radial sample through folding and allocation; reversing bound
+declarations does not recreate the target's stack homes.

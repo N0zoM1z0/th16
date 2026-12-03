@@ -96,3 +96,15 @@ needed direction but fails the complete owner. The remaining source question
 is how virtual-call expansion and earlier optimization can shorten the vtable
 interval while preserving the target's cache-store and device-load order.
 Naming both inputs alone does not preserve such a separation.
+
+## Screen-copy receiver
+
+`copy_screen_to_sprite` (`0x440cd0`) owns 121 candidate bytes against 119 in
+the target. Calling `get_vm_with_id` on the member receiver and clearing the
+local ID explicitly removes the frame slot but keeps the candidate's EBX
+manager, leaving a 118-byte owner. The target keeps the frame slot and uses
+EDI for the manager. Naming the source ANM slot and sprite reference with
+the existing lookup helper leaves the complete 121-byte result unchanged.
+Both trials are restored. The 29-owner reports under
+`.analysis/screen-copy-receiver/` preserve all 25 passes and the other owner
+results. The restored build has the same source input identity as baseline.
