@@ -1,46 +1,33 @@
 # TH16 next-agent handoff
 
-Updated 2026-12-03. Start with [AGENTS.md](../AGENTS.md) and the shared
-Factory workflow named there. Prioritize large owners, one function at a time.
-The latest trial sources are restored and the incremental build is ready.
+Updated 2026-12-03 after the handoff cleanup. Start with [AGENTS.md](../AGENTS.md)
+and the shared Factory workflow. The failed Replay header trials are restored
+and `build/reference-candidate/` is ready for incremental work.
 
 ## Current baseline
 
-The latest full **local strict linked-owner audit** reports **1,100 / 1,215
-exact**, **29 mismatch** and **86 incomplete** in
-`.analysis/current-scan.json`. It precedes the sound count accessor and ASCII
-closure below. The subsequent sound comparisons narrow
-`SoundManager::update_sound_thread` to three differing bytes.
-The latest nineteen-owner ASCII comparison closes `AsciiInf::tick` at all
-120 raw bytes, preserving the other eighteen owner results. Its report is
-`.analysis/ascii-tick-final.json`; the restored sound report is
-`.analysis/sound-iv-restored.json`. No new full audit, clean build or cold replay
-was performed. The older full report includes eight non-exact owners in the
-protected dirty files, four each in EclRunContext.cpp and Enemy.cpp.
+The handoff's **292-owner focused comparison** is
+`.analysis/handoff-current-20261203/strict.json`: **248 exact**, **15 mismatch**
+and **29 incomplete**. Its scope is saved beside it. The fresh incremental
+build reproduces the pre-trial raw `.text` and PE relocation table. The
+complete scoped results for Bullet's allocator callers, the Replay baseline
+and the line laser agree with their preceding reports. Start here for the
+current measurements in the table below; older trial reports describe their
+own inputs.
 
-The current cursor proof corrects `collision_line_rect` from 704/947 to
-707/947 matching bytes without changing native code. Its 35-owner report is
-`.analysis/collision-cursor-final.json`; no new owner passes. The comparison
-now derives the edge-array end instead of binding an adjacent sound IID.
+The latest **full local strict** report remains `.analysis/current-scan.json`:
+**1,100 / 1,215 exact**, **29 mismatch** and **86 incomplete**. It predates
+subsequent focused closures, including `AsciiInf::tick` and `AnmVm::run`.
+There was no new full or cold replay. The annotated candidate set is not
+the 1,912-row target inventory in `config/functions.csv`.
 
-These are candidate-owner results, not whole-image completion or Factory
-acceptance. The shared Factory accepted snapshot is inventory-only, with no
-Oracle results; acceptance remains `not-submitted`. `config/functions.csv`
-is the target inventory. `config/reference-functions.csv`,
-`.analysis/reference-audit.json` and the README chart are older snapshots.
-
-The retained source includes alpha-blur destination indexing (`108c8bf`),
-the ASCII source-index correction and the partial sound count-accessor
-improvement below. `3d5c55b` records the earlier compiler investigation.
-All failed source controls were restored. The previous 1,097-pass full report
-is retained as `.analysis/full-scan-98e4642.json.gz`.
-
-The final restored 210-owner comparison is
-`.analysis/handoff-restored-20261203.json`: 198 exact, 3 incomplete and
-9 mismatch. Every owner result, extent, matched-byte count and reported first
-difference agrees with the pre-trial baseline. This affected scope is not a
-new full audit. The restored build also reproduces the baseline raw text and
-source input identity. WinMain and sound-name trials added no exact closure.
+Local comparison results are distinct from whole-image completion and
+Factory acceptance. The shared Factory accepted snapshot is inventory-only
+and returns no Oracle results; the local reports are `not-submitted`.
+`config/reference-functions.csv`, `.analysis/reference-audit.json` and the
+README chart are historical checkpoints. The 210-owner
+`.analysis/handoff-restored-20261203.json` predates the later reconstruction
+and is not the current handoff baseline.
 
 ## Worktree and preserved inputs
 
@@ -77,7 +64,7 @@ read them before repeating a source form. These are leads, not a required order.
 | `Bullet::run_ex`, `0x413860` | 5,436 | 5,436 | 5,405 bytes match. ANIM scheduling and the SIZE exit remain. The enemy member call also retains the third argument at the GameThread spawn sites: `begin_stage` is 650 bytes and `finish_stage_transition` is 625. Include both callers when changing the Bullet frame. [Enemy parameter home](knowledge/bullet-compiler-context.md#recover-the-enemy-parameter-home) |
 | `GuiMsgVm::run`, `0x42a1d0` | 4,780 | 4,780 | The VM position helper matches the entire bubble sum. `FactCanonSort` flips both multiplies after the division is shared; only X needs factor-first inputs. The extra scale byte consumes switch padding. [Coordinate operands](knowledge/dialogue-position-array-exact.md#reuse-the-vms-position-transform) |
 | `PauseMenu::tick_open`, `0x43f980` | 4,676 | 4,676 | 4,675 bytes match. `LoptBuildAddressModes` reinstates the score copy's `ADD source, delta`; `BuildAddr` preserves that order as base/index at IR location 420. The replay branch at 410 already matches. [Paired copy trace](knowledge/pause-menu-compiler-context.md#distinguish-the-score-copy-from-the-replay-copy) |
-| `ReplayManager::save`, `0x448400` | 2,052 | 2,061 | Snapshot/chunk rereads recovered; header reloads alter compressed-length versus CloseHandle allocation. Shared `file_close()` preserves native code. [Replay inputs](knowledge/replay-save-inputs.md) |
+| `ReplayManager::save`, `0x448400` | 2,052 | 2,061 | Separating the header pointer reads reaches 2,058 in a restored control. Reloading the stored length then promotes CloseHandle and changes the write stack homes. [Replay inputs](knowledge/replay-save-inputs.md#separate-pointer-reads-from-the-size-read) |
 | `TextHelper::blur_alpha`, `0x458af0` | 389 | 388 | The third LoptInsertIVUpdates directly initializes the destination cursor after the trip guard; cleanup does not move it. Follow its insertion block. [Text pixels](knowledge/text-alpha-inputs.md#destination-insertion-inside-strength-reduction) |
 | `Player::tick_bullets`, `0x4456d0` | 861 | 861 | 856 bytes match. Five VM reload paths come from the age bypass and final Y comparisons of the four corners. They determine the stack order before native merging. [Bullet edge inputs](knowledge/player-bullet-age-compiler.md#sources-of-the-edge-reloads) |
 | `TextHelper::bleed_color`, `0x458730` | 933 | 954 | Byte channel writes recovered; channel/cursor allocation and frame remain open. [Text pixels](knowledge/text-alpha-inputs.md) |
@@ -118,9 +105,8 @@ trial was correctly refused when those operations overlapped; its log is
 preserved and supplies no passing result.
 
 A debugger link must reproduce the ordinary native owners before its C2
-observations are used. The current freeze trace captures only 800-tuple
-prefixes; its complete-code calibration covers 98 owners. Other compiler
-packets have their own scopes and input identities.
+observations are used. Each compiler packet has its own scope and input
+identity. Restore its archived native files before rerunning its controls.
 
 Use existing commands from this directory:
 

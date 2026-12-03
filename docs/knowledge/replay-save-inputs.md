@@ -121,3 +121,22 @@ LZSS guards. All 79 preceding passes survive, including the 46-byte
 `file_close` owner. Other verdicts, extents and match counts are preserved;
 save returns to its retained 2,052-byte incomplete result. This simplifies
 the source without closing another exact owner.
+
+## Separate pointer reads from the size read
+
+Re-reading the header pointer after writing `size` grows the candidate to
+2,055 bytes. Reading it separately for all three writes, while still using
+the local compressed size for `user_offset`, gives 2,058. In that control,
+EDI still holds the compressed size. The offset calculation is an early
+LEA instead of the target's field load followed by an add. Re-reading that
+field restores the header sequence but again gives 2,069 bytes, with the
+CloseHandle preload and different write homes. Wrapping the first two file
+writes, passing the size by reference, or reusing the size variable for the
+later USER writes does not change that extent.
+
+These are restored controls, not new exact results. Sources and native
+listings are under `.analysis/replay-save-write-focus/`; the
+`header-three-pointer-reads` and `reload-paired-file-write` reports can be
+recovered from the later report archive in [ARTIFACTS.md](../ARTIFACTS.md).
+The current handoff report puts save back at 2,052 bytes with its pre-trial
+code and relocations.

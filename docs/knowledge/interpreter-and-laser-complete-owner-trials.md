@@ -4,9 +4,11 @@ The initial trial set starts at `e5c5bd9`, PDB age 537. Its three laser forms,
 two menu forms and fourteen interpreter forms were rejected and restored;
 that historical set retained no source change or exact credit. The later
 [2026-12-01 interpreter work](#current-anm-integer-and-radius-inputs-2026-12-01)
-does retain common integer writeback and a polar input pair. Measurements
-belong to their stated source checkpoints. Some old native outputs have been
-pruned; [ARTIFACTS.md](../ARTIFACTS.md) describes retained inputs and recovery.
+does retain common integer writeback and a polar input pair. The final
+[scalar writeback change](#share-the-scalar-writeback-and-advance) closes
+`AnmVm::run` at 14,177/14,177 in local strict comparison. Earlier measurements
+belong to their stated source checkpoints. [ARTIFACTS.md](../ARTIFACTS.md)
+describes retained and archived inputs.
 
 ## Straight-laser rectangle cancellation
 

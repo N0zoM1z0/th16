@@ -1,9 +1,8 @@
 # Local artifacts and storage
 
-Updated 2026-12-03 for the agent handoff. The current incremental build and
-private reconstruction inputs are retained. Bulk diagnostic evidence is
-compressed losslessly; current summaries and selected reports remain directly
-readable.
+Updated 2026-12-03 after the later handoff cleanup. Keep the incremental
+build and private reconstruction inputs in place. Bulk diagnostic evidence is
+archived losslessly; current summaries and selected reports remain readable.
 
 ## Current working state
 
@@ -16,7 +15,8 @@ readable.
 | `ghidra-project/` | Game and compiler analyzer projects |
 | `_reference/johnthreekay-th16/` | Unmodified pinned reference checkout |
 | `.analysis/current-scan.json` | Latest full local strict audit: 1,100 exact, 29 mismatch, 86 incomplete; predates subsequent focused changes |
-| `.analysis/handoff-restored-20261203.json` | Restored 210-owner scope: 198 exact, 3 incomplete, 9 mismatch |
+| `.analysis/handoff-current-20261203/` | Current 292-owner comparison, address scope and incremental build log |
+| `.analysis/handoff-restored-20261203.json` | Earlier 210-owner handoff checkpoint, not the current baseline |
 | `.analysis/reference-audit.json` | Historical import audit used by diagnostic scripts |
 | `.analysis/full-scan-98e4642.json.gz` | Superseded 1,097-pass full report |
 | `.analysis/step-back-compiler/` | Pinned C2 PDB, public symbols, symbol index and local scripts |
@@ -24,7 +24,9 @@ readable.
 | `.analysis/factory-*`, `.analysis/ghidra/` | Operator registration, runtime/analyzer state and cached context |
 | `.analysis/th16-pilot-*`, `.analysis/th16-follow-up-state/` | Historical isolated pilot receipts |
 | `.analysis/handoff-evidence-20261202.tar.xz` | December 2 bulk reports and native/trace packets |
-| `.analysis/handoff-evidence-20261203.tar.xz` | Later diagnostic binaries, large nested reports and raw traces |
+| `.analysis/handoff-evidence-20261203.tar.xz` | Earlier December 3 diagnostic binaries and raw traces |
+| `.analysis/handoff-evidence-20261203-later.tar.zst` | Native artifacts and large raw traces from the later checkpoints |
+| `.analysis/handoff-reports-20261203-later.tar.zst` | Large superseded trial reports; retained/restored checkpoints are still loose |
 
 Current closure and frontier reports named in [NEXT_AGENT.md](NEXT_AGENT.md)
 remain uncompressed, including LZSS, sound load, texture conversion, replay
@@ -58,11 +60,21 @@ tar -xJf .analysis/handoff-evidence-20261203.tar.xz --wildcards '.analysis/statu
 tar -xJf .analysis/handoff-evidence-20261203.tar.xz --wildcards '.analysis/winmain-loop-source/*'
 ```
 
-When a packet spans both archives, restore December 2 first, then December 3.
-The later archive does not replace the earlier one. Top-level JSON reports
-remain readable, including reports required by observer scripts. Native
-images, PDBs, MAPs and large nested traces need extraction before those
-scripts are rerun.
+The later archives can be listed and restored with GNU tar and `zstd` on
+`PATH`. For example, to recover the native inputs and raw trace for the
+line-laser motion observer, and the report for the three-pointer Replay trial:
+
+```sh
+tar --zstd -tf .analysis/handoff-evidence-20261203-later.tar.zst
+tar --zstd -xf .analysis/handoff-evidence-20261203-later.tar.zst --wildcards '.analysis/line-step-phase/*'
+tar --zstd -xf .analysis/handoff-reports-20261203-later.tar.zst .analysis/replay-save-write-focus/header-three-pointer-reads.json
+```
+
+When a packet spans archives, restore the original paths in chronological
+order: December 2, earlier December 3, then the later bundles. They are
+additive. Top-level JSON reports and the current replay scopes remain loose.
+Restore a packet's PDB, MAP, image and raw trace before rerunning its
+control script.
 
 The December 2 packet extraction also works for `blur-c2-allocation`,
 `replay-c2-baseline`, `replay-c2-reloaded`, the piercing packets and the ANM loader packets. A script
@@ -118,10 +130,26 @@ returns to its baseline: 198 exact, 3 incomplete and 9 mismatch. Its readable
 report is `.analysis/handoff-restored-20261203.json`. No full audit or cold
 replay was run for this handoff.
 
+## Later handoff cleanup on 2026-12-03
+
+The cleanup archived 376 native artifacts and raw traces (576.12 MiB) into a
+95.48 MiB bundle, and 234 large superseded reports (231.74 MiB) into a 2.66 MiB
+bundle. It verified every restored member against its original SHA-256 before
+unlinking the loose copy. It also removed 26 regenerable Python cache files.
+Allocated `.analysis/` storage fell from about 1,224.0 MiB to 513.2 MiB,
+reclaiming about **710.8 MiB** including the archives and manifests.
+
+The two member lists, archive digests and byte counts are in
+`.analysis/cleanup-20261203-later.json` and
+`.analysis/cleanup-20261203-later-reports.json`. The cleanup verified all 582
+files in the current incremental graph and preserved the target, the three
+pre-existing source edits and the stash. The current 292-owner comparison,
+`.analysis/handoff-current-20261203/strict.json`, is loose and ready to read.
+
 ## Further cleanup
 
 Keep the current build graph, target, tools, environments, projects, reference
-checkout and Factory registration. Keep the evidence archive and its manifest.
+checkout and Factory registration. Keep the evidence archives and manifests.
 Check packet dependencies before removing other ignored files. Python caches
 and confirmed temporary outputs can be regenerated. An archived report remains
 evidence for its recorded checkpoint, not a fresh Oracle result or Factory

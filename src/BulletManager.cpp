@@ -744,8 +744,8 @@ i32 BulletManager::shoot_one(EnemyBulletShooter *props, i32 i, i32 layer, f32 an
     return 0;
 }
 
-// TODO: the complete owner still differs in angle temporaries, constant
-// lifetimes and frame layout. Paired commands advance the same command pointer.
+// TODO: match the ANIM arithmetic schedule and the SIZE loop reentry.
+// Paired commands advance the same command pointer.
 // Starts the et_ex transforms from ex_index on, until one has to wait: an
 // empty slot, a slot-0 transform while others still run, or a transform of
 // a kind already running. Angle arguments of -999990 keep the bullet's

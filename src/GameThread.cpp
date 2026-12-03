@@ -902,10 +902,10 @@ static inline StageFunc start_std_vms_func()
     return &Stage::start_std_vms;
 }
 
-// allocate_new_enemy's third argument is unused, and LTCG drops it once it
-// sees every caller (HARNESS_CALLED, see probes/reference-harness/r3b.cpp).
-// TODO: the original fills the dropped argument's slot with `push ecx`;
-// ours leaves memset's last argument there, as finish_stage_transition does.
+// The original fills the unused enemy allocator argument's slot with
+// `push ecx`. The candidate pushes an explicit zero because Bullet::run_ex
+// takes the allocator's address. See the cross-TU caller check in
+// docs/knowledge/bullet-compiler-context.md.
 // FUNCTION: TH16 0x42dc50
 HARNESS_CALLED i32 GameThread::begin_stage()
 {
@@ -937,10 +937,10 @@ HARNESS_CALLED i32 GameThread::begin_stage()
     return 0;
 }
 
-// memset's last argument stays on the stack as allocate_new_enemy's dropped
-// third one, as in the original.
-// TODO: effective match only: the original indexes bgm_unlocked as
-// [esi + eax] (base and index swapped; no source form found).
+// The target leaves memset's size argument on the stack in the unused enemy
+// allocator slot; the candidate pushes a separate zero, as in begin_stage.
+// The bgm_unlocked store also still exchanges the base and index registers
+// relative to the target.
 // FUNCTION: TH16 0x42dee0
 i32 GameThread::finish_stage_transition()
 {

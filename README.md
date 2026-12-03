@@ -50,26 +50,20 @@ above is composited from the game's own textures for identification only.
 
 ## Current status (2026-12-03)
 
-The latest full local strict linked-owner report
-(`.analysis/current-scan.json`, December 2) records
-**1,100 / 1,215 exact**, **29 mismatch** and **86 incomplete**. This is the
-annotated candidate comparison set; target-inventory and whole-image closure
-remain separate work. It precedes the later sound count-accessor improvement
-and the complete 120-byte `AsciiInf::tick` closure. No full audit was repeated
-after those changes. The handoff restoration used an incremental build and a
-210-owner affected comparison; failed trials are restored.
+The handoff's focused comparison covers **292 annotated functions**:
+**248 exact**, **15 mismatch** and **29 incomplete**. The latest full local
+strict report (`.analysis/current-scan.json`) remains an older checkpoint:
+**1,100 / 1,215 exact**, **29 mismatch** and **86 incomplete**. Neither
+comparison covers the entire 1,912-row target inventory. No full audit was
+repeated for this handoff.
 
-Recent complete local closures are `lzss_decompress` (`0x457f00`, 469 B),
-`SoundBufferEntry::load` (`0x45e990`, 702 B) and
-`AnmManager::convert_texture` (`0x46c0d0`, 2,014 B). The complete affected
-comparisons and source findings are linked from the
-[current handoff](docs/NEXT_AGENT.md).
-
-The ANM interpreter (`AnmVm::run`, `0x45f980`) covers its complete 14,177-byte
-extent and reviewed switch mapping with 583 bound fields (`14,142 / 14,177 B`
-matched; 35 bytes differ). The ECL boss owner (`EnemyData::ecl_run_over_300`,
-`0x41dcb0`) remains `21,424 / 21,408 B`; its reviewed EH and switch mappings
-pass.
+`AnmVm::run` (`0x45f980`) now passes all **14,177 bytes**, both reviewed
+switch tables and 583 linked fields in the local comparison. Other recent
+closures include `AsciiInf::tick`, `lzss_decompress`, `SoundBufferEntry::load`
+and `AnmManager::convert_texture`. The ECL boss owner
+(`EnemyData::ecl_run_over_300`, `0x41dcb0`) remains incomplete: its candidate
+is 21,424 bytes against the 21,408-byte target. The
+[current handoff](docs/NEXT_AGENT.md) links the reports and remaining work.
 
 The older `.analysis/reference-audit.json`, `config/reference-functions.csv`
 and `resources/progress.svg` retain historical checkpoints. They are not the

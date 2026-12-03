@@ -19,9 +19,9 @@ BulletManager and Laser, including both direct caller units. All 104 earlier
 passes survive and script start becomes the 105th local pass. A separate
 complete comparison at that checkpoint kept the `AnmVm::run` provider's
 existing switch-mapping refusal and unchanged 14,177 candidate bytes.
-Later [interpreter work](interpreter-and-laser-complete-owner-trials.md#retained-polar-random-input-pair)
-passes the reviewed mapping, with the complete owner still 35 bytes different.
-Factory acceptance remains `not-submitted`.
+The [later interpreter closure](interpreter-and-laser-complete-owner-trials.md#share-the-scalar-writeback-and-advance)
+passes all 14,177 bytes, both reviewed switch tables and 583 linked fields in
+local strict comparison. Factory acceptance remains `not-submitted`.
 
 Evidence is `.analysis/anm-script-input/`: `baseline.cpp/.txt/.json`,
 `first-frame-helper.cpp/.map/.json`, incremental build logs and
