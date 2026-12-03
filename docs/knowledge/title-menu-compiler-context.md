@@ -232,6 +232,34 @@ recovering the frame or tail (`key-vector-object-auto-horz.json`). These
 controls are restored. The 26-owner report `.analysis/title-roi/pool-restored.json`
 reproduces the original two-byte mismatch, raw text, and relocations.
 
+### A paired prefix leaves one load opcode
+
+OR the first two 16-byte blocks lane by lane, then finish the scan with a
+`do`/`while` through (but not including) `DIK_SPACE`. The unsigned-byte
+version needs neither explicit SIMD nor a vectorization pragma. In
+`.analysis/title-roi/key-paired-unsigned-tail.json`, the complete owner
+matches 2,303 of 2,304 bytes with 159 linked fields checked. The block
+addresses, XMM1, horizontal reduction and scalar tail all match. Only offset
+1751 differs: candidate `0x28` (`MOVAPS`) versus target `0x10` (`MOVUPS`).
+
+The four phase walks in `title-roi-alignlow` (paired prefix with the descriptor
+map) and `title-roi-alignref` (original scan) agree with their respective
+ordinary links across the 26 owners, raw text, relocations and non-debug
+read-only data. The paired control reaches Lower with one POR whose inputs
+are both 16-byte aliases. Lower emits an aligned move (`0x181`) from offset
+zero and a memory-source POR (`0xf3`) from offset 16. The original loop
+keeps both aliases as memory-source PORs through NColor. In the calibrated
+`title-roi-latepeep` link, a watch on the surviving POR records
+`LgoTrackZero` calling `LgoRemoveUnity` to rewrite opcode `0xf3` to `0x126`
+(MOVUPS). Recover the target's zero-seeded POR feeding that rewrite rather
+than changing alignment on the global. The typed scan-record control retains
+MOVAPS, while separate scalar accumulators produce two horizontal folds.
+
+The paired source and reports are retained under `.analysis/title-roi/`, not
+in the tracked source. `packed-load-restored.json` covers the 32 affected
+owners including Input; the image reproduces the original text and PE
+relocations. The original scan still has the two exchanged addends.
+
 ## Difficulty selection closure
 
 `TitleInf::do_difficulty_select` now passes the local strict comparison for
