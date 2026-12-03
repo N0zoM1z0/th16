@@ -497,8 +497,8 @@ int __fastcall anm_fan_init(AnmVm *vm);
 // deleted. The interpreter is written inline as one function: its fmod and
 // trigonometry make run want an aligned stack, which its callers' frames
 // in the original show.
-// TODO: match the freeze branch, random-radius stack/SSE allocation,
-// scroll-mode merge and random-float loop reentry.
+// TODO: match random-radius stack/SSE allocation, the scroll-mode merge
+// and random-float loop reentry.
 // FUNCTION: TH16 0x45f980
 i32 AnmVm::run()
 {
@@ -526,8 +526,7 @@ i32 AnmVm::run()
     i32 result = 0;
     if (instr_offset < 0 || (flags_lo & ANM_VM_SCRIPT_DISABLED))
     {
-        result = 0;
-        goto finish;
+        goto keep_vm;
     }
     time_in_script++;
     if (pending_interrupt == 0)
@@ -535,8 +534,7 @@ i32 AnmVm::run()
         if ((flags_hi & (ANM_VM_FREEZES_WITH_WORLD | ANM_VM_FREEZES_AFTER_FIRST_RUN)) == ANM_VM_FREEZES_WITH_WORLD &&
             g_GameThread != NULL && g_GameThread->flags.flag_1)
         {
-            result = 0;
-            goto finish;
+            goto keep_vm;
         }
     }
     else
@@ -1473,8 +1471,8 @@ done:
         goto finish;
     }
     script_time.tick_split();
+keep_vm:
     result = 0;
-    goto finish;
 finish:
     g_game_speed = saved_game_speed;
     return result;

@@ -578,6 +578,22 @@ target. The sole base-relocation change moves the constant reference from
 all other 97 affected strict results are unchanged (`imul-retained.json` and
 `imul-retained-delta.json` in `.analysis/anm-large-owner/`).
 
-The four remaining sites are the freeze guard, radial stack/SSE allocation,
-scroll-mode merge and random-float reentry. These results concern the complete
-interpreter owner; the changed multiply block is not credited separately.
+At this checkpoint four sites remained: the freeze guard, radial stack/SSE
+allocation, scroll-mode merge and random-float reentry.
+
+### Share the live-VM result
+
+The inactive-script and world-freeze guards now jump to `keep_vm`, the same
+zero-result assignment reached after a successful script tick. The interrupt
+body and the common game-speed restoration are unchanged. Sharing just the
+freeze return with a new label had not changed its branch; sharing the actual
+result assignment with the other live-VM paths does.
+
+The strict report `.analysis/anm-large-owner/freeze-final.json` matches
+**14,158/14,177** bytes. The final freeze guard now jumps to the return path
+when the thread flag is set, as in the target. The five corrected bytes are
+the conditional opcode and displacement plus the following jump's displacement.
+All other raw `.text` bytes, base relocations and 97 related strict results
+agree with the preceding source (`freeze-final-delta.json`). The two float
+adds and the integer multiply remain matched. Three sites remain: radial
+stack/SSE allocation, scroll-mode merge and random-float reentry.
