@@ -300,6 +300,33 @@ raw code bytes are `+0xa15` through `+0xa19` and `+0xd05`, all now matching;
 all 143 bindings, base relocations and the other 40 owner results agree.
 ANIM's 20 bytes and SIZE's 11-byte two-store order are still open.
 
+### Locate the two remaining compiler decisions
+
+With SIZE's flag write first, its separate increment survives Lower,
+NColor and PostCodegen. It enters FinalFlow as native INC and is gone on
+return. The calibrated `.analysis/bullet-ex-cross/` trace catches that
+exact tuple being released at `FgTryTailMerge +0x260` (`0xe7b63`), during
+the second late-flow iteration. The common-tail comparisons do not release
+it. Recover an input that keeps the branch's own INC distinct in the DAG;
+reordering the final stores after the merge cannot do so. Unsigned cursor
+access and an explicit next-cursor value still merge. Making the shared
+advance a `for` increment also changes LOOP's branch layout.
+
+The calibrated `.analysis/bullet-ex-ncolr/` trace follows ANIM's factor
+from a constant leaf to `__real@40800000$1`. NColor processes its
+rematerialized lifetime at priority `-17877`, after assigning XMM1–3 to
+the velocity products and XMM0 to the subtraction results. The factor
+receives XMM0 as well; those lifetimes do not yet overlap. The scheduler
+then cannot move the X position load up through the outstanding products.
+The SDK scaling control retains this result; scalar snapshots serialize
+the component updates, and moving the product before the interrupt call
+adds stack spills. The trace isolates a lifetime change before scheduling,
+not a choice among equal ready-list priorities.
+
+`.analysis/bullet-run-ex-focus/post-allocation-restored.json` restores the
+literal-mask checkpoint with the same source-input hash, raw code, PE
+relocations and all 41 owner outcomes.
+
 ## Clear-all allocation and movement controls
 
 `clear_all` (`0x416f40`) now passes all 500 bytes and 11 linked fields locally;
