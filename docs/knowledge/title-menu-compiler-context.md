@@ -198,6 +198,40 @@ owner extent. All trials are restored; `.analysis/title-roi/alias-restored.json`
 checks both edited units and the title caller, with raw text and relocations
 back to baseline.
 
+### The remap determines which pool supplies the aliases
+
+The calibrated `title-roi-poolfold`, `title-roi-litepool`, `title-roi-scancode`
+and `title-roi-viewsymx` traces follow the partials and the two packed aliases
+in the same compilations. `SymAlloc` supplies the packed aliases from the
+last two slots of a 32-record pool; the pool is already present at their
+creation. In the full descriptor control, `GoptConstantFold` reserves
+`0x840` when folding the store to scancode `0x1f` (`S`). The aliases later
+receive `0x85e` and `0x85f`, even though the next pool starts at `0x920`.
+The lighter map reserves its `0x440` pool through SSA address simplification,
+not through that constant-fold store.
+
+| Map control | Partial ordinals | Second packed alias | Native result |
+| --- | --- | --- | --- |
+| Light recursive map and text-row helper | `0x3c4` / `0x3ed` | `0x45f` | Original operand order, XMM1 |
+| Virtual-key pair, static scan codes | `0x3c4` / `0x3ed` | `0x83f` | Original operand order, XMM1 |
+| Source view in the pair, static scan codes | `0x3e4` / `0x40d` | `0x87f` | Correct final operand order, XMM2 |
+| Full descriptor | `0x3f1` / `0x41a` | `0x85f` | Correct final operand order, XMM2 |
+
+For `0x83f`, a second partial of at least `0x420` would sort ahead of the
+alias while the first can still remain below the wrap. Changing the remap
+can move both values, as the source-view trial shows. Follow the actual
+address materialization and independent temporary producers before changing
+the descriptor again.
+
+A separate hybrid folds the two 16-byte loads explicitly and leaves the
+horizontal reduction to the vectorizer. This reproduces the direction and
+XMM registers of the target's packed reduction through its last POR, but
+unrolls the 25-byte tail by five and changes the enclosing frame. Using a
+vector object instead of a byte array removes the extra GS cookie without
+recovering the frame or tail (`key-vector-object-auto-horz.json`). These
+controls are restored. The 26-owner report `.analysis/title-roi/pool-restored.json`
+reproduces the original two-byte mismatch, raw text, and relocations.
+
 ## Difficulty selection closure
 
 `TitleInf::do_difficulty_select` now passes the local strict comparison for
