@@ -1024,7 +1024,7 @@ void Bullet::run_ex()
             ex_index = ex->a;
             continue;
         case BULLET_EX_VELADD:
-            active_ex_flags |= type;
+            active_ex_flags |= BULLET_EX_VELADD;
             bullet_sincosmul(&ex_state[9].vector, ex->r, ex->s);
             ex_state[9].vector.z = 0.0f;
             ex_state[9].floats[1] = ex->r;
@@ -1091,7 +1091,7 @@ void Bullet::run_ex()
             ex_index++;
             continue;
         case BULLET_EX_SIZE:
-            active_ex_flags |= type;
+            active_ex_flags |= BULLET_EX_SIZE;
             scale_i.initial = ex->r;
             scale_i.goal = ex->s;
             scale_i.bezier_1 = 0.0f;

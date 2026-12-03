@@ -286,9 +286,19 @@ In ANIM, the scheduler receives XMM0 for both the factor and the later
 position load. Each of the three multiplies has a `0x2` edge to that load;
 select the factor's lifetime before scheduling. Capturing position X in
 source is byte-neutral. The active-mask snapshot instead gives the two OR
-results to EDX and loses eight matching bytes. Those controls are restored
+results to EDX and loses eight matching bytes. Those controls were restored
 in `size-helper-restored.json`, with the original input identity, text and
 PE relocations.
+
+### Match the remaining mask operands
+
+Use the VELADD and SIZE case constants, not the earlier checked mask. The
+compiler selects the known EAX value instead of the literal encoding at
+both sites. That also moves VELADD's OR before stack reservation.
+`literal-size-veladd.json` matches 5,405 of 5,436 bytes. The only changed
+raw code bytes are `+0xa15` through `+0xa19` and `+0xd05`, all now matching;
+all 143 bindings, base relocations and the other 40 owner results agree.
+ANIM's 20 bytes and SIZE's 11-byte two-store order are still open.
 
 ## Clear-all allocation and movement controls
 
