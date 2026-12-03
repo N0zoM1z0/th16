@@ -739,7 +739,6 @@ static __forceinline i32 menu_selection_moved(MenuHelper *m)
     return m->current_selection != m->next_selection;
 }
 
-// TODO: the replay-name copy retains a scale-1 SIB base/index difference at +0xb26.
 // FUNCTION: TH16 0x43f980
 void PauseMenu::tick_open()
 {
@@ -1154,12 +1153,7 @@ void PauseMenu::tick_open()
                 else
                 {
                     g_SoundManager.play_sound_centered(SE_OK00, 0);
-                    strcpy(((ScorefileData *)g_Scorefile)
-                               ->charas[g_Globals.subshot + g_Globals.character]
-                               .scores[g_Globals.difficulty][item_menu.next_selection]
-                               .name,
-                           name_owner->name);
-                    strcpy(g_Scorefile->last_replay_name, name_owner->name);
+                    goto save_score_name;
                 score_entered:
                     set_substate(PAUSE_SUB_CHOOSE);
                     item_menu.num_choices = PAUSE_ITEM_COUNT;
@@ -1254,7 +1248,8 @@ void PauseMenu::tick_open()
             {
                 replay_set_end_stage_inline(g_ReplayManager, 0);
             }
-            strcpy(name, g_Scorefile->last_replay_name);
+            goto load_replay_name;
+        replay_name_loaded:
             name_cursor = 0;
             if (strcmp(name_owner->name, "        ") != 0)
             {
@@ -1301,6 +1296,20 @@ void PauseMenu::tick_open()
             return;
         }
         break;
+
+    // Complete the name copies before resuming the menu transitions.
+    save_score_name:
+        strcpy(((ScorefileData *)g_Scorefile)
+                   ->charas[g_Globals.subshot + g_Globals.character]
+                   .scores[g_Globals.difficulty][item_menu.next_selection]
+                   .name,
+               name_owner->name);
+        strcpy(g_Scorefile->last_replay_name, name_owner->name);
+        goto score_entered;
+
+    load_replay_name:
+        strcpy(name, g_Scorefile->last_replay_name);
+        goto replay_name_loaded;
     case PAUSE_SUB_MANUAL:
         // The manual.
         if (time_in_current_menu.current == 20)

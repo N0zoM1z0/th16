@@ -6,7 +6,12 @@ and `build/reference-candidate/` is ready for incremental work.
 
 ## Current baseline
 
-The handoff's **292-owner focused comparison** is
+The latest PauseMenu comparison is `.analysis/pause-roi/final.json`:
+**25 exact**, **1 mismatch** and **3 incomplete** in the 29-owner scope.
+`PauseMenu::tick_open` is the only changed verdict. The raw `.text` comparison
+finds only its corrected SIB byte; PE base relocations are unchanged.
+
+The preceding **292-owner focused comparison** is
 `.analysis/handoff-current-20261203/strict.json`: **248 exact**, **15 mismatch**
 and **29 incomplete**. Its scope is saved beside it. The fresh incremental
 build reproduces the pre-trial raw `.text` and PE relocation table. The
@@ -47,6 +52,7 @@ and is not the current handoff baseline.
 
 | Owner | Complete bytes | Linked fields | Retained evidence |
 | --- | ---: | ---: | --- |
+| `PauseMenu::tick_open`, `0x43f980` | 4,676 | 306 | `.analysis/pause-roi/final.json`; [copy address ordering](knowledge/pause-menu-compiler-context.md#close-the-two-name-copy-addresses-together) |
 | `AnmVm::run`, `0x45f980` | 14,177 | 583 | `.analysis/anm-large-owner/run-exact.json`; [scalar writeback and reentry](knowledge/interpreter-and-laser-complete-owner-trials.md#share-the-scalar-writeback-and-advance) |
 | `AsciiInf::tick`, `0x408fb0` | 120 | 0 | `.analysis/ascii-tick-final.json`; [indexed source traversal](knowledge/ascii-position-compiler.md#matching-the-source-traversal) |
 | `lzss_decompress`, `0x457f00` | 469 | 4 | `.analysis/lzss-final.json`; [bit-result inputs](knowledge/lzss-bit-result-inputs.md) |
@@ -63,7 +69,6 @@ read them before repeating a source form. These are leads, not a required order.
 | --- | ---: | ---: | --- |
 | `Bullet::run_ex`, `0x413860` | 5,436 | 5,436 | 5,405 bytes match. ANIM scheduling and the SIZE exit remain. The enemy member call also retains the third argument at the GameThread spawn sites: `begin_stage` is 650 bytes and `finish_stage_transition` is 625. Include both callers when changing the Bullet frame. [Enemy parameter home](knowledge/bullet-compiler-context.md#recover-the-enemy-parameter-home) |
 | `GuiMsgVm::run`, `0x42a1d0` | 4,780 | 4,780 | The VM position helper matches the entire bubble sum. `FactCanonSort` flips both multiplies after the division is shared; only X needs factor-first inputs. The extra scale byte consumes switch padding. [Coordinate operands](knowledge/dialogue-position-array-exact.md#reuse-the-vms-position-transform) |
-| `PauseMenu::tick_open`, `0x43f980` | 4,676 | 4,676 | 4,675 bytes match. `LoptBuildAddressModes` reinstates the score copy's `ADD source, delta`; `BuildAddr` preserves that order as base/index at IR location 420. The replay branch at 410 already matches. [Paired copy trace](knowledge/pause-menu-compiler-context.md#distinguish-the-score-copy-from-the-replay-copy) |
 | `ReplayManager::save`, `0x448400` | 2,052 | 2,061 | Separating the header pointer reads reaches 2,058 in a restored control. Reloading the stored length then promotes CloseHandle and changes the write stack homes. [Replay inputs](knowledge/replay-save-inputs.md#separate-pointer-reads-from-the-size-read) |
 | `TextHelper::blur_alpha`, `0x458af0` | 389 | 388 | The third LoptInsertIVUpdates directly initializes the destination cursor after the trip guard; cleanup does not move it. Follow its insertion block. [Text pixels](knowledge/text-alpha-inputs.md#destination-insertion-inside-strength-reduction) |
 | `Player::tick_bullets`, `0x4456d0` | 861 | 861 | 856 bytes match. Five VM reload paths come from the age bypass and final Y comparisons of the four corners. They determine the stack order before native merging. [Bullet edge inputs](knowledge/player-bullet-age-compiler.md#sources-of-the-edge-reloads) |

@@ -1,12 +1,10 @@
 # Pause menu compiler context
 
-Investigated 2026-11-28 with the maintained v141 `/GL` graph. Private evidence
-is under `.analysis/pause-compiler/`. The current 26-owner PauseMenu scope has 23 local passes, one incomplete
-owner and two mismatches.
-The initial `tick_open` investigation covered all 4,676 bytes and passed its
-extents, linked fields and reviewed switch tables, with two SIB differences.
-The retained receiver change below reduces that to one. Factory acceptance
-is unchanged.
+`PauseMenu::tick_open` now passes all 4,676 bytes in the local strict
+comparison. [The final copy ordering](#close-the-two-name-copy-addresses-together)
+explains the last SIB byte. The initial v141 `/GL` investigation, under
+`.analysis/pause-compiler/`, had two SIB differences; the read-only receiver
+change eliminated the first.
 
 ## Two addresses have the same base/index difference
 
@@ -174,6 +172,32 @@ and shifts reviewed case entries. These controls are restored in
 `.analysis/pause-sib-focus/score-controls-restored-final.json`, which
 reproduces the baseline input identity, raw text, relocations and 29 strict
 outcomes, including exact `AnmVm::run`.
+
+### Close the two name-copy addresses together
+
+The calibrated `.analysis/pause-roi-setup/` observer follows the replay write
+(IR location 410), score write (420) and saved-name read (515). All three
+enter `LoptGenAddressModeExpression` with the invariant delta as the base and
+the advancing cursor as the index. The compiler regenerates `ADD cursor,
+delta` for all three. `OptFuncExpr` then reverses only the saved-name read.
+`BuildAddr` preserves the surviving operand order; it does not choose it.
+
+The emitted scalar keys explain the difference. In these address operands,
+the key is `0x10000 | ((ordinal << 6) & 0xffff)`, and the larger key sorts
+first. The score cursor (`0x365`) yields `0x1d940`, above its delta's key
+`0x12b00`. The read's cursor (`0x402`) wraps to `0x10080`, below its delta's
+`0x12f00`. Renaming a pre-existing pointer does not change this relation.
+Putting the score writes alone at the end of the method preserves the
+original mismatch and adds a wrong SIB to the read (`score-copy-tail.json`).
+
+Keep the score writes and the saved-name read together after the replay-slot
+case. Each block returns to its original menu continuation. This orders the
+compiler's inputs differently while preserving native control flow. The final
+incremental report `.analysis/pause-roi/final.json` verifies 4,676 bytes,
+306 linked fields and the reviewed switches. It covers all 26 PauseMenu
+annotations, including `on_tick` and its callback, plus three retained callee
+controls. Raw `.text` differs from the restored build only at the score
+store's SIB byte; the PE relocation table is unchanged.
 
 ## Snapshot follow-up
 
