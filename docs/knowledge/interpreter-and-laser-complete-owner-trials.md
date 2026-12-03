@@ -479,8 +479,10 @@ not a reason to change the whole interpreter loop.
 Replacing the local advance and `continue` with the shared advance via
 `break` makes C2 jump from `+0xb43` into an earlier floating writeback tail
 at `+0x7ba`. It removes the target's dedicated store/advance path and shrinks
-`run` to 14,133 bytes. A distinct jump into the shared advance would not by
-itself explain how the original retained the dedicated native tail.
+`run` to 14,133 bytes. Splitting the variable and raw-argument stores into
+explicit arms before the same `break` produces 14,189 bytes. A distinct jump
+into the shared advance would not by itself explain how the original
+retained the dedicated native tail.
 
 | Other source control | Complete `run` result |
 | --- | --- |
@@ -495,3 +497,23 @@ results, including 76 passes and all 583 fields in `run`. Trial snapshots and
 reports are beside it. Follow the FSET_RAND reentry through branch forwarding
 or the radial sample through folding and allocation; reversing bound
 declarations does not recreate the target's stack homes.
+
+### Integer multiply and the constant reload
+
+The read-only link in `.analysis/anm-large-owner/` reproduces raw `.text`,
+relocations and all 98 complete PDB owners against the ordinary link
+(`native-phases-control.json`). The debugger exits normally. Both NColor walks
+(5,652 and 5,019 tuples) and all four Schedule/PreEncode walks (3,788 each)
+terminate. The complete scope still has 76 local passes, with `run` at
+14,142/14,177 (`fset-explicit-restored.json`).
+
+At Schedule entry, the IMUL is tuple 744. A `0x7c8` tuple follows it, then the
+integer result store, two instruction-advance operations, and finally the
+XMM1 constant reload at tuple 749. Schedule moves the same reload (with the
+same operand pointers) ahead of the result store, to tuple 746; it remains
+after the `0x7c8` tuple and IMUL. PreEncode returns with that order. The target
+instead places the reload between the destination load and IMUL. The next
+check is whether `0x7c8` splits the scheduling graph or a real dependency
+prevents the reload from moving farther. The native scheduler is already
+moving this load; swapping the two textual source statements is not the
+remaining operation.
