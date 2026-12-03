@@ -497,7 +497,7 @@ int __fastcall anm_fan_init(AnmVm *vm);
 // deleted. The interpreter is written inline as one function: its fmod and
 // trigonometry make run want an aligned stack, which its callers' frames
 // in the original show.
-// TODO: match the scroll-mode merge and random-float loop reentry.
+// TODO: match the random-float loop reentry.
 // FUNCTION: TH16 0x45f980
 i32 AnmVm::run()
 {
@@ -1386,9 +1386,13 @@ i32 AnmVm::run()
             ANM_FLAGS_HI->no_parent_pos = ANM_INT(0);
             break;
         case ANM_OP_SCROLL_MODE:
-            ANM_FLAGS_HI->address_u = ANM_INT(0);
-            ANM_FLAGS_LO->address_v = ANM_INT(1);
+        {
+            AnmVmFlagsHiFields &hi = *ANM_FLAGS_HI;
+            AnmVmFlagsLoFields &lo = *ANM_FLAGS_LO;
+            hi.address_u = ANM_INT(0);
+            lo.address_v = ANM_INT(1);
             break;
+        }
         case ANM_OP_RESOLUTION_MODE:
             ANM_FLAGS_HI->resolution_mode = ANM_INT(0);
             break;

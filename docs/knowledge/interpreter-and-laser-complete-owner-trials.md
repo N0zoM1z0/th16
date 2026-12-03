@@ -649,6 +649,19 @@ actual position and camera restores that sum as well as X and Z.
 `polar-final.json` matches **14,174/14,177** bytes, including all 583 linked
 fields and the complete switch tables. Only the sixteen polar bytes change
 from the preceding `.text`; all match the target. Base relocations and all
-other 97 strict results are unchanged (`polar-final-delta.json`). The three
-remaining differences are the FSET_RAND backedge and the two V-address
-merge encoding bytes.
+other 97 strict results are unchanged (`polar-final-delta.json`). At this
+checkpoint the FSET_RAND backedge and two V-address encoding bytes remained.
+
+### Bind the two scroll flag views
+
+Binding references to both actual flag words' bitfield views in SCROLL_MODE
+preserves the two input reads and updates, but writes the V-address OR into
+EAX instead of ECX. The two corrected bytes at `+0x2f20` and `+0x2f22` are the
+OR and store ModR/M bytes. All other raw text, base relocations, linked
+fields and 97 related strict results agree with the polar checkpoint.
+
+`scroll-final.json` and `scroll-final-delta.json` in `.analysis/anm-large-owner/`
+record the **14,176/14,177** match. Only the FSET_RAND backedge displacement at
+`+0xb6e` remains. Switching the scalar branch of the new random-range block
+to the common `break` reduces the complete extent to 14,157 bytes; the
+separate scalar advance is retained.
