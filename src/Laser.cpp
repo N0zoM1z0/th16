@@ -3148,9 +3148,11 @@ i32 LaserLineInf::on_tick()
     {
         Float3 tip;
         LaserLineInf::get_point(hit_length, &tip);
-        if ((position.x + width <= -192.0f || position.x - width >= 192.0f || position.y + width <= 0.0f ||
-             position.y - width >= 448.0f) &&
-            (tip.x + width <= -192.0f || tip.x - width >= 192.0f || tip.y + width <= 0.0f || tip.y - width >= 448.0f))
+        const f32 segment_width = width;
+        if ((position.x + segment_width <= -192.0f || position.x - segment_width >= 192.0f ||
+             position.y + segment_width <= 0.0f || position.y - segment_width >= 448.0f) &&
+            (tip.x + segment_width <= -192.0f || tip.x - segment_width >= 192.0f ||
+             tip.y + segment_width <= 0.0f || tip.y - segment_width >= 448.0f))
         {
             return 1;
         }

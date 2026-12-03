@@ -59,3 +59,16 @@ writeback in one helper gives 1,477. Sources, builds and focused reports use
 Follow these three native lifetime groups before trying more equivalent
 vector expressions. The full control-flow layout and the VM tail are now
 available as constraints for that work.
+
+### Snapshot the offscreen width
+
+A single width snapshot shared by both endpoint tests puts the tip Y add
+in the target's coordinate-first order. Bytes `+0x332` and `+0x336` now
+match. The tip X add also changes operand order: `+0x31d` no longer matches
+and `+0x321` still differs. The strict result improves to 1,430/1,473 with
+all other code bytes, relocations and the other 82 scoped owners unchanged.
+The complete report and four-byte delta are
+`.analysis/line-tick-focus-a/width-retained.json` and
+`width-retained-delta.json`. Axis snapshots and reordered position updates
+did not recover the X inputs; keep the two endpoints' operand directions
+separate in follow-up work.
