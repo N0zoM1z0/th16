@@ -52,6 +52,7 @@ and is not the current handoff baseline.
 
 | Owner | Complete bytes | Linked fields | Retained evidence |
 | --- | ---: | ---: | --- |
+| `TitleInf::do_player_data`, `0x452330` | 2,304 | 159 | `.analysis/title-roi/consecutive-map-final.json`; [contiguous scancode runs](knowledge/title-menu-compiler-context.md#use-a-run-for-contiguous-scancodes) |
 | `PauseMenu::tick_open`, `0x43f980` | 4,676 | 306 | `.analysis/pause-roi/final.json`; [copy address ordering](knowledge/pause-menu-compiler-context.md#close-the-two-name-copy-addresses-together) |
 | `AnmVm::run`, `0x45f980` | 14,177 | 583 | `.analysis/anm-large-owner/run-exact.json`; [scalar writeback and reentry](knowledge/interpreter-and-laser-complete-owner-trials.md#share-the-scalar-writeback-and-advance) |
 | `AsciiInf::tick`, `0x408fb0` | 120 | 0 | `.analysis/ascii-tick-final.json`; [indexed source traversal](knowledge/ascii-position-compiler.md#matching-the-source-traversal) |
@@ -83,7 +84,6 @@ read them before repeating a source form. These are leads, not a required order.
 | `collision_line_rect`, `0x404600` | 947 | 947 | 707 bytes match after correcting the edge-array end binding. Position still loads after trig calls; start-coordinate homes and distance inputs differ. Vector and endpoint-record controls are restored. [Endpoint and cursor evidence](knowledge/collision-predicate-endpoints.md#edge-array-limit-identity) |
 | `SoundManager::update_sound_thread`, `0x45e330` | 1,428 | 1,428 | 1,425 bytes match. LFTR keeps the first equal-depth candidate; inserting the count-zero index before the pan index puts pan first. Preserve the scalar count cache while changing that relation. The copy SIB also remains. [Queue candidates](knowledge/audio-scalar-and-sound-data.md#equal-depth-queue-candidates) |
 | `WinMain`, `0x459830` | 2,919 | 2,919 | 900 bytes match. Whole-loop helper variants trade correct frame-status allocation against cached imports, producing 2,903 or 2,935 bytes and invalidating the deleting-destructor caller proof. All six controls are restored. `result` controls restart; WinMain returns zero. [Loop inputs](knowledge/winmain-loop-inputs.md) |
-| `TitleInf::do_player_data`, `0x452330` | 2,304 | 2,304 | The restored source matches 2,302 bytes. A paired prefix matches 2,303: only MOVAPS versus MOVUPS remains. Lower inserts the aligned load for the pair; the original scan gets MOVUPS when `LgoRemoveUnity` rewrites a zero-seeded POR after allocation. Preserve that input while correcting the combine order. [Menu inputs](knowledge/title-menu-compiler-context.md#a-paired-prefix-leaves-one-load-opcode) |
 
 Other subsystem work and inventory closure are in [ROADMAP.md](ROADMAP.md).
 The [detailed 2026-12-02 notes](HANDOFF_20261202.md) retain older candidate

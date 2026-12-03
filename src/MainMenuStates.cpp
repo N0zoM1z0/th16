@@ -1024,10 +1024,115 @@ u8 g_cheat_keys[0x100];
 // GLOBAL: TH16 0x4dfe60
 u8 g_cheat_prev_keys[0x100];
 
+// Scancodes are listed in virtual-key order, so each pair consumes two
+// successive letters. Contiguous scancodes only need their first code.
+template <i32 Letter>
+static __forceinline void remap_cheat_letters(u8 *, const u8 *)
+{
+}
+
+struct CheatLetterPair
+{
+    i32 first_virtual_key;
+    i32 first_scan_code;
+    i32 second_scan_code;
+};
+
+static __forceinline void remap_cheat_pair(const CheatLetterPair &pair, u8 *scan_keys, const u8 *virtual_keys)
+{
+    scan_keys[pair.first_scan_code] = virtual_keys[pair.first_virtual_key];
+    scan_keys[pair.second_scan_code] = virtual_keys[pair.first_virtual_key + 1];
+}
+
+struct CheatLetterRun
+{
+    i32 first_virtual_key;
+    i32 first_scan_code;
+};
+
+static __forceinline void remap_cheat_run(const CheatLetterRun &run, u8 *scan_keys, const u8 *virtual_keys)
+{
+    scan_keys[run.first_scan_code] = virtual_keys[run.first_virtual_key];
+    scan_keys[run.first_scan_code + 1] = virtual_keys[run.first_virtual_key + 1];
+}
+
+template <i32 Letter, i32 FirstScanCode, i32 SecondScanCode, i32... Remaining>
+static __forceinline void remap_cheat_letters(u8 *scan_keys, const u8 *virtual_keys)
+{
+    if (SecondScanCode == FirstScanCode + 1)
+    {
+        remap_cheat_run({Letter, FirstScanCode}, scan_keys, virtual_keys);
+    }
+    else
+    {
+        remap_cheat_pair({Letter, FirstScanCode, SecondScanCode}, scan_keys, virtual_keys);
+    }
+    remap_cheat_letters<Letter + 2, Remaining...>(scan_keys, virtual_keys);
+}
+
+static __forceinline void update_player_data_cheat()
+{
+    if (g_hardware_input_pressed & (INPUT_SHOT | INPUT_BOMB | INPUT_MENU | INPUT_ENTER))
+    {
+        g_cheat_progress = 0;
+        g_cheat_timer = 0;
+    }
+    memcpy(g_cheat_prev_keys, g_cheat_keys, sizeof(g_cheat_keys));
+    i32 source = get_keyboard_state(g_cheat_keys);
+    if (source == 2)
+    {
+        // GetKeyboardState gives virtual keys; move the letters to
+        // their DirectInput codes.
+        u8 *remapped = g_cheat_keys_pressed;
+        memset(remapped, 0, 0x100);
+        remap_cheat_letters<'A', DIK_A, DIK_B, DIK_C, DIK_D, DIK_E, DIK_F, DIK_G, DIK_H, DIK_I,
+                            DIK_J, DIK_K, DIK_L, DIK_M, DIK_N, DIK_O, DIK_P, DIK_Q, DIK_R,
+                            DIK_S, DIK_T, DIK_U, DIK_V, DIK_W, DIK_X, DIK_Y, DIK_Z>(remapped, g_cheat_keys);
+        memcpy(g_cheat_keys, remapped, 0x100);
+    }
+    else if (source != 1)
+    {
+        goto tick;
+    }
+    for (i32 i = 0; i < 0x100; i++)
+    {
+        g_cheat_keys_pressed[i] = (g_cheat_keys[i] ^ g_cheat_prev_keys[i]) & g_cheat_keys[i];
+    }
+    if (g_cheat_progress >= 9)
+    {
+        g_Scorefile->unlock_all();
+        g_SoundManager.play_sound_centered(SE_EXTEND, 0);
+        g_cheat_progress = 0;
+    }
+    else if ((i8)g_cheat_keys_pressed[g_cheat_code[g_cheat_progress]] < 0)
+    {
+        g_cheat_progress++;
+        g_cheat_timer = 0;
+    }
+    else
+    {
+        i8 any = 0;
+        for (i32 i = 0; i < DIK_SPACE; i++)
+        {
+            any |= g_cheat_keys_pressed[i];
+        }
+        if (any < 0)
+        {
+            g_cheat_progress = 0;
+        }
+    }
+tick:
+    g_cheat_timer++;
+    if (g_cheat_timer > 300)
+    {
+        g_cheat_progress = 0;
+        g_cheat_timer = 0;
+    }
+}
+
 // The player data screen: difficulty (player_data_difficulty_menu) and character (menu)
 // records, and pages of spell cards (page_menu, 0 for none). On Extra with
 // the fourth character selected it also reads the unlock cheat.
-// TODO: the vectorized OR loads the second 16 key bytes first (the original the first; not the operand order, the accumulator type or a reversed loop).
 // FUNCTION: TH16 0x452330
 i32 TitleInf::do_player_data()
 {
@@ -1143,85 +1248,7 @@ i32 TitleInf::do_player_data()
         }
         if (player_data_difficulty_menu.next_selection == 4 && menu.next_selection == 3)
         {
-            if (g_hardware_input_pressed & (INPUT_SHOT | INPUT_BOMB | INPUT_MENU | INPUT_ENTER))
-            {
-                g_cheat_progress = 0;
-                g_cheat_timer = 0;
-            }
-            memcpy(g_cheat_prev_keys, g_cheat_keys, sizeof(g_cheat_keys));
-            i32 source = get_keyboard_state(g_cheat_keys);
-            if (source == 2)
-            {
-                // GetKeyboardState gives virtual keys; move the letters to
-                // their DirectInput codes.
-                u8 *remapped = g_cheat_keys_pressed;
-                memset(remapped, 0, 0x100);
-                remapped[DIK_A] = g_cheat_keys['A'];
-                remapped[DIK_B] = g_cheat_keys['B'];
-                remapped[DIK_C] = g_cheat_keys['C'];
-                remapped[DIK_D] = g_cheat_keys['D'];
-                remapped[DIK_E] = g_cheat_keys['E'];
-                remapped[DIK_F] = g_cheat_keys['F'];
-                remapped[DIK_G] = g_cheat_keys['G'];
-                remapped[DIK_H] = g_cheat_keys['H'];
-                remapped[DIK_I] = g_cheat_keys['I'];
-                remapped[DIK_J] = g_cheat_keys['J'];
-                remapped[DIK_K] = g_cheat_keys['K'];
-                remapped[DIK_L] = g_cheat_keys['L'];
-                remapped[DIK_M] = g_cheat_keys['M'];
-                remapped[DIK_N] = g_cheat_keys['N'];
-                remapped[DIK_O] = g_cheat_keys['O'];
-                remapped[DIK_P] = g_cheat_keys['P'];
-                remapped[DIK_Q] = g_cheat_keys['Q'];
-                remapped[DIK_R] = g_cheat_keys['R'];
-                remapped[DIK_S] = g_cheat_keys['S'];
-                remapped[DIK_T] = g_cheat_keys['T'];
-                remapped[DIK_U] = g_cheat_keys['U'];
-                remapped[DIK_V] = g_cheat_keys['V'];
-                remapped[DIK_W] = g_cheat_keys['W'];
-                remapped[DIK_X] = g_cheat_keys['X'];
-                remapped[DIK_Y] = g_cheat_keys['Y'];
-                remapped[DIK_Z] = g_cheat_keys['Z'];
-                memcpy(g_cheat_keys, remapped, 0x100);
-            }
-            else if (source != 1)
-            {
-                goto tick;
-            }
-            for (i32 i = 0; i < 0x100; i++)
-            {
-                g_cheat_keys_pressed[i] = (g_cheat_keys[i] ^ g_cheat_prev_keys[i]) & g_cheat_keys[i];
-            }
-            if (g_cheat_progress >= 9)
-            {
-                g_Scorefile->unlock_all();
-                g_SoundManager.play_sound_centered(SE_EXTEND, 0);
-                g_cheat_progress = 0;
-            }
-            else if ((i8)g_cheat_keys_pressed[g_cheat_code[g_cheat_progress]] < 0)
-            {
-                g_cheat_progress++;
-                g_cheat_timer = 0;
-            }
-            else
-            {
-                i8 any = 0;
-                for (i32 i = 0; i < DIK_SPACE; i++)
-                {
-                    any |= g_cheat_keys_pressed[i];
-                }
-                if (any < 0)
-                {
-                    g_cheat_progress = 0;
-                }
-            }
-        tick:
-            g_cheat_timer++;
-            if (g_cheat_timer > 300)
-            {
-                g_cheat_progress = 0;
-                g_cheat_timer = 0;
-            }
+            update_player_data_cheat();
         }
         if (g_hardware_input_pressed & (INPUT_BOMB | INPUT_MENU))
         {

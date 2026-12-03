@@ -2,7 +2,7 @@
 
 ## Player-data key reduction controls (2026-12-02)
 
-The player-data owner (`0x452330`) still matches 2,302/2,304 bytes. Its
+The player-data owner (`0x452330`) initially matched 2,302/2,304 bytes. Its
 two differing fields exchange the first and second sixteen-byte blocks of
 `g_cheat_keys_pressed` between MOVUPS and POR. A signed-byte input view
 with the same indexed loop leaves both differences unchanged. Pairing the
@@ -259,6 +259,27 @@ The paired source and reports are retained under `.analysis/title-roi/`, not
 in the tracked source. `packed-load-restored.json` covers the 32 affected
 owners including Input; the image reproduces the original text and PE
 relocations. The original scan still has the two exchanged addends.
+
+### Use a run for contiguous scancodes
+
+The virtual-key pairs K/L and O/P also occupy contiguous DirectInput
+scancodes. Passing those two pairs as runs (one starting key and one starting
+scancode) keeps their original stores without carrying two destination
+indices. Leave the general pair for noncontiguous destinations and retain
+the original single scalar OR loop.
+
+In the calibrated `title-roi-matchkey` link, the two partials get ordinals
+`0x36d` and `0x30d` in processing order. Their keys `0x2db56` and `0x2c356`
+preserve the final combine order and both beat their in-loop memory inputs
+(`0x217d7`, `0x217f7`). Lower therefore keeps the accumulator first in each
+POR. The resulting MOVUPS starts at offset zero and the POR reads offset 16,
+with the target's XMM1 allocation.
+
+`.analysis/title-roi/consecutive-map-final.json` passes all 2,304 bytes and
+159 linked fields of `TitleInf::do_player_data`. The four switch entries
+agree at the same owner-relative offsets. Only the two load addend bytes in
+the candidate's raw `.text` change; the PE relocations and the other 25
+scoped verdicts are unchanged.
 
 ## Difficulty selection closure
 
