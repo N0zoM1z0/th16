@@ -135,6 +135,30 @@ The two receiver/helper source controls above are restored. Their complete
 `shared-save-name-strict.json`. `copy-controls-restored-strict.json` restores
 the 82-owner baseline: 70 local passes, ten incomplete and two mismatches.
 
+### Distinguish the score copy from the replay copy
+
+The old IR location 410 traces the replay branch's already matching
+`last_replay_name` copy. The residual at `+0xb28` belongs to the score branch,
+whose second copy has IR location 420. The independent target disassembly
+places it after the copy to the high-score entry. In the target the replay
+branch uses the source cursor as base, but the score branch uses it as index.
+
+The calibrated `.analysis/pause-sib-probe/` link reproduces raw text, base
+relocations and all 29 ordinary owners. It exits normally, and eight complete
+walks follow both stores from PreLower through PreEncode. Both start with a
+single destination cursor. By PreLower return the candidate uses source as
+base for both, with cursor ordinals `0x342` (replay) and `0x365` (score) and
+the same delta ordinal `0x8ac`. Lower retains those roles; PreEncode moves
+the score cursor increment ahead of the store and adds displacement `-1`
+without exchanging the operands. Trace the score branch's address formation
+through PreLower instead of using the replay copy as its witness.
+
+Binding both name arrays by reference or copying through a typed
+`ScorefileScore` reference leaves the same one-byte mismatch. Both source
+controls are restored. Reports in `.analysis/pause-sib-focus/` compare 29
+owners and preserve the exact `AnmVm::run` result. The restored source input,
+raw text and relocation footprints agree with the starting build.
+
 ## Snapshot follow-up
 
 Before the surface-helper change, a fresh disassembly of `take_snapshot`
