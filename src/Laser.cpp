@@ -3151,7 +3151,7 @@ i32 LaserLineInf::on_tick()
         const f32 segment_width = width;
         if ((position.x + segment_width <= -192.0f || position.x - segment_width >= 192.0f ||
              position.y + segment_width <= 0.0f || position.y - segment_width >= 448.0f) &&
-            (tip.x + segment_width <= -192.0f || tip.x - segment_width >= 192.0f ||
+            (tip.x + segment_width <= -192.0f || (tip.x -= segment_width) >= 192.0f ||
              tip.y + segment_width <= 0.0f || tip.y - segment_width >= 448.0f))
         {
             return 1;

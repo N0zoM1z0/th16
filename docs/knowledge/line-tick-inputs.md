@@ -1,6 +1,6 @@
 # Line laser tick inputs
 
-`LaserLineInf::on_tick` (`0x432f40`) matches 1,431 of the target's 1,473 bytes,
+`LaserLineInf::on_tick` (`0x432f40`) matches 1,434 of the target's 1,473 bytes,
 including all 36 linked fields. The first 1,473-byte checkpoint matched
 1,429 bytes; before that, the 1,475-byte candidate failed the extent check.
 
@@ -38,7 +38,7 @@ complete mismatch, not independent exact credit for that suffix.
 | --- | --- |
 | `+0x43..+0x49` | The acceleration virtual-call address is in EAX in the target and EDX in the candidate. |
 | `+0x1f1..+0x22c` | Both allocate X/Y/Z to XMM2/1/3. The target loads and multiplies Y before X and finishes the Z multiply before loading the old Y position and adding X. The candidate does X before Y and adds X before the Z multiply. |
-| `+0x2a8..+0x342` | The two X coordinate lifetimes exchange XMM3/XMM4. The target holds 192 in XMM7 and 448 in XMM6; the candidate exchanges these constant roles and their loads. |
+| `+0x2a8..+0x32d` | The two X coordinate lifetimes exchange XMM3/XMM4. The second X sum still needs the target's width-first operand order. |
 
 The literal-load differences matter even when a locating dump prints the
 same instruction after replacing large addresses. The strict report compares
@@ -97,3 +97,14 @@ position vector or carrying the X sum in the displacement does not retain
 the target's folded X addition; those controls are restored.
 `.analysis/line-step-sched/final-restored.json` checks the current 159-owner
 scope.
+
+### Keep the tip's right edge in its X component
+
+Subtracting the width in place for the tip's right-edge comparison gives
+192 and 448 the target's XMM7 and XMM6 roles, respectively. The two literal
+loads now bind in target order, and the subsequent Y comparisons use the
+correct constants. The old origin and tip X values still exchange XMM3
+and XMM4. Mutating the tip's Y component too undoes the constant repair.
+`.analysis/line-tick-focus-a/tip-x-retained.json` and its `-delta.json`
+record the gain from 1,431 to 1,434 matching bytes, with eight raw changes
+confined to the bounds block and the other 82 owners unchanged.
