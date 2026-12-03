@@ -101,10 +101,18 @@ scope.
 The calibrated `.analysis/line-step-phase/` walks on the current build show
 that the inline `D3DXVec3Add` already writes X before reading Y at PreLower
 entry (rows 327 and 329). Lower preserves the order at rows 289 and 290.
-Neither register allocation nor the scheduler creates this ordering. Staging
-an XY vector separately yields 1,465 bytes and is restored; a source form
-must separate the Y read from the X store without changing the scalar
-writebacks.
+Neither register allocation nor the scheduler creates this ordering.
+
+Adding into the scaled displacement and then committing the three scalar
+components separates the Y read from the X store. The X/Z/Y control emits
+all three products before reading the old Y, and still folds the X add.
+It allocates the factor to XMM1 rather than XMM0 and delays both X and Y
+stores until after the Z add. Staging only XY gives the target's factor and
+product registers and the initial Y/X/Z load order, but folds the old Y
+load into an early add and shrinks the owner to 1,465 bytes. Neither form
+is retained. Preserve the scalar store order and the old Y operand's
+register lifetime together; the displacement assignment order alone does
+not resolve both.
 
 ### Keep the tip's right edge in its X component
 
@@ -131,3 +139,22 @@ origin Y are distinct lifetimes; the origin Y is free to reuse XMM4 later.
 Recover the X live ranges before the allocator rather than treating the
 current assignments as a priority tie. The subsequent scalar-center change
 keeps these physical X registers.
+
+### Acceleration call register
+
+The calibrated `.analysis/line-accel-ncol/` link reproduces 83 ordinary
+owners and their raw text and relocations. Before NColor, the acceleration
+vtable load produces ordinal 1088 and its slot at `+0x3c` produces ordinal
+1089. The allocator gives the former ECX at priority 610 and the latter
+EDX at 609. For the slot's interval 44–46, EAX passes the initial register
+mask but is saved as a fallback after a later overlap check against
+37–47. ECX only covers 44–45; EDX is accepted. Follow the wider EAX
+reservation rather than trying to exchange equally ranked loads.
+
+A base-receiver helper folds the slot into `call [edx+0x3c]`; the member
+pointer instead inserts a dispatch thunk. Joining the speedup result with
+zero at the source branch selects `call [eax+0x3c]`, not the target's
+separate slot load and `call eax`. These controls and the motion controls
+are restored. `.analysis/line-tick-focus-a/register-controls-restored.json`
+reproduces the attested source inputs, raw text, relocations and all 83
+scoped results.
