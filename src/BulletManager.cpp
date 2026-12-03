@@ -771,7 +771,8 @@ void Bullet::run_ex()
         {
             return;
         }
-        switch (type)
+        // The transform mask uses all 32 bits, including the high-bit wait command.
+        switch (static_cast<u32>(ex->type))
         {
         case BULLET_EX_ANIM:
             vm0.interrupt_out_of_line((i16)ex->a + 7);
@@ -979,14 +980,11 @@ void Bullet::run_ex()
             props.start_transform = ex->b;
             props.count = ex->c;
             props.layers = ex->d;
-            if (ex->r <= -999990.0f)
-            {
-                props.ang_aim = angle;
-            }
-            else
-            {
-                props.ang_aim = wrap_angle(ex->r >= 999990.0f ? g_Player->angle_to_player(&pos) : ex->r);
-            }
+            props.ang_aim =
+                (ex->r <= -999990.0f
+                     ? angle_ref()
+                     : zun_angle_inline(ex->r >= 999990.0f ? g_Player->angle_to_player(&pos) : ex->r))
+                    .value;
             props.ang_bullet_dist = ex->s;
             props.spd1 = ex->m <= -999990.0f ? speed : ex->m;
             props.spd2 = ex->n;
@@ -1053,7 +1051,7 @@ void Bullet::run_ex()
             continue;
         case BULLET_EX_MOVE:
         {
-            active_ex_flags |= type;
+            active_ex_flags |= BULLET_EX_MOVE;
             D3DXVECTOR3 *target = &ex_state[8].vector;
             target->x = ex->r;
             target->y = ex->s;
@@ -1107,7 +1105,7 @@ void Bullet::run_ex()
         case BULLET_EX_VELTIME:
             // The original copies both angle arms into temporaries as here,
             // and LTCG inlined ZunAngle(f32) at this site only.
-            active_ex_flags |= type;
+            active_ex_flags |= BULLET_EX_VELTIME;
             ex_state[10].floats[0] = (ex->r - speed) / (f32)ex->a;
             ex_state[10].floats[1] =
                 (ex->s <= -999990.0f
@@ -1208,15 +1206,16 @@ void Bullet::run_ex()
             {
                 LaserInfiniteInnerInline params;
                 memcpy(params.ex, et_ex, sizeof(params.ex));
-                params.start_pos = pos;
+                Float3 *start_pos = &pos;
                 i32 d = ex->d;
                 params.flags = (d & 0xfd) | 2;
+                params.start_pos = *start_pos;
                 params.type = ex->b;
                 params.color = ex->c;
                 params.initial_ex_index = (u8)(d >> 8);
                 params.ang_aim =
                     (ex->r <= -999990.0f ? angle_ref()
-                                         : ZunAngle(ex->r >= 999990.0f ? g_Player->angle_to_player(&pos) : ex->r))
+                                         : ZunAngle(ex->r >= 999990.0f ? g_Player->angle_to_player(start_pos) : ex->r))
                         .value;
                 params.speed = ex->s <= -999990.0f ? speed : ex->s;
                 params.laser_new_arg_1 = ex->m;
@@ -1226,11 +1225,11 @@ void Bullet::run_ex()
                 params.start_time = ex->a;
                 params.expand_time = ex->b;
                 params.duration = ex->c;
+                params.shot_sfx = 0x12;
+                params.shot_transform_sfx = -1;
                 params.shrink_time = ex->d;
                 params.laser_new_arg_4 = ex->r;
                 params.distance = ex->s;
-                params.shot_sfx = 0x12;
-                params.shot_transform_sfx = -1;
                 LaserManager *mgr = g_LaserManager;
                 if (mgr->list_length < 0x200)
                 {

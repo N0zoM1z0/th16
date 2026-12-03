@@ -209,6 +209,48 @@ Private control sources and reports use the `step17-` prefix. The intermediate
 completed; use it only as provisional diagnostic evidence. The baseline and
 final controls have separate image comparisons.
 
+## Bullet::run_ex dispatch and spawn parameters
+
+At `0x413860`, the independent owner is 5,436 bytes, including three
+switches. The retained source reduces the candidate from 5,476 to 5,464
+bytes. The focused `.analysis/bullet-run-ex-focus/final.json` still refuses the
+extent. The other 40 owners retain their outcomes, extents, linked-field
+identities and relative PE relocation sites. Their native differences are
+limited to moved linked addresses.
+
+Keep the unsigned switch separate from the guard's decoded mask. Switching
+on the signed field removes the bounded top-level table. Switching directly
+on `static_cast<u32>(ex->type)` gives EDX to the checked mask, ECX to the active
+flags and EAX to dispatch, as in the target. All three dispatch instructions
+now start at their target-relative offsets (`+0xdb`, `+0x341`, `+0x6bf`). All
+listed destinations except the outer default advance agree; the tables
+still start `0x1c` late. MOVE and VELTIME use immediate masks. VELADD and
+SIZE still OR with EDX instead of EAX.
+
+The SHOOT angle joins as a `ZunAngle` value before storing the scalar. The
+keep-angle path recovers the integer load, spill and scalar reload at the
+original instruction offsets, but its shared stack slot still differs.
+In the infinite-laser arm, assigning flags before the whole start-position
+copy recovers the XY load before `rep movsd` and the Z load through the same
+position pointer after the flags store. Moving its SFX defaults before the
+last timing fields also recovers the target store order. Splitting the copy
+into three scalars loses the XY `movq`, and reordering the line laser's SFX
+fields leaves its native code unchanged.
+
+Both frames reserve `0xaec` bytes. The largest remaining extent difference
+is the ENEMY parameter block, at EBP-`0xae8` instead of EBP-`0x60`. Other
+large parameter blocks and scalar spill slots are displaced by `0x58`.
+The calibrated `.analysis/bullet-ex-stack/` link reproduces all 41 ordinary
+owners. Its StackPack trace sorts the 84-byte enemy local into group 0,
+after the three group-3 shooter and laser parameter blocks. The emitter uses
+wide displacements for the enemy stores and reuses the `memset` zero
+argument for the creation call instead of pushing another zero. Value
+initialization changes the clear to `0x48` bytes but does not move the
+local; an inlined spawn helper leaves both differences. Follow the
+original parameter object's protection classification or lifetime before
+changing field instructions. The ANIM vector schedule and SIZE advance
+also remain open; the scalar and by-value ANIM controls were restored.
+
 ## Clear-all allocation and movement controls
 
 `clear_all` (`0x416f40`) now passes all 500 bytes and 11 linked fields locally;
