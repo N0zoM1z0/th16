@@ -1,10 +1,8 @@
 # Line laser tick inputs
 
-`LaserLineInf::on_tick` (`0x432f40`) now reaches a complete local strict
-comparison at the target's 1,473-byte extent: 1,429 bytes agree, all 36 linked
-fields bind, and 44 bytes remain different. It previously failed the extent
-check at 1,475 bytes. This is a partial source improvement, with no newly
-exact owner or Factory acceptance.
+`LaserLineInf::on_tick` (`0x432f40`) matches 1,431 of the target's 1,473 bytes,
+including all 36 linked fields. The first 1,473-byte checkpoint matched
+1,429 bytes; before that, the 1,475-byte candidate failed the extent check.
 
 `.analysis/line-tick-scope-baseline.json` and `line-tick-retained.json` compare
 all 81 Laser.cpp owners. The final scope preserves all 68 preceding passes,
@@ -87,3 +85,15 @@ and X add before scheduling, with the register inputs now fixed.
 bytes. `scale-regs-retained-delta.json` accounts for the ten changed motion
 bytes: three corrections, two displaced matches, and five still differing.
 Relocations and the other 82 scoped owner results are unchanged.
+
+The read-only `.analysis/line-step-sched/` link reproduces all 83 bodies,
+raw text and PE relocations. Its complete movement graph has a `0x20` edge
+from the X position store (`+0x54`, node 11) to the old Y position load
+(`+0x58`, node 12). The target loads old Y before the X add and store, so
+reversing ready-list priorities cannot recover that part of the schedule.
+The tip X and Y loads have no direct edge between them. Follow the X
+store/Y load relation before scheduler entry. Explicitly computing a new
+position vector or carrying the X sum in the displacement does not retain
+the target's folded X addition; those controls are restored.
+`.analysis/line-step-sched/final-restored.json` checks the current 159-owner
+scope.
