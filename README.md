@@ -50,38 +50,17 @@ above is composited from the game's own textures for identification only.
 
 ## Current status (2026-12-03)
 
-The handoff's focused comparison covers **292 annotated functions**:
-**248 exact**, **15 mismatch** and **29 incomplete**. The latest full local
-strict report (`.analysis/current-scan.json`) remains an older checkpoint:
-**1,100 / 1,215 exact**, **29 mismatch** and **86 incomplete**. Neither
-comparison covers the entire 1,912-row target inventory. No full audit was
-repeated for this handoff.
-
-`AnmVm::run` (`0x45f980`) now passes all **14,177 bytes**, both reviewed
-switch tables and 583 linked fields in the local comparison. Other recent
-closures include `AsciiInf::tick`, `lzss_decompress`, `SoundBufferEntry::load`
-and `AnmManager::convert_texture`. The ECL boss owner
-(`EnemyData::ecl_run_over_300`, `0x41dcb0`) remains incomplete: its candidate
-is 21,424 bytes against the 21,408-byte target. The
-[current handoff](docs/NEXT_AGENT.md) links the reports and remaining work.
-
-The older `.analysis/reference-audit.json`, `config/reference-functions.csv`
-and `resources/progress.svg` retain historical checkpoints. They are not the
-current full-audit totals. The [current handoff](docs/NEXT_AGENT.md)
-summarizes the current build, recent closures and next targets, and the
-[roadmap](docs/ROADMAP.md) orders the remaining subsystem work. Ordinary
-iterations use incremental builds and affected scopes.
-
-These local results have not been submitted to Factory. The current shared
-accepted snapshot is inventory-only and returns no Oracle results. Historical
-pilot receipts are separate evidence; full production closure remains open.
+The latest focused replay verifies complete local matches for
+`AnmVm::run`, `Bullet::run_ex`, `TitleInf::do_player_data` and
+`PauseMenu::tick_open`. It does not cover the entire 1,912-row target
+inventory. No new full audit was run. The shared Factory accepted snapshot
+is inventory-only; historical pilot receipts are separate evidence.
 
 For the next agent, read [AGENTS.md](AGENTS.md), then the
-[current handoff](docs/NEXT_AGENT.md) and
-[artifact and recovery notes](docs/ARTIFACTS.md). The
-[detailed 2026-12-02 notes](docs/HANDOFF_20261202.md) preserve earlier candidate
-leads. Older dated handoffs are historical records; their checkpoint
-hashes and measurements do not describe the current worktree.
+[current handoff](docs/NEXT_AGENT.md) for the verified scope and the open
+`GuiMsgVm::run` lead. The [roadmap](docs/ROADMAP.md) covers other subsystems;
+[artifact and recovery notes](docs/ARTIFACTS.md) explain how to recover
+archived diagnostics without rebuilding the workspace.
 
 ## Project map
 

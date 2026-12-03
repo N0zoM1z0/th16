@@ -21,23 +21,18 @@ controls before repeating pointer, declaration-order or helper variants.
 | Text pixels | Blur induction placement and width lifetimes; bleed-color channel/cursor storage | [Pixel inputs](knowledge/text-alpha-inputs.md) |
 | Bullet, player and collision | Movement dataflow, caller alignment and complete collision owners | [Bullet context](knowledge/bullet-compiler-context.md), [bullet ages](knowledge/player-bullet-age-compiler.md), [collision inputs](knowledge/collision-predicate-endpoints.md) |
 | Laser and player shots | Movement/offscreen inputs, EX cursor lifetimes, cancellation and piercing load overlap | [Line tick](knowledge/line-tick-inputs.md), [EX trace](knowledge/line-run-ex-compiler-trace.md), [piercing](knowledge/table-entry-scopes.md#compiler-input-lifetimes) |
-| Menus, pause and ending | Temporary/return-object storage, frame selection and SIMD key reduction | [Title context](knowledge/title-menu-compiler-context.md), [pause context](knowledge/pause-menu-compiler-context.md), [ending context](knowledge/ending-initialize-compiler-context.md) |
+| Menus, pause and ending | Title-screen copy scheduling, frame selection and ending storage | [Title context](knowledge/title-menu-compiler-context.md), [pause context](knowledge/pause-menu-compiler-context.md), [ending context](knowledge/ending-initialize-compiler-context.md) |
 | GUI | Dialogue X scaling still takes reviewed switch padding; notice dispatch and score/gauge frame context remain open | [Dialogue coordinates](knowledge/dialogue-position-array-exact.md), [GUI context](knowledge/gui-compiler-context.md) |
-| Large ECL dispatch | Preserve branch-local opcode-601 vectors while recovering the complete owner and cleanup graph | [ECL boss](knowledge/ecl-boss-eh.md) |
+| Large ECL dispatch | Recover the reviewed case mapping at the now-matching extent; preserve branch-local opcode-601 vectors and EH context | [ECL boss](knowledge/ecl-boss-eh.md) |
 | Startup and audio | WinMain loop/status and import lifetimes; sound queue induction and copy addressing | [Startup trials](knowledge/winmain-loop-inputs.md), [sound queue](knowledge/audio-scalar-and-sound-data.md) |
 | Status and snapshots | Lock-import register availability and coupled read/pointer stack homes | [Status inputs](knowledge/status-and-replay-lock-inputs.md), [snapshot inputs](knowledge/anm-snapshot-read-inputs.md) |
 | Runtime and inventory | Remaining original owners outside the candidate set, source-origin review and whole-image validation | [Reference evaluation](REFERENCE_IMPORT.md), [math identities](knowledge/math-runtime-identities.md) |
 
-The [ANM interpreter](knowledge/interpreter-and-laser-complete-owner-trials.md#share-the-scalar-writeback-and-advance)
-now passes all 14,177 bytes in the local strict comparison. Other recent
-closures include ASCII compaction, LZSS decompression, sound-buffer loading
-and texture conversion. Preserve their passing source and affected consumers.
-Other established closures include Bullet manager/wrap/move/clear,
-curve acceleration and cancellation, menu difficulty and score-name entry,
-integer interpolation, collision predicates and popup ticking. Current results
-come from the latest full report and later focused reports linked in the
-handoff. Historical progress charts and `config/reference-functions.csv` do
-not track the current tree.
+The ANM interpreter, Bullet EX interpreter, player-data key reduction and
+pause-menu open handler all pass their complete local owners. See the
+[handoff](NEXT_AGENT.md) for evidence and the active Gui lead. Historical
+progress charts and `config/reference-functions.csv` do not track the
+current tree.
 
 ## Shared dependencies
 

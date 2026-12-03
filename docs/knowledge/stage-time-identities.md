@@ -87,10 +87,11 @@ following INT3 bytes and original inbound calls at `0x0043F877` and
 original-only reproducer `.analysis/review-stage-time-consumer-scopes.py`.
 The other two consumers already have complete original switch profiles.
 
-## Remaining refusals
+## Refusals at this checkpoint
 
-PauseMenu::tick_open now passes linkage binding but fails its original case
-mapping. Both full owners are 4,676 bytes. Four slots in its first table differ:
+At this linkage checkpoint `PauseMenu::tick_open` bound its fields but failed
+its original case mapping. It has since [passed the complete owner](pause-menu-compiler-context.md#close-the-two-name-copy-addresses-together).
+Both extents were 4,676 bytes. Four slots in the first table differed:
 
 | Slot | Original case offset | Candidate case offset |
 | ---: | ---: | ---: |
@@ -99,14 +100,12 @@ mapping. Both full owners are 4,676 bytes. Four slots in its first table differ:
 | 10 | 1,982 | 1,988 |
 | 11 | 3,207 | 3,206 |
 
-The second table retains all five case offsets. Complete bytes and both maps
-are saved in `.analysis/pause-open-case-layout.json`. No case offset, table
-scope or relocation addend is changed to hide the layout difference.
+The second table retained all five case offsets. Complete bytes and both maps
+are saved in `.analysis/pause-open-case-layout.json`.
 
-Six menu candidates now expose whole-extent refusals after binding their table
-fields. TitleInf::on_tick still lacks one independent field. These entries
-receive no exact credit; the full reason changes are retained in
-`.analysis/stage-time-regression-check.json`.
+Six menu candidates reached whole-extent refusals after binding their table
+fields. `TitleInf::on_tick` still lacked one independent field at this
+checkpoint. See `.analysis/stage-time-regression-check.json`.
 
 ## Validation
 

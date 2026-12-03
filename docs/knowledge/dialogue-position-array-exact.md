@@ -182,3 +182,11 @@ both multiplies and changes the earlier position schedule; a scalar X
 intrinsic preserves operand direction but keeps an explicit X load and
 adds a register copy. Both controls are restored in
 `.analysis/gui-run-focus/position-helper-restored.json`.
+
+The later `scale-split-ctor` trial initialized an XY pair with the factor
+and scaled Y, then multiplied the pair's X by the original X. It kept both
+coordinate loads and moved the earlier position schedule. The trial is
+restored; compare its `-coords.asm` and the earlier
+`retained-split-axis-coords.asm` in `.analysis/gui-run-focus/` before trying
+another pair representation. The latest handoff replay has the same
+4,780-byte extent and switch-padding refusal as the pre-trial build.

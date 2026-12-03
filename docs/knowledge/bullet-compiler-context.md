@@ -214,7 +214,9 @@ final controls have separate image comparisons.
 At `0x413860`, the independent owner is 5,436 bytes, including three
 switches. The first checkpoint reduced the candidate from 5,476 to 5,464
 bytes (`.analysis/bullet-run-ex-focus/final.json`); the following stack
-correction brings it to 5,436. The current complete comparison is below.
+correction brings it to 5,436. For the final exact comparison, see
+[explicit ANIM advance](#keep-the-anim-advance-explicit). The following
+observations record the earlier dispatch and frame controls.
 
 Keep the unsigned switch separate from the guard's decoded mask. Switching
 on the signed field removes the bounded top-level table. Switching directly
@@ -372,10 +374,10 @@ but still requires the owner in the link map. Its direct callers are
 `EnemyData::ecl_run_over_300`. The ordinary incremental comparison
 `.analysis/bullet-run-ex-focus/natural-reset-final.json` compares those
 callers and the edited units (58 owners) against `forced-reset-baseline.json`.
-`Bullet::run_ex` matches 5,416/5,436 bytes; only ANIM differs. The Enemy
-interpreter is the other changed owner: its extent agrees, but its switch
-mapping still fails review. All previous exact verdicts survive, and no ECL
-source changed.
+At that checkpoint `Bullet::run_ex` matched 5,416/5,436 bytes; only ANIM
+differed. The Enemy interpreter was the other changed owner: its extent
+agreed, but its switch mapping still failed review. All previous exact
+verdicts survived, and no ECL source changed.
 
 Computing the X result before the Y and Z products gets the early X load
 but serializes the three products. The factor then gets XMM2, not XMM7.

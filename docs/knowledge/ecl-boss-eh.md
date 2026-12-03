@@ -147,9 +147,8 @@ candidate case is 244 bytes / 46 instructions, with a 0.87 normalized sequence
 ratio. Across the 172 unique switch groups, 30 differ; the weighted case
 score is 155.8. The complete candidate owner is 21,424 bytes against the
 reviewed 21,408-byte target. The focused strict audit passes the reviewed EH3
-and switch-mapping gates and stops only at the complete-owner boundary. This
-is the best current natural-source control, not an exact owner or accepted
-credit.
+and switch-mapping gates and stops only at the complete-owner boundary.
+This was the best natural-source control at that checkpoint.
 
 The earlier `a4e853e` offset-Y/memberwise experiment happened to emit a
 21,408-byte extent, but its focused audit rejected the Fog cleanup / double-
@@ -177,3 +176,12 @@ The incremental baseline, source replacements and logs are retained under
 they are not complete-owner or Factory results. Keep the shared-rotation
 helper and follow the actual position pointer and stack packing before
 repeating these store-order controls.
+
+## 2026-12-03: current extent and switch refusal
+
+Natural linkage of `InterpFloat::reset` changed the caller's emitted code
+without changing ECL source. The 198-owner handoff report
+(`.analysis/handoff-ready-20261203/strict.json`) measures **21,408 bytes**
+for both extents at `0x41dcb0`. The strict comparison now stops at the
+reviewed switch case mapping, not the earlier extent difference. Check that
+mapping before comparing opcode bodies against the older case scans.
