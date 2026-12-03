@@ -147,3 +147,17 @@ snapshots and strict reports, `fallback-helper-control.json` and
 `counter-helper-control.json`. The `allocation/` directory retains the
 normal-exit debugger link, 30-event StackPack trace and
 `stackpack-control.json`.
+
+A union of the QPC sample and fallback result removes the third stack
+object. The calibrated `.analysis/runtime-packing/` observer shows StackPack
+placing that union first and the remaining double second. This achieves
+reuse but reverses the homes: the union ends up at `EBP-8` and the counter
+conversion uses `EBP-0x10` (323/332 bytes match). Sharing the source `t`
+across paths does not change that result. A record with separate counter
+seconds adds a cookie. With the cookie suppressed and the field order
+reversed, both paths use the target sample home, but the final counter
+quotient spills to a third slot instead of reusing the numerator spill.
+The next source form needs to change packing priority without adding a
+quotient home. All controls were restored; the report at
+`.analysis/runtime-slot-focus/restored.json` reproduces the baseline bytes,
+relocations and all 105 scoped outcomes.
