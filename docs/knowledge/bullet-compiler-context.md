@@ -322,10 +322,23 @@ NColor and PostCodegen. It enters FinalFlow as native INC and is gone on
 return. The calibrated `.analysis/bullet-ex-cross/` trace catches that
 exact tuple being released at `FgTryTailMerge +0x260` (`0xe7b63`), during
 the second late-flow iteration. The common-tail comparisons do not release
-it. Recover an input that keeps the branch's own INC distinct in the DAG;
-reordering the final stores after the merge cannot do so. Unsigned cursor
-access and an explicit next-cursor value still merge. Making the shared
-advance a `for` increment also changes LOOP's branch layout.
+it. Unsigned cursor access and an explicit next-cursor value still merge.
+Making the shared advance a `for` increment also changes LOOP's layout.
+
+The calibrated `.analysis/bullet-ex-edges/` walk shows what makes the
+suffixes identical. At FinalFlow entry, SIZE already has a private INC and
+a reload of `-990.0f` into XMM5, followed by a jump to the loop comparison.
+The shared advance has the same INC and reload before that comparison.
+`FgTryTailMerge` redirects SIZE to the shared INC and removes both private
+instructions. `.analysis/bullet-ex-flowp/events.jsonl` places the first
+private reload inside NColor: it is absent on entry and present on return.
+The target does not reload XMM5 on this edge. Follow NColor's rematerialization
+on the SIZE exit rather than trying to prevent a merge of identical tails.
+Moving `InterpFloat::reset` into the Bullet unit, or allowing normal inlining
+at its declaration, leaves the 5,428-byte flag-first control unchanged in
+extent. Both controls are restored; the reset owner stays exact at 63 bytes.
+`size-edge-summary.json` retains the label and operand joins, and
+`final-restored.json` checks the current 192-owner scope.
 
 The calibrated `.analysis/bullet-ex-ncolr/` trace follows ANIM's factor
 from a constant leaf to `__real@40800000$1`. NColor processes its
