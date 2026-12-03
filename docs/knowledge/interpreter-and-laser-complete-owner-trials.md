@@ -420,7 +420,7 @@ input sets survive the cleanup, as do the complete `allocation/` and
 
 ## Freeze branch formation (2026-12-02)
 
-The current 14,177-byte interpreter still matches 14,142 bytes. At +0x13b,
+This 14,177-byte checkpoint matched 14,142 bytes. At +0x13b,
 the target branches on a set GameThread flag to the zero-return path and
 otherwise jumps to script dispatch. The candidate branches on a clear flag
 to dispatch and otherwise jumps to the zero-return path. Both sequences have
@@ -597,3 +597,30 @@ All other raw `.text` bytes, base relocations and 97 related strict results
 agree with the preceding source (`freeze-final-delta.json`). The two float
 adds and the integer multiply remain matched. Three sites remain: radial
 stack/SSE allocation, scroll-mode merge and random-float reentry.
+
+### Locate the reentry and scroll operands before encoding
+
+The calibrated link in `.analysis/anm-vm-pass-a01/` uses the preceding
+multiply checkpoint. It exits normally and reproduces the ordinary text,
+relocations and 98 complete owners. The seven tuple walks finish without
+truncation. `dispatch-phases.jsonl` retains the selected branches, labels and
+operand lists.
+
+The FSET_RAND backedge points to one dispatch label from Lower entry through
+Encode entry. NColor adds the separate `0x100` transfer immediately before
+that label; the branch retains its original destination. The transfer
+becomes the ESI reload at `+0x21a`; the label becomes `+0x220`. The script's
+Bézier move uses SI to test the variable mask for argument 8. Investigate how
+NColor selects incoming edges for its transfer, not how Encode writes the
+jump displacement. A named random-value destination, a reused float operand,
+and explicit double promotion at the competing FSET_MOD tail all leave the
+shared-advance version at 14,133 bytes.
+
+The scroll V-address OR receives the shifted mode before the masked flags
+word at Lower entry. NColor then writes the OR result back to the mode's
+allocated location. Manually packing the disjoint fields with addition or
+XOR changes only the opcode, not that order or destination; using one decoded
+flag argument for no-parent position and both scroll dimensions changes
+neither. These controls and the earlier alternate polar draws are restored.
+`.analysis/anm-large-owner/post-freeze-restored.json` retains 14,158 of
+14,177 matching bytes and the same other 97 results.
