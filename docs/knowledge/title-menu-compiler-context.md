@@ -121,6 +121,29 @@ preceding local passes. Sources, incremental build logs and strict reports use
 The restored-source comparison is `.analysis/player-data-final.json`: twenty
 local passes, five incomplete owners and the unchanged player-data mismatch.
 
+### Partial accumulators are newly allocated
+
+Moving the reduction to a colder source tail leaves its two partial ordinals
+at `0x384` and `0x3ad`, with identical raw text. An inline reduction helper
+also retains the mismatch. The calibrated allocation trace for that helper
+(`.analysis/title-roi-allocmap/`) observes `SymMakeTmpVar` allocate both
+partials from fresh slots during `Vectorize`; neither record comes from the
+free list. Two unrelated temporaries are reused early in the pass. The
+ordinals are not assigned by the source position of the reduction block.
+The restored-source trace (`.analysis/title-roi-parentxx/`) places the first
+allocation in `VECT_GenerateScalarReductionCode` at return RVA `0x229c48`
+and the second in `VNF_UnrollLoop` at `0x1a5dd4`.
+
+A common increase of `0x53`–`0x7b` would wrap the second key without wrapping
+the first, assuming the present `0x29` spacing. This is a diagnostic window,
+not a source prescription. Follow the real inputs that feed scalar-reduction
+generation and unrolling rather than changing more wrapper or block spellings.
+An animation output-reference helper, typed keyboard snapshots, and a separate
+reduction helper all retain the same two-byte mismatch. Testing the byte sign
+bit before reducing, using a cursor range, and forcing a separate scalar tail
+all change the native body. These trials are restored; the reports and
+26-owner scope are in `.analysis/title-roi/`.
+
 ## Difficulty selection closure
 
 `TitleInf::do_difficulty_select` now passes the local strict comparison for
