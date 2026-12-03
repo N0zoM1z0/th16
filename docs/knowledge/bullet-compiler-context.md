@@ -383,6 +383,38 @@ In contrast, the disjoint-input helper retains the baseline. Recover the
 early X load **while** keeping the three products live together. The
 `anim-evaluate-x-first` and `anim-disjoint-motion-inputs` controls are restored.
 
+### Keep a distinct X load through global optimization
+
+A local X snapshot before the state write begins as a standalone load, but
+`SduMoveTreeBefore` moves it to the subtraction during `GlobalOptimize`.
+`GoptSingleUseCopyProp` then folds it into the subtraction's memory input.
+The read-only `.analysis/bullet-ex-axwat/` trace follows the actual tuple
+through both operations and reproduces all 41 scoped owners.
+
+In `anim-spawn-pose-state-pointer`, the state and motion pointers in the
+same pose record keep the X load early without serializing the products.
+The complete extent holds, and the multiplies and X subtraction start at
+`+0x126`, `+0x12a`, `+0x132` and `+0x12e` as in the target. The data
+registers and the load/state-store order still differ. The equivalent
+SDK-scale link (`.analysis/bullet-ex-anreg/`) explains the allocation:
+
+| Value | First–last allocator slot | Priority | Register |
+| --- | --- | ---: | --- |
+| X displacement | 91–101 | 1673 | XMM0 |
+| Y displacement | 94–105 | 1672 | XMM1 |
+| Z displacement | 97–109 | 1671 | XMM2 |
+| X position | 86–102 | 1667 | XMM3 |
+| Factor, after splitting at the call | 92–98 | -17921 | XMM4 |
+
+The full factor interval rejects all eight scalar XMM candidates. Its
+short post-call interval instead takes XMM4. Moving the X read between
+products can give it XMM0, but changes which displacements are allocated
+first and still leaves XMM4 available to the factor. Removing the separate
+interrupt root in a scratch pose link did not change ANIM. The useful
+source target is a shorter X interval **within** the product interval, not
+another X snapshot into a scalar local. All pose and scalar trials are
+restored; see `.analysis/bullet-run-ex-focus/anim-copyprop-restored.json`.
+
 ## Clear-all allocation and movement controls
 
 `clear_all` (`0x416f40`) now passes all 500 bytes and 11 linked fields locally;
