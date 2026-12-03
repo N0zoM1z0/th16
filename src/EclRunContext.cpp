@@ -99,11 +99,21 @@ i32 EclRunContext::get_int_arg_given_value(int index, i32 value)
             EclStackEntry *entries = stack.entry_at(stack.stack_offset);
             EclStackItem *value_ptr = &entries[value].value;
             EclStackItem item = *value_ptr;
-            if (entries[value].type == ECL_STACK_FLOAT)
+            char type = *((char *)value_ptr - sizeof(EclStackItem));
+            i32 result;
+            if (type == ECL_STACK_FLOAT)
             {
-                return (i32)item.f;
+                result = (i32)item.f;
             }
-            return item.i;
+            else if (type == ECL_STACK_INTEGER)
+            {
+                result = item.i;
+            }
+            else
+            {
+                result = item.i;
+            }
+            return result;
         }
         return vm->get_int_global(value);
     }
