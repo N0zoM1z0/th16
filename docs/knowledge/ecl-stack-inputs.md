@@ -53,7 +53,10 @@ keeping the natural C++ value/tag accesses and the original integer ABI.
   conversion sequence.
 
 All of these are compiler experiments, not exactness claims. The current
-source retains the natural integer parameter and a tagged-entry view. The
+source retains the natural integer parameter and computes the stack value
+offset as `stack_offset + value * sizeof(EclStackEntry) + offsetof(value)`.
+It then reads the raw value and tag through context-relative byte addresses.
+The compiler still folds the `+4` into the final memory displacements. The
 initial uncommitted union-signature experiment is preserved as
 `.analysis/ecl-argument-input/initial-dirty.patch`; it was not silently lost
 or committed as a result.
@@ -61,3 +64,35 @@ or committed as a result.
 Do not move to the next function until this 175-byte owner is exact. Continue
 with focused incremental builds and compare only this owner plus its direct
 caller; do not run a full cold replay for these source controls.
+
+## MSVC 14.10 C2 runtime observations
+
+The pinned compiler is the repository's MSVC 14.10.25017 x86 `c2.dll`
+(SHA-256 `3ca2a4f245e00b4535e6b6845274ea064a68f68d89b0339a71f2f0f73e0d7458`). Ghidra
+analysis of that exact DLL identified the pre-register-allocation SSA path and
+the final-lower / stack-allocation path. A Wine GDB-proxy run of the actual
+incremental link reached both internal functions:
+
+- `FUN_50f1240e` at the pre-register-allocation SSA stage.
+- `FUN_50eb1018` in the final-lower / stack-allocation path.
+
+The C2 image is loaded at a different runtime base under Wine, so runtime
+breakpoints must be relocated from the Ghidra image base (`0x50d60000`) using
+the loaded `.text` address. The successful trace used the actual linked C2
+module, not an unrelated compiler copy.
+
+The first observed pass context had a UTF-16 pointer at `context + 0x20`, but
+that buffer is the link command line containing the full list of LTCG input
+objects; it is not a per-object filename. `context + 8` leads to a linked list
+of C2 work items. The first observed list had two nodes; each node's `+0x1c`
+and `+0x20` fields point to further C2 objects. Their relationship to source
+symbol names is not yet established, so they must not be treated as function
+identity evidence.
+
+GDB 15's Wine remote multi-thread step-over path can assert in
+`finish_step_over` when a breakpoint auto-continues across worker threads.
+One-shot software breakpoints that stop and disable themselves are stable.
+A manual `stepi`/re-enable loop was not stable and caused a Wine-side fault;
+do not reuse it as a filtering mechanism. The next useful debugger target is
+the C2 function/work-item metadata reached through the list nodes, not the
+link command-line string.

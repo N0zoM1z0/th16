@@ -96,18 +96,18 @@ i32 EclRunContext::get_int_arg_given_value(int index, i32 value)
         }
         if (value <= -1 && value >= -100)
         {
-            i32 offset = stack.stack_offset + value * sizeof(EclStackEntry) +
-                         offsetof(EclStackEntry, value);
+            i32 offset = stack.stack_offset +
+                         (value * sizeof(EclStackEntry) + offsetof(EclStackEntry, value));
             EclStackItem item = *(EclStackItem *)((u8 *)this + offset +
                                                    offsetof(EclRunContext, stack));
             char type = *(char *)((u8 *)this + offset +
                                   offsetof(EclRunContext, stack) - sizeof(EclStackItem));
             i32 result;
-            if (type == ECL_STACK_FLOAT)
+            if (type == 'f')
             {
                 result = (i32)item.f;
             }
-            else if (type == ECL_STACK_INTEGER)
+            else if (type == 'i')
             {
                 result = item.i;
             }
