@@ -624,3 +624,31 @@ flag argument for no-parent position and both scroll dimensions changes
 neither. These controls and the earlier alternate polar draws are restored.
 `.analysis/anm-large-owner/post-freeze-restored.json` retains 14,158 of
 14,177 matching bytes and the same other 97 results.
+
+### Share the random range without joining the draws
+
+The paired Lower and NColor traces in `.analysis/anm-polar-ir-a1/` and
+`.analysis/anm-polar-ir-b1/` reproduce their ordinary text, relocations and
+98 complete owners. Both builds enter PreLower with the draw first in the
+radial multiplication. Ordinary bounds let PreLower substitute the bound
+subtraction, giving that operand key `0x10464b6` against the draw's `0x1d5e2`.
+The operands exchange places and Lower receives the draw as a memory source;
+NColor keeps it there. With the old volatile bounds, the range retains the
+lower leaf key and Lower emits a separate load for the draw. Reordering the
+printed multiplication is not enough to prevent the substitution.
+
+FSET_RAND and CIRCLE_POS_RAND now supply the actual scale to one dispatch
+block. Each uses its own draw and multiplication path: the scalar draw
+still multiplies in x87, while the polar case retains the original SSE
+operands and both bounds' stack homes without volatile bounds. A single
+common multiplication materialized the scalar draw too early and failed the
+complete switch comparison. The first split-multiply version recovered the
+polar block but commuted camera follow's Y sum. Using references to the
+actual position and camera restores that sum as well as X and Z.
+
+`polar-final.json` matches **14,174/14,177** bytes, including all 583 linked
+fields and the complete switch tables. Only the sixteen polar bytes change
+from the preceding `.text`; all match the target. Base relocations and all
+other 97 strict results are unchanged (`polar-final-delta.json`). The three
+remaining differences are the FSET_RAND backedge and the two V-address
+merge encoding bytes.

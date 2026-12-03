@@ -497,8 +497,7 @@ int __fastcall anm_fan_init(AnmVm *vm);
 // deleted. The interpreter is written inline as one function: its fmod and
 // trigonometry make run want an aligned stack, which its callers' frames
 // in the original show.
-// TODO: match random-radius stack/SSE allocation, the scroll-mode merge
-// and random-float loop reentry.
+// TODO: match the scroll-mode merge and random-float loop reentry.
 // FUNCTION: TH16 0x45f980
 i32 AnmVm::run()
 {
@@ -585,6 +584,10 @@ i32 AnmVm::run()
         i32 *integer_destination;
         i32 integer_result;
         bool multiply_integer_result;
+        f32 random_range;
+        f32 radius_min;
+        AnmPolarSample polar;
+        bool polar_sample;
         switch (ins->opcode)
         {
         case ANM_OP_JMP:
@@ -771,15 +774,9 @@ i32 AnmVm::run()
             break;
         }
         case ANM_OP_FSET_RAND:
-        {
-            f32 range = ANM_FLOAT(1);
-            f32 value = g_replay_unsafe_rng.randf_0_to_1() * range;
-            *ANM_FLOAT_PTR(0) = value;
-            // Keep this opcode's destination write and instruction advance
-            // in its own dispatch block, as in the original interpreter.
-            instr_offset += ins->offset_to_next;
-            continue;
-        }
+            random_range = ANM_FLOAT(1);
+            polar_sample = false;
+            goto scale_random_sample;
         case ANM_OP_FSIN:
         {
             f32 value = sinf(ANM_FLOAT(1));
@@ -834,14 +831,24 @@ i32 AnmVm::run()
         }
         case ANM_OP_CIRCLE_POS_RAND:
         {
-            // Materialize both script-supplied bounds before drawing the angle and radius.
-            volatile f32 min = ANM_FLOAT(2);
-            volatile f32 max = ANM_FLOAT(3);
-            AnmPolarSample sample = anm_random_polar_sample();
-            f32 range = max - min;
-            f32 radius = sample.radius * range + min;
+            radius_min = ANM_FLOAT(2);
+            f32 radius_max = ANM_FLOAT(3);
+            polar = anm_random_polar_sample();
+            random_range = radius_max - radius_min;
+            polar_sample = true;
+        }
+        scale_random_sample:
+        {
+            if (!polar_sample)
+            {
+                f32 value = g_replay_unsafe_rng.randf_0_to_1() * random_range;
+                *ANM_FLOAT_PTR(0) = value;
+                instr_offset += ins->offset_to_next;
+                continue;
+            }
+            f32 radius = polar.radius * random_range + radius_min;
             Float3 point;
-            anm_sincosmul(&point, sample.angle, radius);
+            anm_sincosmul(&point, polar.angle, radius);
             *ANM_FLOAT_PTR(0) = point.x;
             *ANM_FLOAT_PTR(1) = point.y;
             break;
@@ -1449,11 +1456,11 @@ done:
     {
         // X and Y add the camera offset to the entity position. Z is loaded
         // from the camera first in the original, so keep that read volatile.
-        Float3 *p = &entity_pos;
-        const Float3 *camera_delta = &g_Supervisor.cameras[3].position_delta;
-        p->x = p->x + camera_delta->x;
-        p->y = p->y + camera_delta->y;
-        p->z = *(volatile const f32 *)&camera_delta->z + p->z;
+        Float3 &position = entity_pos;
+        const Camera &camera = g_Supervisor.cameras[3];
+        position.x += camera.position_delta.x;
+        position.y += camera.position_delta.y;
+        position.z = *(volatile const f32 *)&camera.position_delta.z + position.z;
     }
     if (flags_hi & ANM_VM_UV_QUAD_FROM_CORNERS)
     {
