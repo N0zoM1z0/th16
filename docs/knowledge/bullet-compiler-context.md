@@ -261,6 +261,18 @@ allocator. This restores EBP-`0x60`, the separate zero argument after
 `memset`, and the other parameter and spill homes without changing frame
 size. The member call alone produces a 5,428-byte owner.
 
+The broader caller check in `.analysis/bullet-allocator-callers/` isolates
+one cost of that source form. Reverting only the member call drops the
+explicit third argument in GameThread's inlined stage spawn. It shrinks
+`begin_stage` from 650 to 648 bytes and restores `finish_stage_transition`
+from 625 bytes to 622/623 matching. But it also grows `Bullet::run_ex` from
+5,436 to 5,468 bytes and loses the reviewed switch layout. The allocator
+itself remains a complete 876-byte local pass in both builds. Only these
+three outcomes or extents change in the 110-owner Bullet, Enemy and
+GameThread comparison. The retained form is restored. A future source
+change needs to keep the Bullet parameter home without making the unused
+argument observable to the stage callers during LTCG.
+
 In the line-laser arm, reading the two sound selectors before the second
 float restores the target's store schedule. Setting the scaled flag after
 advancing the command cursor in source keeps SIZE's increment out of the

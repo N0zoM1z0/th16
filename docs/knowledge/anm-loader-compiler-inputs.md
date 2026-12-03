@@ -94,6 +94,17 @@ a real head reload and changes the frame to `0x118` instead of `0x120`.
 These reports and source snapshots use `.analysis/anm-file-*` and
 `.analysis/anm-count-byte-size*`.
 
+Reading only the saved `script_count` for the VM allocation moves the count
+loop's EDI assignment from scripts to sprites, not to entries. Reading the
+saved `entry_count` separately for both D3D allocation and clearing gives
+EDI to the entry count and restores both totals' stack homes after the
+count loop. The 455-byte trial still accumulates sprites in EDX and
+reloads `entry_count` after `malloc`; caching the D3D byte count removes
+that reload but restores the wrong entry-count allocation. Both controls
+are restored. `.analysis/anm-load-study/` retains their source and native
+listings; the 31 scoped results match baseline in
+`.analysis/reconstruction-focus-loader/restored.json`.
+
 ## Texture reload must also recover the receiver lifetimes
 
 The target reloads `d3d->texture` before conversion; the baseline reuses its
