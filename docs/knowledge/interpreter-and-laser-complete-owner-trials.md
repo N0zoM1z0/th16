@@ -542,8 +542,8 @@ The `0x723` add at Lower entry already has different source operand order:
 
 At Lower return, the baseline loads the destination into the accumulator;
 the variant loads the increment and folds the destination read into the add.
-This precedes NColor allocation. Follow the two operands through the earlier
-expression sort; another physical-register trial does not address the swap.
+This precedes NColor allocation. The earlier expression evidence and retained
+source are below.
 
 All source controls are restored. Directly writing IMUL before the shared
 label gets the reload order but swaps the integer register roles (14,181
@@ -555,3 +555,29 @@ reading the raw float before decoding it shrinks the owner to 14,173 bytes.
 The `imul-*` reports and source snapshots are in `.analysis/anm-large-owner/`.
 `imul-final-post-controls.json` confirms the baseline source identity and all
 98 restored owner results.
+
+### Retain the multiply reload and both float adds
+
+The early phase comparisons in `.analysis/anm-fadd-keys-a/` and
+`.analysis/anm-fadd-keys-b/` reproduce the respective ordinary text,
+relocations and 98 complete owners. FADD has memory first at InitialOpts
+entry in both builds. The conditional writeback has already assigned its
+increment ordinal `0x380`, instead of `0x1f`. By InitialOpts return only its
+increment comes first. PreLower returns with the same memory-operand key
+`0x14008` in both builds, but the increment rises from `0x103e0` to
+`0x17000`, which preserves the reversed order. The prefix snapshots retain
+the actual selected add and both operand records.
+
+Moving just the FADD local to function scope still gives 14,122/14,177.
+Using the same decoded `float_addend` in FSET_ADD and FADD preserves both
+original floating handlers, and the conditional integer writeback keeps the
+original multiply reload. The retained build matches **14,153/14,177** bytes.
+All eleven changes are at `+0x91b` through `+0x925`; every one agrees with the
+target. The sole base-relocation change moves the constant reference from
+`+0x922` to `+0x91f`. Raw `.text` outside those eleven bytes is identical, and
+all other 97 affected strict results are unchanged (`imul-retained.json` and
+`imul-retained-delta.json` in `.analysis/anm-large-owner/`).
+
+The four remaining sites are the freeze guard, radial stack/SSE allocation,
+scroll-mode merge and random-float reentry. These results concern the complete
+interpreter owner; the changed multiply block is not credited separately.

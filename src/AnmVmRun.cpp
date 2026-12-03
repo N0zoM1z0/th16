@@ -497,8 +497,8 @@ int __fastcall anm_fan_init(AnmVm *vm);
 // deleted. The interpreter is written inline as one function: its fmod and
 // trigonometry make run want an aligned stack, which its callers' frames
 // in the original show.
-// TODO: match the freeze branch, MUL reload schedule, random-radius
-// stack/SSE allocation, scroll-mode merge and random-float loop reentry.
+// TODO: match the freeze branch, random-radius stack/SSE allocation,
+// scroll-mode merge and random-float loop reentry.
 // FUNCTION: TH16 0x45f980
 i32 AnmVm::run()
 {
@@ -521,8 +521,7 @@ i32 AnmVm::run()
         return 1;
     }
     AnmRawInstr *ins;
-    i32 *integer_destination;
-    i32 integer_result;
+    f32 float_addend;
     Float3 corners[4];
     i32 result = 0;
     if (instr_offset < 0 || (flags_lo & ANM_VM_SCRIPT_DISABLED))
@@ -585,6 +584,9 @@ i32 AnmVm::run()
         {
             goto done;
         }
+        i32 *integer_destination;
+        i32 integer_result;
+        bool multiply_integer_result;
         switch (ins->opcode)
         {
         case ANM_OP_JMP:
@@ -623,13 +625,14 @@ i32 AnmVm::run()
                 integer_destination = get_int_var_ptr(integer_destination);
             }
             integer_result = a + b;
+            multiply_integer_result = false;
             goto write_integer_result;
         }
         case ANM_OP_FSET_ADD:
         {
-            f32 lhs = ANM_FLOAT(1);
+            float_addend = ANM_FLOAT(1);
             f32 rhs = ANM_FLOAT(2);
-            *ANM_FLOAT_PTR(0) = lhs + rhs;
+            *ANM_FLOAT_PTR(0) = float_addend + rhs;
             break;
         }
         case ANM_OP_ISET_SUB:
@@ -698,11 +701,9 @@ i32 AnmVm::run()
             break;
         }
         case ANM_OP_FADD:
-        {
-            f32 value = ANM_FLOAT(1);
-            *ANM_FLOAT_PTR(0) += value;
+            float_addend = ANM_FLOAT(1);
+            *ANM_FLOAT_PTR(0) += float_addend;
             break;
-        }
         case ANM_OP_ISUB:
         {
             i32 value = ANM_INT(1);
@@ -717,13 +718,13 @@ i32 AnmVm::run()
         }
         case ANM_OP_IMUL:
         {
-            i32 value = ANM_INT(1);
+            integer_result = ANM_INT(1);
             integer_destination = &ins->args[0].i;
             if (ANM_IS_VAR(0))
             {
                 integer_destination = get_int_var_ptr(integer_destination);
             }
-            integer_result = *integer_destination * value;
+            multiply_integer_result = true;
             goto write_integer_result;
         }
         case ANM_OP_FMUL:
@@ -1429,6 +1430,10 @@ i32 AnmVm::run()
             result = 0;
             goto finish;
         write_integer_result:
+            if (multiply_integer_result)
+            {
+                integer_result = *integer_destination * integer_result;
+            }
             *integer_destination = integer_result;
             break;
         }
