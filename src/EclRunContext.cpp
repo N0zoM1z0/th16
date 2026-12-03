@@ -96,9 +96,14 @@ i32 EclRunContext::get_int_arg_given_value(int index, i32 value)
         }
         if (value <= -1 && value >= -100)
         {
-            EclStackEntry *entries = stack.entry_at(stack.stack_offset);
-            EclStackItem *value_ptr = &entries[value].value;
-            EclStackItem item = *value_ptr;
+            struct EclStackValueView
+            {
+                EclStackItem value;
+            };
+            EclStackValueView *value_ptr =
+                (EclStackValueView *)((u8 *)stack.data + stack.stack_offset + sizeof(EclStackItem)) +
+                value * 2;
+            EclStackItem item = value_ptr->value;
             char type = *((char *)value_ptr - sizeof(EclStackItem));
             i32 result;
             if (type == ECL_STACK_FLOAT)
