@@ -497,7 +497,6 @@ int __fastcall anm_fan_init(AnmVm *vm);
 // deleted. The interpreter is written inline as one function: its fmod and
 // trigonometry make run want an aligned stack, which its callers' frames
 // in the original show.
-// TODO: match the random-float loop reentry.
 // FUNCTION: TH16 0x45f980
 i32 AnmVm::run()
 {
@@ -584,6 +583,7 @@ i32 AnmVm::run()
         i32 *integer_destination;
         i32 integer_result;
         bool multiply_integer_result;
+        bool write_scalar_random;
         f32 random_range;
         f32 radius_min;
         AnmPolarSample polar;
@@ -841,10 +841,8 @@ i32 AnmVm::run()
         {
             if (!polar_sample)
             {
-                f32 value = g_replay_unsafe_rng.randf_0_to_1() * random_range;
-                *ANM_FLOAT_PTR(0) = value;
-                instr_offset += ins->offset_to_next;
-                continue;
+                write_scalar_random = true;
+                goto writeback_and_advance;
             }
             f32 radius = polar.radius * random_range + radius_min;
             Float3 point;
@@ -1443,8 +1441,20 @@ i32 AnmVm::run()
             {
                 integer_result = *integer_destination * integer_result;
             }
-            *integer_destination = integer_result;
-            break;
+            write_scalar_random = false;
+        writeback_and_advance:
+            // Both scalar writebacks advance the script before reentering dispatch.
+            if (write_scalar_random)
+            {
+                f32 value = g_replay_unsafe_rng.randf_0_to_1() * random_range;
+                *ANM_FLOAT_PTR(0) = value;
+            }
+            else
+            {
+                *integer_destination = integer_result;
+            }
+            instr_offset += ins->offset_to_next;
+            continue;
         }
         instr_offset += ins->offset_to_next;
     }

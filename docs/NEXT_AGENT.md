@@ -60,6 +60,7 @@ source input identity. WinMain and sound-name trials added no exact closure.
 
 | Owner | Complete bytes | Linked fields | Retained evidence |
 | --- | ---: | ---: | --- |
+| `AnmVm::run`, `0x45f980` | 14,177 | 583 | `.analysis/anm-large-owner/run-exact.json`; [scalar writeback and reentry](knowledge/interpreter-and-laser-complete-owner-trials.md#share-the-scalar-writeback-and-advance) |
 | `AsciiInf::tick`, `0x408fb0` | 120 | 0 | `.analysis/ascii-tick-final.json`; [indexed source traversal](knowledge/ascii-position-compiler.md#matching-the-source-traversal) |
 | `lzss_decompress`, `0x457f00` | 469 | 4 | `.analysis/lzss-final.json`; [bit-result inputs](knowledge/lzss-bit-result-inputs.md) |
 | `SoundBufferEntry::load`, `0x45e990` | 702 | 37 | `.analysis/sound-com-final.json`; [COM loader inputs](knowledge/sound-buffer-load-inputs.md) |
@@ -73,7 +74,6 @@ read them before repeating a source form. These are leads, not a required order.
 
 | Owner | Candidate B | Target B | Current question and evidence |
 | --- | ---: | ---: | --- |
-| `AnmVm::run`, `0x45f980` | 14,177 | 14,177 | 14,176 bytes match. The sole remaining byte is the random-float backedge displacement at `+0xb6e`: it skips the ESI constant reload. [Retained scroll merge](knowledge/interpreter-and-laser-complete-owner-trials.md#bind-the-two-scroll-flag-views) |
 | `ReplayManager::save`, `0x448400` | 2,052 | 2,061 | Snapshot/chunk rereads recovered; header reloads alter compressed-length versus CloseHandle allocation. Shared `file_close()` preserves native code. [Replay inputs](knowledge/replay-save-inputs.md) |
 | `TextHelper::blur_alpha`, `0x458af0` | 389 | 388 | The third LoptInsertIVUpdates directly initializes the destination cursor after the trip guard; cleanup does not move it. Follow its insertion block. [Text pixels](knowledge/text-alpha-inputs.md#destination-insertion-inside-strength-reduction) |
 | `Player::tick_bullets`, `0x4456d0` | 861 | 861 | 856 bytes match. Five VM reload paths come from the age bypass and final Y comparisons of the four corners. They determine the stack order before native merging. [Bullet edge inputs](knowledge/player-bullet-age-compiler.md#sources-of-the-edge-reloads) |

@@ -664,4 +664,22 @@ fields and 97 related strict results agree with the polar checkpoint.
 record the **14,176/14,177** match. Only the FSET_RAND backedge displacement at
 `+0xb6e` remains. Switching the scalar branch of the new random-range block
 to the common `break` reduces the complete extent to 14,157 bytes; the
-separate scalar advance is retained.
+separate scalar advance is retained in that checkpoint.
+
+### Share the scalar writeback and advance
+
+Joining only the instruction advance with the integer writebacks makes
+FSET_RAND reach the ESI reload at `+0x21a`, but moves its XMM1 constant
+reload past the store and advance. Joining before the writes solves both:
+the shared block selects the scalar random or integer writeback, then
+advances the script. The scalar draw and x87 multiply stay together in
+that block's random arm. The polar draw and its coordinate writes keep
+their own path.
+
+The ordinary incremental build now passes all **14,177 bytes**, both
+complete switch tables, and **583 linked fields** for `AnmVm::run`. The only
+raw text change from the preceding checkpoint is `+0xb6e`, `ae` to `a8`.
+The original reload and store schedule is unchanged, as are PE relocations
+and the other 97 affected strict results. The normalized complete owner has
+SHA-256 `e61c159d14ce1de65dc7d2a21c23dfd39e0c9118a180d57466c949b3226d1c58`.
+See `.analysis/anm-large-owner/run-exact.json` and `run-exact-delta.json`.
