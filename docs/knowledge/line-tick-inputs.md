@@ -95,8 +95,16 @@ The tip X and Y loads have no direct edge between them. Follow the X
 store/Y load relation before scheduler entry. Explicitly computing a new
 position vector or carrying the X sum in the displacement does not retain
 the target's folded X addition; those controls are restored.
-`.analysis/line-step-sched/final-restored.json` checks the current 159-owner
+`.analysis/line-step-sched/final-restored.json` checks that earlier 159-owner
 scope.
+
+The calibrated `.analysis/line-step-phase/` walks on the current build show
+that the inline `D3DXVec3Add` already writes X before reading Y at PreLower
+entry (rows 327 and 329). Lower preserves the order at rows 289 and 290.
+Neither register allocation nor the scheduler creates this ordering. Staging
+an XY vector separately yields 1,465 bytes and is restored; a source form
+must separate the Y read from the X store without changing the scalar
+writebacks.
 
 ### Keep the tip's right edge in its X component
 
