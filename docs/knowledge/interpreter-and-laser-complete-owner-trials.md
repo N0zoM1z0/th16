@@ -512,8 +512,46 @@ integer result store, two instruction-advance operations, and finally the
 XMM1 constant reload at tuple 749. Schedule moves the same reload (with the
 same operand pointers) ahead of the result store, to tuple 746; it remains
 after the `0x7c8` tuple and IMUL. PreEncode returns with that order. The target
-instead places the reload between the destination load and IMUL. The next
-check is whether `0x7c8` splits the scheduling graph or a real dependency
-prevents the reload from moving farther. The native scheduler is already
-moving this load; swapping the two textual source statements is not the
-remaining operation.
+instead places the reload between the destination load and IMUL.
+
+`SchBlockTail` stops on `0x7c8` with tuple type `0x16`: C2 RVA `0x219a1d`
+checks the opcode and the matching path returns the annotation itself.
+Schedule takes that return as the end of its graph and proceeds from its
+successor. The reload and multiply are not competing nodes in one graph.
+
+### Specialize the writeback without changing FADD
+
+Moving the calculation behind a multiply/replace condition in the common
+writeback recovers all eleven IMUL differences, with the original EAX
+address, ECX product and reload order. The only other changed bytes are 31
+new differences in FADD (`+0x82b` through `+0x854`). The complete owner is
+still 14,177 bytes with 583 bound fields, but matches only 14,122 bytes.
+`.analysis/anm-large-owner/imul-loop-repeat.json` and the calibrated ordinary
+images in `.analysis/anm-fadd-base-a/` and `.analysis/anm-fadd-allocs/` retain
+this comparison. Every affected local pass survives.
+
+The paired read-only links compare raw text, PE relocations and all 98 PDB
+owners against their respective ordinary builds. Both exit normally and
+capture Lower and NColor entry/return around FADD in 1,300-tuple prefixes.
+The `0x723` add at Lower entry already has different source operand order:
+
+| Source | First operand | Second operand |
+| --- | --- | --- |
+| Retained baseline | Destination value (memory) | Decoded increment |
+| Conditional writeback | Decoded increment | Destination value (memory) |
+
+At Lower return, the baseline loads the destination into the accumulator;
+the variant loads the increment and folds the destination read into the add.
+This precedes NColor allocation. Follow the two operands through the earlier
+expression sort; another physical-register trial does not address the swap.
+
+All source controls are restored. Directly writing IMUL before the shared
+label gets the reload order but swaps the integer register roles (14,181
+bytes). A separate label before the product returns to the baseline. Testing
+the saved opcode instead of a writeback mode produces 14,193 bytes. A record
+for the same mode and operands matches 14,114/14,177. Naming a reference or
+calling an inline FADD helper keeps the 14,122-byte match, while separately
+reading the raw float before decoding it shrinks the owner to 14,173 bytes.
+The `imul-*` reports and source snapshots are in `.analysis/anm-large-owner/`.
+`imul-final-post-controls.json` confirms the baseline source identity and all
+98 restored owner results.
