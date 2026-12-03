@@ -212,11 +212,9 @@ final controls have separate image comparisons.
 ## Bullet::run_ex dispatch and spawn parameters
 
 At `0x413860`, the independent owner is 5,436 bytes, including three
-switches. The retained source reduces the candidate from 5,476 to 5,464
-bytes. The focused `.analysis/bullet-run-ex-focus/final.json` still refuses the
-extent. The other 40 owners retain their outcomes, extents, linked-field
-identities and relative PE relocation sites. Their native differences are
-limited to moved linked addresses.
+switches. The first checkpoint reduced the candidate from 5,476 to 5,464
+bytes (`.analysis/bullet-run-ex-focus/final.json`); the following stack
+correction brings it to 5,436. The current complete comparison is below.
 
 Keep the unsigned switch separate from the guard's decoded mask. Switching
 on the signed field removes the bounded top-level table. Switching directly
@@ -248,8 +246,36 @@ argument for the creation call instead of pushing another zero. Value
 initialization changes the clear to `0x48` bytes but does not move the
 local; an inlined spawn helper leaves both differences. Follow the
 original parameter object's protection classification or lifetime before
-changing field instructions. The ANIM vector schedule and SIZE advance
-also remain open; the scalar and by-value ANIM controls were restored.
+changing field instructions. The scalar and by-value ANIM controls were
+restored.
+
+### Recover the enemy parameter home
+
+The direct-call and member-call compiler links in `.analysis/bullet-ex-gsopt/`
+and `.analysis/bullet-ex-gsnew/` reproduce their respective ordinary text,
+relocations and all 41 owners. `GSOpt` initially sees the same GS buffer bit
+on all four parameter objects. It clears `0x04000000` on the 84-byte enemy
+local in the direct-call form at C2 RVA `0x14d8c3`; it makes no such clear in
+the member-call form. LTCG still emits a direct call to the same enemy
+allocator. This restores EBP-`0x60`, the separate zero argument after
+`memset`, and the other parameter and spill homes without changing frame
+size. The member call alone produces a 5,428-byte owner.
+
+In the line-laser arm, reading the two sound selectors before the second
+float restores the target's store schedule. Setting the scaled flag after
+advancing the command cursor in source keeps SIZE's increment out of the
+shared advance block. This restores the complete extent and table mappings,
+but emits those two SIZE stores in the opposite order. An explicit extra
+SIZE bounds check duplicates the loop comparison and is rejected.
+
+The strict `.analysis/bullet-run-ex-focus/spawn-retained.json` comparison
+matches 5,399 of 5,436 bytes, including all 143 linked fields. The other
+40 owners retain their outcomes, extents, linked-field identities and
+relative PE relocation sites. The 37 differing bytes are confined to the
+ANIM vector schedule (20), VELADD's mask operation (5), SIZE's mask register
+(1), and SIZE's last two stores (11). No switch or frame-size difference
+remains. Follow the SIZE store dependencies after the control-flow merge
+and the ANIM register choice before instruction scheduling.
 
 ## Clear-all allocation and movement controls
 

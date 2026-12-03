@@ -74,7 +74,7 @@ read them before repeating a source form. These are leads, not a required order.
 
 | Owner | Candidate B | Target B | Current question and evidence |
 | --- | ---: | ---: | --- |
-| `Bullet::run_ex`, `0x413860` | 5,464 | 5,436 | All three dispatch sites and all listed case targets except the outer default advance now align. The enemy creation parameters occupy the bottom rather than the top of the same-size frame. [Dispatch and spawn inputs](knowledge/bullet-compiler-context.md#bulletrun_ex-dispatch-and-spawn-parameters) |
+| `Bullet::run_ex`, `0x413860` | 5,436 | 5,436 | 5,399 bytes match. The enemy parameter home and all three tables now agree; ANIM scheduling and VELADD/SIZE masks and write order remain. [Enemy parameter home](knowledge/bullet-compiler-context.md#recover-the-enemy-parameter-home) |
 | `PauseMenu::tick_open`, `0x43f980` | 4,676 | 4,676 | 4,675 bytes match. `LoptBuildAddressModes` reinstates the score copy's `ADD source, delta`; `BuildAddr` preserves that order as base/index at IR location 420. The replay branch at 410 already matches. [Paired copy trace](knowledge/pause-menu-compiler-context.md#distinguish-the-score-copy-from-the-replay-copy) |
 | `ReplayManager::save`, `0x448400` | 2,052 | 2,061 | Snapshot/chunk rereads recovered; header reloads alter compressed-length versus CloseHandle allocation. Shared `file_close()` preserves native code. [Replay inputs](knowledge/replay-save-inputs.md) |
 | `TextHelper::blur_alpha`, `0x458af0` | 389 | 388 | The third LoptInsertIVUpdates directly initializes the destination cursor after the trip guard; cleanup does not move it. Follow its insertion block. [Text pixels](knowledge/text-alpha-inputs.md#destination-insertion-inside-strength-reduction) |

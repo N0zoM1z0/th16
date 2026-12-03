@@ -1099,8 +1099,8 @@ void Bullet::run_ex()
             scale_i.end_time = ex->a;
             scale_i.method = static_cast<InterpMode>(ex->b);
             scale_i.reset();
-            flags |= BULLET_FLAG_SCALED;
             ex_index++;
+            flags |= BULLET_FLAG_SCALED;
             continue;
         case BULLET_EX_VELTIME:
             // The original copies both angle arms into temporaries as here,
@@ -1152,7 +1152,9 @@ void Bullet::run_ex()
             params.score_reward = 0;
             params.item_drop = 0;
             memcpy(params.ecl_float_vars, &ex->r, 4 * sizeof(f32));
-            g_EnemyManager->allocate_new_enemy(ex->string, &params, 0);
+            // The member call keeps the parameter block's GS classification; LTCG resolves it directly.
+            auto create_enemy = &EnemyManager::allocate_new_enemy;
+            (g_EnemyManager->*create_enemy)(ex->string, &params, 0);
             break;
         }
         case BULLET_EX_LASER:
@@ -1177,10 +1179,10 @@ void Bullet::run_ex()
                 ex_index++;
                 ++ex;
                 params.laser_new_arg_3 = ex->r;
-                params.laser_new_arg_4 = ex->s;
-                params.distance = ex->m;
                 params.shot_sfx = ex->a;
                 params.shot_transform_sfx = ex->b;
+                params.laser_new_arg_4 = ex->s;
+                params.distance = ex->m;
                 params.start_transform = ex->c;
                 LaserManager *mgr = g_LaserManager;
                 if (mgr->list_length < 0x200)
