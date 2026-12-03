@@ -4,9 +4,10 @@
 ZUN's build used whole-program optimization: every object is compiled with
 /GL and code generation happens at link time (/LTCG). Until the whole game is
 decompiled nothing calls most of our functions, so the linker would discard
-them. To keep each annotated function alive we pass /INCLUDE:<decorated name>.
-/GL objects carry no symbol table, so the decorated names come from a second,
-cheap compile of each file without /GL.
+them. We normally keep annotated functions alive with /INCLUDE:<decorated
+name>. NATURAL_LINK marks owners retained by real calls whose codegen needs
+LTCG to see that reachability. /GL objects carry no symbol table, so the
+names come from a second compile of each file without /GL.
 """
 
 # Build and symbol discovery adapted from johnthreekay/th16 (CC0),
@@ -60,7 +61,7 @@ LIBS = [
     "d3d9.lib", "d3dx9.lib", "dinput8.lib", "dsound.lib", "dxguid.lib",
 ]
 
-ANNOTATION = re.compile(r"//\s*FUNCTION:\s*TH16\s+(0x[0-9a-fA-F]+)")
+ANNOTATION = re.compile(r"//\s*FUNCTION:\s*TH16\s+(0x[0-9a-fA-F]+)(?:[ \t]+(NATURAL_LINK)\b)?")
 NAME_MARKER = re.compile(r"//\s*(SYNTHETIC|LIBRARY):\s*TH16\s+(0x[0-9a-fA-F]+)")
 
 
@@ -318,12 +319,13 @@ def annotated_functions():
             name = decl_for_parse.split("(", 1)[0].split()[-1].lstrip("*&")
             m2 = re.search(r"\((.*)\)", decl_for_parse)
             params = param_types(m2.group(1)) if m2 else None
-            found.append((int(m.group(1), 16), name, rel(src), "HARNESS_CALLED" in decl, params))
+            keep = "natural" if m.group(2) else "HARNESS_CALLED" in decl
+            found.append((int(m.group(1), 16), name, rel(src), keep, params))
     return found
 
 
 def keepalive_symbols():
-    """[(original address, decorated symbol, harness_called)] for every
+    """[(original address, decorated symbol, linkage context)] for every
     annotated function, plus (None, symbol, False) for every function
     defined in src/harness/ (stand-in callers stay alive the same way)."""
     sym_dir = BUILD / "sym"
@@ -341,7 +343,7 @@ def keepalive_symbols():
     static_qualified = undecorate(sorted({d for syms in statics.values() for d in syms}))
     include = []
     defined_in = {o: set(coff_functions(o)) for o in objs}
-    for addr, name, src, harness_called, params in annotated_functions():
+    for addr, name, src, linkage, params in annotated_functions():
         matches = by_name.get(name, [])
         if len(matches) > 1:
             # Overloads: prefer the ones defined in this file, then the one
@@ -360,7 +362,7 @@ def keepalive_symbols():
                 continue
         if len(matches) != 1:
             sys.exit(f"{src}: {addr:#x} {name}: {len(matches)} matching symbols {matches}")
-        include.append((addr, matches[0], harness_called))
+        include.append((addr, matches[0], linkage))
     for obj in harness_objs:
         include.extend((None, sym, False) for sym in coff_functions(obj))
     return include
@@ -428,6 +430,8 @@ def write_function_map(include, map_path, out_path):
                 va = ours.get(sym)
             if va is not None:
                 f.write(f"{addr:#x} {va:#x} {sym}\n")
+            elif keep == "natural":
+                raise RuntimeError(f"{addr:#x}: NATURAL_LINK owner discarded by LTCG: {sym}")
         for addr, name, exact in synthetic_functions():
             matches = [name] if exact and name in ours else [] if exact else \
                 [sym for sym in ours if sym.startswith(name)]

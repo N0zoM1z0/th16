@@ -355,6 +355,34 @@ not a choice among equal ready-list priorities.
 literal-mask checkpoint with the same source-input hash, raw code, PE
 relocations and all 41 owner outcomes.
 
+### Let real calls retain the SIZE reset
+
+The 63-byte `InterpFloat::reset` does not write an XMM register. With an
+artificial `/INCLUDE` root, however, its SIZE call carries a full scratch
+set into NColor (`.analysis/bullet-ex-cmask/`). NColor rematerializes
+`-990.0f` in XMM5 on that exit, which makes SIZE's increment and reload
+identical to the shared tail. Removing just that root leaves the reset owner
+linked and changes the call's scratch set to EAX alone
+(`.analysis/bullet-ex-freec/`). The SIZE flag write can precede its own
+increment and the jump can enter at the loop comparison, as in the target.
+
+The retained reset annotation uses `NATURAL_LINK`: the build omits the root
+but still requires the owner in the link map. Its direct callers are
+`Bullet::run_ex`, `AnmVm::run`, `EclRunContext::ecl_run` and
+`EnemyData::ecl_run_over_300`. The ordinary incremental comparison
+`.analysis/bullet-run-ex-focus/natural-reset-final.json` compares those
+callers and the edited units (58 owners) against `forced-reset-baseline.json`.
+`Bullet::run_ex` matches 5,416/5,436 bytes; only ANIM differs. The Enemy
+interpreter is the other changed owner: its extent agrees, but its switch
+mapping still fails review. All previous exact verdicts survive, and no ECL
+source changed.
+
+Computing the X result before the Y and Z products gets the early X load
+but serializes the three products. The factor then gets XMM2, not XMM7.
+In contrast, the disjoint-input helper retains the baseline. Recover the
+early X load **while** keeping the three products live together. The
+`anim-evaluate-x-first` and `anim-disjoint-motion-inputs` controls are restored.
+
 ## Clear-all allocation and movement controls
 
 `clear_all` (`0x416f40`) now passes all 500 bytes and 11 linked fields locally;

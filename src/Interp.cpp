@@ -142,7 +142,9 @@ HARNESS_CALLED f32 interp_common_methods(i32 mode, f32 time, f32 end_time)
     return x;
 }
 
-// FUNCTION: TH16 0x417180
+// Retained by game callers. Forcing a linker root hides its register use
+// from LTCG and adds an XMM reload when Bullet::run_ex continues after reset.
+// FUNCTION: TH16 0x417180 NATURAL_LINK
 void InterpFloat::reset()
 {
     time.reset();

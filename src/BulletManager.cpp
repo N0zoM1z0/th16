@@ -744,7 +744,7 @@ i32 BulletManager::shoot_one(EnemyBulletShooter *props, i32 i, i32 layer, f32 an
     return 0;
 }
 
-// TODO: match the ANIM arithmetic schedule and the SIZE loop reentry.
+// TODO: recover ANIM's factor lifetime and arithmetic schedule.
 // Paired commands advance the same command pointer.
 // Starts the et_ex transforms from ex_index on, until one has to wait: an
 // empty slot, a slot-0 transform while others still run, or a transform of
@@ -1099,8 +1099,8 @@ void Bullet::run_ex()
             scale_i.end_time = ex->a;
             scale_i.method = static_cast<InterpMode>(ex->b);
             scale_i.reset();
-            ex_index++;
             flags |= BULLET_FLAG_SCALED;
+            ex_index++;
             continue;
         case BULLET_EX_VELTIME:
             // The original copies both angle arms into temporaries as here,
