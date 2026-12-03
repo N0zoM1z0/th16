@@ -274,8 +274,21 @@ matches 5,399 of 5,436 bytes, including all 143 linked fields. The other
 relative PE relocation sites. The 37 differing bytes are confined to the
 ANIM vector schedule (20), VELADD's mask operation (5), SIZE's mask register
 (1), and SIZE's last two stores (11). No switch or frame-size difference
-remains. Follow the SIZE store dependencies after the control-flow merge
-and the ANIM register choice before instruction scheduling.
+remains.
+
+The calibrated `.analysis/bullet-ex-sched/` link finishes the scheduler
+walk and reproduces all 41 ordinary owners. The SIZE graph already has the
+cursor increment ahead of the scale flag OR, with a `0x4` edge from the
+increment to the OR. An inline helper that writes the flag first leaves the
+increment in the shared advance block again. Look for where that merge is
+formed, rather than trying to exchange the two native stores after it.
+In ANIM, the scheduler receives XMM0 for both the factor and the later
+position load. Each of the three multiplies has a `0x2` edge to that load;
+select the factor's lifetime before scheduling. Capturing position X in
+source is byte-neutral. The active-mask snapshot instead gives the two OR
+results to EDX and loses eight matching bytes. Those controls are restored
+in `size-helper-restored.json`, with the original input identity, text and
+PE relocations.
 
 ## Clear-all allocation and movement controls
 
