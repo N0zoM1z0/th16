@@ -132,3 +132,30 @@ improvement from changes that merely move the floating differences elsewhere.
 The final 99-owner comparison, `.analysis/ui-followup-final.json`, preserves
 all 88 preceding passes across Gui, PopupManager, AnmManager, Interp and
 SoundManager. Only the dialogue argument-view source change is retained.
+
+### Where the scaling operands turn
+
+`GuiMsgVm::run` still has the target's 4,780-byte extent, but its extra
+scale instruction replaces one byte of table alignment. The read-only
+links in `.analysis/gui-run-fpprobe/` and `.analysis/gui-run-fpinner/`
+reproduce all 101 ordinary owners, raw text and relocations. Both multiply
+tuples enter `PreLower` with the division result on the left. `GlobalOptimize`
+shares the division without changing either input order. The following
+`OptFuncExpr` flips both multiplies, putting the stack coordinate on the
+left; Lower and NColor keep that order. Follow the X expression inside
+`OptFuncExpr`. The target wants Y to keep the coordinate on the left and X
+to use the factor on the left, so reversing both is not a closure.
+
+The `Float2` in-place scale gives 4,776 bytes and folds both coordinate
+loads, not just X. A distinct scaled text position instead gives 4,792
+bytes and retains the unwanted X load. Building the first position sum
+component by component can put entity X first, but also reverses Y and Z.
+A separate YZ vector preserves all three operand directions but exchanges
+the X/Z registers and moves the receiver setup. An in-place third-vector
+addition admits the switch proof but matches only 4,640 of 4,780 bytes;
+it changes the position schedule beyond the residual two sites.
+
+All new controls are restored in
+`.analysis/gui-run-focus/coordinate-output-restored.json`. Its 101 strict
+outcomes and bindings, source input hash, raw text and PE relocations agree
+with the starting build.

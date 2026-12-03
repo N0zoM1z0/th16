@@ -298,7 +298,10 @@ both sites. That also moves VELADD's OR before stack reservation.
 `literal-size-veladd.json` matches 5,405 of 5,436 bytes. The only changed
 raw code bytes are `+0xa15` through `+0xa19` and `+0xd05`, all now matching;
 all 143 bindings, base relocations and the other 40 owner results agree.
-ANIM's 20 bytes and SIZE's 11-byte two-store order are still open.
+ANIM's 20 bytes and SIZE's 11-byte store and branch differences are still
+open. SIZE's retained jump lands on the XMM5 reload at `+0x1407`; the target
+skips it and enters the loop comparison at `+0x140f`. Local `goto` trials
+before and after the loop condition do not recover that edge.
 
 ### Locate the two remaining compiler decisions
 
