@@ -1,10 +1,11 @@
 # Reconstruction roadmap
 
-Updated 2026-12-02. [NEXT_AGENT.md](NEXT_AGENT.md) carries the current full audit
-and worktree state. The [knowledge index](knowledge/README.md) links source
-controls and ownership evidence. The [detailed handoff](HANDOFF_20261202.md)
-preserves earlier candidate leads; their historical byte counts are not a
-ranking of remaining effort.
+Updated 2026-12-03. [NEXT_AGENT.md](NEXT_AGENT.md) distinguishes the latest full
+audit from subsequent focused results and records the current worktree state.
+The [knowledge index](knowledge/README.md) links source controls and ownership
+evidence. The [detailed handoff](HANDOFF_20261202.md) preserves earlier
+candidate leads; their historical byte counts are not a ranking of remaining
+effort.
 
 Choose an owner with a concrete source or ownership question. A small byte
 delta alone does not make a productive next target. Read the existing failed
@@ -24,15 +25,18 @@ controls before repeating pointer, declaration-order or helper variants.
 | Menus, pause and ending | Temporary/return-object storage, frame selection and SIMD key reduction | [Title context](knowledge/title-menu-compiler-context.md), [pause context](knowledge/pause-menu-compiler-context.md), [ending context](knowledge/ending-initialize-compiler-context.md) |
 | GUI | Notice extent/dispatch, score/gauge alignment and real provider summaries | [GUI context](knowledge/gui-compiler-context.md) |
 | Large ECL dispatch | Preserve branch-local opcode-601 vectors while recovering the complete owner and cleanup graph | [ECL boss](knowledge/ecl-boss-eh.md) |
+| Startup and audio | WinMain loop/status and import lifetimes; sound queue induction and copy addressing | [Startup trials](knowledge/winmain-loop-inputs.md), [sound queue](knowledge/audio-scalar-and-sound-data.md) |
+| Status and snapshots | Lock-import register availability and coupled read/pointer stack homes | [Status inputs](knowledge/status-and-replay-lock-inputs.md), [snapshot inputs](knowledge/anm-snapshot-read-inputs.md) |
 | Runtime and inventory | Remaining original owners outside the candidate set, source-origin review and whole-image validation | [Reference evaluation](REFERENCE_IMPORT.md), [math identities](knowledge/math-runtime-identities.md) |
 
-Recent LZSS decompression, sound-buffer loading and texture conversion are
-complete local strict closures. Preserve their passing source and affected
-consumers. Other established closures include Bullet manager/wrap/move/clear,
+Recent ASCII compaction, LZSS decompression, sound-buffer loading and texture
+conversion are complete local strict closures. Preserve their passing source
+and affected consumers. Other established closures include Bullet manager/wrap/move/clear,
 curve acceleration and cancellation, menu difficulty and score-name entry,
 integer interpolation, collision predicates and popup ticking. Current results
-come from `.analysis/current-scan.json`, not historical progress charts or
-`config/reference-functions.csv`.
+come from the latest full report and later focused reports linked in the
+handoff. Historical progress charts and `config/reference-functions.csv` do
+not track the current tree.
 
 ## Shared dependencies
 

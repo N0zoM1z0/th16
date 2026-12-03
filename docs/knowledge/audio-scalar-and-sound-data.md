@@ -432,3 +432,20 @@ The restored ordinary build is checked in `sound-iv-restored.json`. Its complete
 raw text equals the retained count-accessor image, and all 111 owner results,
 extents and matched-byte counts return to that baseline. The three protected
 dirty files remain unchanged.
+
+## Name-selection controls on 2026-12-03
+
+Two further source forms preserve the 1,428-byte sound-thread extent. Binding
+const manager and command-entry references leaves all three differences
+unchanged (1,425 matching bytes). A forced-inline name selector with explicit
+branch returns changes the name-selection block and lowers the matching count
+to 1,409; it does not repair the original differences at offsets `0x3c7`,
+`0x53e` and `0x540`.
+
+The complete 111-owner reports use `.analysis/sound-name-owner-baseline.json`,
+`sound-name-owner-views.json` and `sound-name-owner-selector.json`. Both
+controls preserve the other 110 owner results, extents, matched-byte counts
+and reported first differences. The source snapshots use the same prefixes.
+Both trials are restored; the final handoff comparison is
+`.analysis/handoff-restored-20261203.json`. Continue from the queue induction
+inputs above rather than repeating these name-selection forms.

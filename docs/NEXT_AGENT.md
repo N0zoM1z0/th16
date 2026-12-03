@@ -1,6 +1,6 @@
 # TH16 next-agent handoff
 
-Updated 2026-12-03 after tracing status lock register availability.
+Updated 2026-12-03 for the documentation and storage handoff.
 Start with [AGENTS.md](../AGENTS.md) and the shared Factory workflow named there.
 The retained build and source trials are settled; no reconstruction experiment
 is pending.
@@ -10,8 +10,8 @@ is pending.
 The latest full **local strict linked-owner audit** reports **1,100 / 1,215
 exact**, **29 mismatch** and **86 incomplete** in
 `.analysis/current-scan.json`. It precedes the sound count accessor and ASCII
-closure below.
-The subsequent sound comparisons narrow that mismatch to three bytes.
+closure below. The subsequent sound comparisons narrow
+`SoundManager::update_sound_thread` to three differing bytes.
 The latest nineteen-owner ASCII comparison closes `AsciiInf::tick` at all
 120 raw bytes, preserving the other eighteen owner results. Its report is
 `.analysis/ascii-tick-final.json`; the restored sound report is
@@ -35,6 +35,13 @@ the ASCII source-index correction and the partial sound count-accessor
 improvement below. `3d5c55b` records the earlier compiler investigation.
 All failed source controls were restored. The previous 1,097-pass full report
 is retained as `.analysis/full-scan-98e4642.json.gz`.
+
+The final restored 210-owner comparison is
+`.analysis/handoff-restored-20261203.json`: 198 exact, 3 incomplete and
+9 mismatch. Every owner result, extent, matched-byte count and reported first
+difference agrees with the pre-trial baseline. This affected scope is not a
+new full audit. The restored build also reproduces the baseline raw text and
+source input identity. WinMain and sound-name trials added no exact closure.
 
 ## Worktree and preserved inputs
 
@@ -81,6 +88,7 @@ read them before repeating a source form. These are leads, not a required order.
 | `ScorefileStatus::init`, `0x449720` | 181 | 183 | Both lock-import preloads survive to NColor at priority 312, but the function's frame flags make `NColMdPerFuncInit` remove EBX from the initial register set. The relevant masked fields already select that branch at PreLower entry. Follow their earlier producers; nine source controls are restored. [Status register availability](knowledge/status-and-replay-lock-inputs.md#status-excludes-ebx-before-allocating-the-imports-2026-12-03) |
 | `collision_line_rect`, `0x404600` | 947 | 947 | 707 bytes match after correcting the edge-array end binding. Position still loads after trig calls; start-coordinate homes and distance inputs differ. Vector and endpoint-record controls are restored. [Endpoint and cursor evidence](knowledge/collision-predicate-endpoints.md#edge-array-limit-identity) |
 | `SoundManager::update_sound_thread`, `0x45e330` | 1,428 | 1,428 | 1,425 bytes match. LFTR keeps the first equal-depth candidate; inserting the count-zero index before the pan index puts pan first. Preserve the scalar count cache while changing that relation. The copy SIB also remains. [Queue candidates](knowledge/audio-scalar-and-sound-data.md#equal-depth-queue-candidates) |
+| `WinMain`, `0x459830` | 2,919 | 2,919 | 900 bytes match. Whole-loop helper variants trade correct frame-status allocation against cached imports, producing 2,903 or 2,935 bytes and invalidating the deleting-destructor caller proof. All six controls are restored. `result` controls restart; WinMain returns zero. [Loop inputs](knowledge/winmain-loop-inputs.md) |
 | `TitleInf::do_player_data`, `0x452330` | 2,304 | 2,304 | 2,302 bytes match; the intrinsic argument sort exchanges inputs using keys derived from partial-accumulator ordinals shifted left six bits. Follow their real source inputs. [Menu inputs](knowledge/title-menu-compiler-context.md#vector-reduction-formation) |
 
 Other subsystem work and inventory closure are in [ROADMAP.md](ROADMAP.md).

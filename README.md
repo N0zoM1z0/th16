@@ -48,13 +48,16 @@ Original executables, game data, Ghidra projects, decompiler output, build
 outputs and downloaded tools are private and never committed. The title image
 above is composited from the game's own textures for identification only.
 
-## Current status (2026-12-02)
+## Current status (2026-12-03)
 
-The existing incremental build was audited for this handoff without rebuilding.
-The full local strict linked-owner report (`.analysis/current-scan.json`) records
+The latest full local strict linked-owner report
+(`.analysis/current-scan.json`, December 2) records
 **1,100 / 1,215 exact**, **29 mismatch** and **86 incomplete**. This is the
 annotated candidate comparison set; target-inventory and whole-image closure
-remain separate work.
+remain separate work. It precedes the later sound count-accessor improvement
+and the complete 120-byte `AsciiInf::tick` closure. No full audit was repeated
+after those changes. The handoff restoration used an incremental build and a
+210-owner affected comparison; failed trials are restored.
 
 Recent complete local closures are `lzss_decompress` (`0x457f00`, 469 B),
 `SoundBufferEntry::load` (`0x45e990`, 702 B) and

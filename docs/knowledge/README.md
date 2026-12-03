@@ -3,8 +3,9 @@
 Start with [the current handoff](../NEXT_AGENT.md). These notes document compiler
 investigations, source trials and evidence used by the Oracle review profiles.
 Measurements belong to the checkpoint named in each note. The handoff links
-the refreshed full local audit and current frontiers. The shared Factory accepted
-snapshot remains inventory-only, with no Oracle results.
+the latest full local audit, subsequent focused results and current frontiers.
+The shared Factory accepted snapshot remains inventory-only, with no Oracle
+results.
 
 Retained compiler evidence and private inputs live under `.analysis/`.
 The latest bulk reports and native/trace packets are archived losslessly;
@@ -22,6 +23,10 @@ requires an input-matched audit before reporting project totals.
 | Complete sound-buffer loading | [COM receiver and cleanup inputs](sound-buffer-load-inputs.md) |
 | Complete texture conversion | [Byte channels and neighbor cursors](texture-channel-inputs.md) |
 | Complete ASCII compaction | [Independent timer and indexed source traversal](ascii-position-compiler.md#matching-the-source-traversal) |
+| Startup loop and restart status | [WinMain helper boundaries, import allocation and EH caller dependency](winmain-loop-inputs.md) |
+| Sound queue | [Count-cache induction and name-selection controls](audio-scalar-and-sound-data.md) |
+| Status initialization | [Lock-import register availability before allocation](status-and-replay-lock-inputs.md) |
+| Snapshot loading | [Coupled read and callback-pointer stack homes](anm-snapshot-read-inputs.md) |
 | Replay saving | [Snapshot/chunk inputs, header writes and allocation](replay-save-inputs.md) |
 | Text pixel processing | [Bleed channels, blur induction and width lifetimes](text-alpha-inputs.md) |
 | ANM interpreter and freeze guard | [Complete-owner trials and bounded compiler trace](interpreter-and-laser-complete-owner-trials.md#freeze-branch-formation-2026-12-02) |
