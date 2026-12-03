@@ -74,7 +74,7 @@ read them before repeating a source form. These are leads, not a required order.
 
 | Owner | Candidate B | Target B | Current question and evidence |
 | --- | ---: | ---: | --- |
-| `PauseMenu::tick_open`, `0x43f980` | 4,676 | 4,676 | 4,675 bytes match. The score branch's second name copy at IR location 420 owns the remaining SIB difference; location 410 is the already matching replay branch. [Paired copy trace](knowledge/pause-menu-compiler-context.md#distinguish-the-score-copy-from-the-replay-copy) |
+| `PauseMenu::tick_open`, `0x43f980` | 4,676 | 4,676 | 4,675 bytes match. `LoptBuildAddressModes` reinstates the score copy's `ADD source, delta`; `BuildAddr` preserves that order as base/index at IR location 420. The replay branch at 410 already matches. [Paired copy trace](knowledge/pause-menu-compiler-context.md#distinguish-the-score-copy-from-the-replay-copy) |
 | `ReplayManager::save`, `0x448400` | 2,052 | 2,061 | Snapshot/chunk rereads recovered; header reloads alter compressed-length versus CloseHandle allocation. Shared `file_close()` preserves native code. [Replay inputs](knowledge/replay-save-inputs.md) |
 | `TextHelper::blur_alpha`, `0x458af0` | 389 | 388 | The third LoptInsertIVUpdates directly initializes the destination cursor after the trip guard; cleanup does not move it. Follow its insertion block. [Text pixels](knowledge/text-alpha-inputs.md#destination-insertion-inside-strength-reduction) |
 | `Player::tick_bullets`, `0x4456d0` | 861 | 861 | 856 bytes match. Five VM reload paths come from the age bypass and final Y comparisons of the four corners. They determine the stack order before native merging. [Bullet edge inputs](knowledge/player-bullet-age-compiler.md#sources-of-the-edge-reloads) |

@@ -150,14 +150,30 @@ single destination cursor. By PreLower return the candidate uses source as
 base for both, with cursor ordinals `0x342` (replay) and `0x365` (score) and
 the same delta ordinal `0x8ac`. Lower retains those roles; PreEncode moves
 the score cursor increment ahead of the store and adds displacement `-1`
-without exchanging the operands. Trace the score branch's address formation
-through PreLower instead of using the replay copy as its witness.
+without exchanging the operands.
 
-Binding both name arrays by reference or copying through a typed
-`ScorefileScore` reference leaves the same one-byte mismatch. Both source
-controls are restored. Reports in `.analysis/pause-sib-focus/` compare 29
-owners and preserve the exact `AnmVm::run` result. The restored source input,
-raw text and relocation footprints agree with the starting build.
+In `.analysis/pause-sib-inner/`, the fourth loop's strength-reduction and
+address-mode snapshots show the score copy ultimately using `ADD source,
+delta`: `LoptBuildAddressModes` reinstates that addition after strength
+reduction briefly introduces a separate advancing destination cursor. The
+following `OptFuncExpr` call retains the operand order. The calibrated
+`.analysis/pause-sib-build/build-addr.jsonl` then follows `BuildAddr` from the
+score ADD (source ordinal 869, delta 2220) to the memory operand (base 869,
+index 2220). The replay ADD takes the same path with source ordinal 834.
+Both debug links finish normally and reproduce raw text, relocations and all
+29 scoped owners. The compiler already receives the unwanted operand order
+at `BuildAddr`; investigate how the source selects the induction expression
+before `LoptBuildAddressModes` regenerates it.
+
+Binding both arrays by reference, using a typed score entry or status name,
+and copying by a source-relative cursor offset leave the one-byte mismatch.
+Two advancing pointers can preserve the extent but add a SIB difference at
+`+0xd75`; splitting the postincrements grows the owner to 4,692 bytes. An
+integer address-delta loop sinks the last-name field offset into the store
+and shifts reviewed case entries. These controls are restored in
+`.analysis/pause-sib-focus/score-controls-restored-final.json`, which
+reproduces the baseline input identity, raw text, relocations and 29 strict
+outcomes, including exact `AnmVm::run`.
 
 ## Snapshot follow-up
 
