@@ -1,6 +1,6 @@
 # Line laser tick inputs
 
-`LaserLineInf::on_tick` (`0x432f40`) matches 1,434 of the target's 1,473 bytes,
+`LaserLineInf::on_tick` (`0x432f40`) matches 1,435 of the target's 1,473 bytes,
 including all 36 linked fields. The first 1,473-byte checkpoint matched
 1,429 bytes; before that, the 1,475-byte candidate failed the extent check.
 
@@ -38,7 +38,7 @@ complete mismatch, not independent exact credit for that suffix.
 | --- | --- |
 | `+0x43..+0x49` | The acceleration virtual-call address is in EAX in the target and EDX in the candidate. |
 | `+0x1f1..+0x22c` | Both allocate X/Y/Z to XMM2/1/3. The target loads and multiplies Y before X and finishes the Z multiply before loading the old Y position and adding X. The candidate does X before Y and adds X before the Z multiply. |
-| `+0x2a8..+0x32d` | The two X coordinate lifetimes exchange XMM3/XMM4. The second X sum still needs the target's width-first operand order. |
+| `+0x2a8..+0x32d` | The origin and tip X coordinate lifetimes exchange XMM3/XMM4. Both X adds now have the target operand directions. |
 
 The literal-load differences matter even when a locating dump prints the
 same instruction after replacing large addresses. The strict report compares
@@ -108,3 +108,18 @@ and XMM4. Mutating the tip's Y component too undoes the constant repair.
 `.analysis/line-tick-focus-a/tip-x-retained.json` and its `-delta.json`
 record the gain from 1,431 to 1,434 matching bytes, with eight raw changes
 confined to the bounds block and the other 82 owners unchanged.
+
+Keeping a scalar copy of the tip center X for the left edge, while still
+computing the right edge in the vector, restores the target's width-first
+add. The owner reaches 1,435/1,473 and `tip-center-retained-delta.json`
+records two changed instruction bytes with all linked fields and relocation
+sites unchanged. Mutating the scalar instead of the vector loses the earlier
+literal allocation.
+
+The calibrated `.analysis/line-bound-ncol/` observer of the right-edge
+checkpoint puts the tip X (`_tip$2`) in XMM3 at priority 1,012 before it
+assigns the origin X (ordinal 1143) to XMM4 at priority 768. The tip Y and
+origin Y are distinct lifetimes; the origin Y is free to reuse XMM4 later.
+Recover the X live ranges before the allocator rather than treating the
+current assignments as a priority tie. The subsequent scalar-center change
+keeps these physical X registers.
