@@ -39,14 +39,14 @@ complete mismatch, not independent exact credit for that suffix.
 | Site | Target and candidate |
 | --- | --- |
 | `+0x43..+0x49` | The acceleration virtual-call address is in EAX in the target and EDX in the candidate. |
-| `+0x1f1..+0x22c` | Target loads tip Y/X/Z into XMM1/2/3 and completes all three multiplications before position writeback. Candidate uses XMM1/3/2 for X/Y/Z and interleaves the X addition with multiplication. |
+| `+0x1f1..+0x22c` | Both allocate X/Y/Z to XMM2/1/3. The target loads and multiplies Y before X and finishes the Z multiply before loading the old Y position and adding X. The candidate does X before Y and adds X before the Z multiply. |
 | `+0x2a8..+0x342` | The two X coordinate lifetimes exchange XMM3/XMM4. The target holds 192 in XMM7 and 448 in XMM6; the candidate exchanges these constant roles and their loads. |
 
 The literal-load differences matter even when a locating dump prints the
 same instruction after replacing large addresses. The strict report compares
-their bound identities. `.analysis/line-tick-remaining.txt` lists all 44
-differing offsets, independently reproduced from the current image using
-only the report's verified fields.
+their bound identities. `.analysis/line-tick-remaining.txt` lists the 44
+pre-width-snapshot differences, independently reproduced from that image
+using only the report's verified fields.
 
 Further ordinary controls are restored: capturing tip components before
 multiplication retains 1,429/1,473; a returned XY endpoint gives 1,413/1,473;
@@ -72,3 +72,18 @@ The complete report and four-byte delta are
 `width-retained-delta.json`. Axis snapshots and reordered position updates
 did not recover the X inputs; keep the two endpoints' operand directions
 separate in follow-up work.
+
+### Recover the movement vector registers
+
+When constructing the scaled displacement, assigning components in X/Z/Y
+order puts the three values in the target's XMM2/1/3. The same result comes
+from Z/X/Y; the other assignment orders do not repair all three registers.
+The order of the emitted work still differs. Snapshotting the old Y position
+or switching to compound vector assignment perturbs the complete owner and
+is not retained. The next step is to compare the dependencies for the Y load
+and X add before scheduling, with the register inputs now fixed.
+
+`.analysis/line-tick-focus-a/scale-regs-retained.json` matches 1,431 of 1,473
+bytes. `scale-regs-retained-delta.json` accounts for the ten changed motion
+bytes: three corrections, two displaced matches, and five still differing.
+Relocations and the other 82 scoped owner results are unchanged.

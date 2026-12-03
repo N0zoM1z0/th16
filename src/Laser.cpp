@@ -3020,9 +3020,9 @@ void LaserCurveNode::get_state(Float3 *out_pos, f32 *out_speed, f32 *out_angle, 
 static inline Float3 line_step_offset(const Float3 &tip, f32 speed)
 {
     Float3 offset;
-    offset.y = tip.y * speed;
     offset.x = tip.x * speed;
     offset.z = tip.z * speed;
+    offset.y = tip.y * speed;
     return offset;
 }
 
