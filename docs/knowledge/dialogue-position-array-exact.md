@@ -176,4 +176,9 @@ beat `0x165c0` (factor). Changing C++ multiplication spelling or declaring
 an early factor does not change the emitted order. Reading X through the
 returned coordinate pointer of `transform_coords` does fold the X operand,
 but retains the EAX alias and grows the owner to 4,820 bytes. The retained
-position helper leaves only the asymmetric scale input to recover.
+position helper leaves only the asymmetric scale input to recover. Its own
+returned position pointer is byte-neutral. A two-field accumulator folds
+both multiplies and changes the earlier position schedule; a scalar X
+intrinsic preserves operand direction but keeps an explicit X load and
+adds a register copy. Both controls are restored in
+`.analysis/gui-run-focus/position-helper-restored.json`.

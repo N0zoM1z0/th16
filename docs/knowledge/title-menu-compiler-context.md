@@ -14,6 +14,15 @@ Both controls are restored. `.analysis/cheat-byte-baseline.json` and
 26 MainMenuStates/caller owners. The subsequent sound-loader final report
 includes this complete owner as a guard.
 
+In `.analysis/title-reduction-focus/`, reversing the source OR expression
+or advancing the cursor in the subscript leaves the two differing bytes.
+An explicit packed prefix puts the loads in the target order but changes
+the register schedule and grows to 2,384 bytes. Keeping its remainder
+scalar still gives 2,352 bytes. A wide accumulator with a final sign-bit
+mask instead gives 2,288 bytes. These controls are restored; the player-data
+owner is still 2,302/2,304 in the fresh 149-owner report at
+`.analysis/gui-run-focus/position-helper-restored.json`.
+
 ### Vector reduction formation
 
 The read-only `player-data-vector` link reproduces the ordinary build's entire
