@@ -96,15 +96,17 @@ i32 EclRunContext::get_int_arg_given_value(int index, i32 value)
         }
         if (value <= -1 && value >= -100)
         {
-            register volatile i32 entry_offset = value * sizeof(EclStackEntry);
-            entry_offset += offsetof(EclStackEntry, value);
-            i32 stack_offset = stack.stack_offset;
-            volatile i32 *value_ptr = (volatile i32 *)((u8 *)stack.data + stack_offset + entry_offset);
-            value = *value_ptr;
+            EclStackEntry *entries = (EclStackEntry *)((u8 *)&stack + stack.stack_offset);
+            volatile EclStackItem *value_ptr = &entries[value].value;
+            i32 item = value_ptr->i;
             char type = *((volatile char *)value_ptr - sizeof(EclStackItem));
             if (type == ECL_STACK_FLOAT)
             {
-                value = (i32)*(f32 *)&value;
+                value = (i32)*(f32 *)&item;
+            }
+            else
+            {
+                value = item;
             }
             return value;
         }
