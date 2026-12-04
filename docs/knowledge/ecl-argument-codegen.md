@@ -118,3 +118,21 @@ New compiler probes establish these distinctions:
 The adjacent float getter is a useful control: its candidate and target both use a single entry-base offset followed by `+0x10/+0x0c` field displacements. That confirms the integer getter's `+4` in the shared offset is a source-expression/codegen distinction, not a different stack layout.
 
 The last committed production source remains the natural C++ parameter-offset form at `372aa99`; all temporary variants remain under `.analysis/ecl-argument-input/`. The focused linked-owner audit is still incomplete (166-byte candidate owner versus the 175-byte target extent). Continue only on `get_int_arg_given_value`; do not move to another function until this one is exact.
+
+## Original decompiler expression and exact 175-byte window (2026-12-04)
+
+A fresh native Ghidra `function_context` for target `0x00473e40` confirms the complete owner is `[0x00473e40, 0x00473eee]` (175 bytes), with the sole caller at `0x00423050`. Its decompiler reconstructs the negative-stack expression as:
+
+```cpp
+iVar1 = *(int *)(this + 0x100c) + (int)value * 8 + 4;
+fVar2 = *(float *)(iVar1 + 0x0c + this);
+if (*(char *)(iVar1 + 0x08 + this) == 'f')
+    fVar2 = (float)(int)fVar2;
+return fVar2;
+```
+
+The decompiler's inferred `float` parameter/return type is not independent ABI evidence; the target's actual code uses the third argument as an integer index/offset and returns the integer conversion in EAX. The useful evidence is the recovered address-expression tree: `stack_offset + value*8 + 4` is a shared value-field offset, then the value and tag are read at `this + offset + 0x0c` and `this + offset + 0x08` respectively.
+
+A full 175-byte target/candidate disassembly comparison confirms the first 0x68 bytes and the tail control flow are identical in the current 166-byte scalar candidate. The only semantic instruction-body delta is the 9-byte negative-stack address formation: target emits `lea ecx,[edx*8]; add ecx,4; add eax,ecx`, then loads at `[eax+esi+0x0c]` and `[eax+esi+0x08]`; candidate emits `lea eax,[eax+edx*8]` and loads at `[eax+esi+0x10]` and `[eax+esi+0x0c]`. The 9-byte difference accounts for the owner-span difference; the remaining candidate window is alignment `int3`, not matching function code.
+
+Further C++ probes in this session tried the decompiler-shaped scalar offset, direct `this`-relative loads, union/enum item and tag views, a volatile union local, a value-field `i32*`, a restricted pair of pointers, and byte-base then typed-item indexing. They either returned to the same folded entry-base addressing or introduced SSE operations/extra volatile traffic. None is an exact candidate. Keep the production source on the last committed natural scalar baseline until a better variant is proven; temporary probes remain in `.analysis/ecl-argument-input/`.
