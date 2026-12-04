@@ -179,3 +179,33 @@ The best current natural C++ body is the load-item / load-tag / assign-parameter
 Its 166-byte candidate has the target's load ordering, parameter store, tag comparison, conversion from the parameter stack slot, and shared ECX-to-EAX return. It is materially closer than the 171-byte direct-return variant and the 165-byte volatile-reference variant, which reorder the tag comparison or split the return epilogues.
 
 The only remaining codegen mismatch in this body is the address decomposition. Candidate loads are [EAX+ESI+0x10] for the value and [EAX+ESI+0x0c] for the tag, with EAX = stack_offset + index*8. Target loads are [EAX+ESI+0x0c] and [EAX+ESI+0x08], with EAX = stack_offset + index*8 + 4. Do not mistake the semantic equivalence for exactness; continue focusing on how to keep the value-field displacement inside the shared offset expression.
+
+## 2026-12-04 follow-up: typed-entry and integer-address variants
+
+The independent target image (resources/th16.exe) was decoded directly at 0x00473E40; its original extent is 175 bytes. The negative stack-reference path is exactly:
+
+    mov eax, [esi+0x100c]       ; stack.stack_offset
+    lea ecx, [edx*8]            ; value * sizeof(EclStackEntry)
+    add ecx, 4                  ; offsetof(EclStackEntry, value)
+    add eax, ecx
+    mov ecx, [eax+esi+0x0c]     ; value.i
+    mov al, [eax+esi+0x08]      ; entry.type
+    mov [ebp+0x0c], ecx
+    cmp al, 0x66
+    jne ...
+    cvttss2si ecx, [ebp+0x0c]
+    mov eax, ecx
+
+This confirms the shared base is the address of the value field (entry start + 4), with the type byte reached eight bytes before that base in the this-relative addressing form.
+
+Additional source experiments were rebuilt and audited against this exact instruction sequence:
+
+- EclStackEntry entries = stack.entry_at(stack.stack_offset); EclStackEntry entry = entries + value; EclStackItem value_ptr = &entry.value; value = value_ptr->i; type = entry.type emits 165 bytes, but C2 moves the type load ahead of the value load.
+- Making both member reads volatile restores value-then-type order and emits 166 bytes, but C2 still selects the entry-start base and +0x10 / +0x0c displacements.
+- A byte-offset local plus a pointer to the computed value address emits 165 bytes and again schedules the type read first.
+- Making that pointer's pointee volatile restores value-then-type order, but the emitted address remains the same entry-start form.
+- Typing the tag pointer as EclStackValueKind* instead of char* does not change the 166-byte result.
+
+These are negative results, not progress toward exactness. They establish that the spelling of the pointer, the struct-member view, and the tag-pointer element type do not by themselves keep the value-field base alive through C2's address canonicalization. The current targeted audit remains incomplete: candidate extent 166 versus target extent 175.
+
+Next, stop varying equivalent C++ spellings without evidence. Trace the same target symbol record through FUN_50E47080 and its FUN_50E471F0 helper in the minimal EclRunContext.obj link, and capture the relevant node/operand identities at the final lowering boundary. The goal is to identify the exact C2 rewrite that changes the shared base from stack_offset + value*8 + 4 to stack_offset + value*8 before selecting the next source representation.
