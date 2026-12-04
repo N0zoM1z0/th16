@@ -85,29 +85,28 @@ HARNESS_CALLED f32 LTCG_VECTORCALL EclRunContext::get_float_arg(EclFloatArgIndex
 
 // Resolves an integer argument that was already read from the bytecode.
 // FUNCTION: TH16 0x473e40
-i32 EclRunContext::get_int_arg_given_value(int index, i32 value)
+i32 EclRunContext::get_int_arg_given_value(int index, EclStackItem value)
 {
     EclRawInstr *ins = current_instr();
     if (ins->variable_mask & (1 << index))
     {
-        if (value >= 0)
+        if (value.i >= 0)
         {
-            return *stack.local_ptr(value);
+            return *stack.local_ptr(value.i);
         }
-        if (value <= -1 && value >= -100)
+        if (value.i <= -1 && value.i >= -100)
         {
-            i32 offset = stack.stack_offset +
-                         (value * sizeof(EclStackEntry) + offsetof(EclStackEntry, value));
-            EclStackItem item = *(EclStackItem *)((u8 *)this + offset +
-                                                   offsetof(EclRunContext, stack));
-            char type = *(char *)((u8 *)this + offset +
-                                  offsetof(EclRunContext, stack) - sizeof(EclStackItem));
+            i32 value_offset = value.i * sizeof(EclStackEntry) + offsetof(EclStackEntry, value);
+            EclStackItem *value_ptr = (EclStackItem *)((u8 *)stack.data +
+                stack.stack_offset + value_offset);
+            EclStackItem item = *value_ptr;
+            char type = *((char *)value_ptr - sizeof(EclStackItem));
             i32 result;
-            if (type == 'f')
+            if (type == ECL_STACK_FLOAT)
             {
                 result = (i32)item.f;
             }
-            else if (type == 'i')
+            else if (type == ECL_STACK_INTEGER)
             {
                 result = item.i;
             }
@@ -117,9 +116,9 @@ i32 EclRunContext::get_int_arg_given_value(int index, i32 value)
             }
             return result;
         }
-        return vm->get_int_global(value);
+        return vm->get_int_global(value.i);
     }
-    return value;
+    return value.i;
 }
 
 // FUNCTION: TH16 0x473ef0
