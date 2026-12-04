@@ -88,3 +88,33 @@ For the configured `c2.dll` image base `0x50D60000`, the actual phase entry poin
 The target function's symbol record can be recognized in several pass contexts, but that alone does not identify its live IR graph: some contexts have no valid `p+8` IR pointer, and `GrgIdentifyCandidates` operates on a region/graph object rather than the same function-context layout. Follow the expression's IR node and source operands (`p0`) through those structures instead of assuming every pass receives the same `tagFUNC` pointer.
 
 The natural typed-index experiment `stack.data + stack.stack_offset / sizeof(EclStackItem) + value * 2 + 1` expresses the required byte offset `stack_offset + value * 8 + 4`. Its earlier focused audit measured 169 bytes against the 175-byte target, so it remains a non-exact candidate. The `register volatile` offset experiment measured 179 bytes and is not the preferred source form. The current common-return union-mutation trial has not yet received a fresh focused audit. No exactness claim should be made until the target function's full extent and bytes are accepted by the focused oracle.
+
+
+## Address-base and evaluation-order probes (2026-12-04)
+
+The target's negative-stack block is now compared against the adjacent `get_float_arg_given_value` control. The float getter's entry-pointer form (`stack.entry_at(stack.stack_offset - (i32)(-value * sizeof(EclStackEntry))`) produces the expected entry-base addressing in both target and candidate. The integer getter is different: its target forms a value-field byte offset before the loads, so the shared base register denotes the value field rather than the start of the tagged entry.
+
+The exact target integer sequence is:
+
+```asm
+mov eax, [esi+0x100c]       ; stack_offset
+lea ecx, [edx*8]            ; value * sizeof(EclStackEntry)
+add ecx, 4                  ; offsetof(EclStackEntry, value)
+add eax, ecx
+mov ecx, [eax+esi+0x0c]     ; value word
+mov al,  [eax+esi+0x08]     ; tag byte
+mov [ebp+0x0c], ecx
+cmp al, 0x66
+```
+
+New compiler probes establish these distinctions:
+
+- A `volatile` scalar holding `value*8+4` does stop C2 from absorbing `+4` into the memory displacement. However, C2 spills that scalar to `[ebp+0xc]`, then loads `stack_offset` into the other register; the result is longer than target and reverses the target's register roles.
+- Declaring `stack_offset` first and then computing a `register volatile` index still spills the index. `register` is not a reliable way to force this local into ECX under this compiler.
+- Computing the value and tag addresses independently prevents common-subexpression sharing. It produces separate item-index and tag-index calculations (178-byte owner), not the target's shared offset.
+- A `u8*` base with two pointer increments and a pointer-to-volatile-entry view both fold back to the same `+0x10/+0x0c` memory displacements.
+- Item-pointer preincrement changes the scale domain to `stack_offset >> 2` and `value*2`; it grows the function to 169 bytes and is not target code.
+
+The adjacent float getter is a useful control: its candidate and target both use a single entry-base offset followed by `+0x10/+0x0c` field displacements. That confirms the integer getter's `+4` in the shared offset is a source-expression/codegen distinction, not a different stack layout.
+
+The last committed production source remains the natural C++ parameter-offset form at `372aa99`; all temporary variants remain under `.analysis/ecl-argument-input/`. The focused linked-owner audit is still incomplete (166-byte candidate owner versus the 175-byte target extent). Continue only on `get_int_arg_given_value`; do not move to another function until this one is exact.
