@@ -95,3 +95,30 @@ The earlier pass-chain trace ended too early to explain the final register/instr
 The next trace should therefore capture the target work item at `FUN_50F72A4E` (Build Interferences), at `FUN_50E4557C` during CodeGenFinish, and at the WVM codegen calls. Only then can we say whether the 9-byte LEA/add difference originates in late IR rewriting, interference/register allocation, or final lowering. No source-level conclusion is drawn from the pre-Globregs snapshots alone.
 
 Additional source experiments performed after the first note—typed `EclStackItem` indexing, split byte-offset locals, two-step pointer increment, volatile stack-offset reads, and the local entry-view type—still emitted the same 166-byte address-folded sequence. The local entry-view changed the pre-Globregs graph from 110/77 to 115/84 nodes and the post-`FUN_50F1240E` graph from 90/69 to 92/74, but the final target function bytes remained the same. These variants are rejected; the original natural source is restored before the next downstream trace.
+
+## 2026-12-04 correction: CodeGenFinish argument roles and candidate-only snapshot
+
+The downstream-stage notes above contain an incorrect register interpretation that is now superseded. In `FUN_50E466A2`, the call site for `FUN_50E4557C` is:
+
+```asm
+mov ecx, [esp+0x10]
+mov edx, esi
+call 0x50e4557c
+```
+
+Here `ECX` is the work-item/context and `EDX` is the current IR node. The earlier probe that treated `EDX` as a work-item and dereferenced its first field was wrong; it caused invalid memory reads. The correct node-specific filter is to compare `EDX` against node addresses previously captured from the candidate function's IR list. A later attempt to add that filter timed out before producing a validated pass-by-pass downstream trace, so it is not evidence of a rewrite at CodeGenFinish.
+
+The focused codegen capture at `0x50E47080` did successfully isolate the candidate's own decorated symbol record and dump its IR list: 71 main nodes and 50 operands. This is a **candidate** snapshot at that C2 entry, not the original game's IR and not proof that `0x50E47080` itself is the final lowering pass. `FUN_50EB07C4` is the CodeGenFinish driver; it calls `FUN_50E466A2`, `FUN_50E47080`, `FUN_50DC82BC`, and `FUN_50E3B070` in sequence.
+
+Two further corrections:
+
+- `FUN_50F72A4E` is the Build Interferences entry identified by the C2 14.10 disassembly/call chain. The earlier attempt to read its context with the CodeGenFinish work-item layout was not validated and must not be used as a target hit.
+- `FUN_50F22906` has a caller in the C2 work-item constructor path (`0x50ED90D6`). It has not been established as the final lowering dispatcher for this function; do not use it as evidence of the final address-expression rewrite.
+
+The `th16-ghidra` provider is bound to `th16.exe`, not the separate `c2.dll`. A `function_context`/`disassemble` request for a C2 DLL VA through that provider returns "no function" because it is the wrong analysis image, not because the C2 routine is absent. Use the pinned C2 DLL exports/decompilation under `.analysis/c2-14.10/` and the runtime GDB trace for C2 addresses.
+
+## 2026-12-04 adjacent-function control and final baseline
+
+The focused audit also checked `EclRunContext::get_float_arg_given_value` at `0x473EF0`: 229/229 bytes exact. Its source uses `stack.entry_at(...)`, then `entry->value` and `entry->type`, which produces the entry-base load form. This independently validates the stack-entry layout and provides a control for the distinct integer function's value-member pointer calculation.
+
+After the source experiments, `src/EclRunContext.cpp` was restored to the committed natural C++ baseline. The final incremental build reports `0x473E40` as 166 bytes and incomplete, while `0x473EF0` remains 229/229 exact. The next work must explain the C2 normalization on the candidate IR without treating the candidate snapshot as original-target IR or inventing a downstream pass hit.
