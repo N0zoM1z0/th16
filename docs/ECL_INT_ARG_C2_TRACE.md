@@ -122,3 +122,14 @@ The `th16-ghidra` provider is bound to `th16.exe`, not the separate `c2.dll`. A 
 The focused audit also checked `EclRunContext::get_float_arg_given_value` at `0x473EF0`: 229/229 bytes exact. Its source uses `stack.entry_at(...)`, then `entry->value` and `entry->type`, which produces the entry-base load form. This independently validates the stack-entry layout and provides a control for the distinct integer function's value-member pointer calculation.
 
 After the source experiments, `src/EclRunContext.cpp` was restored to the committed natural C++ baseline. The final incremental build reports `0x473E40` as 166 bytes and incomplete, while `0x473EF0` remains 229/229 exact. The next work must explain the C2 normalization on the candidate IR without treating the candidate snapshot as original-target IR or inventing a downstream pass hit.
+
+## 2026-12-04 follow-up: exact address-generation mismatch
+
+Rebuilt the current source and compared the exact 175-byte target against the 166-byte candidate at the same function boundary. The surrounding control flow is byte-identical through the negative-argument range check. The remaining mismatch is localized to the two stack-field loads:
+
+- Target: load `stack.stack_offset` into EAX; form `value * 8` in ECX; add the value-field displacement `4`; add ECX to EAX; load the value from `[EAX + ESI + 0x0c]`; load the tag from `[EAX + ESI + 0x08]`.
+- Candidate: load `stack.stack_offset` into EAX; fold `value * 8` into EAX with one LEA; load value/tag from `[EAX + ESI + 0x10]` and `[EAX + ESI + 0x0c]`.
+
+The address arithmetic is equivalent, but the target's shared base is the value-field address (entry start + 4), while the candidate's shared base is the entry start. This distinction persists when the source is written using `entry_at`, a pointer to `entry->value`, a raw byte offset, or split `value_offset`/`stack_offset` locals. C2 canonicalizes these forms to the entry-start base.
+
+Two useful negative results: (1) a volatile value/type pointer keeps the desired value-then-tag load order but still canonicalizes the base to entry start; (2) making the pointer variable itself volatile retains a distinct value pointer but spills it to the stack, unlike the target. The next experiment is to make only the stack-offset load volatile through a pointer-to-volatile member, then keep `value * 8 + 4` as a separate integer offset. This aims to retain the target's EAX base and ECX index without introducing a pointer spill.
