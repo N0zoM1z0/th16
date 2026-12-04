@@ -1523,9 +1523,9 @@ int EnemyData::ecl_enm_create()
             params.pos.x *= -1.0f;
             params.mirrored ^= 1;
         }
-        params.life = this->full->context.current_context->get_int_arg_given_value(3, instr->args[n + 2]);
-        params.score_reward = this->full->context.current_context->get_int_arg_given_value(4, instr->args[n + 3]);
-        params.item_drop = this->full->context.current_context->get_int_arg_given_value(5, instr->args[n + 4]);
+        params.life = this->full->context.current_context->get_int_arg_given_value(3, instr->args[n + 2].i);
+        params.score_reward = this->full->context.current_context->get_int_arg_given_value(4, instr->args[n + 3].i);
+        params.item_drop = this->full->context.current_context->get_int_arg_given_value(5, instr->args[n + 4].i);
         memcpy(params.ecl_int_vars, ecl_int_vars, sizeof(ecl_int_vars) + sizeof(ecl_float_vars));
         params.parent_enemy_id = this->full->enemy_id;
         g_EnemyManager->allocate_new_enemy((const char *)&instr->args[1], &params, 0);

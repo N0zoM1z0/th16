@@ -303,7 +303,7 @@ struct EclRunContext
     f32 *get_float_arg_ptr(int index);
 
     // The same for a value already read from the instruction.
-    i32 get_int_arg_given_value(int index, EclStackItem value);
+    i32 get_int_arg_given_value(int index, i32 value);
     HARNESS_CALLED f32 get_float_arg_given_value(int index, f32 value);
     // Like the getters above, but a stack reference pops the entry.
     HARNESS_CALLED i32 pop_int_arg(int index);

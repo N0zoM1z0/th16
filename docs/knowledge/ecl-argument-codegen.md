@@ -10,6 +10,14 @@ Scope: `EclRunContext::get_int_arg_given_value`, target VA `0x00473e40`, expecte
 
 The focused audit at `.analysis/ecl-argument-input/restored-baseline.json` reports one exact and one incomplete function. Do not infer exactness from a successful build or from symbol size.
 
+## Candidate symbol provenance and scalar source baseline
+
+The earlier inference that the target takes `EclStackItem` by value was unsupported. The GDB trace that found `?get_int_arg_given_value@EclRunContext@@QAEHHH@Z` attaches to the **candidate link** launched by `trace-c2-target-symbol-scan.py`, not to the original game's linker. That live symbol record therefore describes the candidate object only. The `...HTEclStackItem@@@Z` spelling likewise came from the candidate map during the temporary union-signature experiment. Neither is independent original-target symbol evidence.
+
+The committed source baseline (`98a9707`) declared the function as `i32 get_int_arg_given_value(int, i32)` and its three `EnemyData::ecl_enm_create` callers passed `.i`. That scalar source ABI has been restored, and a focused build emits `?get_int_arg_given_value@EclRunContext@@QAEHHH@Z`. The target machine-code calling sequence alone cannot distinguish a 32-bit integer from a 32-bit union passed by value, so retain the baseline scalar signature without claiming that the candidate C2 record proves the original ABI.
+
+With the scalar signature, a branch-local `i32 argument = value` reproduces the target's late read into EDX after the variable-mask test and its separate fallback read. A `volatile` parameter was rejected: it forced repeated stack reloads and grew the candidate to 184 bytes.
+
 ## The nine-byte code-generation delta
 
 The surrounding function body and control flow match. The difference is localized to formation of the negative expression-stack entry address.

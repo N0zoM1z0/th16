@@ -85,22 +85,24 @@ HARNESS_CALLED f32 LTCG_VECTORCALL EclRunContext::get_float_arg(EclFloatArgIndex
 
 // Resolves an integer argument that was already read from the bytecode.
 // FUNCTION: TH16 0x473e40
-i32 EclRunContext::get_int_arg_given_value(int index, EclStackItem value)
+i32 EclRunContext::get_int_arg_given_value(int index, i32 value)
 {
     EclRawInstr *ins = current_instr();
     if (ins->variable_mask & (1 << index))
     {
-        if (value.i >= 0)
+        i32 argument = value;
+        if (argument >= 0)
         {
-            return *stack.local_ptr(value.i);
+            return *stack.local_ptr(argument);
         }
-        if (value.i <= -1 && value.i >= -100)
+        if (argument <= -1 && argument >= -100)
         {
-            i32 value_offset = value.i * sizeof(EclStackEntry) + offsetof(EclStackEntry, value);
-            EclStackItem *value_ptr = (EclStackItem *)((u8 *)stack.data +
-                stack.stack_offset + value_offset);
-            EclStackItem item = *value_ptr;
-            char type = *((char *)value_ptr - sizeof(EclStackItem));
+            i32 offset = stack.stack_offset + argument * sizeof(EclStackEntry) +
+                         offsetof(EclStackEntry, value);
+            EclStackItem item = *(EclStackItem *)((u8 *)this +
+                offsetof(EclRunContext, stack) + offset);
+            char type = *(char *)((u8 *)this +
+                offsetof(EclRunContext, stack) + offset - sizeof(EclStackItem));
             i32 result;
             if (type == ECL_STACK_FLOAT)
             {
@@ -116,9 +118,9 @@ i32 EclRunContext::get_int_arg_given_value(int index, EclStackItem value)
             }
             return result;
         }
-        return vm->get_int_global(value.i);
+        return vm->get_int_global(argument);
     }
-    return value.i;
+    return value;
 }
 
 // FUNCTION: TH16 0x473ef0
