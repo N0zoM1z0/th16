@@ -63,3 +63,28 @@ The candidate's `FUN_50EA69F4` (`Function Interference 2`) pass is now correlate
 The live IR capture has 98 main nodes and 67 operand nodes. Main nodes expose `next` at `+0x04`, opcode at `+0x08`, flags/type at `+0x0c`, and operand-list head at `+0x34`; operand nodes have the same leading layout. The numeric opcodes are recorded in `.analysis/ecl-argument-input/c2-function-interference-symbol.txt` but are not yet semantically decoded. This is candidate IR, not original-game IR.
 
 The earlier `ctx+0x20` source-file theory was wrong: that field is the linker command-line/object list. Disregard the source attribution and zero-hit source-file probe that depended on it. The next exacting step is to follow the same `p0` record through `FUN_50E55794`, `FUN_50E43071`, and `FUN_50F1240E` to identify the pass that changes the candidate's offset expression into the folded base/index form. Continue to keep this function as the sole source focus until the strict oracle reports `exact`.
+
+
+## C2 phase-trace correction (2026-12-04)
+
+The earlier `trace-c2-ecl-codegen-node-lowering.py` label was misleading. Its important breakpoint at VA `0x50E47246` is inside `FgAddAllArcs` (entry `0x50E471F0`), while `0x50EF4CB0` is `FgBuildBasicBlocks`. Those traces observe flow-graph construction and arc creation, not the compiler's `Lower` pass. Do not treat their `LOWER_NODE` labels as proof that instruction lowering was observed.
+
+For the configured `c2.dll` image base `0x50D60000`, the actual phase entry points identified from the compiler symbol map are:
+
+| Phase | VA | RVA |
+|---|---:|---:|
+| `dop2_InitialOptsAndSetup` | `0x50ECA9A6` | `0x14B9A6` |
+| `dop2_PreLowerGlobalOpts` | `0x50F0E8CC` | `0x1AE8CC` |
+| `Lower` | `0x50F6BE20` | `0x20BE20` |
+| `dop2_PostLowerPreRegAllocGlobalOpts` | `0x50F12A6E` | `0x1B2A6E` |
+| `NColor` | `0x50DD70A0` | `0x0770A0` |
+| `Schedule` | `0x50F79629` | `0x219629` |
+| `dop2_CodegenFinish` | `0x50EB07C4` | `0x1507C4` |
+| `GrgIdentifyCandidates` | `0x50E55794` | `0x0E5794` |
+| `MscConvertVolatileOps` | `0x50E43071` | `0x0E3071` |
+| `LateGlobalOptimizePreColor` | `0x50F1240E` | `0x1B240E` |
+| `dop2_CodegenUpdate` | `0x50EB1018` | `0x151018` |
+
+The target function's symbol record can be recognized in several pass contexts, but that alone does not identify its live IR graph: some contexts have no valid `p+8` IR pointer, and `GrgIdentifyCandidates` operates on a region/graph object rather than the same function-context layout. Follow the expression's IR node and source operands (`p0`) through those structures instead of assuming every pass receives the same `tagFUNC` pointer.
+
+The natural typed-index experiment `stack.data + stack.stack_offset / sizeof(EclStackItem) + value * 2 + 1` expresses the required byte offset `stack_offset + value * 8 + 4`. Its earlier focused audit measured 169 bytes against the 175-byte target, so it remains a non-exact candidate. The `register volatile` offset experiment measured 179 bytes and is not the preferred source form. The current common-return union-mutation trial has not yet received a fresh focused audit. No exactness claim should be made until the target function's full extent and bytes are accepted by the focused oracle.
