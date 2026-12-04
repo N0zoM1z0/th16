@@ -90,35 +90,24 @@ i32 EclRunContext::get_int_arg_given_value(int index, i32 value)
     EclRawInstr *ins = current_instr();
     if (ins->variable_mask & (1 << index))
     {
-        i32 argument = value;
-        if (argument >= 0)
+        if (value >= 0)
         {
-            return *stack.local_ptr(argument);
+            return *stack.local_ptr(value);
         }
-        if (argument <= -1 && argument >= -100)
+        if (value <= -1 && value >= -100)
         {
-            i32 offset = stack.stack_offset + argument * sizeof(EclStackEntry) +
-                         offsetof(EclStackEntry, value);
-            EclStackItem item = *(EclStackItem *)((u8 *)this +
-                offsetof(EclRunContext, stack) + offset);
-            char type = *(char *)((u8 *)this +
-                offsetof(EclRunContext, stack) + offset - sizeof(EclStackItem));
-            i32 result;
+            EclStackEntry *entry = stack.entry_at(stack.stack_offset +
+                value * sizeof(EclStackEntry));
+            EclStackItem *value_ptr = &entry->value;
+            value = *(volatile i32 *)value_ptr;
+            char type = *(volatile char *)((char *)value_ptr - sizeof(EclStackItem));
             if (type == ECL_STACK_FLOAT)
             {
-                result = (i32)item.f;
+                value = (i32)*(f32 *)&value;
             }
-            else if (type == ECL_STACK_INTEGER)
-            {
-                result = item.i;
-            }
-            else
-            {
-                result = item.i;
-            }
-            return result;
+            return value;
         }
-        return vm->get_int_global(argument);
+        return vm->get_int_global(value);
     }
     return value;
 }
