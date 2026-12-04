@@ -149,3 +149,20 @@ For `?get_int_arg_given_value@EclRunContext@@QAEHHH@Z`, the trace observes:
 The target-only trace confirms that `FUN_50E4557C` walks the successor chain (`[EDX+4]`) and branches on the successor's node flags/type. `FUN_50E466A2` calls it at `0x50E46739`. This is a real function-correlated trace, not a scan that assumes the current node belongs to the target.
 
 The source-expression nodes around slot `0x18` in the pre-CodeGenFinish snapshot are `0x0704`, `0x0723`, `0x0707`, `0x0723`, `0x0707`, `0x0723`, `0x0704`, `0x074B`, `0x071F`, and `0x074D`. They are the next comparison target for source variants: compare these node/operand records and their slot-`0x1a` descendants rather than judging a variant by byte count alone.
+
+## 2026-12-04 follow-up: preserving the value-field base
+
+Rebuilt and audited several natural typed-view variants against the 175-byte target. The 171-byte volatile-entry-value-scalar variant is the closest in total code size, but its conversion branch still returns directly: it uses cvttss2si eax followed by an early epilogue, whereas the target converts into ECX and reaches the shared mov eax, ecx return. The 166-byte parameter-reuse variants preserve that shared return shape and the target's value-then-tag load order, but C2 consistently folds the +4 field offset into the two memory displacements.
+
+The key negative result is that changing the spelling of the pointer does not change C2's chosen common base. This remained true for:
+- EclStackEntry::value member pointers;
+- a value_ptr - 4 tag pointer;
+- a separate EclStackEntry::type pointer;
+- EclStackValueView and EclStackTagWord overlays;
+- byte, i32, and EclStackItem pointer arithmetic;
+- array indexing as value * 2 + 1;
+- calculating the type pointer before the value load.
+
+All of these forms still lower to stack_offset + value*8 with +0x10/+0x0c displacements, rather than the target's stack_offset + value*8 + 4 shared offset and +0x0c/+0x08 displacements.
+
+A C2 work-item comparison is also now available. The earlier 71-node trace came from the committed 9578291 body; the later 65-node trace came from the this-base-index-times-two-plus-one experiment. The negative-stack subgraph has the same broad opcode sequence in both traces, but the surrounding nodes and parent slots differ. This is evidence that surrounding source-level IR may be affecting register allocation/codegen, not just the local pointer spelling. The next useful experiment should therefore preserve the parameter-reuse/shared-return form while restoring the extra source-level IR structure, rather than trying another equivalent pointer cast.
