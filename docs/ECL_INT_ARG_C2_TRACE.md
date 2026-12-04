@@ -30,3 +30,16 @@ These names are grounded in the C2 DLL's strings, cross-references, and decompil
 TH075's Meiling allocator and TH09's movement-focus work provide the useful method: break inside C2, inspect linked IR nodes and their operands, and trace node creation/rewrite/emission rather than infer from final assembly alone. The TH16-specific Ghidra export and GDB scripts are under `.analysis/c2-14.10/` and `.analysis/ecl-argument-input/` (local investigation artifacts, not source padding or generated assembly).
 
 The target function must remain the only source focus until its 175-byte boundary and instructions are exact under the targeted Oracle. Do not proceed to the next function on the strength of a matching size alone.
+
+## 2026-12-04 follow-up: natural source and isolated codegen delta
+
+The tracked `get_int_arg_given_value` implementation no longer uses the earlier volatile-pointee read experiment. It now uses a non-volatile `EclStackItem` value view and reads the adjacent tag byte through the byte pointer immediately preceding that value. This preserves the scalar `int` ABI and expresses the stack-entry layout without volatile accesses.
+
+After the incremental build, the single-function audit for target `0x00473E40` remains incomplete: original extent 175 bytes, candidate extent 166 bytes at `0x0042B000`. Capstone disassembly confirms that the mismatch is localized to address formation:
+
+- Original: `mov eax,[esi+0x100c]`; `lea ecx,[edx*8]`; `add ecx,4`; `add eax,ecx`; then loads at `[eax+esi+0x0c]` and `[eax+esi+0x08]`.
+- Candidate: `mov eax,[esi+0x100c]`; `lea eax,[eax+edx*8]`; then loads at `[eax+esi+0x10]` and `[eax+esi+0x0c]`.
+
+The effective addresses and subsequent control flow are equivalent, but the instruction sequence differs by exactly nine bytes. The remaining problem is C2's decision to keep the scaled index plus value-member offset separate from the stack offset, rather than fold the whole expression into one base/index LEA. No exactness is claimed.
+
+A correction to the earlier C2 trace is important: finding `EclRunContext.cpp` anywhere in a nested node/debug structure is not sufficient to identify the active function. In the examined hit, the active source-file pointer at workitem `ctx+0x20` decoded to `src\\AnmManagerVm.cpp`; the nested `EclRunContext.cpp` string was unrelated metadata. Future traces must filter on the active workitem source-file field, not nested string presence. The relevant C2 investigation points remain `FUN_50F1240E` (late global optimizer entry) and `FUN_50EA69F4` (function-interference pass), with the TH075/TH09 method of observing actual IR and allocator state rather than inferring behavior from final assembly alone.

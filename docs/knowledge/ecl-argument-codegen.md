@@ -59,3 +59,7 @@ The working tree was restored to the committed natural C++ baseline after experi
 ## Next exacting step
 
 Continue from the C2 compiler context rather than trying more algebraic rewrites blindly. Identify the target function's C2 work-item/source-file association, then compare its lowering/register-allocation context with the current candidate. The key question is why the original keeps `value*8+4` in a separate register while the candidate's LTCG pass folds it into the base.
+
+## TH16 follow-up (2026-12-04)
+
+The current tracked `EclRunContext::get_int_arg_given_value` source has been restored to non-volatile C++ value access; volatile-pointee loads were an unsuccessful codegen experiment and are not part of the current implementation. The remaining 9-byte difference against the original TH16 function is isolated to address formation: the original keeps `index * sizeof(EclStackEntry) + offsetof(EclStackEntry, value)` separate before adding the stack offset, while the candidate folds the base and scaled index into one LEA. The next step is to inspect the TH16 C2 workitem/IR and allocator pass directly, following the concrete breakpoint-and-state-dump approach used in TH075 and TH09. Do not treat a nested `EclRunContext.cpp` debug string as proof that the active C2 workitem belongs to that translation unit; use the workitem's current source-file field.
