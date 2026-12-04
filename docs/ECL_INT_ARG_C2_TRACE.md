@@ -42,4 +42,22 @@ After the incremental build, the single-function audit for target `0x00473E40` r
 
 The effective addresses and subsequent control flow are equivalent, but the instruction sequence differs by exactly nine bytes. The remaining problem is C2's decision to keep the scaled index plus value-member offset separate from the stack offset, rather than fold the whole expression into one base/index LEA. No exactness is claimed.
 
-A correction to the earlier C2 trace is important: finding `EclRunContext.cpp` anywhere in a nested node/debug structure is not sufficient to identify the active function. In the examined hit, the active source-file pointer at workitem `ctx+0x20` decoded to `src\\AnmManagerVm.cpp`; the nested `EclRunContext.cpp` string was unrelated metadata. Future traces must filter on the active workitem source-file field, not nested string presence. The relevant C2 investigation points remain `FUN_50F1240E` (late global optimizer entry) and `FUN_50EA69F4` (function-interference pass), with the TH075/TH09 method of observing actual IR and allocator state rather than inferring behavior from final assembly alone.
+A correction to the earlier C2 trace is important: `ctx+0x20` is the linker command-line/object-list string, not an active source-file pointer. The earlier attempt to infer `AnmManagerVm.cpp` from this field was invalid, as was the subsequent source-file-filtered probe that reported zero interference hits. Those traces must not be used as source ownership evidence.
+
+## 2026-12-04 C2 target-symbol-correlated IR capture
+
+The candidate link was traced at the actual `FUN_50EA69F4` entry (`Function Interference 2`) with a GDB breakpoint. Rather than infer ownership from nested source strings, the trace searched the C2 symbol arena for the decorated candidate symbol and correlated the pass argument with its symbol record.
+
+Verified hit:
+
+- `FUN_50EA69F4` invocation: hit 991 of 1,791 in this link.
+- Candidate symbol: `?get_int_arg_given_value@EclRunContext@@QAEHHH@Z`.
+- Candidate C2 function-symbol record: `0x0219A354` (its name-table pointer is `0x021C632C`; the record's owner pointer is `0x0219067C`).
+- At the matching pass invocation, `ECX` parameter was `0x03D3A084` and its first field (`p0`) was exactly `0x0219A354`.
+- The function's C2 list head was `0x03D3B1A4`, reached through `p2=0x0CC3002C` and `p2base=0x0CC30064`.
+
+The captured candidate IR list contains 98 main nodes and 67 linked operand nodes. The observed main-node layout is `next +0x04`, opcode `+0x08`, flags/type `+0x0c`, operand-list head `+0x34`; operand nodes use the same `next/opcode/flags` prefix. These offsets agree with the `FUN_50EA69F4` decompilation and were checked against live memory. Raw main opcodes include `0x723`, `0x707`, `0x742`, `0x74c`, `0x7bb`, `0x7bc`, `0x7ba`, and `0x7bd`; operand opcodes include `0x6f3` and `0x6f4`. Their semantic names have not yet been established, so no meaning is assigned from numeric values alone.
+
+This is the **candidate's** C2 IR, not an original-game compiler trace. It proves that the target candidate function can be isolated at the pass and gives us a concrete IR snapshot to follow. The next step is to correlate the same `p0` symbol record through `FUN_50E55794` (operand/register constraints), `FUN_50E43071` (interference-node rewrite), and `FUN_50F1240E` (Late Global Optimizer), then determine exactly which pass folds the index/member-offset expression. The GDB trace and raw dump are under `.analysis/ecl-argument-input/`.
+
+No exactness is claimed: the current strict audit remains 166 candidate bytes versus the independent 175-byte target boundary. The target function remains the only source focus until the natural C++ implementation is exact.
