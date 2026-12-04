@@ -197,3 +197,16 @@ The active source has been returned to the natural scalar-ABI entry-field form: 
 The whole-union parameter experiment was reverted along with its temporary caller edits. The active declaration and callsites are again scalar `i32`; no changes remain in `src/Ecl.h` or `src/Enemy.cpp`. This preserves the direct caller while the callee address expression is still under investigation. The next pass should continue from this natural source and the saved C2 traces, not from the temporary integer-to-pointer or volatile-pointer experiments.
 
 The scalar-ABI caller check was repeated against the rebuilt natural-source candidate. Its `EnemyData::ecl_enm_create` owner at `0x00432250` contains the three direct calls to `get_int_arg_given_value` at `0x004323C8`, `0x004323DF`, and `0x004323F6`. Their push sequences match the original caller at `0x004231C8`, `0x004231DF`, and `0x004231F6`: push the raw instruction dword from `[edi+ebx*4+0x18/0x1c/0x20]`, pass indices 3/4/5, and call the helper. This confirms the scalar callsite is preserved by the active source; the unresolved byte mismatch is in the callee alone.
+
+## Correction: codegen-probe address/type controls (2026-12-04)
+
+The first V15-V25 probe disassembly pass had two confounders and its claimed V45/V47 address-order results must not be used as evidence for the target helper:
+
+1. The probe class was `EclArgProbe : EclRunContext`, so the method's static `this` type was the derived class, not `EclRunContext`. Even with the same base layout, that is not a valid type-identical C2 experiment for this member function.
+2. The map parser used `ImageBase + segment_offset`, but `.text` begins at RVA `0x1000`. It therefore disassembled code 0x1000 bytes before the function. The authoritative map address is the `Rva+Base` column; use that field directly.
+
+A replacement probe copies `src/Ecl.h`, adds temporary methods directly to `EclRunContext`, and defines those methods as `EclRunContext::vNN`. It uses the same class static type, member offsets, calling convention, compiler profile and LTCG link. Its map addresses are read from `Rva+Base`.
+
+The direct-member probe currently covers `v73` through `v94`. Its address forms, including the variants that compute `index_offset = value*8 + 4`, use `volatile` item/tag reads, keep a `value_ptr` local, or form an `offset` local before dereferencing, still fold the `+4` into the memory displacement. Representative output is consistently `mov eax,[esi+0x100c]; lea eax,[eax+edx*8]; mov ecx,[eax+esi+0x10]; mov al,[eax+esi+0x0c]`. Thus the earlier derived-probe `V47` spill/register allocation was not a real target-shaped breakthrough.
+
+The target's actual sequence remains distinct: `stack_offset` in EAX, `value*8` in ECX, a separate `add ecx,4`, then `add eax,ecx`, followed by loads at `[eax+esi+0x0c]` and `[eax+esi+0x08]`. The source expression or alias/provenance pattern that makes C2 retain that pre-Lower shape is still unresolved. Continue experiments only with direct `EclRunContext` member probes, and parse map addresses from the `Rva+Base` column.
