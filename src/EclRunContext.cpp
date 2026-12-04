@@ -96,24 +96,17 @@ i32 EclRunContext::get_int_arg_given_value(int index, i32 value)
         }
         if (value <= -1 && value >= -100)
         {
-            EclStackItem *value_ptr = (EclStackItem *)((u8 *)&stack + stack.stack_offset +
-                value * sizeof(EclStackEntry) + offsetof(EclStackEntry, value));
-            EclStackItem item = *value_ptr;
-            char type = *((char *)value_ptr - sizeof(EclStackItem));
-            i32 result;
-            if (type == 'f')
+            EclStackEntry *entry = stack.entry_at(
+                stack.stack_offset + value * sizeof(EclStackEntry));
+            EclStackItem *value_ptr = &entry->value;
+            i32 item = *(volatile i32 *)value_ptr;
+            char type = *(volatile char *)((char *)value_ptr - sizeof(EclStackItem));
+            value = item;
+            if (type == ECL_STACK_FLOAT)
             {
-                result = (i32)item.f;
+                value = (i32)*(f32 *)&value;
             }
-            else if (type == 'i')
-            {
-                result = item.i;
-            }
-            else
-            {
-                result = item.i;
-            }
-            return result;
+            return value;
         }
         return vm->get_int_global(value);
     }

@@ -166,3 +166,16 @@ The key negative result is that changing the spelling of the pointer does not ch
 All of these forms still lower to stack_offset + value*8 with +0x10/+0x0c displacements, rather than the target's stack_offset + value*8 + 4 shared offset and +0x0c/+0x08 displacements.
 
 A C2 work-item comparison is also now available. The earlier 71-node trace came from the committed 9578291 body; the later 65-node trace came from the this-base-index-times-two-plus-one experiment. The negative-stack subgraph has the same broad opcode sequence in both traces, but the surrounding nodes and parent slots differ. This is evidence that surrounding source-level IR may be affecting register allocation/codegen, not just the local pointer spelling. The next useful experiment should therefore preserve the parameter-reuse/shared-return form while restoring the extra source-level IR structure, rather than trying another equivalent pointer cast.
+
+## 2026-12-04 follow-up: source evaluation order now matches the target
+
+The best current natural C++ body is the load-item / load-tag / assign-parameter form:
+1. read the 32-bit stack value into a temporary integer;
+2. read the one-byte tag into a temporary;
+3. assign the temporary integer to the second function parameter;
+4. conditionally convert that parameter when the saved tag is 'f';
+5. return the parameter through one shared return.
+
+Its 166-byte candidate has the target's load ordering, parameter store, tag comparison, conversion from the parameter stack slot, and shared ECX-to-EAX return. It is materially closer than the 171-byte direct-return variant and the 165-byte volatile-reference variant, which reorder the tag comparison or split the return epilogues.
+
+The only remaining codegen mismatch in this body is the address decomposition. Candidate loads are [EAX+ESI+0x10] for the value and [EAX+ESI+0x0c] for the tag, with EAX = stack_offset + index*8. Target loads are [EAX+ESI+0x0c] and [EAX+ESI+0x08], with EAX = stack_offset + index*8 + 4. Do not mistake the semantic equivalence for exactness; continue focusing on how to keep the value-field displacement inside the shared offset expression.
