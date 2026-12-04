@@ -133,3 +133,19 @@ Rebuilt the current source and compared the exact 175-byte target against the 16
 The address arithmetic is equivalent, but the target's shared base is the value-field address (entry start + 4), while the candidate's shared base is the entry start. This distinction persists when the source is written using `entry_at`, a pointer to `entry->value`, a raw byte offset, or split `value_offset`/`stack_offset` locals. C2 canonicalizes these forms to the entry-start base.
 
 Two useful negative results: (1) a volatile value/type pointer keeps the desired value-then-tag load order but still canonicalizes the base to entry start; (2) making the pointer variable itself volatile retains a distinct value pointer but spills it to the stack, unlike the target. The next experiment is to make only the stack-offset load volatile through a pointer-to-volatile member, then keep `value * 8 + 4` as a separate integer offset. This aims to retain the target's EAX base and ECX index without introducing a pointer spill.
+
+## 2026-12-04 follow-up: target-only CodeGenFinish trace
+
+A minimal link containing only `EclRunContext.obj` now gives a repeatable C2 trace in about 30 seconds. The GDB breakpoint condition was corrected: at `FUN_50EB07C4`, `FUN_50E466A2`, and `FUN_50E4557C`, ECX itself is the per-function work-item pointer and `[ECX]` is the symbol record. The earlier `ECX+0x60` condition selected the wrong object and silently missed the target.
+
+For `?get_int_arg_given_value@EclRunContext@@QAEHHH@Z`, the trace observes:
+
+- work-item record `0x0219A354`;
+- pre-CodeGenFinish IR entry `0x04CCB12C` with 65/66 linked nodes depending on the pass snapshot;
+- CodeGenFinish entry `FUN_50EB07C4`, work-item `0x03D3A054`, IR entry `0x03D3B174`, 74 nodes;
+- `FUN_50E466A2` iterates the IR list and calls `FUN_50E4557C` with ECX=work-item and EDX=current IR node;
+- the target work-item reaches the per-node helper for the slot-`0x18`/slot-`0x1a` lowering nodes, including node addresses `0x03D3FBEC`, `0x03D3CCE4`, `0x03D3E524`, and `0x03D3FA54`.
+
+The target-only trace confirms that `FUN_50E4557C` walks the successor chain (`[EDX+4]`) and branches on the successor's node flags/type. `FUN_50E466A2` calls it at `0x50E46739`. This is a real function-correlated trace, not a scan that assumes the current node belongs to the target.
+
+The source-expression nodes around slot `0x18` in the pre-CodeGenFinish snapshot are `0x0704`, `0x0723`, `0x0707`, `0x0723`, `0x0707`, `0x0723`, `0x0704`, `0x074B`, `0x071F`, and `0x074D`. They are the next comparison target for source variants: compare these node/operand records and their slot-`0x1a` descendants rather than judging a variant by byte count alone.
