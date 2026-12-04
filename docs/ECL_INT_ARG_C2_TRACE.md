@@ -80,3 +80,18 @@ The snapshots prove that substantial graph rewrites occur between the first and 
 A previously recorded 174-byte candidate was rebuilt from its exact source snapshot (`EclStackItem * volatile value_ptr`). Its byte count is misleading and the variant is rejected. The emitted stack-reference path spills the computed pointer into `[ebp+0x0c]`, reloads the value through `[eax]`, reloads the pointer, then reads the tag through `[eax-4]`. The original target does none of those stack spills: it retains the scaled offset in `ecx`, adds it to the loaded stack offset in `eax`, and performs the two field loads using the shared effective base. Thus the 174-byte experiment is not a near-match and is not an acceptable checkpoint.
 
 The next source experiment is a natural typed-pointer element-index expression (`stack.data + stack.stack_offset / sizeof(EclStackItem) + value * 2 + 1`). Its emitted code will be inspected instruction-by-instruction; its previous 169-byte size alone is not evidence of improvement.
+
+## 2026-12-04 follow-up: extend tracing beyond pre-Globregs
+
+The earlier pass-chain trace ended too early to explain the final register/instruction choice. The C2 14.10 pipeline cross-references identify the missing later stages:
+
+- `FUN_50F12A6E` reports `Late Global Optimizer (Pre-Globregs)` and invokes `FUN_50F1240E`.
+- `FUN_50EB07C4` reports `Final Lower`, then `Late Global Optimizer (during CodeGenFinish)`, and invokes `FUN_50E466A2`, `FUN_50E47080`, `FUN_50DC82BC`, and `FUN_50E3B070` before finishing the function.
+- The WVM codegen path reports `Wvm codegen` and calls `FUN_50F9CBB0` and `FUN_50F59948`.
+- The allocator pipeline reports `Build Interferences`; its helper `FUN_50F72A4E` is called from the allocator path, followed by `FUN_50EACC78`.
+
+`FUN_50E466A2` walks the work-item list and calls `FUN_50E4557C` with the current item in `EDX`. That gives a function-specific observation point: at `FUN_50E4557C`, compare `*(u32*)EDX` with the already identified target symbol records, then dump that item's IR state. This avoids treating a module-global `CodeGenFinish` context as if it were a function record.
+
+The next trace should therefore capture the target work item at `FUN_50F72A4E` (Build Interferences), at `FUN_50E4557C` during CodeGenFinish, and at the WVM codegen calls. Only then can we say whether the 9-byte LEA/add difference originates in late IR rewriting, interference/register allocation, or final lowering. No source-level conclusion is drawn from the pre-Globregs snapshots alone.
+
+Additional source experiments performed after the first note—typed `EclStackItem` indexing, split byte-offset locals, two-step pointer increment, volatile stack-offset reads, and the local entry-view type—still emitted the same 166-byte address-folded sequence. The local entry-view changed the pre-Globregs graph from 110/77 to 115/84 nodes and the post-`FUN_50F1240E` graph from 90/69 to 92/74, but the final target function bytes remained the same. These variants are rejected; the original natural source is restored before the next downstream trace.
