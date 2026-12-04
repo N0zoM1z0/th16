@@ -48,6 +48,9 @@ Each experiment changed only `get_int_arg_given_value`, used the pinned MSVC 14.
 | Grouped typed-pointer index `value * 2 + 1` | 166 | Same folded LEA |
 | Split index/base locals, either declaration order | 166 | Same folded LEA |
 | Byte-pointer and `i32 *` pointer views | 166 | Same folded LEA |
+| `char *` value pointer plus enum tag / raw `i32` payload | 166 | Same folded LEA |
+| `EclStackItem &item = entry->value` reference view | 166 | Reference alias is lowered back to the same entry-base form |
+| `this`-relative `i32 offset` temporary | 166 | Same folded LEA |
 | Volatile stack-offset read | 166 | Same folded LEA |
 | `HARNESS_CALLED` / `__declspec(noinline)` probe | 166 | No code-generation change |
 | Volatile pointer spill experiment | 174 | Rejected: pointer is spilled/reloaded; byte count is misleading |
@@ -69,7 +72,7 @@ The Build Interferences entry is `FUN_50F72A4E`, as shown by the C2 14.10 disass
 
 ## Current state
 
-The source tree is restored to the committed natural C++ baseline. The latest focused build reports:
+The source tree is restored to the committed natural C++ baseline and `git status` is clean. The latest focused build reports:
 
 - `0x473E40 get_int_arg_given_value`: 166-byte candidate, `incomplete`.
 - `0x473EF0 get_float_arg_given_value`: 229/229, `exact`.
