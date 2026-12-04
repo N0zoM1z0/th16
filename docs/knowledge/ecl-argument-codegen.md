@@ -146,3 +146,18 @@ A fresh runtime trace now stops at the actual `Lower` entry (`c2-function-codege
 One concrete correlation in the current graph is main tuple `0x03D3C314` (opcode `0x0707`, node 22) and its operand `0x03D4296C` (operand opcode `0x06F3`). The latter is passed to `LoMOVorLEAHelper`. The graph also contains child tuple references with opcode `0x0723`. These are compiler-internal tuple operations above the ordinary `Opcode_name` table's `0x06ED` limit; `LoLowerTuple` dispatches the `0x0707`-through-`0x0731` range through its separate special-opcode table. Do not label these values as x86 instruction opcodes. The exact semantic names of these tuple forms are still being decoded.
 
 The current source experiment uses an `EclStackItem` by-value parameter and callers pass the full union. MSVC still decorates the helper as `?get_int_arg_given_value@EclRunContext@@QAEHHH@Z`, but its focused PDB contribution remains 166 bytes. This is not exact and does not supersede the scalar ABI evidence from the original source baseline. The candidate continues to fold the value-field `+4` into the final memory displacements, while the target keeps `value*8`, `+4`, and `stack_offset` as separate address operations. Keep the helper as the sole active function until its 175-byte owner passes the strict oracle.
+
+## Address-expression ordering experiments (2026-12-04, follow-up)
+
+The original negative-stack path at `0x00473EA9..0x00473ED3` is now transcribed exactly:
+
+- load `stack.stack_offset` from `[this+0x100c]`;
+- materialize `value*8` in a second register;
+- add the four-byte `EclStackEntry::value` displacement to that register;
+- add the resulting entry offset to the stack offset;
+- load the value from `[entry+this+0x0c]`, then the tag from `[entry+this+0x08]`;
+- copy the value to the incoming stack argument slot, compare the tag, and convert only the float case.
+
+The candidate's recurring form is `mov eax,[esi+0x100c]; lea eax,[eax+edx*8]; mov ecx,[eax+esi+0x10]; mov al,[eax+esi+0x0c]`. It is semantically equivalent but differs from the target's separately materialized `value*8 + 4` offset and corresponding `+0x0c/+0x08` loads. The owner extent remains 166 bytes instead of the required 175-byte contribution, so the strict oracle correctly rejects it.
+
+Additional focused builds tested: the historical `EclStackEntry*`/volatile-value-pointer expression; a `register volatile` entry-offset local; a volatile stack-offset read with a nonvolatile register entry offset; an intermediate entry pointer followed by a field pointer; a volatile entry pointer; two successive `EclStackItem*` increments; a grouped `value*8 + offsetof(value)` expression; and a byte-pointer field-offset expression. The direct pointer variants keep the compact folded address form. Making the intermediate offset itself volatile does preserve the separate multiply-by-eight and `+4`, but spills it through `[ebp+0xc]`, unlike the target's register-only sequence. A volatile stack-offset read alone does not prevent the folded address form and can cause the compiler to schedule the tag load before the value load. These experiments narrow the remaining issue to C2's tuple shape/aliasing and register allocation, not the ECL stack layout or pointer stride.
