@@ -61,3 +61,22 @@ The captured candidate IR list contains 98 main nodes and 67 linked operand node
 This is the **candidate's** C2 IR, not an original-game compiler trace. It proves that the target candidate function can be isolated at the pass and gives us a concrete IR snapshot to follow. The next step is to correlate the same `p0` symbol record through `FUN_50E55794` (operand/register constraints), `FUN_50E43071` (interference-node rewrite), and `FUN_50F1240E` (Late Global Optimizer), then determine exactly which pass folds the index/member-offset expression. The GDB trace and raw dump are under `.analysis/ecl-argument-input/`.
 
 No exactness is claimed: the current strict audit remains 166 candidate bytes versus the independent 175-byte target boundary. The target function remains the only source focus until the natural C++ implementation is exact.
+
+## 2026-12-04 follow-up: pass-by-pass IR snapshots and rejected 174-byte lead
+
+The symbol-correlated trace was extended to snapshot the same function record at each pass entry. This is the same candidate function (`p0=0x0219A354`) throughout; it is not a cross-function comparison. The linked-list node/operand counts were:
+
+| C2 entry | Invocation | Main nodes | Operand nodes |
+| --- | ---: | ---: | ---: |
+| `FUN_50F0E8CC` | 991 | 110 | 77 |
+| `FUN_50EA69F4` | 991 | 98 | 67 |
+| `FUN_50E55794` | 991 | 98 | 67 |
+| `FUN_50E43071` | 2119 | 102 | 71 |
+| `FUN_50E43071` | 2120 | 83 | 54 |
+| `FUN_50F1240E` | 991 | 90 | 69 |
+
+The snapshots prove that substantial graph rewrites occur between the first and second `FUN_50E43071` calls (102 to 83 nodes), while `FUN_50E55794` leaves this candidate's graph unchanged. They do not yet prove which numeric opcode represents the target address expression; that requires decoding the relevant constructors/rewriters and tracking the target node/operand identities rather than assigning meanings by opcode number.
+
+A previously recorded 174-byte candidate was rebuilt from its exact source snapshot (`EclStackItem * volatile value_ptr`). Its byte count is misleading and the variant is rejected. The emitted stack-reference path spills the computed pointer into `[ebp+0x0c]`, reloads the value through `[eax]`, reloads the pointer, then reads the tag through `[eax-4]`. The original target does none of those stack spills: it retains the scaled offset in `ecx`, adds it to the loaded stack offset in `eax`, and performs the two field loads using the shared effective base. Thus the 174-byte experiment is not a near-match and is not an acceptable checkpoint.
+
+The next source experiment is a natural typed-pointer element-index expression (`stack.data + stack.stack_offset / sizeof(EclStackItem) + value * 2 + 1`). Its emitted code will be inspected instruction-by-instruction; its previous 169-byte size alone is not evidence of improvement.
