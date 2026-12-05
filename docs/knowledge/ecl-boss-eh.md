@@ -310,3 +310,49 @@ Evidence: `.analysis/ecl-boss-focus/et-on-20261205/all-vector-clean.json`
 and `all-vector-clean-cases.txt`, five exact controls and the incomplete
 boss. The full candidate's case offsets, local frame and reviewed
 compound switch still need to match.
+
+### Actual StackPack interference of the laser records
+
+The reduced observer in `.analysis/ecl-boss-focus/stackpack-current/`
+reaches StackPacking for the actual upper ECL owner, with no tuple walk
+or compiler modification. Its normal/debugger links have identical
+21,460-byte complete bodies and all 373 relocation entries. The
+observer records 201 elements and 30 final colors. The union is a
+single 0x378-byte element (ordinal 5, vertex 200), with final frontend
+offset EBP-0x3b4.
+
+The dirty-source control was also preserved and built, rather than
+discarded. It replaces the union with four independent case-local
+records and removes the other retained volatile reads in the owner.
+This has a 21,424-byte diagnostic PDB extent and an 0xe54-byte frame;
+the strict comparison rejects the reviewed EH parent. It also
+regresses the 601 and 416/417 sequences. The normal/debugger links
+of this control agree in full body bytes and all 373 relocations.
+
+At ColorStackElements entry, the actual sparse interference rows of
+the four large objects each contain all four record vertices, with
+40 set bits per row. The final coloring gives the four records
+distinct colors. The matrix is captured before it is reclaimed;
+do not interpret the post-color pool contents as a live graph.
+
+| Record | Size | Vertex | Final EBP-relative offset |
+| --- | ---: | ---: | ---: |
+| beam | 0x354 | 195 | -0xdd4 |
+| line | 0x358 | 196 | -0x728 |
+| curve | 0x358 | 197 | -0xa80 |
+| infinite | 0x378 | 198 | -0x3d0 |
+
+The control has 199 elements and 33 colors. Removing the existing
+volatile reads is not sufficient to remove these mutual conflicts.
+The specific edge-creation tuple remains to be identified; the
+allocator-call escape hypothesis is not yet proven. The current
+source uses the union until a natural lifetime/call-context solution
+is established. The original line/curve, beam and infinite slots
+are not reproduced by that union.
+
+See `dirty-control/source.diff`, `audit.json`, `events.jsonl` and
+`debugger-control.json` under the observation directory. The
+rejected source was restored, incrementally rebuilt and compared
+in `final-audit.json`, reproducing the observed retained owner
+exactly and preserving the five related strict passes. No original
+compiler IR or Factory acceptance is inferred from these traces.
