@@ -411,3 +411,40 @@ ordinary optimized COFF, default LTCG, and LTCG with `/Ob1`. The `/O1` and
 size-oriented controls also did not reproduce the retail bytes; the bounded
 linear disassembly windows for those profiles are not function extents.
 There is no evidence here for a production compiler-profile change.
+
+### Two real address uses preserve the payload displacement
+
+The new scratch controls under `two-use-offset/` and `shared-base/`
+show that changing the stack storage declaration is unnecessary. Capture the
+stack-top pointer for the payload read, then form the tag address from the
+stack's byte cursor and the same payload-relative offset. The two reads
+share the offset, but not a single source-level pointer expression.
+
+In the actual incrementally linked game candidate this natural source gives
+a 171-byte body at 0x473E40. It has the correct shared payload-relative
+address and the retail 0x0c/0x08 load displacements, but the register roles
+and tag-test ordering differ. The scaled index and four-byte adjustment
+are combined in a single LEA, rather than the retail's separate ADD.
+The focused report `two-use-live/audit.json` preserves the 518-, 172- and
+229-byte exact caller/neighbor owners and reports the target incomplete.
+The length is not a measure of exactness: the original 166-byte control
+has more identical register-specific instructions. Retain the new
+candidate as an address-formation investigation checkpoint, not an exact
+solution.
+
+The successful read-only link trace in `two-use-trace/events.jsonl`
+explains why this is a different compiler path. At the return of
+GlobalOptimize, the two-use control retains the multiply, the separate
+addition of 4, and the named relative-offset local. The common base is
+then used for the value and tag displacements 0x0c and 0x08. These remain
+through OptFuncExpr and Mul2Shift. AddrModes combines the scale and
+constant into its effective-address tuple (opcode 0x12, scale/index
+operand, displacement 4). The later lower-entry snapshot retains that
+effective address. The 166-byte typed-entry control instead uses the
+entry-relative base.
+
+An AddrModes-scoped trace in `addrmodes-two-use/events.jsonl` hit
+BuildAddr 50 times, MakeEa 5 times and LoadIndirs 8 times. The earlier
+LoptGenAddressModeExpression and LoptRewriteAddAsLEA probes had no hits
+in this scope. In particular, BuildAddr receives the actual add-of-4
+tuple, rather than a guessed adjacent tuple-pool record.
