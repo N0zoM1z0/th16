@@ -218,3 +218,35 @@ The incremental six-owner report `pos-retained.json` under
 `.analysis/ecl-boss-focus/` has five exact controls and the incomplete
 boss. The source snapshots, complete reports and per-case diagnostic
 are retained there.
+
+### Laser origin preparation and record lifetimes
+
+The next retained intermediate source uses D3DXVec2Add/D3DXVec3Add in
+702, 703 and 711, and ordinary const shooter references in all four
+laser creation cases. The origin marker is an ordinary float field,
+not a volatile source. The source preserves the enabled-origin test,
+the original zero Z in the absolute branch, EX copy and getter order.
+
+In the retained build, the three constructors, shooter stride
+calculation, origin-marker load and EX copy match the target's
+instruction sequence through the rep movsd (ignoring the still
+different local slots and linked addresses). The remaining origin
+branch stores are scalar, unlike the target's common packed XY store.
+The weighted normalized case diagnostic decreases from 765.015 to
+711.132; the previous 338 improvement and the 416/417 sequence remain.
+The beam case's normalized sequence is slightly worse. Complete owner
+size is 21,428, still incomplete, so these are source improvements,
+not exact credit. All five related owners pass the focused strict audit.
+
+The original line and curve record bases are EBP-0x3e8, infinite
+EBP-0x408, and beam EBP-0x3e4. The current explicit union incorrectly
+forces a single base, but simply replacing it with four case-local
+objects grows the frame to 0xe54 and fails the reviewed EH gate.
+Separate source objects alone are insufficient with the current call
+graph. The next compiler investigation should compare StackPack's
+escape/liveness treatment of these real parameter records, including
+the allocation call and earlier volatile reads. The extra aggregate
+temporary and conditional-expression forms also fail the EH gate.
+Evidence and rejected source snapshots are in
+`.analysis/ecl-boss-focus/laser-xy-20261205/`, with the retained
+six-owner report named `retained.json`.

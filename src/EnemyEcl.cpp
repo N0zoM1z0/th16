@@ -2237,21 +2237,18 @@ int EnemyData::ecl_run_over_300()
     {
         ::new (&scratch.line) LaserLineInner();
         i32 slot = get_int_arg(0);
-        f32 origin_enabled = *(volatile f32 *)&bullet_mgr_origins[slot].enabled;
         memcpy(scratch.line.ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
-        if (origin_enabled > 0.9f)
+        if (bullet_mgr_origins[slot].enabled > 0.9f)
         {
-            scratch.line.start_pos.x = bullet_mgr_origins[slot].xy.x + bullet_mgr_offsets[slot].x;
-            scratch.line.start_pos.y = bullet_mgr_offsets[slot].y + bullet_mgr_origins[slot].xy.y;
+            D3DXVec2Add((Float2 *)&scratch.line.start_pos,
+                        &bullet_mgr_origins[slot].xy, (const Float2 *)&bullet_mgr_offsets[slot]);
             scratch.line.start_pos.z = 0.0f;
         }
         else
         {
-            scratch.line.start_pos.z = bullet_mgr_offsets[slot].z + final_pos.pos.z;
-            scratch.line.start_pos.x = bullet_mgr_offsets[slot].x + final_pos.pos.x;
-            scratch.line.start_pos.y = bullet_mgr_offsets[slot].y + final_pos.pos.y;
+            D3DXVec3Add(&scratch.line.start_pos, &bullet_mgr_offsets[slot], &final_pos.pos);
         }
-        const volatile EnemyBulletShooter &shooter = bullet_props[slot];
+        const EnemyBulletShooter &shooter = bullet_props[slot];
         i32 bullet_type = shooter.type;
         f32 ang_aim = shooter.ang_aim;
         scratch.line.bullet_type = bullet_type;
@@ -2275,21 +2272,18 @@ int EnemyData::ecl_run_over_300()
     {
         ::new (&scratch.infinite) LaserInfiniteInner();
         i32 slot = get_int_arg(0);
-        f32 origin_enabled = *(volatile f32 *)&bullet_mgr_origins[slot].enabled;
         memcpy(scratch.infinite.ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
-        if (origin_enabled > 0.9f)
+        if (bullet_mgr_origins[slot].enabled > 0.9f)
         {
-            scratch.infinite.start_pos.x = bullet_mgr_origins[slot].xy.x + bullet_mgr_offsets[slot].x;
-            scratch.infinite.start_pos.y = bullet_mgr_offsets[slot].y + bullet_mgr_origins[slot].xy.y;
+            D3DXVec2Add((Float2 *)&scratch.infinite.start_pos,
+                        &bullet_mgr_origins[slot].xy, (const Float2 *)&bullet_mgr_offsets[slot]);
             scratch.infinite.start_pos.z = 0.0f;
         }
         else
         {
-            scratch.infinite.start_pos.z = bullet_mgr_offsets[slot].z + final_pos.pos.z;
-            scratch.infinite.start_pos.x = bullet_mgr_offsets[slot].x + final_pos.pos.x;
-            scratch.infinite.start_pos.y = bullet_mgr_offsets[slot].y + final_pos.pos.y;
+            D3DXVec3Add(&scratch.infinite.start_pos, &bullet_mgr_offsets[slot], &final_pos.pos);
         }
-        const volatile EnemyBulletShooter &shooter = bullet_props[slot];
+        const EnemyBulletShooter &shooter = bullet_props[slot];
         i32 type = shooter.type;
         f32 ang_aim = shooter.ang_aim;
         scratch.infinite.type = type;
@@ -2318,7 +2312,7 @@ int EnemyData::ecl_run_over_300()
         ::new (&scratch.beam) LaserBeamInner();
         i32 slot = get_int_arg(0);
         copy_ex_and_get_shot_origin(this, slot, &scratch.beam.start_pos, scratch.beam.ex);
-        const volatile EnemyBulletShooter &shooter = bullet_props[slot];
+        const EnemyBulletShooter &shooter = bullet_props[slot];
         i32 color = shooter.color;
         f32 ang_aim = shooter.ang_aim;
         scratch.beam.color = color;
@@ -2336,21 +2330,18 @@ int EnemyData::ecl_run_over_300()
     {
         ::new (&scratch.curve) LaserCurveInner();
         i32 slot = get_int_arg(0);
-        f32 origin_enabled = *(volatile f32 *)&bullet_mgr_origins[slot].enabled;
         memcpy(scratch.curve.ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
-        if (origin_enabled > 0.9f)
+        if (bullet_mgr_origins[slot].enabled > 0.9f)
         {
-            scratch.curve.start_pos.x = bullet_mgr_origins[slot].xy.x + bullet_mgr_offsets[slot].x;
-            scratch.curve.start_pos.y = bullet_mgr_offsets[slot].y + bullet_mgr_origins[slot].xy.y;
+            D3DXVec2Add((Float2 *)&scratch.curve.start_pos,
+                        &bullet_mgr_origins[slot].xy, (const Float2 *)&bullet_mgr_offsets[slot]);
             scratch.curve.start_pos.z = 0.0f;
         }
         else
         {
-            scratch.curve.start_pos.z = bullet_mgr_offsets[slot].z + final_pos.pos.z;
-            scratch.curve.start_pos.x = bullet_mgr_offsets[slot].x + final_pos.pos.x;
-            scratch.curve.start_pos.y = bullet_mgr_offsets[slot].y + final_pos.pos.y;
+            D3DXVec3Add(&scratch.curve.start_pos, &bullet_mgr_offsets[slot], &final_pos.pos);
         }
-        const volatile EnemyBulletShooter &shooter = bullet_props[slot];
+        const EnemyBulletShooter &shooter = bullet_props[slot];
         i32 type = shooter.type;
         f32 ang_aim = shooter.ang_aim;
         scratch.curve.type = type;
