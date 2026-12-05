@@ -337,3 +337,43 @@ stack offset and uses ESI for the payload; it is not the target sequence.
 Reusing `pop_int` by temporarily adjusting the actual stack cursor emits
 extra stores (or retains a helper call), also absent from the target.
 These controls do not justify adopting a new stack API in production.
+
+### Isolate the first additive reassociation
+
+The aligned-offset control batch under
+`.analysis/ecl-argument-input/aligned-offset/` distinguishes arithmetic
+reassociation from register allocation. The ordinary byte-offset addition
+produces 166 bytes. Encoding the payload word in an aligned eight-byte slot
+with OR or XOR produces 173 bytes: the two loads now have the retail
+`this + offset + 0x0c` and `this + offset + 0x08` displacements. However,
+the scale-only LEA writes EAX, the bitwise instruction is not ADD, and the
+stack offset is added directly from memory. These are counterexamples, not
+production source candidates.
+
+A read-only C2 trace of the two same-class probes, differing only in the
+addition/OR operator, is retained in `aligned-phase-diff/events.jsonl` and
+`prelower-subpasses/events.jsonl` below the experiment directory. Both debug
+links completed. At the entry to `dop2_PreLowerGlobalOpts`, the arithmetic
+control contains `mul(value,8)`, `add(scaled,4)`, an offset local, the
+stack-offset load, and the separate addition of the stack's 0x0c object
+offset. The OR control contains the corresponding distinct OR tuple.
+The `RefOptimizeLifetimes` return leaves those expressions intact.
+
+The first observed reassociation is at the return of `GlobalOptimize`
+(callsite 0x50F0E96C, return 0x50F0E971). In the additive control, the
+value-address chain now contains `add(value,2)`, `mul(index,8)`,
+the stack-offset load at `this+0x100c`, and addition of `this`.
+This is the original 4-byte payload displacement plus the 12-byte
+embedded-stack displacement combined into the scaled index. The OR control
+still has `mul(value,8)`, `or(scaled,4)`, and the separate 0x0c stack
+displacement. `SymGarbageCollection`, `OptFuncExpr`, and `ItfFuncInterf2`
+do not introduce this first reassociation.
+
+The finer return-site trace in `global-subpasses/events.jsonl` shows that
+`GoptCanonStructOffsets`, `GoptRebuildFlowGraph`,
+`GoptSimpleConstantFoldFunc`, and `GoptCanonicalize` have not yet combined
+these additions. The later SSA/optimization path inside `GlobalOptimize`
+requires further investigation. Some SSA return sites were not visited in
+this invocation; their absence is not evidence that SSA was skipped.
+This supersedes the earlier attribution to the interference pass. No
+original compiler IR is available, and no match status changes.
