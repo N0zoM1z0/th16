@@ -44,13 +44,22 @@ inventory-only; these are local strict results, not Factory acceptance.
 
 ## Next large-owner lead
 
-Resume the [ECL boss interpreter](knowledge/ecl-boss-eh.md) as the next
-open large owner. Its existing 21,408-byte candidate has the target
-extent, but switch case mapping still differs after SIZE gained natural
-linkage. Keep this distinction explicit and narrow comparisons to the
-affected owners. The new generic EclStack peek is available but only the
-closed integer getter uses it; do not refactor the other exact getters
-without evidence.
+Continue the [ECL boss interpreter](knowledge/ecl-boss-eh.md) at
+0x41DCB0 until it is exact. Its target extent is 21,408 bytes; the
+current source checkpoint emits 21,460 bytes, incomplete. The 174 main
+dispatch groups and all 702 remap bytes agree. Positioned ANM opcode 338
+now has the original coordinate calculation and 337-byte span. Shot
+opcode 601 has the target normalized instruction sequence and a
+232-byte span against 231. The four laser origins use ordinary vector
+sums and no added volatile reads. Their packed XY stores are still
+branch-local. The original line/curve, infinite and beam parameter
+records have different overlapping stack bases; the current union
+forces one base, while separate locals in the current compiler graph
+grow the frame to 0xe54. Follow actual StackPack lifetimes before
+altering that storage again. See
+`.analysis/ecl-boss-focus/et-on-20261205/all-vector-clean.json` and the
+adjacent case diagnostic. The previously closed getters and GUI owner
+remain exact in the focused scope.
 
 Other leads: [title-screen copy and scheduling](knowledge/title-menu-compiler-context.md),
 [replay header writes](knowledge/replay-save-inputs.md#separate-pointer-reads-from-the-size-read)

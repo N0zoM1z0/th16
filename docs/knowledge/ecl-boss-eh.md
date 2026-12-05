@@ -276,3 +276,37 @@ fails the EH parent check. The unused old beam origin helper is removed.
 The retained source and focused six-owner report are
 `.analysis/ecl-boss-focus/et-on-20261205/all-vector-clean.cpp` and
 `all-vector-clean.json`. All five related owners remain exact.
+
+### Full vector origin addition and zero-Z writeback
+
+The corresponding TH20 etOn and four laser cases use a complete vector
+sum, followed by a separate zero-Z write for the enabled absolute
+origin. The retained TH16 source now follows this representation:
+construct the absolute origin from its two coordinates and zero Z,
+add the shooter offset, then clear the destination Z. The other branch
+adds the shooter offset and the enemy position. The origin marker is
+not interpreted as a Z coordinate.
+
+The 601 region shrinks from 244 to 232 bytes (target 231). Its instructions
+through the branch-local packed position writes at relative offset +0xbc
+have the target order and registers, excluding stack displacements,
+linked addresses and branch destinations. The final BulletManager
+receiver and protection-range value use exchanged integer registers.
+The normalized contiguous-case signature is identical, not raw exact.
+
+The same source shape in the four laser cases recovers packed XY writes
+in both origin branches. The main difference remains that the target
+shares the final XY store across the two branches. Moving a vector
+return into a normal inline helper leaves a real call; force-inlining
+that helper instead introduces extra return buffers and fails the
+reviewed EH gate. Retain the direct branch-local assignments. The
+unused scalar copy/origin helper is removed; its removal is byte-neutral
+in the diagnostic. The new complete owner is 21,460 bytes, with a
+661.281 weighted diagnostic (previous 711.132). The 338 and 416/417
+controls remain. Some beam and movement scheduling differences still
+change; do not treat the smaller diagnostic as an exact result.
+
+Evidence: `.analysis/ecl-boss-focus/et-on-20261205/all-vector-clean.json`
+and `all-vector-clean-cases.txt`, five exact controls and the incomplete
+boss. The full candidate's case offsets, local frame and reviewed
+compound switch still need to match.
