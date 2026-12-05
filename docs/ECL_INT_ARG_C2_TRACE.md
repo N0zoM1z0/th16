@@ -238,3 +238,81 @@ For the final `0x03D3A054` work item, the call-return snapshots show:
 This supersedes the earlier inference from the `0x04CCA00C` context. The `0x7BB` nodes created by `FUN_50EF4CB0` are the next IR objects to follow through the later lowering/code-generation path. `FUN_50DC82BC`, called by `FUN_50EB07C4` after `FUN_50E47080`, is the large downstream lowering routine and is the next compiler target.
 
 The native/candidate instruction difference is now explicit. The reference keeps the scaled index in `ECX` (`lea ecx,[edx*8]`, `add ecx,4`, `add eax,ecx`) and then loads from `[eax+esi+0xC]` / `[eax+esi+0x8]`. The current candidate folds the index into `EAX` (`lea eax,[eax+edx*8]`) and uses `[eax+esi+0x10]` / `[eax+esi+0xC]`. These are equivalent effective addresses but not the same code generation. Both the committed source form and the current dirty source form still produce a 166-byte candidate; neither is exact against the 175-byte reference. Do not count either as progress toward exactness.
+
+## 2026-12-05: symbol-resolved SSA trace and typed stack access
+
+The existing pinned C2 PDB symbol index in
+`.analysis/step-back-compiler/symbols.json` resolves the functions directly.
+Use the image base `0x50D60000` when converting its RVAs to the Ghidra VAs.
+This corrects the provisional names assigned from the stripped image:
+
+| C2 VA | PDB symbol name |
+| --- | --- |
+| `0x50E47080` | `FgBuildFlowGraph` |
+| `0x50EF4CB0` | `FgBuildBasicBlocks` |
+| `0x50E471F0` | `FgAddAllArcs` |
+| `0x50DC82BC` | `LateGlobalOptimizePostColor` |
+| `0x50E7C3A0` | `SsaOptimize` |
+| `0x50E7CF98` | `SsaGoptRename` |
+| `0x50DF4B10` | `SsaGoptOptimize` |
+| `0x50DF6480` | `SsaGoptPageInPhis` |
+| `0x50DF6E90` | `Tuple::Alloc` |
+| `0x50DF6AF0` | `Tuple::Copy` |
+
+The watchpoint on the candidate tuple storage at `0x03D3D794` sees
+`Tuple::Alloc` recycle a 44-byte record and `Tuple::Copy` populate it
+while `SsaGoptPageInPhis` is active. The fresh debugger log is
+`.analysis/ecl-argument-input/c2-function-codegen-gopt-watch2-target.txt`.
+This is a tuple lifetime transition, not evidence that the watched field
+is a persistent child of the same expression or that phi paging performs
+the address fold. In particular, comparing arbitrary fixed-size words
+across adjacent allocation boundaries is not a valid expression-tree
+comparison. The pre-Lower `mr`/`mv` address displacement remains the more
+reliable control. The exact source of the displacement reassociation is
+still unresolved. The PDB also identifies `OptExpr2` at `0x50DF2AE0` and
+`FactCanonSort` at `0x50E3D0D0`; correlate the address arithmetic with their
+actual operands before attributing any further transformation to them.
+
+### New source controls
+
+Same-class probes use the pinned `/GL` and `/LTCG` profiles and scratch
+copies of `Ecl.h`; none modifies the production header. The generated
+sources, response files and maps are retained under
+`.analysis/ecl-argument-input/{typed-peek,cursor-peek,byte-storage,inout-peek,typed-final}/`.
+The map Rva+Base column is used for diagnostic disassembly.
+
+- The stack-tail/cursor forms and `ptrdiff_t` forms produce the same 166-byte
+  address fold. A narrow signed index introduces an additional sign extension.
+- Copying the payload via `memcpy`, including a separate tag copy, does not
+  prevent folding. Copying the whole record can instead move the tag test
+  before the payload load.
+- TH128's byte-array stack representation motivates a scratch `u8 data[0x1000]`
+  control. It retains the same displacements as the `EclStackItem` array, so
+  there is no basis to change the production stack storage type for this mismatch.
+- Inlined input/output argument helpers do not recover the independent offset;
+  the tested forms emit a 165-byte tag-first candidate. A wide-offset control
+  also returns to the 166-byte folded form.
+- The final typed-entry source uses the existing `entry_at` helper, a signed
+  eight-byte entry stride, the `EclStackItem` union and `EclStackValueKind`.
+  It preserves the payload-before-tag ordering without volatile reads, raw
+  object-address casts, or a spilled offset. This is the retained source at
+  `991aff1` (`gpt-web: restore typed ECL stack argument access`). The source
+  checkpoint still emits the 166-byte folded candidate, not a new exact owner.
+
+The incremental project build and complete-owner focused audit are preserved
+in `typed-final/build-checkpoint.log` and `typed-final/checkpoint-audit.json`
+within the experiment directory. The audit confirms three existing exact
+owners and one incomplete owner:
+
+| Original VA | Owner size | Local strict result |
+| --- | ---: | --- |
+| `0x423050` | 518 | exact |
+| `0x473C90` | 172 | exact |
+| `0x473E40` | 166 of 175 | incomplete |
+| `0x473EF0` | 229 | exact |
+
+No Factory acceptance was submitted. The historical 175-byte owner from
+`73a5596` contains inline assembly and is not a natural-source solution.
+Do not count the current checkpoint or that historical experiment as a
+new exact function. Earlier dirty source variants were saved in the ignored
+`dirty-snapshots/` directory before replacing only the target function body.

@@ -72,9 +72,18 @@ The Build Interferences entry is `FUN_50F72A4E`, as shown by the C2 14.10 disass
 
 ## Current state
 
-The source tree is restored to the committed natural C++ baseline and `git status` is clean. The latest focused build reports:
+The typed-entry source at `991aff1` replaces the experimental volatile pointer
+and explicit object-address calculation with `stack.entry_at`, the stack value
+union, and its named tag. The incremental four-owner audit remains three exact
+and one incomplete. See the [symbol-resolved follow-up](ECL_INT_ARG_C2_TRACE.md#2026-12-05-symbol-resolved-ssa-trace-and-typed-stack-access)
+for the PDB names, new negative controls, and audit path.
 
+- `0x423050 EnemyData::ecl_enm_create`: 518/518, `exact`.
+- `0x473C90 get_int_arg`: 172/172, `exact`.
 - `0x473E40 get_int_arg_given_value`: 166-byte candidate, `incomplete`.
 - `0x473EF0 get_float_arg_given_value`: 229/229, `exact`.
 
-Keep `0x473E40` as the sole source target until the independent Oracle reports `exact`. The next useful work is to explain the C2 candidate's address-expression normalization from its candidate IR and pass behavior, not to keep permuting equivalent pointer syntax.
+Keep `0x473E40` as the sole source target until the independent Oracle reports
+`exact`. The phi-paging watchpoint is a tuple allocation/copy event, not proof of
+address folding. Do not repeat equivalent pointer spellings or mistake a
+nearby candidate extent for a complete match.
