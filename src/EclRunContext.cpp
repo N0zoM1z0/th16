@@ -100,8 +100,9 @@ i32 EclRunContext::get_int_arg_given_value(int index, i32 value)
             + offsetof(EclStackEntry, value));
         if (value <= -1 && value >= -100)
         {
-            u8 *top = (u8 *)stack.data + stack.stack_offset;
-            EclStackItem item = *(EclStackItem *)(top + relative);
+            const u8 *top = (const u8 *)stack.data + stack.stack_offset;
+            EclStackItem item;
+            memcpy(&item, top + relative, sizeof(item));
             EclStackValueKind type = stack.entry_at(
                 stack.stack_offset + relative - (i32)offsetof(EclStackEntry, value))->type;
             i32 result;

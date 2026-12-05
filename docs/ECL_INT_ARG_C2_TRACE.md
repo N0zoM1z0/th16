@@ -519,3 +519,30 @@ entry. The incremental report `entry-tag-live/audit.json` has the same
 172-byte extent and the same remaining instruction difference, with all
 three caller/neighbor owners exact. This is a source cleanup, not an
 additional exact function.
+
+### Separate scaling retained through a genuine typed branch read
+
+The `typed-branch-loads/` probe reads the raw payload and tag as before,
+then reads the integer member through the typed entry in the integer
+case. In the `probe_inside_top_int` control the redundant payload load
+survives GlobalOptimize, but the complete emitted body ultimately has
+only one payload load. Its AddrModes-return and Lower-entry snapshots in
+`branch-load-trace/events.jsonl` contain a scale-eight effective address
+with displacement zero (0x6f9), then a separate effective address with
+displacement four (0x6f6). The earlier single-use control instead has
+one scale-eight address with displacement four. This demonstrates that
+a second real use of the scaled index can prevent the shift/add folding
+without volatile qualifiers or forced spills. Later optimization still
+uses two different bases in the 174-byte control: EDI for the payload
+address, and EAX for the tag address after the separate ADD. The extra
+EDI save and altered loads reject it as a source match. The additional
+`branch-shared-address/` controls preserve or remove these differences
+in other combinations, but none matches all target instructions.
+
+The byte-storage representation experiment in `representation-reads/`
+also shows that a four-byte memcpy into EclStackItem is equivalent to
+the direct union-pointer load in the retained compiler context. The
+maintained source now copies the representation from a const byte view,
+rather than dereferencing a reinterpreted union pointer. Its incremental
+report `representation-live/audit.json` confirms the 172-byte owner and
+the three exact controls, with the same outstanding LEA/ADD difference.
