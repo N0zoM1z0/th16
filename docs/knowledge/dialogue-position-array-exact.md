@@ -190,3 +190,37 @@ restored; compare its `-coords.asm` and the earlier
 `retained-split-axis-coords.asm` in `.analysis/gui-run-focus/` before trying
 another pair representation. The latest handoff replay has the same
 4,780-byte extent and switch-padding refusal as the pre-trial build.
+
+### Closed: scale the existing XY view in place
+
+The complete `GuiMsgVm::run` owner at 0x42A1D0 now passes the local strict
+Oracle, 4,780 of 4,780 bytes with all 255 linked fields. Rather than copy
+coordinates to a new vector or express two independent scalar assignments,
+use the SDK's existing `D3DXVec2Scale` on the XY prefix of the transformed
+position. This preserves Z and uses the same storage for both input and
+output:
+
+```cpp
+D3DXVec2Scale((Float2 *)&pos, (const Float2 *)&pos,
+              2.0f / g_screen_coord_scale);
+```
+
+The original Y coordinate load and register multiply now precede the
+factor copy and memory-operand X multiply, with the original switch
+alignment restored. There are no changes to the switch proof, data
+ownership, compiler options or the earlier position transformation.
+
+The shared-position control changed earlier layout and shrank the owner
+to 4,756 bytes. Scalar conversion helpers retained the extra X load; a
+representation copy added a temporary store. The successful in-place SDK
+call retains the original stack slots and asymmetric instruction order.
+Evidence is under `.analysis/gui-run-focus/shared-position-20261205/`,
+`scalar-coordinate-20261205/` and `xy-view-20261205/`. The final 107-owner
+report is `.analysis/gui-run-focus/xy-exact-final/audit.json`: 98 exact,
+seven incomplete, two mismatch, no regression among the 103 overlapping
+owners of the December 3 controls. It also retains the new 175-byte ECL
+getter closure and its caller and adjacent getters.
+
+This is a complete local linked-owner match, not raw whole-image identity
+or a submitted Factory receipt. The earlier failed scaling controls above
+remain historical compiler evidence.

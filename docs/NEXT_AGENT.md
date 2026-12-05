@@ -1,7 +1,8 @@
 # TH16 next-agent handoff
 
 Updated 2026-12-05. Start with [AGENTS.md](../AGENTS.md) and the shared
-Factory workflow. The failed Gui scaling experiment is restored. The current
+Factory workflow. Both the ECL integer getter and large dialogue interpreter
+are locally exact. The current
 `build/reference-candidate/` graph is ready for incremental work.
 
 ## Newly closed ECL getter
@@ -15,7 +16,8 @@ and `.analysis/ecl-argument-input/peek-exact-live/full-unit-audit.json`.
 The local scope has 21 exact and three previously incomplete owners.
 This is not Factory acceptance.
 
-The next active target is the large dialogue interpreter described below.
+The dialogue interpreter also closed in the same session. The 107-owner
+combined comparison is `.analysis/gui-run-focus/xy-exact-final/audit.json`.
 
 ## Verified starting point
 
@@ -27,6 +29,8 @@ verdicts in those scopes still hold. In particular:
 
 | Complete local owner | Bytes | Linked fields | Finding and original focused report |
 | --- | ---: | ---: | --- |
+| `GuiMsgVm::run`, `0x42a1d0` | 4,780 | 255 | [In-place XY scale](knowledge/dialogue-position-array-exact.md#closed-scale-the-existing-xy-view-in-place); `.analysis/gui-run-focus/xy-exact-final/audit.json` |
+| `EclRunContext::get_int_arg_given_value`, `0x473e40` | 175 | 0 | [Conditional typed peek](ECL_INT_ARG_ADDRESSING.md#closed-conditional-typed-peek); `.analysis/ecl-argument-input/peek-exact-live/member-audit.json` |
 | `Bullet::run_ex`, `0x413860` | 5,436 | 143 | [Explicit ANIM advance](knowledge/bullet-compiler-context.md#keep-the-anim-advance-explicit); `.analysis/bullet-run-ex-focus/anim-final.json` |
 | `TitleInf::do_player_data`, `0x452330` | 2,304 | 159 | [Contiguous scancode runs](knowledge/title-menu-compiler-context.md#use-a-run-for-contiguous-scancodes); `.analysis/title-roi/consecutive-map-final.json` |
 | `PauseMenu::tick_open`, `0x43f980` | 4,676 | 306 | [Name-copy addressing](knowledge/pause-menu-compiler-context.md#close-the-two-name-copy-addresses-together); `.analysis/pause-roi/final.json` |
@@ -38,33 +42,21 @@ inventory. So are the README chart, `.analysis/reference-audit.json` and
 `config/reference-functions.csv`. The shared Factory accepted snapshot is
 inventory-only; these are local strict results, not Factory acceptance.
 
-## Best next large-owner lead
+## Next large-owner lead
 
-`GuiMsgVm::run` (`0x42a1d0`, 4,780 bytes) is the most developed open lead.
-The bubble position sum matches. In the scaling sequence Y needs to stay
-coordinate-first while X must use the shared factor as the register operand
-and read X from `[esp+0x28]`. The retained source instead loads both
-coordinates. That extra byte consumes reviewed switch padding, so the
-strict result is **incomplete**, not a partial exact match.
-
-Start at [the scale-input controls](knowledge/dialogue-position-array-exact.md#reuse-the-vms-position-transform).
-In `.analysis/gui-run-focus/`, compare `retained-split-axis-coords.asm`
-(folds both loads) to `position-helper-restored-coords.asm`. The constructor variant
-`scale-split-ctor` did not retain the X fold and shifted the earlier position
-schedule; its source and disassembly are saved there. Follow the two
-`OptExpr2` assignments into `FactCanonSort`; don't weaken the switch proof
-or repeat equivalent multiplication spellings. The 103-owner
-`.analysis/gui-run-focus/scope.txt` and `trial.sh` are ready for incremental
-trials.
+Resume the [ECL boss interpreter](knowledge/ecl-boss-eh.md) as the next
+open large owner. Its existing 21,408-byte candidate has the target
+extent, but switch case mapping still differs after SIZE gained natural
+linkage. Keep this distinction explicit and narrow comparisons to the
+affected owners. The new generic EclStack peek is available but only the
+closed integer getter uses it; do not refactor the other exact getters
+without evidence.
 
 Other leads: [title-screen copy and scheduling](knowledge/title-menu-compiler-context.md),
-[replay header writes](knowledge/replay-save-inputs.md#separate-pointer-reads-from-the-size-read),
-[line laser inputs](knowledge/line-tick-inputs.md) and
-[the ECL boss interpreter](knowledge/ecl-boss-eh.md). The latest ECL boss
-candidate has the target's 21,408-byte extent, but its switch case mapping
-still differs after SIZE gained natural linkage. The [roadmap](ROADMAP.md)
-and [knowledge index](knowledge/README.md) cover the other subsystems. Dated
-handoffs preserve historical trials and counts.
+[replay header writes](knowledge/replay-save-inputs.md#separate-pointer-reads-from-the-size-read)
+and [line laser inputs](knowledge/line-tick-inputs.md). The [roadmap](ROADMAP.md)
+and [knowledge index](knowledge/README.md) cover the other subsystems.
+Dated handoffs preserve historical trials and counts.
 
 ## Preserve during takeover
 
