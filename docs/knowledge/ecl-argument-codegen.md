@@ -210,3 +210,14 @@ A replacement probe copies `src/Ecl.h`, adds temporary methods directly to `EclR
 The direct-member probe currently covers `v73` through `v94`. Its address forms, including the variants that compute `index_offset = value*8 + 4`, use `volatile` item/tag reads, keep a `value_ptr` local, or form an `offset` local before dereferencing, still fold the `+4` into the memory displacement. Representative output is consistently `mov eax,[esi+0x100c]; lea eax,[eax+edx*8]; mov ecx,[eax+esi+0x10]; mov al,[eax+esi+0x0c]`. Thus the earlier derived-probe `V47` spill/register allocation was not a real target-shaped breakthrough.
 
 The target's actual sequence remains distinct: `stack_offset` in EAX, `value*8` in ECX, a separate `add ecx,4`, then `add eax,ecx`, followed by loads at `[eax+esi+0x0c]` and `[eax+esi+0x08]`. The source expression or alias/provenance pattern that makes C2 retain that pre-Lower shape is still unresolved. Continue experiments only with direct `EclRunContext` member probes, and parse map addresses from the `Rva+Base` column.
+
+## Additional pointer/register counterexamples (2026-12-05)
+
+The next controlled probe batch isolates the two remaining constraints rather than comparing only function length:
+
+- `volatile i32 index_offset = value * 8; index_offset += 4;` keeps the `+4` as a distinct operation, but C2 spills the offset through `[ebp+0x0c]`. Its instruction sequence then adds the spilled offset to `stack_offset`; it is not the target's register-only sequence.
+- Making `stack_offset` itself a volatile local has the opposite failure: C2 spills the base through `[ebp+0x0c]`, combines the scaled index and `+4` into `lea [edx*8+4]`, then adds that to the reloaded base. A volatile read of the field into a nonvolatile local does not preserve the split.
+- A volatile pointer object (`EclStackItem * volatile`) does materialize the value-field pointer and emits `lea [base+index*8]` followed by `add 4`, but C2 spills the pointer through an EBP slot. Adding the `register` storage hint does not prevent that spill.
+- A nonvolatile or pointer-to-volatile item pointer, item-pointer preincrement, entry-array indexing, references, and independently formed value/tag pointers continue to fold to the candidate's entry-base form with `+0x10/+0x0c` displacements.
+
+The promising counterexample is therefore still incomplete: volatile offset or pointer state can prevent address folding, but it introduces a stack home absent from the target. The target requires `stack_offset` in EAX, `value*8` in ECX, a separate `add ecx,4`, and `add eax,ecx`, with no extra local spill. Do not accept the 178/187-byte candidates or any size-only near match. Production source remains a natural scalar C++ implementation; no inline assembly or padding is acceptable.
