@@ -250,3 +250,29 @@ temporary and conditional-expression forms also fail the EH gate.
 Evidence and rejected source snapshots are in
 `.analysis/ecl-boss-focus/laser-xy-20261205/`, with the retained
 six-owner report named `retained.json`.
+
+### Whole-vector origin assignment
+
+The next source control removes the artificial volatile origin read in
+601 and constructs a complete origin vector before adding the offset,
+then clears Z on the absolute branch. This is the same semantic structure
+as the analogous TH20 opcode. The relative branch uses the existing vector
+addition. Both address formations stay branch-local. The 601 region now
+has the original normalized instruction sequence and occupies 232 bytes
+against 231; the remaining length difference is in the protect-range
+store, with different stack offsets still present.
+
+Apply the same whole-vector assignment to all four laser constructors.
+This recovers packed XY writes, but still emits them separately in both
+branches instead of the common retail tail. The four laser regions and
+the 601 improvement reduce the weighted contiguous-case diagnostic from
+711.132 to 661.281. The beam region regresses slightly in normalized
+sequence, and the owner grows to 21,460 bytes. The constructor calls and
+case map remain correct. No case-level metric grants exact credit.
+
+The return-by-value helper controls were rejected: the ordinary helper
+stays out of line, while forced inlining adds return-buffer copies and
+fails the EH parent check. The unused old beam origin helper is removed.
+The retained source and focused six-owner report are
+`.analysis/ecl-boss-focus/et-on-20261205/all-vector-clean.cpp` and
+`all-vector-clean.json`. All five related owners remain exact.

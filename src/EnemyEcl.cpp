@@ -136,28 +136,6 @@ static inline EnemyEclSincosmulFunc enemy_ecl_sincosmul_func()
     return &enemy_ecl_sincosmul;
 }
 
-static __forceinline void copy_ex_and_get_shot_origin(
-    EnemyData *enemy, i32 i, D3DXVECTOR3 *out, BulletEx *ex)
-{
-    memcpy(ex, enemy->bullet_props[i].ex, sizeof(enemy->bullet_props[i].ex));
-    f32 x = enemy->bullet_mgr_offsets[i].x;
-    f32 y = enemy->bullet_mgr_offsets[i].y;
-    if (enemy->bullet_mgr_origins[i].enabled > 0.9f)
-    {
-        out->z = 0.0f;
-        x += enemy->bullet_mgr_origins[i].xy.x;
-        y += enemy->bullet_mgr_origins[i].xy.y;
-    }
-    else
-    {
-        out->z = enemy->bullet_mgr_offsets[i].z + enemy->final_pos.pos.z;
-        x += enemy->final_pos.pos.x;
-        y += enemy->final_pos.pos.y;
-    }
-    out->x = x;
-    out->y = y;
-}
-
 // setNext: the life at which interrupt index fires and, unless the life is
 // negative, its time and subroutine.
 static inline void set_next(EnemyInf *enemy, int index, int life, int time, const char *sub)
@@ -1710,19 +1688,15 @@ int EnemyData::ecl_run_over_300()
     case ECL_OP_ET_ON:
     {
         i32 slot = get_int_arg(0);
-        f32 origin_enabled = *(volatile f32 *)&bullet_mgr_origins[slot].enabled;
-        if (origin_enabled > 0.9f)
+        if (bullet_mgr_origins[slot].enabled > 0.9f)
         {
-            bullet_props[slot].pos = D3DXVECTOR3(
-                bullet_mgr_origins[slot].xy.x + bullet_mgr_offsets[slot].x,
-                bullet_mgr_offsets[slot].y + bullet_mgr_origins[slot].xy.y, 0.0f);
+            Float3 origin(bullet_mgr_origins[slot].xy.x, bullet_mgr_origins[slot].xy.y, 0.0f);
+            bullet_props[slot].pos = origin + bullet_mgr_offsets[slot];
+            bullet_props[slot].pos.z = 0.0f;
         }
         else
         {
-            bullet_props[slot].pos = D3DXVECTOR3(
-                bullet_mgr_offsets[slot].x + final_pos.pos.x,
-                bullet_mgr_offsets[slot].y + final_pos.pos.y,
-                bullet_mgr_offsets[slot].z + final_pos.pos.z);
+            bullet_props[slot].pos = bullet_mgr_offsets[slot] + final_pos.pos;
         }
         g_BulletManager->et_protect_range = et_protect_range;
         g_BulletManager->shoot_bullets(&bullet_props[slot]);
@@ -2240,13 +2214,13 @@ int EnemyData::ecl_run_over_300()
         memcpy(scratch.line.ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
         if (bullet_mgr_origins[slot].enabled > 0.9f)
         {
-            D3DXVec2Add((Float2 *)&scratch.line.start_pos,
-                        &bullet_mgr_origins[slot].xy, (const Float2 *)&bullet_mgr_offsets[slot]);
+            Float3 origin(bullet_mgr_origins[slot].xy.x, bullet_mgr_origins[slot].xy.y, 0.0f);
+            scratch.line.start_pos = origin + bullet_mgr_offsets[slot];
             scratch.line.start_pos.z = 0.0f;
         }
         else
         {
-            D3DXVec3Add(&scratch.line.start_pos, &bullet_mgr_offsets[slot], &final_pos.pos);
+            scratch.line.start_pos = bullet_mgr_offsets[slot] + final_pos.pos;
         }
         const EnemyBulletShooter &shooter = bullet_props[slot];
         i32 bullet_type = shooter.type;
@@ -2275,13 +2249,13 @@ int EnemyData::ecl_run_over_300()
         memcpy(scratch.infinite.ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
         if (bullet_mgr_origins[slot].enabled > 0.9f)
         {
-            D3DXVec2Add((Float2 *)&scratch.infinite.start_pos,
-                        &bullet_mgr_origins[slot].xy, (const Float2 *)&bullet_mgr_offsets[slot]);
+            Float3 origin(bullet_mgr_origins[slot].xy.x, bullet_mgr_origins[slot].xy.y, 0.0f);
+            scratch.infinite.start_pos = origin + bullet_mgr_offsets[slot];
             scratch.infinite.start_pos.z = 0.0f;
         }
         else
         {
-            D3DXVec3Add(&scratch.infinite.start_pos, &bullet_mgr_offsets[slot], &final_pos.pos);
+            scratch.infinite.start_pos = bullet_mgr_offsets[slot] + final_pos.pos;
         }
         const EnemyBulletShooter &shooter = bullet_props[slot];
         i32 type = shooter.type;
@@ -2311,7 +2285,17 @@ int EnemyData::ecl_run_over_300()
     {
         ::new (&scratch.beam) LaserBeamInner();
         i32 slot = get_int_arg(0);
-        copy_ex_and_get_shot_origin(this, slot, &scratch.beam.start_pos, scratch.beam.ex);
+        memcpy(scratch.beam.ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
+        if (bullet_mgr_origins[slot].enabled > 0.9f)
+        {
+            Float3 origin(bullet_mgr_origins[slot].xy.x, bullet_mgr_origins[slot].xy.y, 0.0f);
+            scratch.beam.start_pos = origin + bullet_mgr_offsets[slot];
+            scratch.beam.start_pos.z = 0.0f;
+        }
+        else
+        {
+            scratch.beam.start_pos = bullet_mgr_offsets[slot] + final_pos.pos;
+        }
         const EnemyBulletShooter &shooter = bullet_props[slot];
         i32 color = shooter.color;
         f32 ang_aim = shooter.ang_aim;
@@ -2333,13 +2317,13 @@ int EnemyData::ecl_run_over_300()
         memcpy(scratch.curve.ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
         if (bullet_mgr_origins[slot].enabled > 0.9f)
         {
-            D3DXVec2Add((Float2 *)&scratch.curve.start_pos,
-                        &bullet_mgr_origins[slot].xy, (const Float2 *)&bullet_mgr_offsets[slot]);
+            Float3 origin(bullet_mgr_origins[slot].xy.x, bullet_mgr_origins[slot].xy.y, 0.0f);
+            scratch.curve.start_pos = origin + bullet_mgr_offsets[slot];
             scratch.curve.start_pos.z = 0.0f;
         }
         else
         {
-            D3DXVec3Add(&scratch.curve.start_pos, &bullet_mgr_offsets[slot], &final_pos.pos);
+            scratch.curve.start_pos = bullet_mgr_offsets[slot] + final_pos.pos;
         }
         const EnemyBulletShooter &shooter = bullet_props[slot];
         i32 type = shooter.type;
