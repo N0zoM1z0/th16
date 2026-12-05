@@ -606,3 +606,15 @@ This distinguishes two separate barriers to the retail code: BuildAddr
 must leave the shift and addition separate, and NColFoldTooCheap must
 not substitute them into two different memory bases. The 174-byte
 counterexample solves only the former. Do not retain it based on extent.
+
+The `tuning-controls/` probes rule out the tested tuning changes as a
+solution for these inputs: explicit blend/SSE2 and fast/strict FP modes
+retain the fused LEA; Atom changes the exact neighboring integer getter
+and still fuses the displacement. AVX changes the floating conversion
+encoding. Disabling intrinsics leaves an actual memcpy call and a
+193-byte body (the isolated link required the static CRT libraries).
+The `layout-controls/` probes preserve all offsets while replacing the
+stack storage with byte, unsigned-word, or entry arrays and testing an
+unsigned cursor. Every layout produces the same respective 172- and
+174-byte functions. None warrants a production layout or compiler
+configuration change.

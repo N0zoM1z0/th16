@@ -1,8 +1,31 @@
 # TH16 next-agent handoff
 
-Updated 2026-12-03. Start with [AGENTS.md](../AGENTS.md) and the shared
+Updated 2026-12-05. Start with [AGENTS.md](../AGENTS.md) and the shared
 Factory workflow. The failed Gui scaling experiment is restored. The current
 `build/reference-candidate/` graph is ready for incremental work.
+
+## Active function: finish the ECL integer getter first
+
+The retained natural C++ source for `EclRunContext::get_int_arg_given_value`
+(`0x473E40`) has a 172-byte owner, compared with the original 175 bytes.
+The latest focused incremental report is
+`.analysis/ecl-argument-input/ncolor-retained/audit.json`. It preserves
+the exact caller and both neighboring getters. The getter is still
+incomplete: its scale-eight LEA includes displacement four and occurs
+before the range branch; the original emits the scale-only LEA and a
+separate ADD after the stack-offset load.
+
+Continue with this function until it is exact. The
+[compiler trace](ECL_INT_ARG_C2_TRACE.md#late-register-allocation-refolds-the-independent-scale)
+identifies two independent hurdles: BuildAddr follows the single-use
+definition, and NColFoldTooCheap refolds the split-index counterexample
+into separate memory bases. The latter has a 174-byte owner but extra
+EDI save/restore and incorrect addressing; the real source trial is
+saved under `.analysis/ecl-argument-input/split-index-live/`. It was
+rejected and restored. Do not repeat equivalent integer spellings,
+layout-only changes, or the tested processor tuning profiles.
+
+After this closure, return to the large-owner lead below.
 
 ## Verified starting point
 
@@ -55,9 +78,10 @@ handoffs preserve historical trials and counts.
 
 ## Preserve during takeover
 
-- Leave the pre-existing changes in `src/Ecl.h`, `src/EclRunContext.cpp`
-  and `src/Enemy.cpp` untouched. Leave `stash@{0}` ("Always inline
-  AnmVm::show_tree_inline") untouched.
+- Inspect and preserve existing worktree changes before editing. Resolve
+  outstanding source experiments against the focused baseline instead of
+  skipping dirty files. Preserve useful rejected source snapshots and the
+  archived AnmVm inline experiment.
 - Keep private inputs, the current incremental graph and the verified
   evidence bundles listed in [ARTIFACTS.md](ARTIFACTS.md). Restore archived
   native files before rerunning their observer scripts.
@@ -65,4 +89,4 @@ handoffs preserve historical trials and counts.
   Compare complete affected owners, including linked fields, switch/EH
   ownership and known consumers. Do not add padding, dummy locals or volatile
   reads to steer codegen. Prose edits need only diff review.
-- Keep coherent local commits with `gpt-6.2-sol:`; push only on request.
+- Keep coherent local commits with `gpt-web:`; push only on request.
