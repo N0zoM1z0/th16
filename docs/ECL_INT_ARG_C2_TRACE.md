@@ -486,3 +486,27 @@ the initial cause of the different basic-block placement. The
 `normalized-range/` counterexamples instead use the range-check result
 (value+100) as the scaled index and produce a different displacement;
 they do not fix either remaining discrepancy.
+
+### BuildAddr follows the scaled-offset definition
+
+The focused debugger link in `buildaddr-path/` scopes breakpoints to the
+add-of-4 tuple in the 171- and 172-byte controls. At entry, the add's source
+symbol has a definition pointer at +0x18. The actual path through
+BuildAddr is 0x50ED4371 (add constant), 0x50ED470F (follow definition),
+0x50ED4B6E (shift candidate), 0x50ED4BA0 (check existing scale),
+0x50ED4BC2 (set scale), and 0x50ED50CE (emit scaled effective address).
+At the last site the displacement accumulator is 4 and the scale
+accumulator is 8. MakeEa returns an opcode-0x12 tuple with an opcode-0x6f9
+effective-address operand. Both controls followed this path; the debugger
+link exited normally. This is evidence from compiler instructions and
+register/local values, not an inference from final machine-code length.
+
+A natural nonmutating stack cursor with inline advance/retreat methods
+(`relative-cursor-inlines/`) either folded the address again or retained
+duplicate cursor loads. Reusing the cursor's scalar/union storage as the
+decoded result (`cursor-result-reuse/`) did not eliminate the LEA folding:
+the 175-byte forms add an EDI save and change the load order.
+The `relative-union-input/` experiment passes a real EclStackItem by value;
+even with the improved relative addressing it changes parameter register
+allocation and produces shorter, different bodies. These controls do not
+justify changing the original integer ABI or stack layout.
