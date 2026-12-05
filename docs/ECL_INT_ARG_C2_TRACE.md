@@ -316,3 +316,24 @@ No Factory acceptance was submitted. The historical 175-byte owner from
 Do not count the current checkpoint or that historical experiment as a
 new exact function. Earlier dirty source variants were saved in the ignored
 `dirty-snapshots/` directory before replacing only the target function body.
+
+### Natural-link and cross-translation-unit controls
+
+Removing the target's forced `/INCLUDE` retention (the `NATURAL_LINK`
+annotation) leaves it reachable through the three real calls in
+`EnemyData::ecl_enm_create`. The incremental audit under
+`.analysis/ecl-argument-input/natural-link/audit.json` gives the same 166-byte
+incomplete owner and preserves the three exact neighboring/caller owners.
+Their complete unit hashes are unchanged. Thus the forced retention is not
+the explanation for the address difference; retain the natural linkage.
+
+The separate-translation-unit controls in `cross-tu-peek/` and
+`cursor-pop-cross-tu/` expose a different LTCG address shape: an out-of-line
+entry-pointer helper, once inlined, produces a 168-byte candidate with an
+absolute entry pointer, whereas the relative payload-offset and copied
+cursor controls mostly produce the 166-byte folded form. The separate
+relative payload/tag helper control produces 175 bytes but reloads the
+stack offset and uses ESI for the payload; it is not the target sequence.
+Reusing `pop_int` by temporarily adjusting the actual stack cursor emits
+extra stores (or retains a helper call), also absent from the target.
+These controls do not justify adopting a new stack API in production.

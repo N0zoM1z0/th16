@@ -84,7 +84,7 @@ HARNESS_CALLED f32 LTCG_VECTORCALL EclRunContext::get_float_arg(EclFloatArgIndex
 }
 
 // Resolves an integer argument that was already read from the bytecode.
-// FUNCTION: TH16 0x473e40
+// FUNCTION: TH16 0x473e40 NATURAL_LINK
 i32 EclRunContext::get_int_arg_given_value(int index, i32 value)
 {
     EclRawInstr *ins = current_instr();
