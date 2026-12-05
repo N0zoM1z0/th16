@@ -356,3 +356,31 @@ rejected source was restored, incrementally rebuilt and compared
 in `final-audit.json`, reproducing the observed retained owner
 exactly and preserving the five related strict passes. No original
 compiler IR or Factory acceptance is inferred from these traces.
+
+### Cache the firing receiver only through the shot
+
+Opcode 601 now captures the current BulletManager for setting its
+protection range and firing the shot. There is no intervening callback
+between the assignment and the call. The final zero assignment still
+reloads the published global after the shot, which may run callbacks.
+This is an ordinary receiver lifetime, not a fabricated register use.
+
+The new source keeps the 232-byte 601 region and the entire 21,460-byte
+owner. It does not fix the remaining one-byte protection-store register
+difference. In the same compilation, however, the curve's relative
+origin X addition and the beam's absolute origin X addition now put
+the offset load first, as the target does. Neither case has additional
+instructions. Their normalized ratios improve from 0.8201/0.7910 to
+0.8345/0.8507, with no other normalized case ratio or extent regression.
+The weighted contiguous-case diagnostic is 633.391. The register-sensitive
+beam comparison still differs in scheduling and register selection.
+The focused six-owner strict audit remains five exact controls and the
+incomplete boss; see `.analysis/ecl-boss-focus/protect-range-20261205/`.
+
+The additional StackPacking phase observer in
+`stack-lifetimes-20261205/pack/` used the restored union graph for its
+last link, rather than the earlier four-record input. Its local-liveness
+snapshot cannot locate the four-object edge creation point. The earlier
+four-record interference and normal/debug body comparisons remain valid
+for their captured input. Rebuild or preserve the exact object graph
+before comparing the next phase observation.

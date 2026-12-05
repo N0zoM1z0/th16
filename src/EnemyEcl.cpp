@@ -1698,8 +1698,9 @@ int EnemyData::ecl_run_over_300()
         {
             bullet_props[slot].pos = bullet_mgr_offsets[slot] + final_pos.pos;
         }
-        g_BulletManager->et_protect_range = et_protect_range;
-        g_BulletManager->shoot_bullets(&bullet_props[slot]);
+        BulletManager *manager = g_BulletManager;
+        manager->et_protect_range = et_protect_range;
+        manager->shoot_bullets(&bullet_props[slot]);
         g_BulletManager->et_protect_range = 0.0f;
         break;
     }

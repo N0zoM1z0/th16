@@ -58,8 +58,13 @@ forces one base, while separate locals in the current compiler graph
 grow the frame to 0xe54. Follow actual StackPack lifetimes before
 altering that storage again. See
 `.analysis/ecl-boss-focus/et-on-20261205/all-vector-clean.json` and the
-adjacent case diagnostic. The previously closed getters and GUI owner
-remain exact in the focused scope.
+adjacent case diagnostic. The latest receiver-lifetime checkpoint is
+`.analysis/ecl-boss-focus/protect-range-20261205/manager-local.json`:
+21,460 bytes with a 633.391 normalized case diagnostic, still incomplete.
+The four-record StackPack control shows mutual interference among all
+four parameter objects, so their independent lifetimes alone cannot
+recover the original common ending address. The previously closed
+getters and GUI owner remain exact in the focused scope.
 
 Other leads: [title-screen copy and scheduling](knowledge/title-menu-compiler-context.md),
 [replay header writes](knowledge/replay-save-inputs.md#separate-pointer-reads-from-the-size-read)
