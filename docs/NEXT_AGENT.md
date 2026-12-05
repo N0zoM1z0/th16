@@ -4,28 +4,18 @@ Updated 2026-12-05. Start with [AGENTS.md](../AGENTS.md) and the shared
 Factory workflow. The failed Gui scaling experiment is restored. The current
 `build/reference-candidate/` graph is ready for incremental work.
 
-## Active function: finish the ECL integer getter first
+## Newly closed ECL getter
 
-The retained natural C++ source for `EclRunContext::get_int_arg_given_value`
-(`0x473E40`) has a 172-byte owner, compared with the original 175 bytes.
-The latest focused incremental report is
-`.analysis/ecl-argument-input/ncolor-retained/audit.json`. It preserves
-the exact caller and both neighboring getters. The getter is still
-incomplete: its scale-eight LEA includes displacement four and occurs
-before the range branch; the original emits the scale-only LEA and a
-separate ADD after the stack-offset load.
+`EclRunContext::get_int_arg_given_value` (0x473E40) now has complete
+175-byte raw equality with the independently bounded target. The
+conditional typed member peek, modeled on the analogous TH20 interface,
+writes the decoded payload into the incoming value parameter. See
+[closure and controls](ECL_INT_ARG_ADDRESSING.md#closed-conditional-typed-peek)
+and `.analysis/ecl-argument-input/peek-exact-live/full-unit-audit.json`.
+The local scope has 21 exact and three previously incomplete owners.
+This is not Factory acceptance.
 
-Continue with this function until it is exact. The
-[compiler trace](ECL_INT_ARG_C2_TRACE.md#late-register-allocation-refolds-the-independent-scale)
-identifies two independent hurdles: BuildAddr follows the single-use
-definition, and NColFoldTooCheap refolds the split-index counterexample
-into separate memory bases. The latter has a 174-byte owner but extra
-EDI save/restore and incorrect addressing; the real source trial is
-saved under `.analysis/ecl-argument-input/split-index-live/`. It was
-rejected and restored. Do not repeat equivalent integer spellings,
-layout-only changes, or the tested processor tuning profiles.
-
-After this closure, return to the large-owner lead below.
+The next active target is the large dialogue interpreter described below.
 
 ## Verified starting point
 

@@ -199,6 +199,38 @@ struct EclStack
         return (EclStackEntry *)((u8 *)data + byte_offset);
     }
 
+    // Read a word relative to the expression stack without consuming it.
+    // A requested type selects the payload following the tag, then converts
+    // the copied representation when the stored numeric type differs.
+    void peek(i32 offset, void *output, EclStackValueKind requested_type)
+    {
+        if (requested_type)
+        {
+            offset += sizeof(EclStackItem);
+        }
+        memcpy(output, (const u8 *)data + (stack_offset + offset), sizeof(EclStackItem));
+        if (requested_type)
+        {
+            EclStackValueKind actual = *(EclStackValueKind *)
+                ((u8 *)data + stack_offset + offset - sizeof(EclStackItem));
+            switch (actual)
+            {
+            case ECL_STACK_FLOAT:
+                if (requested_type == ECL_STACK_INTEGER)
+                {
+                    *(i32 *)output = (i32)*(f32 *)output;
+                }
+                break;
+            case ECL_STACK_INTEGER:
+                if (requested_type == ECL_STACK_FLOAT)
+                {
+                    *(f32 *)output = (f32)*(i32 *)output;
+                }
+                break;
+            }
+        }
+    }
+
     // The local at the given byte offset from the frame base. Callers that
     // go through it compute the frame address before adding the offset.
     i32 *local_ptr(i32 offset)

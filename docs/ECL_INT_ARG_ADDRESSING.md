@@ -70,35 +70,40 @@ Two trace mistakes have been identified and must not be reused:
 
 The Build Interferences entry is `FUN_50F72A4E`, as shown by the C2 14.10 disassembly and its call from the allocator driver. `FUN_50F22906` is referenced from a C2 constructor path (`0x50ED90D6`), not established as the target's final lowering hook. The `th16-ghidra` provider analyzes `th16.exe`, not the separate `c2.dll`; a query for a C2 DLL address through that provider returning "no function" is not evidence that the C2 function does not exist.
 
-## Current state
+## Closed: conditional typed peek
 
-The maintained source at `dd03bad` is a natural 172-byte candidate,
-using a representation copy for the payload and a typed entry accessor for
-the tag. The
-two-use payload-relative address form keeps the 0x0c/0x08 displacements;
-computing the relative offset before the range check restores the retail
-register assignments and payload/tag read order. Unsigned arithmetic
-avoids signed overflow for negative global IDs.
+The maintained natural source now reproduces all 175 original bytes.
+The missing operation was the conditional payload advance in a generic
+stack peek, with the incoming integer itself as the output buffer:
 
-The incremental four-owner report is
-`.analysis/ecl-argument-input/representation-live/audit.json`:
+```cpp
+stack.peek((i32)((u32)value << 3), &value, ECL_STACK_INTEGER);
+return value;
+```
 
-- `0x423050 EnemyData::ecl_enm_create`: 518/518, `exact`.
-- `0x473C90 get_int_arg`: 172/172, `exact`.
-- `0x473E40 get_int_arg_given_value`: 172 of 175 bytes, `incomplete`.
-- `0x473EF0 get_float_arg_given_value`: 229/229, `exact`.
+The helper advances the relative offset only when a numeric type is
+requested, copies the payload, then converts it according to the stored
+tag and requested type. It does not consume or mutate the stack cursor.
+This structure is independently motivated by the corresponding TH20
+integer getter and ScriptStack::peek, adapted to TH16's fixed byte
+storage. The original TH16 source is unavailable.
 
-The remaining native difference is the candidate's `lea ecx,[edx*8+4]`
-before the range-test CMP and the retail's separate `lea ecx,[edx*8]` /
-`add ecx,4` after the conditional branch and stack-offset load.
-All other instruction signatures agree when branch destinations are
-ignored for diagnosis. This is not complete byte equivalence.
+Twelve member-helper controls in each of the ordinary and cross-TU
+probe links reproduced the complete target body. The file-local free
+helper instead emitted 166 bytes in the game link. The inline EclStack
+member retained the conditional adjustment and the original parameter
+output slot, producing the retail LEA/ADD sequence without assembly or
+compiler flags. See `.analysis/ecl-argument-input/peek-conditional/`.
 
-The successful observer in
-`.analysis/ecl-argument-input/relative-final-trace/events.jsonl`
-shows the differing location of the shift/add sequence at AddrModes
-entry, and the displacement-4 effective-address tuple after BuildAddr.
-See [the detailed trace](ECL_INT_ARG_C2_TRACE.md#relative-offset-lifetime-before-the-range-check).
-Keep 0x473E40 as the sole source target until the strict Oracle passes.
+The incremental game report
+`.analysis/ecl-argument-input/peek-exact-live/member-audit.json`
+compares the independently bounded 175-byte owner, with raw equality
+and zero differing bytes. The real caller and both neighboring getters
+are exact. The wider `full-unit-audit.json` in that directory compares
+all 24 annotated owners in the edited translation unit and the external
+caller: 21 exact and three existing incomplete candidates at 0x471DB0,
+0x472030 and 0x474530. The existing 9,952-case semantic fixture was also
+rerun successfully in `peek-exact-semantics/`.
 
-The next focused compiler lead is the [separate typed branch read](ECL_INT_ARG_C2_TRACE.md#separate-scaling-retained-through-a-genuine-typed-branch-read): BuildAddr does not follow the scaled index when its source symbol has no definition pointer at +0x18. The 174-byte control proves the split is possible in natural C++, but the retained 172-byte source has the correct shared load base and register allocation.
+This is a local strict closure, not a submitted Factory receipt.
+The earlier compiler observations describe superseded controls.
