@@ -510,3 +510,12 @@ The `relative-union-input/` experiment passes a real EclStackItem by value;
 even with the improved relative addressing it changes parameter register
 allocation and produces shorter, different bodies. These controls do not
 justify changing the original integer ABI or stack layout.
+
+The `entry-tag/` controls show that the tag can use the existing
+`EclStack::entry_at` accessor instead of a hand-cast tag pointer without
+losing the relative-address shape. The retained source uses that typed
+accessor, subtracting the payload member's offset to reach its containing
+entry. The incremental report `entry-tag-live/audit.json` has the same
+172-byte extent and the same remaining instruction difference, with all
+three caller/neighbor owners exact. This is a source cleanup, not an
+additional exact function.
