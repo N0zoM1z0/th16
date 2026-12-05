@@ -72,18 +72,29 @@ The Build Interferences entry is `FUN_50F72A4E`, as shown by the C2 14.10 disass
 
 ## Current state
 
-The typed-entry source at `991aff1` replaces the experimental volatile pointer
-and explicit object-address calculation with `stack.entry_at`, the stack value
-union, and its named tag. The incremental four-owner audit remains three exact
-and one incomplete. See the [symbol-resolved follow-up](ECL_INT_ARG_C2_TRACE.md#2026-12-05-symbol-resolved-ssa-trace-and-typed-stack-access)
-for the PDB names, new negative controls, and audit path.
+The maintained source at `69f221d` is a natural 172-byte candidate. The
+two-use payload-relative address form keeps the 0x0c/0x08 displacements;
+computing the relative offset before the range check restores the retail
+register assignments and payload/tag read order. Unsigned arithmetic
+avoids signed overflow for negative global IDs.
+
+The incremental four-owner report is
+`.analysis/ecl-argument-input/relative-live/audit.json`:
 
 - `0x423050 EnemyData::ecl_enm_create`: 518/518, `exact`.
 - `0x473C90 get_int_arg`: 172/172, `exact`.
-- `0x473E40 get_int_arg_given_value`: 166-byte candidate, `incomplete`.
+- `0x473E40 get_int_arg_given_value`: 172 of 175 bytes, `incomplete`.
 - `0x473EF0 get_float_arg_given_value`: 229/229, `exact`.
 
-Keep `0x473E40` as the sole source target until the independent Oracle reports
-`exact`. The phi-paging watchpoint is a tuple allocation/copy event, not proof of
-address folding. Do not repeat equivalent pointer spellings or mistake a
-nearby candidate extent for a complete match.
+The remaining native difference is the candidate's `lea ecx,[edx*8+4]`
+before the range-test CMP and the retail's separate `lea ecx,[edx*8]` /
+`add ecx,4` after the conditional branch and stack-offset load.
+All other instruction signatures agree when branch destinations are
+ignored for diagnosis. This is not complete byte equivalence.
+
+The successful observer in
+`.analysis/ecl-argument-input/relative-final-trace/events.jsonl`
+shows the differing location of the shift/add sequence at AddrModes
+entry, and the displacement-4 effective-address tuple after BuildAddr.
+See [the detailed trace](ECL_INT_ARG_C2_TRACE.md#relative-offset-lifetime-before-the-range-check).
+Keep 0x473E40 as the sole source target until the strict Oracle passes.

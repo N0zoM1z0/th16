@@ -474,3 +474,15 @@ only the scaled part before the condition, then adding 4 within the
 branch, returns to the 171-byte register/order mismatch. The remaining
 question is therefore the relative expression's lifetime and effective
 address lowering, not another spelling of its arithmetic.
+
+A final paired observer in `relative-final-trace/events.jsonl` confirms that
+the range-check-relative scheduling difference is already present before
+AddrModes. The 172-byte control has the shift and add of 4 before the
+range-check addition/comparison at entry; the 171-byte control has both
+after that check. At return, both use the effective-address tuple with
+displacement 4. Each invocation hit BuildAddr 50 times, MakeEa five times,
+and LoadIndirs eight times. This excludes final instruction scheduling as
+the initial cause of the different basic-block placement. The
+`normalized-range/` counterexamples instead use the range-check result
+(value+100) as the scaled index and produce a different displacement;
+they do not fix either remaining discrepancy.
