@@ -571,3 +571,38 @@ offsets, literal arguments, and negative global IDs including INT_MIN.
 All passed, including the 96 expected virtual global calls and preservation
 of the stack and frame cursors. This verifies the source behavior in the
 fixture, not equivalence to the original machine code or Factory acceptance.
+
+### Late register allocation refolds the independent scale
+
+The split-index control has a zero-displacement scale-eight tuple and a
+separate displacement-four tuple through Lower, Globregs, and the entry
+to NColor. The paired observers in `late-branch-trace/` and
+`late-regalloc-returns/` bracket the subsequent address rewrite at
+NColor, rather than the earlier global optimizer.
+
+The narrower `ncolor-relative/events.jsonl` observer follows the actual
+function frame at the subpass return sites. NColCanon renames the
+operands; NColSubsumption combines copies and still leaves both
+effective-address operations. The decisive change occurs at the return
+from NColFoldTooCheap (call 0x50DD7465, return 0x50DD746A). It marks the
+scale and displacement definitions as placeholders and substitutes the
+original argument into the payload and tag address operands. The payload
+still has the independent stack-top pointer, and the tag now has the
+stack cursor plus the scaled argument. NColRemovePlaceholders removes
+the abandoned definitions. The final lowerer produces an ADD of four
+but does not restore the retail shared integer base.
+
+All four normal/debugger links of the 172- and 174-byte controls agree
+in complete PDB contribution bytes and relocation lists; see
+`ncolor-relative/debugger-control.json`. The same 174-byte source
+was compiled in the actual game (`split-index-live/trial.cpp` and
+`audit.json`), not merely in the isolated harness. Its separate ADD
+still uses EAX and it saves EDI for the payload address. The caller and
+two neighboring getters pass. The 172-byte representation-copy source
+was restored and incrementally rebuilt; the report is
+`ncolor-retained/audit.json`.
+
+This distinguishes two separate barriers to the retail code: BuildAddr
+must leave the shift and addition separate, and NColFoldTooCheap must
+not substitute them into two different memory bases. The 174-byte
+counterexample solves only the former. Do not retain it based on extent.
