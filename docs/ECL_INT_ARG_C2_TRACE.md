@@ -209,3 +209,15 @@ Additional source experiments were rebuilt and audited against this exact instru
 These are negative results, not progress toward exactness. They establish that the spelling of the pointer, the struct-member view, and the tag-pointer element type do not by themselves keep the value-field base alive through C2's address canonicalization. The current targeted audit remains incomplete: candidate extent 166 versus target extent 175.
 
 Next, stop varying equivalent C++ spellings without evidence. Trace the same target symbol record through FUN_50E47080 and its FUN_50E471F0 helper in the minimal EclRunContext.obj link, and capture the relevant node/operand identities at the final lowering boundary. The goal is to identify the exact C2 rewrite that changes the shared base from stack_offset + value*8 + 4 to stack_offset + value*8 before selecting the next source representation.
+
+## 2026-12-05 follow-up: target-correlated tuple legalization trace
+
+The current natural C++ checkpoint is the integer-address form in `src/EclRunContext.cpp`: it materializes `stack_offset`, computes `value * sizeof(EclStackEntry)`, adds `offsetof(EclStackEntry, value)`, and performs volatile value/tag reads through the resulting value-field pointer. The incremental build succeeds. The focused audit still reports 166 candidate bytes against the independent 175-byte target; this checkpoint is explicitly not exact.
+
+A fresh one-object C2 14.10.25017 link was traced with the decorated target symbol record `0x0219A354` correlated through the pass entry points. For this source candidate, the observed main-node counts were 114 before Pre-Lower Global Opts, 100 before Function Interference 2, 82 after Function Interference 2, 81 before Lower, 91 after Lower, 90 before Late Global Opt (Pre-Globregs), 92 before NColor, 86 after NColor, and 74 before CodeGenFinish. These are candidate IR snapshots, not original-game IR.
+
+The focused tuple trace finds a target-correlated instruction node at `0x03D3D724` during `LoLegalTupleDstSrcs` (runtime addresses are link-local). Its node record contains a nested `0x0723` node at `0x03D3DE54`; another nested operand record carries the `0x100C` displacement corresponding to the stack-offset member access. This gives a concrete graph fragment to follow through tuple legalization, rather than inferring ownership from an opcode count or a global compiler pass.
+
+`FUN_50ED77BA` (`LoMOVorLEAHelper`) was decompiled separately. It selects a register/opcode class from the operand type/size/flags; it is not itself the address-folding rewrite. The separate `AddrModes` entry `FUN_50ED3F40` did not yield a target-correlated hit in this minimal link, so it is not currently attributed as the source of the mismatch.
+
+Next: take a recursive snapshot of the current target graph and capture the nested `0x0723` child plus its `0x100C`-bearing operand immediately before and after `LoLegalizeTuple` / `LoLegalTupleDstSrcs`. Determine whether the base/index expression is rewritten there or in a subsequent lowering step before making another C++ source change. No exactness is claimed.
