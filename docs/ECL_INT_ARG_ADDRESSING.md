@@ -4,7 +4,7 @@ Target: `EclRunContext::get_int_arg_given_value(int, i32)`, VA `0x00473E40`.
 
 ## Ground truth from the linked target
 
-The original function is 175 bytes. The current natural C++ baseline emits a 166-byte candidate and remains `incomplete` under the single-function audit. The mismatch is localized to the negative stack-entry address calculation.
+The original function is 175 bytes. The earlier natural C++ baseline emitted 166 bytes; the maintained 172-byte source is described in Current state below. The mismatch is localized to the negative stack-entry address calculation.
 
 Original target sequence:
 
@@ -40,7 +40,7 @@ Each experiment changed only `get_int_arg_given_value`, used the pinned MSVC 14.
 
 | Source form | Candidate span | Result / observation |
 | --- | ---: | --- |
-| Natural `EclStackItem *value_ptr` plus preceding tag byte | 166 | Folded entry-base LEA; current baseline |
+| Natural `EclStackItem *value_ptr` plus preceding tag byte | 166 | Folded entry-base LEA; historical baseline |
 | `EclStackEntry *entry`, direct member loads | 162 | Loads use entry-base displacements; not target |
 | Separate value-entry and tag-entry expressions | 170 | Duplicates base/index LEA; not target |
 | `EclStackItem` index `stack_offset / 4 + value * 2 + 1` | 169 | Adds `shr stack_offset, 2`; not target |
@@ -72,14 +72,16 @@ The Build Interferences entry is `FUN_50F72A4E`, as shown by the C2 14.10 disass
 
 ## Current state
 
-The maintained source at `69f221d` is a natural 172-byte candidate. The
+The maintained source at `dd03bad` is a natural 172-byte candidate,
+using a representation copy for the payload and a typed entry accessor for
+the tag. The
 two-use payload-relative address form keeps the 0x0c/0x08 displacements;
 computing the relative offset before the range check restores the retail
 register assignments and payload/tag read order. Unsigned arithmetic
 avoids signed overflow for negative global IDs.
 
 The incremental four-owner report is
-`.analysis/ecl-argument-input/relative-live/audit.json`:
+`.analysis/ecl-argument-input/representation-live/audit.json`:
 
 - `0x423050 EnemyData::ecl_enm_create`: 518/518, `exact`.
 - `0x473C90 get_int_arg`: 172/172, `exact`.
@@ -98,3 +100,5 @@ shows the differing location of the shift/add sequence at AddrModes
 entry, and the displacement-4 effective-address tuple after BuildAddr.
 See [the detailed trace](ECL_INT_ARG_C2_TRACE.md#relative-offset-lifetime-before-the-range-check).
 Keep 0x473E40 as the sole source target until the strict Oracle passes.
+
+The next focused compiler lead is the [separate typed branch read](ECL_INT_ARG_C2_TRACE.md#separate-scaling-retained-through-a-genuine-typed-branch-read): BuildAddr does not follow the scaled index when its source symbol has no definition pointer at +0x18. The 174-byte control proves the split is possible in natural C++, but the retained 172-byte source has the correct shared load base and register allocation.

@@ -546,3 +546,28 @@ maintained source now copies the representation from a const byte view,
 rather than dereferencing a reinterpreted union pointer. Its incremental
 report `representation-live/audit.json` confirms the 172-byte owner and
 the three exact controls, with the same outstanding LEA/ADD difference.
+
+The paired `branch-def-path/events.jsonl` observer now captures the actual
+decision at BuildAddr's 0x50ED4403 test. The 172-byte control has a nonzero
+source-symbol definition at +0x18, follows it into the shift, and reaches
+the scaled-EA emitter at 0x50ED50CE. The 174-byte typed-branch control has
+zero at +0x18 and reaches the plain-EA emitter at 0x50ED4B22, with
+displacement four and scale one. Its separate scale-eight calculation
+already exists. This is the concrete definition-chain distinction to
+preserve while correcting the shared memory base.
+
+As in the TH075/TH09/TH10 compiler observers, check the debugger link
+against the ordinary link before using these results. The PDB contribution
+comparisons in `branch-load-trace/debugger-control.json` verify identical
+complete body bytes and relocation records for the 171-, 172-, 172- and
+174-byte paired controls. No debugger-modified input is used as production
+evidence.
+
+A small native semantic fixture in `representation-semantics/` compiles
+the actual extracted getter source with a separate COFF driver and minimal
+test VM. Its 9,952 cases cover all 100 negative stack-reference depths and
+16 mask positions with integer, fractional-float and other tags, local
+offsets, literal arguments, and negative global IDs including INT_MIN.
+All passed, including the 96 expected virtual global calls and preservation
+of the stack and frame cursors. This verifies the source behavior in the
+fixture, not equivalence to the original machine code or Factory acceptance.
