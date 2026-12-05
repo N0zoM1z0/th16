@@ -351,7 +351,9 @@ int EnemyData::ecl_run_over_300()
         // y is read before x as in the original (random variables draw from the replay RNG).
         f32 y = full->context.current_context->get_float_arg(EclFloatArgIndex{3});
         f32 x = full->context.current_context->get_float_arg(EclFloatArgIndex{2});
-        Float3 pos = final_pos.pos + Float3(x, y, 0.0f);
+        Float3 offset(x, y, 0.0f);
+        Float3 pos;
+        D3DXVec3Add(&pos, &final_pos.pos, &offset);
         g_EffectManager->track(create_vm_front_at(
             g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)],
             full->context.current_context->get_int_arg(1), &pos,

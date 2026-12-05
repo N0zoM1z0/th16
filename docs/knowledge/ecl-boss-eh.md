@@ -185,3 +185,36 @@ without changing ECL source. The 198-owner handoff report
 for both extents at `0x41dcb0`. The strict comparison now stops at the
 reviewed switch case mapping, not the earlier extent difference. Check that
 mapping before comparing opcode bodies against the older case scans.
+
+## 2026-12-05: positioned ANM coordinate addition
+
+The main dispatch still has the original 174 entries and all 702 remap
+bytes. The fresh baseline (`.analysis/ecl-boss-focus/baseline.json`)
+has the original 21,408-byte extent, but its first displaced case
+follows opcode 338. The opcode 338 region is 341 bytes against 337.
+The scalar X result is copied into another XMM register before addition.
+
+The retained source constructs the XY offset, then uses
+`D3DXVec3Add(&pos, &final_pos.pos, &offset)`. This preserves the
+argument read order (Y, X, rotation, script, file). The complete
+position-calculation instructions now follow the retail order, including
+the memory operand of the X addition. The 337-byte region begins at the
+original +0x317; the following opcode 307 begins at +0x468 again.
+The setup after VM allocation and the global stack slots still differ.
+The new owner is 21,380 bytes. It remains incomplete, not an extent or
+case-level exact pass.
+
+The other argument order for D3DXVec3Add and an in-place vector add leave
+the 341-byte case; component assignments regress the opcode 416/417
+group. The three member-helper and shared-ANM-ID controls also regress
+the whole dispatch. Keep the base-first SDK add rather than those
+alternatives. In the normalized contiguous-case diagnostic, the weighted
+difference decreases from 774.399 to 765.015 (not an Oracle metric).
+The two laser-region layouts remain different; opcode 711 loses nine
+bytes and changes its normalized sequence. This is an intermediate
+checkpoint, with the complete function still the active target.
+
+The incremental six-owner report `pos-retained.json` under
+`.analysis/ecl-boss-focus/` has five exact controls and the incomplete
+boss. The source snapshots, complete reports and per-case diagnostic
+are retained there.
