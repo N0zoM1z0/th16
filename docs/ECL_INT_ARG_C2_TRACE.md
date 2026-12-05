@@ -448,3 +448,29 @@ BuildAddr 50 times, MakeEa 5 times and LoadIndirs 8 times. The earlier
 LoptGenAddressModeExpression and LoptRewriteAddAsLEA probes had no hits
 in this scope. In particular, BuildAddr receives the actual add-of-4
 tuple, rather than a guessed adjacent tuple-pool record.
+
+### Relative-offset lifetime before the range check
+
+The `range-cursor/` and `relative-lifetime/` controls change where the
+payload-relative offset is calculated. Computing it before the negative
+stack-reference range test, with unsigned arithmetic to avoid signed
+overflow for global IDs, keeps the offset live while the range-test
+temporary occupies EAX. The allocator then chooses ECX for the scaled
+relative offset and EAX for the stack cursor, as in the retail body.
+
+The ordinary project build of this source is 172 bytes, and its focused
+audit is `relative-live/audit.json`. The caller and both neighboring
+argument readers retain their exact verdicts. A complete linear instruction
+comparison, disregarding only branch destinations for this diagnostic,
+now has one replacement: the candidate emits
+`lea ecx,[edx*8+4]` between the range-check LEA and CMP, while the retail
+emits `lea ecx,[edx*8]` and `add ecx,4` after the conditional branch
+and stack-cursor load. All the remaining mnemonic/operand signatures
+match, including the payload-before-tag reads, conversion, and exits.
+The resulting branch displacements and extent still fail strict replay.
+
+Keep this 172-byte source as the current natural checkpoint. Computing
+only the scaled part before the condition, then adding 4 within the
+branch, returns to the 171-byte register/order mismatch. The remaining
+question is therefore the relative expression's lifetime and effective
+address lowering, not another spelling of its arithmetic.

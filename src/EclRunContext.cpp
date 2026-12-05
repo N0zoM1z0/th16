@@ -94,11 +94,13 @@ i32 EclRunContext::get_int_arg_given_value(int index, i32 value)
         {
             return *stack.local_ptr(value);
         }
+        // The relative position is consumed only for expression-stack
+        // references. Unsigned arithmetic also covers negative global IDs.
+        i32 relative = (i32)((u32)value * sizeof(EclStackEntry)
+            + offsetof(EclStackEntry, value));
         if (value <= -1 && value >= -100)
         {
             u8 *top = (u8 *)stack.data + stack.stack_offset;
-            i32 relative = value * (i32)sizeof(EclStackEntry)
-                + (i32)offsetof(EclStackEntry, value);
             EclStackItem item = *(EclStackItem *)(top + relative);
             EclStackValueKind type = *(EclStackValueKind *)
                 ((u8 *)stack.data + stack.stack_offset + relative - sizeof(EclStackItem));
