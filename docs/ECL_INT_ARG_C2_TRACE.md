@@ -221,3 +221,20 @@ The focused tuple trace finds a target-correlated instruction node at `0x03D3D72
 `FUN_50ED77BA` (`LoMOVorLEAHelper`) was decompiled separately. It selects a register/opcode class from the operand type/size/flags; it is not itself the address-folding rewrite. The separate `AddrModes` entry `FUN_50ED3F40` did not yield a target-correlated hit in this minimal link, so it is not currently attributed as the source of the mismatch.
 
 Next: take a recursive snapshot of the current target graph and capture the nested `0x0723` child plus its `0x100C`-bearing operand immediately before and after `LoLegalizeTuple` / `LoLegalTupleDstSrcs`. Determine whether the base/index expression is rewritten there or in a subsequent lowering step before making another C++ source change. No exactness is claimed.
+
+
+## 2026-12-05 final CodeGenFinish trace
+
+The earlier `FUN_50E47080` hits were not all the final code-generation invocation: the same decorated symbol record is visited from several C2 callers and more than one work-item context. Filter the pass by its return address from `FUN_50EB07C4`: callsite `0x50EB0951`, return `0x50EB0956`. This isolates the final target work item at `0x03D3A054`, whose IR-list head is `0x03D3B174`. The other repeatedly observed context `0x04CCA00C` belongs to a different pass invocation and must not be used as the final CodeGenFinish snapshot.
+
+The pinned C2 image base is `0x50D60000`. Therefore `FUN_50EF4CB0` has RVA `0x00194CB0` (not `0x019E4CB0`). Use callsite return-address breakpoints for post-call snapshots: a `FinishBreakpoint` armed at a function-entry breakpoint can bind to the caller frame before the callee prologue and report the outer function's return instead.
+
+For the final `0x03D3A054` work item, the call-return snapshots show:
+
+- `FUN_50E47680`: 72 nodes before and after; no IR-list change.
+- `FUN_50EF4CB0`: 72 nodes before, 87 after; inserts 15 nodes with opcode `0x7BB` and rewrites existing node fields/edges.
+- `FUN_50E471F0`: 87 nodes before and after; no node or operand change.
+
+This supersedes the earlier inference from the `0x04CCA00C` context. The `0x7BB` nodes created by `FUN_50EF4CB0` are the next IR objects to follow through the later lowering/code-generation path. `FUN_50DC82BC`, called by `FUN_50EB07C4` after `FUN_50E47080`, is the large downstream lowering routine and is the next compiler target.
+
+The native/candidate instruction difference is now explicit. The reference keeps the scaled index in `ECX` (`lea ecx,[edx*8]`, `add ecx,4`, `add eax,ecx`) and then loads from `[eax+esi+0xC]` / `[eax+esi+0x8]`. The current candidate folds the index into `EAX` (`lea eax,[eax+edx*8]`) and uses `[eax+esi+0x10]` / `[eax+esi+0xC]`. These are equivalent effective addresses but not the same code generation. Both the committed source form and the current dirty source form still produce a 166-byte candidate; neither is exact against the 175-byte reference. Do not count either as progress toward exactness.
