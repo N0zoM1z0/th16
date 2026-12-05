@@ -377,3 +377,37 @@ requires further investigation. Some SSA return sites were not visited in
 this invocation; their absence is not evidence that SSA was skipped.
 This supersedes the earlier attribution to the interference pass. No
 original compiler IR is available, and no match status changes.
+
+### Single-use propagation and independent cursor controls
+
+The broader return-site observer in `global-path/events.jsonl` reached the
+`GoptSingleUseCopyProp` call at 0x50E7E423 (return 0x50E7E428). Immediately
+before that call, the additive probe still has `_offset = value*8+4` and a
+second assignment incorporating the stack cursor. After the call, the
+local assignments have been eliminated, and the address chain is
+`stack_offset + value*8`, `+this`, `+0x0c`, `+4`. The later trace at
+`Vectorize_Finish` (0x50E7FA6E) already contains `(value+2)*8` and the
+separate stack-offset load. Thus single-use copy propagation exposes the
+additive chain to reassociation; the precise subsequent rewriting routine
+between these observations is still unresolved. The broader observer timed
+out after recording the relevant snapshots; it is not a completed link
+or a match receipt.
+
+The subsequent `narrow-offset/` probes preserve the value displacement by
+narrowing the relative byte offset to a signed 16-bit quantity. They emit
+`lea eax,[edx*8+4]; cwde; add eax,[esi+0x100c]` and 171-byte diagnostic
+bodies. The extra sign extension and changed instruction ordering reject
+this representation as a retail match. Wide intermediate arithmetic folds
+back to the 166-byte form. The `cursor-aggregate/` controls try two-field
+nonmutating cursor views, by-reference/by-value cross-TU accessors, and two
+independent uses of the relative offset in the value/tag accesses. These
+also fold the displacement or change the address base; none reproduces the
+retail body. The maintained typed-entry source is preferable to these
+unmatched alternatives.
+
+The scratch profile comparison in `profile-controls/` confirms that the
+same additive/bitwise controls preserve their respective body forms in
+ordinary optimized COFF, default LTCG, and LTCG with `/Ob1`. The `/O1` and
+size-oriented controls also did not reproduce the retail bytes; the bounded
+linear disassembly windows for those profiles are not function extents.
+There is no evidence here for a production compiler-profile change.
