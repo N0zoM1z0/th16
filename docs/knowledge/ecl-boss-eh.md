@@ -510,3 +510,28 @@ the remaining 15-byte difference is in the setup/restore around that loop.
 Do not reintroduce volatility to fill this extent. The next comparison should
 isolate the target's length load/test, destination base, and saved-register
 restores before changing another source construct.
+
+### 2026-12-06: restore the spell destination buffer extent
+
+Ghidra's target stack-variable analysis identifies the spell decoder's
+`local_94[32]` as the destination written by the encrypted-name loop. The source
+had declared `dest[0x40]`; it is now `dest[0x20]`, with the declaration returned
+to the case-local order after `name_length`, `encrypted_name`, `key`, and
+`key_step`. This matches the target's 32-byte local object rather than
+preserving an oversized candidate buffer.
+
+After the incremental build, the main dispatch table is at `+19976`, the
+702-byte remap at `+20672`, and the trailing tables at `+21376/+21392`—all
+exactly the target offsets. The main switch still has 31/174 case targets
+exact; opcode 712 (`HITBOX_RECT`) is now only `+1`. The candidate stack frame
+is `0x450` versus the target's `0x478`.
+
+The target spell block and candidate now start at `+15015`. The target block
+span is 265 bytes; the candidate span is 250. The key-step register loop now
+matches, but setup/restore still differs: the target uses a register length
+test and restores `EDI` before the zero-length branch, while the candidate
+uses a memory compare and an `EAX` length load. The target destination base is
+`EBP-0x90`; the candidate StackPack slot for `_dest` is `EBP-0x30`. Ghidra also
+reports an adjacent `abStack_74[96]` region whose source identity is not yet
+established. Do not add padding or an invented array to force this frame; trace
+the missing live object/lifetime before changing the layout again.
