@@ -654,48 +654,55 @@ objects. Do not infer its source type from the decompiler's split alone. The
 32-byte version remains the retained baseline because it is the only tested
 form that preserves the reviewed EH graph and current best switch mapping.
 
-### 2026-12-06: ANM_PLAY shared-tail reconstruction checkpoint
+### 2026-12-06: ANM shared-tail experiments and retained helper baseline
 
-The current boss-function source expands the front-VM creation path into
-ordinary C++ and routes `ANM_PLAY_FRONT` and `ANM_PLAY` through a shared
-`anm_play_front_common` tail. This is a source-level control-flow hypothesis;
-the `goto` expresses the common tail, not byte padding or inline assembly.
+The explicit `AnmVm *` / `anm_play_front_common` rewrite is not retained. It
+was useful for exposing the target control flow, but C2 placed the common tail
+after the `ANM_PLAY` setup (`+1237`) and made `ANM_PLAY_POS` branch forward;
+the target places the tail at `+1053`, falls through from `ANM_PLAY_POS`, and
+branches backward from `ANM_PLAY`. That rewrite also changed the reviewed EH
+layout: candidate frame `0x440`, sized-delete temporary at `EBP-0x428`, and
+EH-node cookie at `EBP-0x44c`, rather than the accepted candidate profile's
+`EBP-0x418` / `EBP-0x45c` slots. The EH audit rejected it.
 
-The incremental build of this variant retains the 21,408-byte reviewed owner
-extent, the exact main switch/remap offsets (`+19976` / `+20672`), and the
-reviewed EH graph. It increases exact main-switch case-entry matches from
-31/174 to 33/174. This is meaningful progress, but neither ANM case is yet
-claimed exact. In particular, the null-position branch in the expanded
-`ANM_PLAY` path still needs to be checked against the original control flow;
-do not simplify it based only on the local address expression.
+The retained source uses the ordinary `create_vm_front_at` helper for both
+`ANM_PLAY_POS` and `ANM_PLAY`. In the incremental candidate, both dispatch
+entries are exact: opcode 338 at `+791` and opcode 307 at `+1128`. The helper
+baseline also keeps the reviewed EH3 aggregate: the 18-byte sized-delete
+action uses candidate slot `EBP-0x418`; the 40-byte handler uses candidate
+node offset `-0x45c`; the 44-byte FuncInfo and its two relocations match the
+reviewed profile. The whole boss audit remains incomplete because the main
+switch mapping still has 143/174 case-entry mismatches, not because of this
+EH graph.
 
-### 2026-12-06: ANM case order and shared-tail layout
+### 2026-12-06: reject independent laser local objects
 
-Sorting the target's 174 main-switch case targets by code address and comparing
-them with the source switch order found one ordering inversion: target case
-index 19 (opcode 338, `ANM_PLAY_POS`) precedes index 4 (opcode 307,
-`ANM_PLAY`), while the source had those cases reversed.
+A follow-up replaced the four-member `EclScratchStorage` overlay with four
+separate case-local objects (`LaserLineInner`, `LaserInfiniteInner`,
+`LaserBeamInner`, and `LaserCurveInner`). This is not a valid reconstruction
+of the target's mutually exclusive temporary storage. The incremental C2
+candidate allocated a `0xe54` frame instead of the retained `0x450`, moved the
+main dispatch/remap from `+19976/+20672` to `+19984/+20680`, reduced exact
+case entries from 31/174 to 27/174, and failed the reviewed Fog cleanup/EH
+handler check. This variant was rejected; the natural C++ union overlay and
+its per-case placement construction are restored. It is shared storage for
+mutually exclusive objects, not padding.
 
-Moving `ANM_PLAY_POS` before `ANM_PLAY` fixes the case order, but a single
-shared `anm_play_front_common` label still makes C2 place the common
-run/insert/track tail after `ANM_PLAY`. The target places that tail directly
-after `ANM_PLAY_POS`, and `ANM_PLAY` branches backward to it. Writing the
-ordinary C++ tail in both case bodies lets C2 tail-merge it at the target
-location. No assembly or padding is used.
+### 2026-12-06: retained ECL boss baseline after ANM and laser experiments
 
-With that source form:
+The current `EnemyData::ecl_run_over_300` source retains the 32-byte SPELL
+destination, non-volatile `key_step`, `EclScratchStorage` union, and the
+`create_vm_front_at` calls for the two front-list ANM opcodes. The incremental
+candidate has a `0x450` frame, main switch table at `+19976`, remap at `+20672`,
+and 31/174 exact main case entries (maximum absolute displacement 35 bytes).
+The SPELL entry (opcode 522) and both ANM entries (307/338) are exact; STAGE_FOG
+(557) and HITBOX_RECT (712) are each one byte late. The candidate EH cleanup
+and double-cookie graph matches the reviewed profile, including the expected
+`-0x418` saved-pointer slot, `-0x45c` EH-node slot, 44-byte FuncInfo, and
+relocations at offsets 4 and 16. The strict owner audit still reports the
+function incomplete because the remaining switch case mappings are not exact.
 
-- Case index 19 / opcode 338 starts at `+791`, exact.
-- Case index 4 / opcode 307 starts at `+1128`, exact.
-- The candidate's sorted 174-case code-layout order now equals the target's
-  complete layout order.
-- The main dispatch is still at function offset `+161`; its candidate table is
-  at `+19984` (target `+19976`), and the candidate's 702-byte remap is at
-  `+20680` (target `+20672`). The remap bytes themselves are exact.
-- 31 of 174 case-entry offsets are exact; 143 still differ, with maximum
-  absolute displacement 35 bytes. The owner audit remains incomplete because
-  the EH cleanup/double-cookie graph is not yet exact.
-
-This is a code-layout checkpoint, not a claim that the boss function is exact.
-Continue by fixing per-case body sizes in target layout order, then revisit
-its EH frame/cleanup graph.
+Treat this as a measured working baseline, not a finished boss function. The
+next source change should target one of the remaining case-body divergences
+and preserve this switch/EH baseline; do not reintroduce the rejected expanded
+ANM tail or separate laser locals.
