@@ -356,11 +356,10 @@ int EnemyData::ecl_run_over_300()
         Float3 offset(x, y, 0.0f);
         Float3 pos;
         D3DXVec3Add(&pos, &final_pos.pos, &offset);
-        f32 rotation = full->context.current_context->get_float_arg(EclFloatArgIndex{4});
-        i32 script = full->context.current_context->get_int_arg(1);
-        i32 file_index = full->context.current_context->get_int_arg(0);
-        AnmLoaded *file = g_EnemyManager->anim_statement_anms[file_index];
-        g_EffectManager->track(create_vm_front_at(file, script, &pos, rotation));
+        g_EffectManager->track(create_vm_front_at(
+            g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)],
+            full->context.current_context->get_int_arg(1), &pos,
+            full->context.current_context->get_float_arg(EclFloatArgIndex{4})));
         break;
     }
     // anmPlay(file, script)
@@ -1010,7 +1009,7 @@ int EnemyData::ecl_run_over_300()
     {
         PosVel *pv = instr->opcode == ECL_OP_MOVE_SPEED_TIME ? &abs_pos : &rel_pos;
         InterpFloat *speed_i = instr->opcode == ECL_OP_MOVE_SPEED_TIME ? &abs_speed_i : &rel_speed_i;
-        f32 speed = get_float_arg(EclFloatArgIndex{2});
+        volatile f32 speed = get_float_arg(EclFloatArgIndex{2});
         f32 initial = pv->speed;
         if (get_int_arg(0) <= 0)
         {
@@ -1665,9 +1664,6 @@ int EnemyData::ecl_run_over_300()
         f32 lunatic = get_float_arg(EclFloatArgIndex{4});
         switch (g_Globals.difficulty)
         {
-        default:
-            *get_float_arg_ptr(0) = lunatic;
-            break;
         case DIFFICULTY_EASY:
             *get_float_arg_ptr(0) = easy;
             break;
@@ -1677,6 +1673,7 @@ int EnemyData::ecl_run_over_300()
         case DIFFICULTY_HARD:
             *get_float_arg_ptr(0) = hard;
             break;
+        default:
         case DIFFICULTY_LUNATIC:
             *get_float_arg_ptr(0) = lunatic;
             break;
