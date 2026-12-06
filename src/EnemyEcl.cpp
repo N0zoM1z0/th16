@@ -982,7 +982,7 @@ int EnemyData::ecl_run_over_300()
     {
         PosVel *pv = instr->opcode == ECL_OP_MOVE_SPEED_TIME ? &abs_pos : &rel_pos;
         InterpFloat *speed_i = instr->opcode == ECL_OP_MOVE_SPEED_TIME ? &abs_speed_i : &rel_speed_i;
-        volatile f32 speed = get_float_arg(EclFloatArgIndex{2});
+        f32 speed = get_float_arg(EclFloatArgIndex{2});
         f32 initial = pv->speed;
         if (get_int_arg(0) <= 0)
         {
@@ -990,18 +990,18 @@ int EnemyData::ecl_run_over_300()
             break;
         }
         i32 mode = get_int_arg(1);
-        if (mode == INTERP_CONSTANT_VELOCITY)
+        if (mode != INTERP_CONSTANT_VELOCITY)
         {
             if (!(speed > -999999.0))
             {
-                speed = 0.0f;
+                speed = pv->speed;
             }
         }
         else
         {
             if (!(speed > -999999.0))
             {
-                speed = pv->speed;
+                speed = 0.0f;
             }
         }
         i32 duration = get_int_arg(0);
@@ -2141,7 +2141,7 @@ int EnemyData::ecl_run_over_300()
     case ECL_OP_SPELL_ID_PLUS_DIFFICULTY_MINUS_1:
     case ECL_OP_SPELL_ID_PLUS_DIFFICULTY_MINUS_2:
     {
-        volatile i32 name_length = instr->args[3].i;
+        i32 name_length = instr->args[3].i;
         const u8 *encrypted_name = reinterpret_cast<const u8 *>(&instr->args[4]);
         u8 key = 0x77;
         u8 key_step = 7;
