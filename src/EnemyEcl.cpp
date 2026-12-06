@@ -2171,7 +2171,7 @@ int EnemyData::ecl_run_over_300()
         char dest[0x40];
         i32 name_length = instr->args[3].i;
         u8 key = 0x77;
-        volatile u8 key_step = 7;
+        u8 key_step = 7;
         const u8 *encrypted_name = reinterpret_cast<const u8 *>(&instr->args[4]);
         for (i32 i = 0; i < name_length; i++)
         {

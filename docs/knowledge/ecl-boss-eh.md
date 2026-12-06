@@ -485,3 +485,28 @@ Keep this investigation scoped to `EnemyData::ecl_run_over_300`; do not treat a 
 - Do not call the second `ColorStackElements` argument unused merely because one disassembly slice lacks a direct `[ebp+0xc]` read. It is a distinct 16-entry `tagBV*` input and may be forwarded through a stack local into `colorElemental`; decode its entries and producer before changing lifetime assumptions.
 - After source edits, regenerate artifacts with the incremental `scripts/build.py` path and trace from the generated `build/reference-candidate/link.rsp`. Archived `normal.rsp` files are not authoritative for the current source revision.
 - The current four-slot storage split is an experiment only. It still needs fresh C2 evidence for symbol sizes/order/offsets, the 16-entry vector's edge-producing tuple, and the strict EH-parent gate before it can be considered exact.
+
+### 2026-12-06: restore the spell-loop key-step register lifetime
+
+The current source had declared the spell decoder's `key_step` as `volatile`.
+That was not the target behavior. The original loads the initial stack byte into
+`DL`, then updates the register in the loop (`add ah, dl; add dl, 0x10`)
+without writing the updated value back to the stack. Removing `volatile` from
+the ordinary `u8 key_step = 7` local restores that register lifetime; the
+candidate loop now has the same key-update instruction sequence.
+
+This is a natural C++ correction, not an assembly constraint. The incremental
+candidate build succeeded. Relative to the volatile build, the spell case
+shrinks by 35 bytes; the main switch table moves from `+20008` to `+19992`,
+and the two trailing dispatch tables move from `+21408/+21424` to
+`+21392/+21408`. The 702 remap bytes remain exact. The main switch now has 27
+of 174 case targets exact (the volatile build had none); `HITBOX_RECT` moves
+from `+29` to `+13` relative to the target. The frame allocation is now
+`0x470` versus the target's `0x478`.
+
+The spell case itself starts at `+15015` in both images, but its target span is
+265 bytes and the candidate span is 250. The register update loop now matches;
+the remaining 15-byte difference is in the setup/restore around that loop.
+Do not reintroduce volatility to fill this extent. The next comparison should
+isolate the target's length load/test, destination base, and saved-register
+restores before changing another source construct.
