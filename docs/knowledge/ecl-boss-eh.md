@@ -422,3 +422,56 @@ The next investigation should decode the second `ColorStackElements`
 bitvector and trace the exact `colorElemental` edge insertion for vertices
 196-199 back to the corresponding tuple/liveness producer. Do not revert to
 an allocator-call escape guess without that evidence.
+
+### 2026-12-06: owner-gated trace of the retained union baseline
+
+The preceding four-symbol trace belongs to the rejected case-local experiment,
+not the current `EclScratchStorage` source. A second C2 trace now gates every
+phase by both the `StackPack*` instance and the exact `tagFUNC*` for
+`EnemyData::ecl_run_over_300`; it does not reuse later functions' StackPack
+state.
+
+For the current source/build:
+
+- `StackPacking` enumerates one large local symbol, `_scratch`, at vertex 195,
+  with size `0x378` (888 bytes). There are no separate `_beam`, `_line`,
+  `_curve`, or `_infinite` stack symbols in this owner.
+- This owner executes one `ComputeLocalLiveness` pass and one
+  `ComputeLiveOnDef` pass before `ColorStackElements`.
+- `ColorStackElements` receives a `tagBV*` as its second argument. The raw
+  object starts with a node pointer and `0x0a`; its semantics are not yet
+  decoded.
+- `colorElemental` is called for `_scratch` with integer arguments `(248, 0)`
+  and returns `31`. The vertex-195 row changes during this call, but its
+  pointer-rich node layout is not yet decoded. Do not interpret it using the
+  earlier unverified sparse-64-bit-vector reader.
+
+This owner-gated trace supports the retained single-union scratch shape. It
+proves neither the meaning of the compiler's coloring graph nor exactness of
+the complete boss function.
+
+### 2026-12-06: current linked switch and hitbox case offsets
+
+The current incremental candidate is newer than the earlier hitbox-order
+variant audits. Its main switch retains all 702 remap bytes exactly, but the
+main table and trailing dispatch tables are displaced by 32 bytes relative
+to the target:
+
+| Data | Target offset | Current candidate offset |
+| --- | ---: | ---: |
+| Main 174-entry table | `0x4e08` (19976) | `0x4e28` (20008) |
+| 702-byte remap | `0x50c0` (20672) | `0x50e0` (20704) |
+| First trailing 4-entry table | `0x5380` (21376) | `0x53a0` (21408) |
+| Second trailing 4-entry table | `0x5390` (21392) | `0x53b0` (21424) |
+
+The 174 main-table case targets still differ. Opcode 712 (`HITBOX_RECT`)
+selects case index 165: its target entry is at `+17700` and the current
+candidate entry is at `+17729` (`+29`). The corresponding case bodies have the
+same high-level argument/receiver/call sequence, but their stack slots differ.
+The target prologue allocates `0x478` bytes; the current candidate allocates
+`0x474`. The candidate's second trailing table ends at `+21440`, 32 bytes
+past the reviewed target extent of `+21408`.
+
+These measurements are from the current `build/reference-candidate` image,
+not the earlier case-order snapshots. Keep the remap match separate from the
+case-target and owner-extent mismatches; neither is evidence of exactness.
