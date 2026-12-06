@@ -53,17 +53,6 @@ static __forceinline AnmId create_vm_front_at(AnmLoaded *file, i32 script, Float
     return id;
 }
 
-
-static __forceinline AnmVm *create_vm_front_prepare(AnmLoaded *file, i32 script)
-{
-    ENTER_CS(CS_ANM_MANAGER);
-    file->vm_count++;
-    AnmVm *vm = g_AnmManager->allocate_vm();
-    file->copy_vm(vm, script);
-    vm->flags_hi |= ANM_VM_CREATED_BY_GAME;
-    return vm;
-}
-
 static_assert(offsetof(EnemyData, anm_ids) == 0x124, "ECL ANM id array offset");
 static_assert(sizeof(BulletEx) == 0x2c, "ECL transform stride");
 static_assert(sizeof(EnemyBulletShooter) == 0x380, "ECL shooter stride");
@@ -225,8 +214,6 @@ int EnemyData::ecl_run_over_300()
     register EnemyInf *full_vm = full;
     register EclRawInstr *instr = full_vm->context.current_context->current_instr();
     EclScratchStorage scratch;
-    register AnmVm *anm_play_vm;
-    register f32 anm_play_z;
     switch ((i16)instr->opcode)
     {
     // enmCreateF and its variants: only without a boss.
@@ -367,35 +354,19 @@ int EnemyData::ecl_run_over_300()
         Float3 offset(x, y, 0.0f);
         Float3 pos;
         D3DXVec3Add(&pos, &final_pos.pos, &offset);
-        f32 rotation = full->context.current_context->get_float_arg(EclFloatArgIndex{4});
-        anm_play_vm = create_vm_front_prepare(
+        g_EffectManager->track(create_vm_front_at(
             g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)],
-            full->context.current_context->get_int_arg(1));
-        anm_play_vm->entity_pos = pos;
-        anm_play_vm->rotation.z = rotation;
-        anm_play_z = pos.z;
-    }
-    // The original shares the run/insert/track tail between ANM_PLAY_POS and ANM_PLAY.
-    anm_play_finish:
-    {
-        anm_play_vm->entity_pos.z = anm_play_z;
-        anm_play_vm->run();
-        anm_play_vm->mode_of_create_child = ANM_CREATE_FRONT;
-        AnmId id = g_AnmManager->insert_in_world_list_front(anm_play_vm);
-        LEAVE_CS(CS_ANM_MANAGER);
-        g_EffectManager->track(id);
+            full->context.current_context->get_int_arg(1), &pos,
+            full->context.current_context->get_float_arg(EclFloatArgIndex{4})));
         break;
     }
     // anmPlay(file, script)
     case ECL_OP_ANM_PLAY:
     {
-        anm_play_vm = create_vm_front_prepare(
+        g_EffectManager->track(create_vm_front_at(
             g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)],
-            full->context.current_context->get_int_arg(1));
-        anm_play_vm->entity_pos = final_pos.pos;
-        anm_play_vm->rotation.z = 0.0f;
-        anm_play_z = final_pos.pos.z;
-        goto anm_play_finish;
+            full->context.current_context->get_int_arg(1), &final_pos.pos, 0.0f));
+        break;
     }
     // anmPlayHigh(file, script): creates a VM at the enemy's current position.
     case ECL_OP_ANM_PLAY_HIGH:
@@ -409,11 +380,10 @@ int EnemyData::ecl_run_over_300()
     // anmPlayAbs(file, script): creates a VM at the origin on the front list.
     case ECL_OP_ANM_PLAY_ABS:
     {
-        EclRunContext *current_context = full->context.current_context;
-        i32 file_index = current_context->get_int_arg(0);
-        i32 script = current_context->get_int_arg(1);
+        i32 file_index = full->context.current_context->get_int_arg(0);
+        i32 script = full->context.current_context->get_int_arg(1);
         AnmLoaded *file = g_EnemyManager->anim_statement_anms[file_index];
-        AnmId created = file->create_vm_front(script, -1, current_context);
+        AnmId created = file->create_vm_front(script, -1, full->context.current_context);
         g_EffectManager->track(created);
         break;
     }

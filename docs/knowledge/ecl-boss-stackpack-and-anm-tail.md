@@ -26,35 +26,47 @@ The retained `EclScratchStorage` union gives C2 one `_scratch` stack symbol and
 avoids that clique. This is the current natural-C++ storage model; it does not
 by itself reproduce the original frame layout.
 
-## ANM_PLAY_POS / ANM_PLAY common tail
+## ANM front-helper layout experiments
 
-The target disassembly has `ANM_PLAY_POS` (`opcode 338`) flow into a common
-`AnmVm::run` / front-insert / track tail. `ANM_PLAY` (`opcode 307`) jumps back
-to that same tail. The source previously called a complete front-VM helper in
-both arms, causing duplicated tails and an incorrect frame allocation.
+The explicit `create_vm_front_prepare` plus `anm_play_finish` shared-label
+experiment from `edb6595` was re-evaluated against the linked candidate and is
+**not retained**. It moved the shared tail after both case bodies instead of
+preserving the original layout, reduced the complete candidate owner to
+**21,376 bytes**, and changed the prologue allocation to `sub esp, 0x440`.
+Its candidate EH action/handler used frame displacements `EBP-0x428` and
+`EBP-0x44c`, which fail the independently reviewed ECL EH profile. The main
+switch/table/map begins at candidate offsets `0x4de8` / `0x50a0`, rather than
+the original `0x4e08` / `0x50c0`; **666 of 702 opcode indices** consequently
+resolve to different candidate offsets.
 
-The retained source now uses a prepare-only helper for those two cases and an
-explicit shared C++ label for the run/insert/track tail. The `ANM_PLAY_ROTATE`
-case retains its separate complete helper. This restores the candidate's
-`sub esp, 0x478` frame allocation, matching the target, and the reviewed EH
-profile passes. Focused case instruction counts are:
+The earlier complete `create_vm_front_at` helper source from `6ecf1ce` is
+restored as the current game-source baseline. Its focused build establishes:
 
-| Case | Target | Candidate |
-| --- | ---: | ---: |
-| `ANM_PLAY` (307) | 39 | 39 |
-| `ANM_PLAY_POS` (338) | 67 | 65 |
-| `ANM_PLAY_ROTATE` (315) | 70 | 70 |
-| following ANM case (339) | 38 | 38 |
+- Candidate function owner: **21,408 bytes**, matching the independent target
+  extent exactly
+- Candidate code/table/map offsets: `0x4e08` / `0x50c0`, matching the target
+  suffix starts
+- Candidate frame allocation: `0x450` (the original allocates `0x478`)
+- The reviewed candidate EH cleanup and double-cookie profile passes
+- **184 of 702 opcode indices** still have different case-entry offsets,
+  spanning **152 of 174** target table slots
+- `ANM_PLAY` (opcode 307) has the exact target case-entry offset
 
-The complete candidate owner is still 21,424 bytes against the independent
-21,408-byte target boundary. The strict local audit therefore remains
-incomplete; the main switch table also still has 150 of 174 case-entry offsets
-different. The candidate remap/table suffix begins 16 bytes later than the
-target suffix. No exact credit or Factory acceptance is claimed.
+A separate `create_vm_front_inline_at` wrapper trial from `3f8c5d9` was also
+measured: it produced a **21,392-byte** candidate and 665 differing opcode
+indices, so it is not preferred over the restored 21,408-byte baseline.
+
+The remaining offset differences are not one global table adjustment. They
+form distinct compiler-layout clusters: several movement groups are 18–35
+bytes late, `ET_CLEAR` / `ET_CANCEL2` / `ET_CLEAR2` are 72 bytes early, and
+`HITBOX_RECT` (opcode 712) is 163 bytes late. These are source/codegen
+problems, not table data to rewrite.
 
 ## Next investigation
 
-Keep the focus on this owner. The ANM common tail and frame are now grounded;
-next isolate one laser setup case at a time, starting with `LASER_ON` (402),
-using its target/candidate instruction sequence and C2 symbol/liveness data.
-Preserve each experiment and rebuild only the affected candidate graph.
+Keep the focus on this owner. The current baseline has the correct complete
+function extent and passes the candidate EH profile, but the body is not exact.
+Start with the largest isolated table outlier, `HITBOX_RECT` (opcode 712,
+`+163` bytes), and compare its source block, target/candidate CFG and neighboring
+case boundaries. Then work through one offset cluster at a time. Preserve each
+experiment and rebuild only the affected candidate graph.
