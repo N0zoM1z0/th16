@@ -573,3 +573,39 @@ matching key-update sequence and exact main dispatch/remap offsets. Further
 experiments should change one lifetime/declaration property at a time and
 retain the local linked-function audit; do not infer an EBP offset directly
 from the StackPack running offset.
+
+### 2026-12-06: owner-gated coloring returns and SPELL local-slot mismatch
+
+The C2 trace now pairs each `colorElemental` entry with the return address at
+`ColorStackElements+0x22c` (the call at `C2+0x1d9b73` returns at
+`C2+0x1d9b78`). The return filter checks the caller's post-`ret 0xc` ESP and
+`EDI == StackPack*`; without both checks, nested calls and other compiler
+threads produce false pairings.
+
+For the current committed source, the target owner makes 121 coloring calls
+and all 121 return values are paired. The relevant entries are:
+
+| Symbol | Input offset | Size | Returned offset |
+| --- | ---: | ---: | ---: |
+| `_key_step$1` | 0 | 1 | 4 |
+| `_name_length$1` | 40 | 4 | 40 |
+| `_sky` | 152 | 28 | 180 |
+| `_dest` | 180 | 32 | 212 |
+| `_scratch` | 212 | 888 | 1100 |
+
+The SPELL case entry is exact (`+15015`) and the 702-byte opcode remap is
+exact, but its body is 15 bytes shorter than the target before the following
+case entry. Target assembly uses the 32-byte destination at `EBP-0x90`; the
+current candidate uses `EBP-0x30`. Target loads `args[3]` into `EDI`, tests the
+register, restores the saved `this` pointer to `EDI`, then enters the loop.
+The candidate compares `[ESI+0x1c]` directly and loads the length into `EAX`.
+The target also has a two-byte alignment NOP in the loop. This is a concrete
+register/lifetime and local-slot mismatch, not a missing switch mapping.
+
+An explicit `if (name_length > 0) { do { ... } while (...) }` experiment
+changed instruction scheduling but did not move the following case entry or
+reduce the 15-byte body-size delta. It was rejected and the committed `for`
+loop restored. Likewise, function-scope `CameraSky`/`dest` placement probes
+were rejected: they changed the candidate EH graph or owner extent without
+matching the target. The current source is restored to `HEAD` after these
+experiments; do not treat their intermediate build outputs as the baseline.
