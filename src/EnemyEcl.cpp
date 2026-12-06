@@ -365,10 +365,9 @@ int EnemyData::ecl_run_over_300()
     // anmPlay(file, script)
     case ECL_OP_ANM_PLAY:
     {
-        AnmLoaded *file = g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)];
-        i32 script = full->context.current_context->get_int_arg(1);
-        AnmId created = file->create_vm_front_inline(script, &final_pos.pos, 0.0f);
-        g_EffectManager->track(created);
+        g_EffectManager->track(create_vm_front_at(
+            g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)],
+            full->context.current_context->get_int_arg(1), &final_pos.pos, 0.0f));
         break;
     }
     // anmPlayHigh(file, script): creates a VM at the enemy's current position.
