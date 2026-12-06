@@ -706,3 +706,38 @@ Treat this as a measured working baseline, not a finished boss function. The
 next source change should target one of the remaining case-body divergences
 and preserve this switch/EH baseline; do not reintroduce the rejected expanded
 ANM tail or separate laser locals.
+
+### 2026-12-06: C2 stack packing of the ECL laser scratch records
+
+A fresh single-threaded C2 trace was run against the current ECL boss object.
+The owner-gated `StackPacking` trace captured all 122 `colorElemental`
+entries and their returns. In the retained source, `_scratch` is one 888-byte
+StackPack symbol, while `_dest` and `_sky` remain separate symbols. The final
+stack-allocation trace gives the candidate offsets `scratch = EBP-0x3b4`,
+`dest = EBP-0x30`, `sky = EBP-0x3d0`, `key_step = EBP-0x409`, and
+`name_length = EBP-0x3dc`.
+
+The target disassembly gives a more specific layout for the four laser
+parameter objects. `LASER_ON` and `LASER_CU_ON` each initialize a 0x358-byte
+record at `EBP-0x3e8`; `LASER_ST_ON` constructs its 0x378-byte record at
+`EBP-0x408`; and `LASER_BEAM_ON` initializes its 0x354-byte record at
+`EBP-0x3e4`. All four records end at `EBP-0x90`. The target therefore reuses
+one high-end scratch region, with the object start determined by the record
+size. This is stronger evidence than treating all four union members as if
+they began at the same address.
+
+Two source experiments were rejected. Four independent case-local laser
+objects caused C2 to allocate distinct slots and grow the frame to 0xe54.
+Case-local 888-byte scratch unions also remained distinct and grew the frame
+to 0xeb8. A function-scope tail-buffer experiment moved the scratch symbol to
+`EBP-0x3d0`, but changed the dispatch layout and EH result without fixing the
+laser case span. These snapshots are retained under
+`.analysis/ecl-boss-focus/stack-lifetimes-20261206/pack/`; none is accepted as
+source progress.
+
+The retained baseline remains the ordinary function-scope union. Its
+`LASER_CU_ON` body is 396 bytes versus the target's 394 bytes, and its scratch
+slot is not yet at the target offset. The next experiment must explain how
+the original shared storage acquires the size-dependent starts while keeping
+the target EH and main-switch layout. Do not use byte padding or assembly to
+force the two-byte case-span difference.
