@@ -653,3 +653,18 @@ unresolved clue: it may be a larger local storage region or multiple adjacent
 objects. Do not infer its source type from the decompiler's split alone. The
 32-byte version remains the retained baseline because it is the only tested
 form that preserves the reviewed EH graph and current best switch mapping.
+
+### 2026-12-06: ANM_PLAY shared-tail reconstruction checkpoint
+
+The current boss-function source expands the front-VM creation path into
+ordinary C++ and routes `ANM_PLAY_FRONT` and `ANM_PLAY` through a shared
+`anm_play_front_common` tail. This is a source-level control-flow hypothesis;
+the `goto` expresses the common tail, not byte padding or inline assembly.
+
+The incremental build of this variant retains the 21,408-byte reviewed owner
+extent, the exact main switch/remap offsets (`+19976` / `+20672`), and the
+reviewed EH graph. It increases exact main-switch case-entry matches from
+31/174 to 33/174. This is meaningful progress, but neither ANM case is yet
+claimed exact. In particular, the null-position branch in the expanded
+`ANM_PLAY` path still needs to be checked against the original control flow;
+do not simplify it based only on the local address expression.
