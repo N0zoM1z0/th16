@@ -741,3 +741,19 @@ slot is not yet at the target offset. The next experiment must explain how
 the original shared storage acquires the size-dependent starts while keeping
 the target EH and main-switch layout. Do not use byte padding or assembly to
 force the two-byte case-span difference.
+
+### 2026-12-06: reliable C2 trace entry points for the ECL owner
+
+The generic `OptFuncExpr` probe at C2 RVA `0xd7600` is not the right owner
+filter for this ECL function: it observed 702 calls through one optimizer
+call site but did not identify `ecl_run_over_300`. Do not treat that trace as
+proof that the owner was processed or that no IR was generated.
+
+The useful owner-gated route is the `StackPacking` entry at C2 RVA
+`0x1dbd04`, followed by the `ColorStackElements` / `colorElemental` events
+and the final stack-allocation pass at RVA `0x1dc019` (return RVA `0x1dc0df`).
+Resolve these RVAs from the loaded `c2.dll` base for each run; do not use the
+preferred PE base as a runtime address. The trace must gate on the exact
+mangled owner name and pair each `colorElemental` entry with its return using
+the caller stack and StackPack identity. The current retained traces use this
+owner gate and are the source for the 122-call lifetime evidence above.
