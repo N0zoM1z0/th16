@@ -356,18 +356,21 @@ int EnemyData::ecl_run_over_300()
         Float3 offset(x, y, 0.0f);
         Float3 pos;
         D3DXVec3Add(&pos, &final_pos.pos, &offset);
-        g_EffectManager->track(create_vm_front_at(
-            g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)],
-            full->context.current_context->get_int_arg(1), &pos,
-            full->context.current_context->get_float_arg(EclFloatArgIndex{4})));
+        f32 rotation = full->context.current_context->get_float_arg(EclFloatArgIndex{4});
+        i32 script = full->context.current_context->get_int_arg(1);
+        i32 file_index = full->context.current_context->get_int_arg(0);
+        AnmLoaded *file = g_EnemyManager->anim_statement_anms[file_index];
+        g_EffectManager->track(create_vm_front_at(file, script, &pos, rotation));
         break;
     }
     // anmPlay(file, script)
     case ECL_OP_ANM_PLAY:
     {
-        g_EffectManager->track(create_vm_front_at(
-            g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)],
-            full->context.current_context->get_int_arg(1), &final_pos.pos, 0.0f));
+        i32 script = full->context.current_context->get_int_arg(1);
+        i32 file_index = full->context.current_context->get_int_arg(0);
+        AnmLoaded *file = g_EnemyManager->anim_statement_anms[file_index];
+        AnmId created = file->create_vm_front_inline(script, &final_pos.pos, 0.0f);
+        g_EffectManager->track(created);
         break;
     }
     // anmPlayHigh(file, script): creates a VM at the enemy's current position.
@@ -1017,11 +1020,17 @@ int EnemyData::ecl_run_over_300()
         i32 mode = get_int_arg(1);
         if (mode != INTERP_CONSTANT_VELOCITY)
         {
-            speed = speed > -999999.0 ? speed : pv->speed;
+            if (!(speed > -999999.0))
+            {
+                speed = pv->speed;
+            }
         }
         else
         {
-            speed = speed > -999999.0 ? speed : 0.0f;
+            if (!(speed > -999999.0))
+            {
+                speed = 0.0f;
+            }
         }
         i32 duration = get_int_arg(0);
         speed_i->initial = initial;
@@ -1656,6 +1665,9 @@ int EnemyData::ecl_run_over_300()
         f32 lunatic = get_float_arg(EclFloatArgIndex{4});
         switch (g_Globals.difficulty)
         {
+        default:
+            *get_float_arg_ptr(0) = lunatic;
+            break;
         case DIFFICULTY_EASY:
             *get_float_arg_ptr(0) = easy;
             break;
@@ -1666,9 +1678,6 @@ int EnemyData::ecl_run_over_300()
             *get_float_arg_ptr(0) = hard;
             break;
         case DIFFICULTY_LUNATIC:
-            *get_float_arg_ptr(0) = lunatic;
-            break;
-        default:
             *get_float_arg_ptr(0) = lunatic;
             break;
         }
