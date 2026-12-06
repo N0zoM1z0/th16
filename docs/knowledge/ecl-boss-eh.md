@@ -668,3 +668,34 @@ reviewed EH graph. It increases exact main-switch case-entry matches from
 claimed exact. In particular, the null-position branch in the expanded
 `ANM_PLAY` path still needs to be checked against the original control flow;
 do not simplify it based only on the local address expression.
+
+### 2026-12-06: ANM case order and shared-tail layout
+
+Sorting the target's 174 main-switch case targets by code address and comparing
+them with the source switch order found one ordering inversion: target case
+index 19 (opcode 338, `ANM_PLAY_POS`) precedes index 4 (opcode 307,
+`ANM_PLAY`), while the source had those cases reversed.
+
+Moving `ANM_PLAY_POS` before `ANM_PLAY` fixes the case order, but a single
+shared `anm_play_front_common` label still makes C2 place the common
+run/insert/track tail after `ANM_PLAY`. The target places that tail directly
+after `ANM_PLAY_POS`, and `ANM_PLAY` branches backward to it. Writing the
+ordinary C++ tail in both case bodies lets C2 tail-merge it at the target
+location. No assembly or padding is used.
+
+With that source form:
+
+- Case index 19 / opcode 338 starts at `+791`, exact.
+- Case index 4 / opcode 307 starts at `+1128`, exact.
+- The candidate's sorted 174-case code-layout order now equals the target's
+  complete layout order.
+- The main dispatch is still at function offset `+161`; its candidate table is
+  at `+19984` (target `+19976`), and the candidate's 702-byte remap is at
+  `+20680` (target `+20672`). The remap bytes themselves are exact.
+- 31 of 174 case-entry offsets are exact; 143 still differ, with maximum
+  absolute displacement 35 bytes. The owner audit remains incomplete because
+  the EH cleanup/double-cookie graph is not yet exact.
+
+This is a code-layout checkpoint, not a claim that the boss function is exact.
+Continue by fixing per-case body sizes in target layout order, then revisit
+its EH frame/cleanup graph.
