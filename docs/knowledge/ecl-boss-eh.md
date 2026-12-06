@@ -384,3 +384,41 @@ snapshot cannot locate the four-object edge creation point. The earlier
 four-record interference and normal/debug body comparisons remain valid
 for their captured input. Rebuild or preserve the exact object graph
 before comparing the next phase observation.
+
+### 2026-12-06: live C2 StackPack trace for the four case-local records
+
+The preserved-volatile case-local experiment was rebuilt incrementally and
+run through the real v141 `link.exe`/`c2.dll` under GDB. The owner still fails
+the strict EH-parent gate (`ECL candidate Fog cleanup or double-cookie
+handler differs`), so this source form is diagnostic, not a retained fix.
+
+The target `ecl_run_over_300` StackPacking invocation registers four distinct
+stack symbols:
+
+| Symbol | StackPack vertex | Size | Initial stack offset |
+| --- | ---: | ---: | ---: |
+| `_beam` | 196 | `0x354` | `0xd4` |
+| `_line` | 197 | `0x358` | `0x428` |
+| `_curve` | 198 | `0x358` | `0x780` |
+| `_infinite` | 199 | `0x378` | `0xad8` |
+
+The initial offsets are consecutive by the preceding object's size. At
+`ColorStackElements` entry, the four interference rows all contain vertices
+196, 197, 198 and 199; each row has 45 set bits. Thus the four-way clique is
+created before final coloring, rather than being an allocator artifact.
+The pack's `global_live` sparse bitvector is empty at that point. The
+`ColorStackElements` second argument is a distinct sparse bitvector with 16
+entries in the compiler's `0xf430...` arena; its precise role and the exact
+edge-producing tuple are still unproven.
+
+A filtered trace scoped to the actual owner confirms one
+`ComputeLocalLiveness` call and one `ComputeLiveOnDef` call. The earlier
+unfiltered probe's 29 repeated hits included later StackPacking invocations
+for other functions and must not be treated as 29 passes of this owner.
+The function's CFG-side object has a count field of 1 at `+0x18`, but its
+meaning is not yet established; do not equate it with a basic-block count.
+
+The next investigation should decode the second `ColorStackElements`
+bitvector and trace the exact `colorElemental` edge insertion for vertices
+196-199 back to the corresponding tuple/liveness producer. Do not revert to
+an allocator-call escape guess without that evidence.
