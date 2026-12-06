@@ -475,3 +475,13 @@ past the reviewed target extent of `+21408`.
 These measurements are from the current `build/reference-candidate` image,
 not the earlier case-order snapshots. Keep the remap match separate from the
 case-target and owner-extent mismatches; neither is evidence of exactness.
+
+## 2026-12-06 C2 StackPack write-path follow-up
+
+Keep this investigation scoped to `EnemyData::ecl_run_over_300`; do not treat a successful link as semantic exactness.
+
+- Separate the compiler stages: `ComputeLocalLiveness`, `ComputeLiveOnDef`, `ColorStackElements`, and `colorElemental` are distinct operations. The interference rows are not synonymous with the local-liveness result.
+- A GDB hardware-watchpoint run observed adjacency-row writes on the `colorElemental` path, returning through `ColorStackElements` and `StackPacking`. This is a provisional edge-writer location, not yet an accepted explanation of the four-object clique: that particular run reused an LTCG response/object pair older than the current source.
+- Do not call the second `ColorStackElements` argument unused merely because one disassembly slice lacks a direct `[ebp+0xc]` read. It is a distinct 16-entry `tagBV*` input and may be forwarded through a stack local into `colorElemental`; decode its entries and producer before changing lifetime assumptions.
+- After source edits, regenerate artifacts with the incremental `scripts/build.py` path and trace from the generated `build/reference-candidate/link.rsp`. Archived `normal.rsp` files are not authoritative for the current source revision.
+- The current four-slot storage split is an experiment only. It still needs fresh C2 evidence for symbol sizes/order/offsets, the 16-entry vector's edge-producing tuple, and the strict EH-parent gate before it can be considered exact.
