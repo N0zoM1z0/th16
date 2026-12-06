@@ -53,6 +53,12 @@ static __forceinline AnmId create_vm_front_at(AnmLoaded *file, i32 script, Float
     return id;
 }
 
+
+static __forceinline AnmId create_vm_front_inline_at(AnmLoaded *file, i32 script, Float3 *pos, f32 rotation)
+{
+    return file->create_vm_front_inline(script, pos, rotation);
+}
+
 static_assert(offsetof(EnemyData, anm_ids) == 0x124, "ECL ANM id array offset");
 static_assert(sizeof(BulletEx) == 0x2c, "ECL transform stride");
 static_assert(sizeof(EnemyBulletShooter) == 0x380, "ECL shooter stride");
@@ -354,7 +360,7 @@ int EnemyData::ecl_run_over_300()
         Float3 offset(x, y, 0.0f);
         Float3 pos;
         D3DXVec3Add(&pos, &final_pos.pos, &offset);
-        g_EffectManager->track(create_vm_front_at(
+        g_EffectManager->track(create_vm_front_inline_at(
             g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)],
             full->context.current_context->get_int_arg(1), &pos,
             full->context.current_context->get_float_arg(EclFloatArgIndex{4})));
@@ -363,7 +369,7 @@ int EnemyData::ecl_run_over_300()
     // anmPlay(file, script)
     case ECL_OP_ANM_PLAY:
     {
-        g_EffectManager->track(create_vm_front_at(
+        g_EffectManager->track(create_vm_front_inline_at(
             g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)],
             full->context.current_context->get_int_arg(1), &final_pos.pos, 0.0f));
         break;
