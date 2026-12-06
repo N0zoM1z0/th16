@@ -535,3 +535,41 @@ uses a memory compare and an `EAX` length load. The target destination base is
 reports an adjacent `abStack_74[96]` region whose source identity is not yet
 established. Do not add padding or an invented array to force this frame; trace
 the missing live object/lifetime before changing the layout again.
+
+### 2026-12-06: owner-gated per-symbol StackPack offset trace
+
+A corrected C2 trace now records both `colorElemental` entry arguments and its
+actual return address at the `ColorStackElements` call site. The trace is
+scoped to the exact `EnemyData::ecl_run_over_300` `tagFUNC*`, the matching
+`StackPack*`, and the caller stack pointer; this excludes nested/reused
+StackPack invocations that polluted earlier return logs.
+
+The target owner's current C2 pass contains 121 `colorElemental` calls and
+121 matching returns. The second argument is the running byte offset, while
+the symbol's size is read from the symbol record. The return advances the
+running offset by the aligned size when the symbol needs a stack slot, or
+leaves it unchanged for a register-only symbol:
+
+| Symbol | Incoming offset | Size | Returned offset |
+| --- | ---: | ---: | ---: |
+| `_key_step$1` | 0 | 1 | 4 |
+| `_name_length$1` | 40 | 4 | 40 |
+| `_sky` | 152 | 28 | 180 |
+| `_dest` | 180 | 32 | 212 |
+| `_scratch` | 212 | 888 | 1100 |
+
+This establishes that `_name_length$1` is register-only in StackPack; its
+spill in the SPELL loop is a separate compiler temporary, not a StackPack
+slot. It also confirms that `_dest` and `_scratch` are distinct StackPack
+symbols, and that their incoming offsets are not their final EBP-relative
+locations. The `ColorStackElements` function's own return value (`30`) is a
+separate result and must not be confused with `colorElemental`'s per-symbol
+returned offset.
+
+The target spell loop still differs in the register chosen for the initial
+length load and in its spill/restore layout. The source remains on the
+non-volatile `u8 key_step` and 32-byte case-local destination that produce the
+matching key-update sequence and exact main dispatch/remap offsets. Further
+experiments should change one lifetime/declaration property at a time and
+retain the local linked-function audit; do not infer an EBP offset directly
+from the StackPack running offset.
