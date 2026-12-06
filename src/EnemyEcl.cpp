@@ -182,6 +182,28 @@ static_assert(sizeof(LaserLineInner) <= sizeof(EclScratchStorage), "line params 
 static_assert(sizeof(LaserBeamInner) <= sizeof(EclScratchStorage), "beam params fit ECL scratch");
 static_assert(sizeof(LaserCurveInner) <= sizeof(EclScratchStorage), "curve params fit ECL scratch");
 
+static __forceinline void copy_ex_and_get_shot_origin(
+    EnemyData *enemy, i32 i, D3DXVECTOR3 *out, BulletEx *ex)
+{
+    volatile f32 origin_enabled = enemy->bullet_mgr_origins[i].enabled;
+    memcpy(ex, enemy->bullet_props[i].ex, sizeof(enemy->bullet_props[i].ex));
+    f32 x = enemy->bullet_mgr_offsets[i].x;
+    f32 y = enemy->bullet_mgr_offsets[i].y;
+    if (origin_enabled > 0.9f)
+    {
+        out->z = 0.0f;
+        x += enemy->bullet_mgr_origins[i].xy.x;
+        y += enemy->bullet_mgr_origins[i].xy.y;
+    }
+    else
+    {
+        out->z = enemy->bullet_mgr_offsets[i].z + enemy->final_pos.pos.z;
+        x += enemy->final_pos.pos.x;
+        y += enemy->final_pos.pos.y;
+    }
+    out->x = x;
+    out->y = y;
+}
 // FUNCTION: TH16 0x41dcb0
 int EnemyData::ecl_run_over_300()
 {
@@ -2212,8 +2234,9 @@ int EnemyData::ecl_run_over_300()
     {
         ::new (&scratch.line) LaserLineInner();
         i32 slot = get_int_arg(0);
+        f32 origin_enabled = *(volatile f32 *)&bullet_mgr_origins[slot].enabled;
         memcpy(scratch.line.ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
-        if (bullet_mgr_origins[slot].enabled > 0.9f)
+        if (origin_enabled > 0.9f)
         {
             Float3 origin(bullet_mgr_origins[slot].xy.x, bullet_mgr_origins[slot].xy.y, 0.0f);
             scratch.line.start_pos = origin + bullet_mgr_offsets[slot];
@@ -2247,8 +2270,9 @@ int EnemyData::ecl_run_over_300()
     {
         ::new (&scratch.infinite) LaserInfiniteInner();
         i32 slot = get_int_arg(0);
+        f32 origin_enabled = *(volatile f32 *)&bullet_mgr_origins[slot].enabled;
         memcpy(scratch.infinite.ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
-        if (bullet_mgr_origins[slot].enabled > 0.9f)
+        if (origin_enabled > 0.9f)
         {
             Float3 origin(bullet_mgr_origins[slot].xy.x, bullet_mgr_origins[slot].xy.y, 0.0f);
             scratch.infinite.start_pos = origin + bullet_mgr_offsets[slot];
@@ -2286,17 +2310,7 @@ int EnemyData::ecl_run_over_300()
     {
         ::new (&scratch.beam) LaserBeamInner();
         i32 slot = get_int_arg(0);
-        memcpy(scratch.beam.ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
-        if (bullet_mgr_origins[slot].enabled > 0.9f)
-        {
-            Float3 origin(bullet_mgr_origins[slot].xy.x, bullet_mgr_origins[slot].xy.y, 0.0f);
-            scratch.beam.start_pos = origin + bullet_mgr_offsets[slot];
-            scratch.beam.start_pos.z = 0.0f;
-        }
-        else
-        {
-            scratch.beam.start_pos = bullet_mgr_offsets[slot] + final_pos.pos;
-        }
+        copy_ex_and_get_shot_origin(this, slot, &scratch.beam.start_pos, scratch.beam.ex);
         const EnemyBulletShooter &shooter = bullet_props[slot];
         i32 color = shooter.color;
         f32 ang_aim = shooter.ang_aim;
@@ -2315,8 +2329,9 @@ int EnemyData::ecl_run_over_300()
     {
         ::new (&scratch.curve) LaserCurveInner();
         i32 slot = get_int_arg(0);
+        f32 origin_enabled = *(volatile f32 *)&bullet_mgr_origins[slot].enabled;
         memcpy(scratch.curve.ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
-        if (bullet_mgr_origins[slot].enabled > 0.9f)
+        if (origin_enabled > 0.9f)
         {
             Float3 origin(bullet_mgr_origins[slot].xy.x, bullet_mgr_origins[slot].xy.y, 0.0f);
             scratch.curve.start_pos = origin + bullet_mgr_offsets[slot];
