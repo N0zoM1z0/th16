@@ -558,13 +558,14 @@ leaves it unchanged for a register-only symbol:
 | `_dest` | 180 | 32 | 212 |
 | `_scratch` | 212 | 888 | 1100 |
 
-This establishes that `_name_length$1` is register-only in StackPack; its
-spill in the SPELL loop is a separate compiler temporary, not a StackPack
-slot. It also confirms that `_dest` and `_scratch` are distinct StackPack
-symbols, and that their incoming offsets are not their final EBP-relative
-locations. The `ColorStackElements` function's own return value (`30`) is a
-separate result and must not be confused with `colorElemental`'s per-symbol
-returned offset.
+This establishes that `_name_length$1` does not advance the running offset
+in this pass. It can still receive a colored spill slot later; the final
+symbol record places it at `EBP-0x3dc`. Do not equate the unchanged running
+offset with a guarantee that the variable has no stack storage. It also
+confirms that `_dest` and `_scratch` are distinct StackPack symbols, and that
+their incoming offsets are not their final EBP-relative locations. The
+`ColorStackElements` function's own return value (`30`) is a separate result
+and must not be confused with `colorElemental`'s per-symbol returned offset.
 
 The target spell loop still differs in the register chosen for the initial
 length load and in its spill/restore layout. The source remains on the
@@ -609,3 +610,46 @@ loop restored. Likewise, function-scope `CameraSky`/`dest` placement probes
 were rejected: they changed the candidate EH graph or owner extent without
 matching the target. The current source is restored to `HEAD` after these
 experiments; do not treat their intermediate build outputs as the baseline.
+
+
+### 2026-12-06: final candidate stack offsets and SPELL buffer-size sweep
+
+The same owner-gated C2 trace captures symbol records after coloring. For the
+retained 32-byte case-local destination, the candidate's final offsets are:
+
+| Symbol | Final candidate offset |
+| --- | ---: |
+| `_key_step$1` | `EBP-0x409` |
+| `_name_length$1` | `EBP-0x3dc` |
+| `_sky` | `EBP-0x3d0` |
+| `_scratch` | `EBP-0x3b4` |
+| `_dest` | `EBP-0x30` |
+
+The original disassembly places the spell destination at `EBP-0x90`,
+`key_step` at `EBP-0x449`, and the loop-bound spill at `EBP-0x41c`; the original
+scratch base is `EBP-0x410`. The mismatch is therefore a real StackPack
+layout/lifetime difference, not merely a missing switch-table tail.
+
+A focused incremental sweep changed only the SPELL destination array size,
+with the ordinary non-volatile `key_step` and the corrected argument order:
+
+| `dest` size | Frame allocation | Main table / remap | Exact case entries | EH result |
+| ---: | ---: | ---: | ---: | --- |
+| `0x20` | `0x450` | `19976 / 20672` | 31 / 174 | reviewed EH graph passes |
+| `0x40` | `0x470` | `19992 / 20688` | 27 / 174 | rejected |
+| `0x48` | `0x478` | `19992 / 20688` | 27 / 174 | rejected |
+| `0x80` | `0x4b0` | `20012 / 20708` | 35 / 174 | rejected |
+
+The `0x48` trial matches the original frame size and EH node offset, but its
+sized-delete saved-pointer offset is `EBP-0x440` rather than the reviewed
+original `EBP-0x420`. The `0x80` trial moves `dest` to `EBP-0x90` and makes the
+SPELL opcode-513 entry exact, but its frame grows to `0x4b0` and its EH offsets
+are `EBP-0x478` / `EBP-0x4bc`, so it is not acceptable. Moving `CameraSky` to
+function scope also removes the unique reviewed cleanup funclet. These are
+rejected diagnostics, not retained source changes.
+
+The `local_94[32]` plus `abStack_74[96]` Ghidra stack region remains an
+unresolved clue: it may be a larger local storage region or multiple adjacent
+objects. Do not infer its source type from the decompiler's split alone. The
+32-byte version remains the retained baseline because it is the only tested
+form that preserves the reviewed EH graph and current best switch mapping.
