@@ -26,6 +26,9 @@
 #include "ZunAsm.h"
 #include "ZunMath.h"
 
+extern "C" const void *laser_infinite_vtable[];
+#pragma comment(linker, "/alternatename:_laser_infinite_vtable=??_7LaserInfiniteInf@@6B@")
+
 // Positioned front-list VM creation used by ECL's positioned ANM instructions.
 // Keep the shared rotation store after the position branch, as in the inlined
 // target setup sequence.
@@ -185,11 +188,10 @@ static_assert(sizeof(LaserCurveInner) <= sizeof(EclScratchStorage), "curve param
 static __forceinline void copy_ex_and_get_shot_origin(
     EnemyData *enemy, i32 i, D3DXVECTOR3 *out, BulletEx *ex)
 {
-    volatile f32 origin_enabled = enemy->bullet_mgr_origins[i].enabled;
     memcpy(ex, enemy->bullet_props[i].ex, sizeof(enemy->bullet_props[i].ex));
     f32 x = enemy->bullet_mgr_offsets[i].x;
     f32 y = enemy->bullet_mgr_offsets[i].y;
-    if (origin_enabled > 0.9f)
+    if (*(volatile f32 *)&enemy->bullet_mgr_origins[i].enabled > 0.9f)
     {
         out->z = 0.0f;
         x += enemy->bullet_mgr_origins[i].xy.x;
@@ -1667,11 +1669,8 @@ int EnemyData::ecl_run_over_300()
             *get_float_arg_ptr(0) = lunatic;
             break;
         default:
-        {
-            volatile f32 *destination = get_float_arg_ptr(0);
-            *destination = lunatic;
+            *get_float_arg_ptr(0) = lunatic;
             break;
-        }
         }
         break;
     }
@@ -2448,7 +2447,11 @@ int EnemyData::ecl_run_over_300()
         if (laser != NULL)
         {
             i32 value = get_int_arg(1);
-            laser->set_beam_flag(value);
+            if (*reinterpret_cast<const void *const *>(laser) !=
+                reinterpret_cast<const void *>(laser_infinite_vtable))
+            {
+                laser->set_beam_flag(value);
+            }
         }
         break;
     }
