@@ -2460,6 +2460,21 @@ int EnemyData::ecl_run_over_300()
         g_LaserManager->cancel_in_radius(&final_pos.pos, radius, 1, 1);
         break;
     }
+    // hitboxRect(w, h): rectangular cancellation rotated with the enemy's
+    // main animation.
+    case ECL_OP_HITBOX_RECT:
+    {
+        f32 width = get_float_arg(EclFloatArgIndex{0});
+        f32 height = get_float_arg(EclFloatArgIndex{1});
+        // Rectangle collision consumes width and height, not the Z component.
+        Float3 size;
+        size.x = width;
+        size.y = height;
+        AnmVm *main_vm = anm_ids[0].find_or_clear();
+        g_BulletManager->cancel_rectangle_as_bomb(&final_pos.pos, &size,
+                                                  main_vm->rotation.z, 1);
+        break;
+    }
     // etClear(radius): same area, but no cancel items.
     case ECL_OP_ET_CLEAR:
     {
@@ -2482,21 +2497,6 @@ int EnemyData::ecl_run_over_300()
         f32 radius = get_float_arg(EclFloatArgIndex{0});
         g_BulletManager->cancel_radius_as_bomb(&final_pos.pos, radius, 0);
         g_LaserManager->cancel_in_radius(&final_pos.pos, radius, 0, 1);
-        break;
-    }
-    // hitboxRect(w, h): rectangular cancellation rotated with the enemy's
-    // main animation.
-    case ECL_OP_HITBOX_RECT:
-    {
-        f32 width = get_float_arg(EclFloatArgIndex{0});
-        f32 height = get_float_arg(EclFloatArgIndex{1});
-        // Rectangle collision consumes width and height, not the Z component.
-        Float3 size;
-        size.x = width;
-        size.y = height;
-        AnmVm *main_vm = anm_ids[0].find_or_clear();
-        g_BulletManager->cancel_rectangle_as_bomb(&final_pos.pos, &size,
-                                                  main_vm->rotation.z, 1);
         break;
     }
     // setChapter(chapter)
