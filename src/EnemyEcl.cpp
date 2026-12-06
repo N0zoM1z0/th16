@@ -365,11 +365,9 @@ int EnemyData::ecl_run_over_300()
     // anmPlay(file, script)
     case ECL_OP_ANM_PLAY:
     {
-        i32 script = full->context.current_context->get_int_arg(1);
-        i32 file_index = full->context.current_context->get_int_arg(0);
-        AnmLoaded *file = g_EnemyManager->anim_statement_anms[file_index];
-        AnmId created = file->create_vm_front_inline(script, &final_pos.pos, 0.0f);
-        g_EffectManager->track(created);
+        g_EffectManager->track(create_vm_front_at(
+            g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)],
+            full->context.current_context->get_int_arg(1), &final_pos.pos, 0.0f));
         break;
     }
     // anmPlayHigh(file, script): creates a VM at the enemy's current position.
@@ -1009,7 +1007,7 @@ int EnemyData::ecl_run_over_300()
     {
         PosVel *pv = instr->opcode == ECL_OP_MOVE_SPEED_TIME ? &abs_pos : &rel_pos;
         InterpFloat *speed_i = instr->opcode == ECL_OP_MOVE_SPEED_TIME ? &abs_speed_i : &rel_speed_i;
-        volatile f32 speed = get_float_arg(EclFloatArgIndex{2});
+        f32 speed = get_float_arg(EclFloatArgIndex{2});
         f32 initial = pv->speed;
         if (get_int_arg(0) <= 0)
         {
@@ -1019,17 +1017,11 @@ int EnemyData::ecl_run_over_300()
         i32 mode = get_int_arg(1);
         if (mode != INTERP_CONSTANT_VELOCITY)
         {
-            if (!(speed > -999999.0))
-            {
-                speed = pv->speed;
-            }
+            speed = speed > -999999.0 ? speed : pv->speed;
         }
         else
         {
-            if (!(speed > -999999.0))
-            {
-                speed = 0.0f;
-            }
+            speed = speed > -999999.0 ? speed : 0.0f;
         }
         i32 duration = get_int_arg(0);
         speed_i->initial = initial;
@@ -1673,8 +1665,10 @@ int EnemyData::ecl_run_over_300()
         case DIFFICULTY_HARD:
             *get_float_arg_ptr(0) = hard;
             break;
-        default:
         case DIFFICULTY_LUNATIC:
+            *get_float_arg_ptr(0) = lunatic;
+            break;
+        default:
             *get_float_arg_ptr(0) = lunatic;
             break;
         }
