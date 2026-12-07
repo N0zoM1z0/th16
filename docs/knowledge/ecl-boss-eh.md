@@ -757,3 +757,47 @@ preferred PE base as a runtime address. The trace must gate on the exact
 mangled owner name and pair each `colorElemental` entry with its return using
 the caller stack and StackPack identity. The current retained traces use this
 owner gate and are the source for the 122-call lifetime evidence above.
+
+### 2026-12-07: typed union versus byte-storage A/B for the current ECL owner
+
+A same-toolchain, same-source-tree A/B rebuild compared the committed byte
+storage (`struct EclScratchStorage { alignas(4) u8 storage[...] }`) against a
+natural typed union containing `LaserInfiniteInner` and its raw byte storage.
+The two exact source snapshots, candidate images, maps, function lists,
+receipts, and focused owner audits are retained under
+`.analysis/ecl-boss-focus/stack-lifetimes-20261206/pack/union-vs-byte-storage/`.
+
+The byte-storage build starts the owner at `0x4345a0` and emits a dynamic
+8-byte stack-alignment prologue (`push ebx; mov ebx,esp; sub esp,8; and esp,-8;
+...`). Its main dispatch table/remap are at owner offsets `+0x4dd4/+0x508c`;
+none of the 174 case targets match the target mapping. The typed-union build
+starts at `0x4345c0`, restores the ordinary EBP prologue, and uses a `0x450`
+frame. Its table/remap are at `+0x4dc0/+0x5078`; 27 of 174 case targets are
+exact. In both builds the 702-byte remap contents themselves are exact. The
+union build restores exact entries for `ANM_PLAY` (307), `ANM_PLAY_POS` (338),
+and SPELL (522), and improves the reviewed case mapping substantially over
+the byte-storage control. The target table/remap are at `+0x4e08/+0x50c0` and
+the target frame is `0x478`, so the typed union is a working improvement, not
+an exact boss reconstruction.
+
+The EH comparison remains incomplete and must not be hidden by the switch
+improvement. The target sized-delete funclet loads its saved Fog pointer from
+`EBP-0x420`, and its handler uses the node/state offsets `-0x484/-0x4`. The
+byte-storage control uses `-0x414` and handler offsets `-0x468/-0x8`; the
+union candidate uses `-0x40c` and `-0x45c/-0x4`. The union therefore restores
+the target's ordinary prologue and much better switch targets, but its EH
+slots still differ. The strict focused audit correctly remains incomplete.
+
+The owner-gated C2 trace for the typed-union input is
+`current-union-object-lifetime/events.jsonl`. It records 121 paired
+`colorElemental` calls/returns. Final StackPack slots are `_scratch` (888
+bytes) at `EBP-0x3d0`, `_sky` (28 bytes) at `EBP-0x58`, and `_dest` (32 bytes) at
+`EBP-0x30`. These final offsets are distinct from the running offsets passed
+through `colorElemental`. Do not infer the target's per-case laser object
+bases directly from the union symbol's final offset.
+
+The source change is retained in commit `bd190ce`
+(`gpt-web: model ECL laser scratch as typed union`). The next experiment
+should focus on one real shared local/lifetime in the laser or Fog cases and
+measure its effect on the saved Fog pointer and EH node, while preserving the
+27 exact switch entries and standard prologue.
