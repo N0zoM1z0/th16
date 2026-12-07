@@ -133,6 +133,11 @@ static void __fastcall enemy_ecl_sincosmul(Float3 *dst, f32 angle, f32 radius)
 {
     ZUN_ASM_SINCOSMUL(dst, angle, radius);
 }
+typedef void(__fastcall *EnemyEclSincosmulFunc)(Float3 *dst, f32 angle, f32 radius);
+static inline EnemyEclSincosmulFunc enemy_ecl_sincosmul_func()
+{
+    return &enemy_ecl_sincosmul;
+}
 
 // setNext: the life at which interrupt index fires and, unless the life is
 // negative, its time and subroutine.
@@ -155,27 +160,36 @@ static_assert(offsetof(EnemyData, bullet_props) + offsetof(EnemyBulletShooter, e
               "ECL transform c field offset");
 static_assert(offsetof(EnemyBulletShooter, ex) == 0x28, "ECL transform array offset");
 
-// The laser parameter records reuse one maximum-sized ECL scratch object.
-// Smaller records are constructed in its tail, matching the retail stack slots.
+// The ECL switch overlays its laser parameter records and decrypted spell
+// name in one stack region. The last eight laser bytes share the start of the
+// 128-byte spell-name buffer, as in the retail frame.
 union EclScratchStorage
 {
-    LaserInfiniteInner infinite;
-    u8 storage[sizeof(LaserInfiniteInner)];
-
-    EclScratchStorage()
+    struct
     {
-    }
+        u8 laser_prefix[0x374];
+        union
+        {
+            u8 laser_tail[8];
+            char spell_name[0x80];
+        } tail;
+    } data;
+    u32 alignment;
 
-    void *line_storage() { return storage + sizeof(storage) - sizeof(LaserLineInner); }
-    void *curve_storage() { return storage + sizeof(storage) - sizeof(LaserCurveInner); }
-    void *beam_storage() { return storage + sizeof(storage) - sizeof(LaserBeamInner); }
+    void *line_storage() { return data.laser_prefix + 0x20; }
+    void *infinite_storage() { return data.laser_prefix; }
+    void *curve_storage() { return data.laser_prefix + 0x24; }
+    void *beam_storage() { return data.laser_prefix + 0x20; }
+    char *spell_name_storage() { return data.tail.spell_name; }
 };
-
-static_assert(alignof(EclScratchStorage) == 4, "ECL scratch alignment");
-static_assert(sizeof(EclScratchStorage) == sizeof(LaserInfiniteInner), "shared ECL scratch storage");
-static_assert(sizeof(LaserInfiniteInner) - sizeof(LaserLineInner) == 0x20, "line scratch tail offset");
-static_assert(sizeof(LaserInfiniteInner) - sizeof(LaserCurveInner) == 0x20, "curve scratch tail offset");
-static_assert(sizeof(LaserInfiniteInner) - sizeof(LaserBeamInner) == 0x24, "beam scratch tail offset");
+static_assert(sizeof(LaserInfiniteInner) == 0x378, "infinite laser scratch size");
+static_assert(sizeof(LaserLineInner) == 0x358, "line laser scratch size");
+static_assert(sizeof(LaserCurveInner) == 0x358, "curve laser scratch size");
+static_assert(sizeof(LaserBeamInner) == 0x354, "beam laser scratch size");
+static_assert(0x20 + sizeof(LaserLineInner) == 0x378, "line laser stack slot");
+static_assert(0x24 + sizeof(LaserCurveInner) == 0x37c, "curve laser stack slot");
+static_assert(0x20 + sizeof(LaserBeamInner) == 0x374, "beam laser stack slot");
+static_assert(sizeof(EclScratchStorage) == 0x3f4, "ECL shared laser and spell scratch");
 
 static __forceinline void copy_ex_and_get_shot_origin(
     EnemyData *enemy, i32 i, D3DXVECTOR3 *out, BulletEx *ex)
@@ -201,14 +215,13 @@ static __forceinline void copy_ex_and_get_shot_origin(
 // FUNCTION: TH16 0x41dcb0
 int EnemyData::ecl_run_over_300()
 {
-    CameraSky sky;
     register u32 movement_pos_vel_offset;
     register InterpStrange1 *movement_interp;
     register f32 movement_goal_x;
     register f32 movement_goal_y;
-    EclScratchStorage scratch;
     register EnemyInf *full_vm = full;
     register EclRawInstr *instr = full_vm->context.current_context->current_instr();
+    EclScratchStorage scratch;
     switch ((i16)instr->opcode)
     {
     // enmCreateF and its variants: only without a boss.
@@ -1743,12 +1756,12 @@ int EnemyData::ecl_run_over_300()
     // etOffsetRad(slot, angle, dist)
     case ECL_OP_ET_OFFSET_RAD:
     {
+        Float3 et_offset_rad;
         i32 slot = get_int_arg(0);
         f32 angle = get_float_arg(EclFloatArgIndex{1});
-        Float3 offset;
-        enemy_ecl_sincosmul(&offset, angle, get_float_arg(EclFloatArgIndex{2}));
-        bullet_mgr_offsets[slot].x = offset.x;
-        bullet_mgr_offsets[slot].y = offset.y;
+        enemy_ecl_sincosmul_func()(&et_offset_rad, angle, get_float_arg(EclFloatArgIndex{2}));
+        bullet_mgr_offsets[slot].x = et_offset_rad.x;
+        bullet_mgr_offsets[slot].y = et_offset_rad.y;
         break;
     }
     // etDist(slot, dist)
@@ -2159,16 +2172,19 @@ int EnemyData::ecl_run_over_300()
     case ECL_OP_SPELL_ID_PLUS_DIFFICULTY_MINUS_1:
     case ECL_OP_SPELL_ID_PLUS_DIFFICULTY_MINUS_2:
     {
-        // The encrypted input advances while the destination uses a frame
-        // index; this also keeps the original loop's key-update order.
-        char dest[0x80];
+        char *dest = scratch.spell_name_storage();
         i32 name_length = instr->args[3].i;
-        const u8 *encrypted_name = reinterpret_cast<const u8 *>(&instr->args[4]);
+        i32 encrypted_offset = (i32)(reinterpret_cast<const u8 *>(&instr->args[4]) -
+                                      reinterpret_cast<const u8 *>(dest));
+        char *dest_ptr = dest;
         u8 key = 0x77;
         u8 key_step = 7;
+        // Read the encrypted instruction bytes relative to the destination
+        // cursor, matching the shared pointer-offset lifetime in the VM.
         for (i32 i = 0; i < name_length; i++)
         {
-            dest[i] = (char)(*encrypted_name++ ^ key);
+            *dest_ptr = (char)(dest_ptr[encrypted_offset] ^ key);
+            dest_ptr++;
             key = (u8)(key + key_step);
             key_step = (u8)(key_step + 0x10);
         }
@@ -2266,7 +2282,7 @@ int EnemyData::ecl_run_over_300()
     // laserStOn(et, a): an infinite laser.
     case ECL_OP_LASER_ST_ON:
     {
-        LaserInfiniteInner *infinite = ::new (&scratch.infinite) LaserInfiniteInner();
+        LaserInfiniteInner *infinite = ::new (scratch.infinite_storage()) LaserInfiniteInner();
         i32 slot = get_int_arg(0);
         f32 origin_enabled = *(volatile f32 *)&bullet_mgr_origins[slot].enabled;
         memcpy(infinite->ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
@@ -2678,7 +2694,8 @@ int EnemyData::ecl_run_over_300()
         *(ZunAngle *)&fog.wave_angle_y = 0.0f;
         if (fog.fog_radius > 0.0f)
         {
-            fog.fog_ptr = new Fog(0, 0x11, 0);
+            Fog *created_fog = new Fog(0, 0x11, 0);
+            fog.fog_ptr = created_fog;
         }
         break;
     // callSTD(label): jumps the stage script.
@@ -2693,7 +2710,7 @@ int EnemyData::ecl_run_over_300()
         i32 method = get_int_arg(1);
         ZunColor color;
         color.d3d = get_int_arg(2);
-        sky = CameraSky(get_float_arg(EclFloatArgIndex{3}), get_float_arg(EclFloatArgIndex{4}), color.b, color.g, color.r, color.a);
+        CameraSky sky(get_float_arg(EclFloatArgIndex{3}), get_float_arg(EclFloatArgIndex{4}), color.b, color.g, color.r, color.a);
         g_Stage->inner.set_sky_interp(time, method, &sky);
         break;
     }
