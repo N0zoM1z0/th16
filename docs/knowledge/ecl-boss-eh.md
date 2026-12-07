@@ -801,3 +801,41 @@ The source change is retained in commit `bd190ce`
 should focus on one real shared local/lifetime in the laser or Fog cases and
 measure its effect on the saved Fog pointer and EH node, while preserving the
 27 exact switch entries and standard prologue.
+
+### 2026-12-07: isolate ECL live-range and packed-color probes
+
+A function-scope `laser_slot` shared by `LASER_ON`, `LASER_ST_ON`, and
+`LASER_CU_ON` was tested against the typed-union baseline. The owner-gated C2
+trace still had 121 paired `colorElemental` calls/returns, and its final
+`_scratch`, `_sky`, `_dest`, `_key_step`, and `_name_length` slots were
+unchanged. The 0x450 frame, dispatch/remap offsets, 27/174 exact entries, and
+Fog EH funclets were also unchanged. The isolated source, trace, and rejection
+summary are under `pack/current-shared-laser-slot-after-instr/`; the experiment
+is rejected as a no-op.
+
+A volatile function-scope `full_vm` pointer was also tested (with the packed
+color rewrite described below). It increased the frame from `0x450` to
+`0x454`, changed the `this` and `instr` slots, and forced an extra load of the
+volatile pointer, but did not move the Fog cleanup temporary to the target's
+`EBP-0x420` slot. It did not establish the target register/lifetime pattern;
+its exact source, C2 trace, and build are retained under
+`pack/current-volatile-full-vm/` and the source change is rejected.
+
+The pre-existing dirty STAGE_FOG rewrite replaced `ZunColor::d3d` plus byte
+fields with an `i32` and explicit shifts. It was isolated and compiled. This
+made the switch table move from `+0x4dc0` to `+0x4dc8`, reduced exact case
+entries from 27/174 to 18/174, and increased the maximum case displacement
+from 78 to 94 bytes. Its alpha conversion also expanded to `cvtdq2pd` plus a
+sign correction, while the committed `ZunColor` form emits the target-like
+`cvtdq2ps` path. The int-color rewrite is rejected; its source, build, audit,
+and trace are retained under `pack/current-int-color-only/`.
+
+Clarification of the EH handler offsets: the handler loads its establisher
+frame pointer from `[esp+8]` into EDX. The parent prologue links the EH
+registration record at `EBP-0xc` (`lea eax,[ebp-0xc]; mov fs:[0],eax`), so EDX
+is that registration-record address, not EBP. Consequently the target
+handler's `[edx-0x484]` cookie access is at `EBP-0x490`, and the candidate's
+`[edx-0x45c]` access is at `EBP-0x468`; both handlers' `[edx-4]` access is at
+`EBP-0x10`. These are handler-frame-relative operands, not direct EBP offsets.
+This also avoids conflating the target STAGE_FOG `CameraSky` object at
+`EBP-0x484` with the separate handler cookie below the allocated frame.
