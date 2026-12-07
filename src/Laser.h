@@ -554,8 +554,8 @@ enum LaserKind : i32
 {
     LASER_LINE = 0,
     LASER_INFINITE = 1,
-    LASER_CURVE = 2,
-    LASER_BEAM = 3,
+    LASER_BEAM = 2,
+    LASER_CURVE = 3,
 };
 static_assert(sizeof(LaserKind) == sizeof(i32), "laser kind is a signed 32-bit field");
 static_assert(sizeof(LaserState) == sizeof(i32), "laser state is a signed 32-bit field");
