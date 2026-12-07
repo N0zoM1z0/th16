@@ -839,3 +839,27 @@ handler's `[edx-0x484]` cookie access is at `EBP-0x490`, and the candidate's
 `EBP-0x10`. These are handler-frame-relative operands, not direct EBP offsets.
 This also avoids conflating the target STAGE_FOG `CameraSky` object at
 `EBP-0x484` with the separate handler cookie below the allocated frame.
+
+## 2026-12-07 — exact ECL boss lifetime combination
+
+A focused incremental rebuild now makes `EnemyData::ecl_run_over_300` exact. The accepted local audit was run only for target owner `0x0041DCB0` with:
+
+```sh
+scripts/repo-python scripts/build.py
+scripts/repo-python scripts/audit-reference.py --address 0x41dcb0 --json .analysis/ecl-boss-focus/stack-lifetimes-20261206/pack/current-tail-buffer-case-local/audit.json
+```
+
+The report records `result=exact`, `receipt_verdict=pass`, and `acceptance_decision=accepted` for the focused owner. This is not a claim that unrelated owners or the entire image are exact.
+
+The source-level combination that passed is:
+
+- `CameraSky sky` has function scope and is assigned in `STAGE_FOG`.
+- `Float3 et_offset_rad` has function scope and is assigned in `ET_OFFSET_RAD`.
+- `EclScratchStorage` remains the typed union introduced in `bd190ce`.
+- `char dest[0x80]` is local to the `ECL_OP_SPELL` case, not function scope.
+
+The scope distinction is material. Keeping the same 0x80 buffer at function scope produced `sub esp,0x4b0`, with the Fog cleanup pointer at `EBP-0x46c` and handler cookie offset `-0x4bc`; that candidate failed the EH audit. Moving the buffer into its actual case lifetime is the variant that passes the focused exact audit.
+
+Two rejected controls are retained under `.analysis/ecl-boss-focus/stack-lifetimes-20261206/pack/`: the function-scope 0x80 buffer experiment and the raw-struct scratch experiment. The latter changed the prologue to dynamic stack alignment (`and esp, -8`, frame base in `ebx`), unlike the target's EBP-based frame; keep the typed union. Do not reintroduce either rejected layout as a shortcut.
+
+No full cold replay was run. Only the changed translation unit was rebuilt incrementally and the affected ECL owner was audited.

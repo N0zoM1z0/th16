@@ -86,3 +86,9 @@ Dated handoffs preserve historical trials and counts.
   ownership and known consumers. Do not add padding, dummy locals or volatile
   reads to steer codegen. Prose edits need only diff review.
 - Keep coherent local commits with `gpt-web:`; push only on request.
+
+## 2026-12-07 checkpoint — TH16 ECL boss exact
+
+`EnemyData::ecl_run_over_300` (target `0x0041DCB0`) now passes the focused exact audit after an incremental build. The exact source lifetime combination is function-scope `CameraSky sky`, function-scope `Float3 et_offset_rad`, typed-union `EclScratchStorage`, and `char dest[0x80]` local to `ECL_OP_SPELL`. See `docs/knowledge/ecl-boss-eh.md` and the preserved `.analysis/ecl-boss-focus/stack-lifetimes-20261206/pack/current-tail-buffer-case-local/` artifacts.
+
+The rejected function-scope `dest[0x80]` control shifted the Fog cleanup/EH frame and failed; raw-struct scratch caused dynamic stack alignment and is not the target representation. Do not revert to those controls. The next task may move to the next unresolved owner only after the focused Factory replay/receipt for this owner is checked; do not run a full cold replay.
