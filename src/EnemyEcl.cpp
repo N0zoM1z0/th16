@@ -163,9 +163,14 @@ static_assert(offsetof(EnemyBulletShooter, ex) == 0x28, "ECL transform array off
 // Shared ECL laser scratch storage. Smaller parameter records occupy the
 // high end of the infinite-laser-sized buffer, matching their common target
 // stack extent.
-struct EclScratchStorage
+union EclScratchStorage
 {
-    alignas(4) u8 storage[sizeof(LaserInfiniteInner)];
+    LaserInfiniteInner infinite;
+    u8 storage[sizeof(LaserInfiniteInner)];
+
+    EclScratchStorage()
+    {
+    }
 
     void *line_storage() { return storage + sizeof(storage) - sizeof(LaserLineInner); }
     void *curve_storage() { return storage + sizeof(storage) - sizeof(LaserCurveInner); }
@@ -2265,7 +2270,7 @@ int EnemyData::ecl_run_over_300()
     // laserStOn(et, a): an infinite laser.
     case ECL_OP_LASER_ST_ON:
     {
-        LaserInfiniteInner *infinite = ::new (scratch.storage) LaserInfiniteInner();
+        LaserInfiniteInner *infinite = ::new (&scratch.infinite) LaserInfiniteInner();
         i32 slot = get_int_arg(0);
         f32 origin_enabled = *(volatile f32 *)&bullet_mgr_origins[slot].enabled;
         memcpy(infinite->ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
