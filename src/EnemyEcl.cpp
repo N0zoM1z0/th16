@@ -160,37 +160,13 @@ static_assert(offsetof(EnemyData, bullet_props) + offsetof(EnemyBulletShooter, e
               "ECL transform c field offset");
 static_assert(offsetof(EnemyBulletShooter, ex) == 0x28, "ECL transform array offset");
 
-// The ECL switch overlays its laser parameter records and decrypted spell
-// name in one stack region. The last eight laser bytes share the start of the
-// 128-byte spell-name buffer, as in the retail frame.
-union EclScratchStorage
-{
-    struct
-    {
-        u8 laser_prefix[0x374];
-        union
-        {
-            u8 laser_tail[8];
-            char spell_name[0x80];
-        } tail;
-    } data;
-    u32 alignment;
-
-    void *line_storage() { return data.laser_prefix + 0x20; }
-    void *infinite_storage() { return data.laser_prefix; }
-    void *curve_storage() { return data.laser_prefix + 0x24; }
-    void *beam_storage() { return data.laser_prefix + 0x20; }
-    char *spell_name_storage() { return data.tail.spell_name; }
-};
+// The ECL laser and spell opcodes reuse one 0x3f4-byte stack region.
+// The parameter records are constructed in-place at their retail interior
+// addresses; the spell-name decoder uses the final 0x80 bytes.
 static_assert(sizeof(LaserInfiniteInner) == 0x378, "infinite laser scratch size");
 static_assert(sizeof(LaserLineInner) == 0x358, "line laser scratch size");
 static_assert(sizeof(LaserCurveInner) == 0x358, "curve laser scratch size");
 static_assert(sizeof(LaserBeamInner) == 0x354, "beam laser scratch size");
-static_assert(0x20 + sizeof(LaserLineInner) == 0x378, "line laser stack slot");
-static_assert(0x24 + sizeof(LaserCurveInner) == 0x37c, "curve laser stack slot");
-static_assert(0x20 + sizeof(LaserBeamInner) == 0x374, "beam laser stack slot");
-static_assert(sizeof(EclScratchStorage) == 0x3f4, "ECL shared laser and spell scratch");
-
 static __forceinline void copy_ex_and_get_shot_origin(
     EnemyData *enemy, i32 i, D3DXVECTOR3 *out, BulletEx *ex)
 {
@@ -221,7 +197,7 @@ int EnemyData::ecl_run_over_300()
     register f32 movement_goal_y;
     register EnemyInf *full_vm = full;
     register EclRawInstr *instr = full_vm->context.current_context->current_instr();
-    EclScratchStorage scratch;
+    __declspec(align(4)) u8 scratch[0x3f4];
     switch ((i16)instr->opcode)
     {
     // enmCreateF and its variants: only without a boss.
@@ -2172,7 +2148,7 @@ int EnemyData::ecl_run_over_300()
     case ECL_OP_SPELL_ID_PLUS_DIFFICULTY_MINUS_1:
     case ECL_OP_SPELL_ID_PLUS_DIFFICULTY_MINUS_2:
     {
-        char *dest = scratch.spell_name_storage();
+        char *dest = reinterpret_cast<char *>(scratch + 0x374);
         i32 name_length = instr->args[3].i;
         i32 encrypted_offset = (i32)(reinterpret_cast<const u8 *>(&instr->args[4]) -
                                       reinterpret_cast<const u8 *>(dest));
@@ -2246,7 +2222,7 @@ int EnemyData::ecl_run_over_300()
     // laserOn(et): a line laser from the shooter's settings.
     case ECL_OP_LASER_ON:
     {
-        LaserLineInner *line = ::new (scratch.line_storage()) LaserLineInner();
+        LaserLineInner *line = ::new (scratch + 0x20) LaserLineInner();
         i32 slot = get_int_arg(0);
         f32 origin_enabled = *(volatile f32 *)&bullet_mgr_origins[slot].enabled;
         memcpy(line->ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
@@ -2282,7 +2258,7 @@ int EnemyData::ecl_run_over_300()
     // laserStOn(et, a): an infinite laser.
     case ECL_OP_LASER_ST_ON:
     {
-        LaserInfiniteInner *infinite = ::new (scratch.infinite_storage()) LaserInfiniteInner();
+        LaserInfiniteInner *infinite = ::new (scratch) LaserInfiniteInner();
         i32 slot = get_int_arg(0);
         f32 origin_enabled = *(volatile f32 *)&bullet_mgr_origins[slot].enabled;
         memcpy(infinite->ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
@@ -2322,7 +2298,7 @@ int EnemyData::ecl_run_over_300()
     // laserBeamOn(et, id): create a beam laser from the shooter settings.
     case ECL_OP_LASER_BEAM_ON:
     {
-        LaserBeamInner *beam = ::new (scratch.beam_storage()) LaserBeamInner();
+        LaserBeamInner *beam = ::new (scratch + 0x24) LaserBeamInner();
         i32 slot = get_int_arg(0);
         copy_ex_and_get_shot_origin(this, slot, &beam->start_pos, beam->ex);
         const EnemyBulletShooter &shooter = bullet_props[slot];
@@ -2341,7 +2317,7 @@ int EnemyData::ecl_run_over_300()
     // laserCuOn(et): a curvy laser.
     case ECL_OP_LASER_CU_ON:
     {
-        LaserCurveInner *curve = ::new (scratch.curve_storage()) LaserCurveInner();
+        LaserCurveInner *curve = ::new (scratch + 0x20) LaserCurveInner();
         i32 slot = get_int_arg(0);
         f32 origin_enabled = *(volatile f32 *)&bullet_mgr_origins[slot].enabled;
         memcpy(curve->ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
