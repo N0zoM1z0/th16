@@ -1,5 +1,35 @@
 # ECL boss exception-cleanup graph
 
+## 2026-12-07: typed scratch union and near-frame checkpoint
+
+The retained `src/EnemyEcl.cpp` shape now models the four mutually exclusive
+laser parameter temporaries as actual `LaserLineInner`, `LaserInfiniteInner`,
+`LaserBeamInner`, and `LaserCurveInner` union members. `EclScratchStorage`
+is declared after the register-hinted dispatcher locals. The stage-Fog
+`CameraSky` is case-local; `etOffsetRad` uses its own case-local `Float3`.
+The hitbox rectangle uses an 8-byte `Float2` for width/height and passes its
+first two fields to `cancel_rectangle_as_bomb`; the callee reads only `size.x`
+and `size.y`. No assembly or padding is involved.
+
+The 2026-12-07 incremental build is deliberately a checkpoint, not an exact
+owner. The retail owner is 21,408 bytes with `sub esp,0x478`; this candidate is
+21,360 bytes with `sub esp,0x470`. Its actual Fog cleanup funclet loads the
+saved allocation pointer from EBP-`0x424` (retail EBP-`0x420`), and its EH3
+handler checks the node at EDX-`0x47c` (retail EDX-`0x484`); the state remains
+at `-4`. The focused audit accepts the complete EH aggregate and stops only
+at the independent complete-owner boundary. Do not call this exact until the
+remaining 48-byte owner difference and the two small stack-slot deltas are
+resolved. Build/audit evidence and the C2 StackPack trace are retained under
+`.analysis/ecl-boss-focus/stack-lifetimes-20261207/restore-near-frame-source/`.
+
+The C2 trace records the 888-byte scratch object, 28-byte stage sky, 64-byte
+spell destination, and 8-byte hitbox size as separate typed locals. This is
+why the current source shape is preferred over the older raw-byte scratch
+layout or the function-scope sky/vector experiments. The EH profile in
+`scripts/eh_ecl_boss.py` records the candidate's observed `-0x424` / `-0x47c`
+operands separately from the retail `-0x420` / `-0x484` operands.
+
+
 `EnemyData::ecl_run_over_300` at `0x0041DCB0` owns one EH3 cleanup path for
 its inlined `new Fog(0, 0x11, 0)` operation. The original cleanup aggregate at
 `0x0048A6B0` is 58 bytes: an 18-byte sized-delete funclet followed by a
