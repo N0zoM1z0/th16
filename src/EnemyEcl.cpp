@@ -206,6 +206,8 @@ static __forceinline void copy_ex_and_get_shot_origin(
 // FUNCTION: TH16 0x41dcb0
 int EnemyData::ecl_run_over_300()
 {
+    CameraSky sky;
+    Float3 et_offset_rad;
     EclScratchStorage scratch;
     register u32 movement_pos_vel_offset;
     register InterpStrange1 *movement_interp;
@@ -1749,10 +1751,9 @@ int EnemyData::ecl_run_over_300()
     {
         i32 slot = get_int_arg(0);
         f32 angle = get_float_arg(EclFloatArgIndex{1});
-        Float3 offset;
-        enemy_ecl_sincosmul_func()(&offset, angle, get_float_arg(EclFloatArgIndex{2}));
-        bullet_mgr_offsets[slot].x = offset.x;
-        bullet_mgr_offsets[slot].y = offset.y;
+        enemy_ecl_sincosmul_func()(&et_offset_rad, angle, get_float_arg(EclFloatArgIndex{2}));
+        bullet_mgr_offsets[slot].x = et_offset_rad.x;
+        bullet_mgr_offsets[slot].y = et_offset_rad.y;
         break;
     }
     // etDist(slot, dist)
@@ -2163,13 +2164,13 @@ int EnemyData::ecl_run_over_300()
     case ECL_OP_SPELL_ID_PLUS_DIFFICULTY_MINUS_1:
     case ECL_OP_SPELL_ID_PLUS_DIFFICULTY_MINUS_2:
     {
+        char dest[0x80];
         i32 name_length = instr->args[3].i;
         const u8 *encrypted_name = reinterpret_cast<const u8 *>(&instr->args[4]);
         u8 key = 0x77;
         u8 key_step = 7;
         // The encrypted input advances while the destination uses a frame
         // index; this also keeps the original loop's key-update order.
-        char dest[0x20];
         for (i32 i = 0; i < name_length; i++)
         {
             dest[i] = (char)(*encrypted_name++ ^ key);
@@ -2699,7 +2700,7 @@ int EnemyData::ecl_run_over_300()
         i32 method = get_int_arg(1);
         ZunColor color;
         color.d3d = get_int_arg(2);
-        CameraSky sky(get_float_arg(EclFloatArgIndex{3}), get_float_arg(EclFloatArgIndex{4}), color.b, color.g, color.r, color.a);
+        sky = CameraSky(get_float_arg(EclFloatArgIndex{3}), get_float_arg(EclFloatArgIndex{4}), color.b, color.g, color.r, color.a);
         g_Stage->inner.set_sky_interp(time, method, &sky);
         break;
     }
