@@ -222,7 +222,6 @@ int EnemyData::ecl_run_over_300()
     register EnemyInf *full_vm = full;
     register EclRawInstr *instr = full_vm->context.current_context->current_instr();
     EclScratchStorage scratch;
-    __declspec(align(4)) u8 sky_storage[sizeof(CameraSky)];
     switch ((i16)instr->opcode)
     {
     // enmCreateF and its variants: only without a boss.
@@ -2710,9 +2709,9 @@ int EnemyData::ecl_run_over_300()
         i32 method = get_int_arg(1);
         ZunColor color;
         color.d3d = get_int_arg(2);
-        CameraSky *sky = ::new (sky_storage) CameraSky(
+        CameraSky sky(
             get_float_arg(EclFloatArgIndex{3}), get_float_arg(EclFloatArgIndex{4}), color.b, color.g, color.r, color.a);
-        g_Stage->inner.set_sky_interp(time, method, sky);
+        g_Stage->inner.set_sky_interp(time, method, &sky);
         break;
     }
     // magentaFlash(flag)
