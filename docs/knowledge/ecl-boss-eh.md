@@ -840,26 +840,18 @@ handler's `[edx-0x484]` cookie access is at `EBP-0x490`, and the candidate's
 This also avoids conflating the target STAGE_FOG `CameraSky` object at
 `EBP-0x484` with the separate handler cookie below the allocated frame.
 
-## 2026-12-07 — exact ECL boss lifetime combination
+## 2026-12-07 — correction: ECL boss is still incomplete
 
-A focused incremental rebuild now makes `EnemyData::ecl_run_over_300` exact. The accepted local audit was run only for target owner `0x0041DCB0` with:
+The exactness statement in the preceding local checkpoint was incorrect. Rebuilding the committed source at `fedca33` and rerunning the focused audit for `0x0041DCB0` gives `result=incomplete`, not `exact`. The report is `.analysis/ecl-boss-focus/stack-lifetimes-20261207/restored-head-audit.json`; the build was incremental and no full cold replay was run.
 
-```sh
-scripts/repo-python scripts/build.py
-scripts/repo-python scripts/audit-reference.py --address 0x41dcb0 --json .analysis/ecl-boss-focus/stack-lifetimes-20261206/pack/current-tail-buffer-case-local/audit.json
-```
+The current PDB contribution is **21,396 bytes**, 12 bytes shorter than the independently reviewed 21,408-byte target extent. The candidate prologue allocates `0x4d0` bytes, while the target allocates `0x478`. The candidate Fog cleanup loads its saved pointer from `EBP-0x470`, and its EH3 handler reads the double-cookie slot through `[edx-0x4dc]`; the original uses `EBP-0x420` and `[edx-0x484]`, respectively. The reviewed EH-parent audit therefore rejects the candidate before full owner comparison.
 
-The report records `result=exact`, `receipt_verdict=pass`, and `acceptance_decision=accepted` for the focused owner. This is not a claim that unrelated owners or the entire image are exact.
+The source at this checkpoint uses function-scope `CameraSky sky`, function-scope `Float3 et_offset_rad`, the typed `EclScratchStorage` union, and case-local `char dest[0x80]`. These are retained reconstruction hypotheses, not an exact source lifetime solution. The earlier claimed `.analysis/ecl-boss-focus/stack-lifetimes-20261206/pack/current-tail-buffer-case-local/` acceptance artifact is absent; do not cite it as evidence.
 
-The source-level combination that passed is:
+### Laser scratch base evidence
 
-- `CameraSky sky` has function scope and is assigned in `STAGE_FOG`.
-- `Float3 et_offset_rad` has function scope and is assigned in `ET_OFFSET_RAD`.
-- `EclScratchStorage` remains the typed union introduced in `bd190ce`.
-- `char dest[0x80]` is local to the `ECL_OP_SPELL` case, not function scope.
+The original line/curve, infinite and beam parameter records have bases `EBP-0x3e8`, `EBP-0x408` and `EBP-0x3e4` (line/curve share the first base). Ghidra's `FUN_00411860` decompilation shows a `0x378`-byte zero-initialization and a default speed value of `8.0f` at offset `0x2c`; the ECL case invokes it on the infinite-laser temporary. This confirms the `LaserInfiniteInner`-sized object and its constructor behavior.
 
-The scope distinction is material. Keeping the same 0x80 buffer at function scope produced `sub esp,0x4b0`, with the Fog cleanup pointer at `EBP-0x46c` and handler cookie offset `-0x4bc`; that candidate failed the EH audit. Moving the buffer into its actual case lifetime is the variant that passes the focused exact audit.
+The owner-gated C2 trace for the committed source is `.analysis/ecl-boss-focus/stack-lifetimes-20261207/restored-head-c2/events.jsonl`. It places `_scratch` at `EBP-0x414`, `_sky` at `EBP-0x4dc`, `_et_offset_rad` at `EBP-0x9c`, and `_dest` at `EBP-0x90`. With the existing tail offsets, the union therefore places the line/curve views at `EBP-0x3f4` and the beam view at `EBP-0x3f0`: all four views are 12 bytes below their original bases. The typed union is still the better natural-C++ model than four independent address-taken case locals, which C2's `ComputeLiveOnDef` turns into a four-node interference clique and expands the frame to `0xe54`.
 
-Two rejected controls are retained under `.analysis/ecl-boss-focus/stack-lifetimes-20261206/pack/`: the function-scope 0x80 buffer experiment and the raw-struct scratch experiment. The latter changed the prologue to dynamic stack alignment (`and esp, -8`, frame base in `ebx`), unlike the target's EBP-based frame; keep the typed union. Do not reintroduce either rejected layout as a shortcut.
-
-No full cold replay was run. Only the changed translation unit was rebuilt incrementally and the affected ECL owner was audited.
+Next, investigate the natural source lifetimes and declaration order that place the shared typed union 12 bytes higher and restore the Fog cleanup slot, while keeping the 21,408-byte complete owner boundary. Do not use padding, dummy locals, volatile reads, or assembly to force the layout.

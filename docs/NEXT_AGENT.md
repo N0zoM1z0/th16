@@ -87,8 +87,8 @@ Dated handoffs preserve historical trials and counts.
   reads to steer codegen. Prose edits need only diff review.
 - Keep coherent local commits with `gpt-web:`; push only on request.
 
-## 2026-12-07 checkpoint — TH16 ECL boss exact
+## 2026-12-07 checkpoint — TH16 ECL boss remains unresolved
 
-`EnemyData::ecl_run_over_300` (target `0x0041DCB0`) now passes the focused exact audit after an incremental build. The exact source lifetime combination is function-scope `CameraSky sky`, function-scope `Float3 et_offset_rad`, typed-union `EclScratchStorage`, and `char dest[0x80]` local to `ECL_OP_SPELL`. See `docs/knowledge/ecl-boss-eh.md` and the preserved `.analysis/ecl-boss-focus/stack-lifetimes-20261206/pack/current-tail-buffer-case-local/` artifacts.
+Correction: the prior `exact` label in commits `d2c6cb1`/`fedca33` was wrong. The focused incremental audit of the committed source is incomplete: candidate PDB owner **21,396 bytes** versus target **21,408**, frame `0x4d0` versus `0x478`, Fog cleanup pointer `EBP-0x470` versus `EBP-0x420`, and EH handler cookie operand `[edx-0x4dc]` versus `[edx-0x484]`. See `docs/knowledge/ecl-boss-eh.md`, `.analysis/ecl-boss-focus/stack-lifetimes-20261207/restored-head-audit.json`, and `.analysis/ecl-boss-focus/stack-lifetimes-20261207/restored-head-c2/events.jsonl`.
 
-The rejected function-scope `dest[0x80]` control shifted the Fog cleanup/EH frame and failed; raw-struct scratch caused dynamic stack alignment and is not the target representation. Do not revert to those controls. The next task may move to the next unresolved owner only after the focused Factory replay/receipt for this owner is checked; do not run a full cold replay.
+Keep the focus on `EnemyData::ecl_run_over_300` (`0x0041DCB0`). The typed union's C2 base is `EBP-0x414`; original line/curve/infinite/beam views are at `-0x3e8`, `-0x3e8`, `-0x408`, and `-0x3e4`. The current tail views are all 12 bytes too low. The original `FUN_00411860` initializes the 0x378-byte infinite-laser record and sets speed 8.0 at +0x2c. Investigate StackPack lifetimes/declaration order and the Fog temporary; do not replace the union with four address-taken locals (C2 forms a clique and grows the frame to 0xe54). No padding, dummy locals, volatile reads or assembly. Do not move to another owner until this function passes the focused exact audit.

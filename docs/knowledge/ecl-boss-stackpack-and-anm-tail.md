@@ -70,3 +70,30 @@ Start with the largest isolated table outlier, `HITBOX_RECT` (opcode 712,
 `+163` bytes), and compare its source block, target/candidate CFG and neighboring
 case boundaries. Then work through one offset cluster at a time. Preserve each
 experiment and rebuild only the affected candidate graph.
+
+
+## 2026-12-07 — corrected ECL boss frame and laser base checkpoint
+
+The committed `fedca33` source is not exact. Its focused incremental audit is
+in `.analysis/ecl-boss-focus/stack-lifetimes-20261207/restored-head-audit.json`:
+21,396-byte candidate PDB contribution against the 21,408-byte target, with
+`sub esp,0x4d0` instead of `0x478`. The candidate Fog cleanup pointer is at
+`EBP-0x470` and the EH handler reads `[edx-0x4dc]`; the original uses
+`EBP-0x420` and `[edx-0x484]`.
+
+The corresponding C2 StackPack trace is
+`.analysis/ecl-boss-focus/stack-lifetimes-20261207/restored-head-c2/events.jsonl`.
+It places the 0x378-byte `_scratch` union at `EBP-0x414`; `_sky` is at
+`EBP-0x4dc`, `_et_offset_rad` at `EBP-0x9c`, and `_dest` at `EBP-0x90`.
+The original line/curve/infinite/beam bases are `EBP-0x3e8`, `EBP-0x3e8`,
+`EBP-0x408`, and `EBP-0x3e4`. The union's tail views are therefore all 12
+bytes too low. Ghidra decompilation of `FUN_00411860` confirms the infinite
+record initialization: zero `0x378` bytes and write `8.0f` at offset `0x2c`.
+
+This narrows the remaining storage problem: preserve the typed union and its
+natural record views, but recover the original absolute base and Fog cleanup
+slot through source lifetimes and StackPack coloring. The earlier statement
+that this owner had passed exact audit was incorrect and is superseded by this
+checkpoint. The four-address-taken-local control remains rejected because
+C2's `ComputeLiveOnDef` makes the four records a clique and grows the frame to
+`0xe54`.
