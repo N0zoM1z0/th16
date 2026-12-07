@@ -2168,7 +2168,7 @@ int EnemyData::ecl_run_over_300()
     {
         // The encrypted input advances while the destination uses a frame
         // index; this also keeps the original loop's key-update order.
-        char dest[0x40];
+        char dest[0x80];
         i32 name_length = instr->args[3].i;
         const u8 *encrypted_name = reinterpret_cast<const u8 *>(&instr->args[4]);
         u8 key = 0x77;
