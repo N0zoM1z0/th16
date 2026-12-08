@@ -217,7 +217,6 @@ static __forceinline void copy_ex_and_get_shot_origin(
 // FUNCTION: TH16 0x41dcb0
 int EnemyData::ecl_run_over_300()
 {
-    Fog *created_fog;
     register u32 movement_pos_vel_offset;
     register InterpStrange1 *movement_interp;
     register f32 movement_goal_x;
@@ -2485,11 +2484,12 @@ int EnemyData::ecl_run_over_300()
         f32 width = get_float_arg(EclFloatArgIndex{0});
         f32 height = get_float_arg(EclFloatArgIndex{1});
         // Rectangle collision consumes width and height, not the Z component.
-        Float3 size;
+        Float2 size;
         size.x = width;
         size.y = height;
         AnmVm *main_vm = anm_ids[0].find_or_clear();
-        g_BulletManager->cancel_rectangle_as_bomb(&final_pos.pos, &size, main_vm->rotation.z, 1);
+        g_BulletManager->cancel_rectangle_as_bomb(
+            &final_pos.pos, reinterpret_cast<Float3 *>(&size), main_vm->rotation.z, 1);
         break;
     }
     // etClear(radius): same area, but no cancel items.
@@ -2695,8 +2695,7 @@ int EnemyData::ecl_run_over_300()
         *(ZunAngle *)&fog.wave_angle_y = 0.0f;
         if (fog.fog_radius > 0.0f)
         {
-            created_fog = new Fog(0, 0x11, 0);
-            fog.fog_ptr = created_fog;
+            fog.fog_ptr = new Fog(0, 0x11, 0);
         }
         break;
     // callSTD(label): jumps the stage script.
