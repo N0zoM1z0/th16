@@ -2174,16 +2174,17 @@ int EnemyData::ecl_run_over_300()
     case ECL_OP_SPELL_ID_PLUS_DIFFICULTY_MINUS_1:
     case ECL_OP_SPELL_ID_PLUS_DIFFICULTY_MINUS_2:
     {
-        // The encrypted input advances while the destination uses a frame
-        // index; this also keeps the original loop's key-update order.
-        char dest[0x40];
+        char dest[0x48];
         i32 name_length = instr->args[3].i;
-        const u8 *encrypted_name = reinterpret_cast<const u8 *>(&instr->args[4]);
+        i32 encrypted_offset = (i32)(reinterpret_cast<const u8 *>(&instr->args[4]) -
+                                      reinterpret_cast<const u8 *>(dest));
+        char *dest_ptr = dest;
         u8 key = 0x77;
         u8 key_step = 7;
         for (i32 i = 0; i < name_length; i++)
         {
-            dest[i] = (char)(*encrypted_name++ ^ key);
+            *dest_ptr = (char)(dest_ptr[encrypted_offset] ^ key);
+            dest_ptr++;
             key = (u8)(key + key_step);
             key_step = (u8)(key_step + 0x10);
         }
