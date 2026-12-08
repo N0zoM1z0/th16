@@ -885,3 +885,52 @@ The original line/curve, infinite and beam parameter records have bases `EBP-0x3
 The owner-gated C2 trace for the committed source is `.analysis/ecl-boss-focus/stack-lifetimes-20261207/restored-head-c2/events.jsonl`. It places `_scratch` at `EBP-0x414`, `_sky` at `EBP-0x4dc`, `_et_offset_rad` at `EBP-0x9c`, and `_dest` at `EBP-0x90`. With the existing tail offsets, the union therefore places the line/curve views at `EBP-0x3f4` and the beam view at `EBP-0x3f0`: all four views are 12 bytes below their original bases. The typed union is still the better natural-C++ model than four independent address-taken case locals, which C2's `ComputeLiveOnDef` turns into a four-node interference clique and expands the frame to `0xe54`.
 
 Next, investigate the natural source lifetimes and declaration order that place the shared typed union 12 bytes higher and restore the Fog cleanup slot, while keeping the 21,408-byte complete owner boundary. Do not use padding, dummy locals, volatile reads, or assembly to force the layout.
+
+## 2026-12-08 — laser/spell shared region and Fog EH slot experiments
+
+The original instruction cases now have independently checked stack addresses.
+The infinite-laser constructor receives `EBP-0x408`; line and curve records
+start at `EBP-0x3e8`; the beam record starts at `EBP-0x3e4`. The spell-name
+loop uses a contiguous `0x80`-byte destination beginning at `EBP-0x94` (the
+Ghidra view is split between `local_94[32]` and `abStack_74[96]`). Therefore a
+single scratch base at `EBP-0x408` places the spell view at offset `0x374` and
+preserves the four laser bases with the existing `0x20` / `0x24` member
+offsets. A `0x40` or `0x48` spell destination is not the retail extent.
+
+A useful EH control was obtained by giving the Fog allocation result a named
+case-local pointer and keeping the STAGE_FOG `CameraSky` case-local. With a
+`0x48` spell destination and the ordinary `0x378` scratch union, the
+incremental v141 candidate allocates the target-sized `0x478` frame and its
+EH3 handler node is exactly `-0x484`. The sized-delete funclet still loads
+its saved Fog pointer from `EBP-0x42c`, 12 bytes below the target
+`EBP-0x420`. The corresponding C2 stack-color trace is
+`.analysis/ecl-boss-focus/stack-lifetimes-20261208/fog-end-distance-first/events.jsonl`:
+`_created` is at `-0x3fc`, `_sky` at `-0x3f8`, `_dest` at `-0x58` (size
+`0x48`), and `_scratch` at `-0x3dc`. This is a diagnostic, not an accepted
+source form: the spell and laser bases are still wrong, and the strict owner
+audit remains incomplete.
+
+Several controls were rejected:
+
+- Declaring a separate address-taken `EclScratchStorage` in each of the four
+  laser opcode arms while keeping `dest[0x80]` creates a `0xecc` frame. C2
+  does not color these four case objects into one shared slot; this reproduces
+the interference-clique failure and is not a valid substitute for one shared
+  object.
+- Extending the function-scope typed scratch union with a `spell_name[0x80]`
+  view at `+0x374` gives the correct aggregate extent (`0x3f4`) and the right
+  source-level aliasing model, but the tested candidate grows to `0x4ac` and
+  moves the Fog saved-pointer / handler-node slots to `-0x460` / `-0x4b8`.
+  Naming the Fog result does not repair those offsets while this union is
+  function-scope.
+- Making `CameraSky` function-scope and assigning to it in STAGE_FOG moves the
+  EH slots still farther down (`-0x460` and handler node `-0x4d4`).
+- A function-scope union of the Fog pointer and STAGE_FOG's first float, and
+  explicit end-distance-first evaluation, did not move the hidden sized-delete
+  pointer slot from `-0x42c` to `-0x420`.
+
+The remaining problem is the natural C2 lifetime/coloring relationship
+between the laser records, the `0x80` spell destination, the STAGE_FOG
+`CameraSky`, and the hidden Fog allocation pointer. Do not retain any of the
+rejected source forms or infer exactness from the matching frame/node pair;
+the complete owner audit is still the acceptance gate.
