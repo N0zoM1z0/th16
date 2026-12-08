@@ -934,3 +934,16 @@ between the laser records, the `0x80` spell destination, the STAGE_FOG
 `CameraSky`, and the hidden Fog allocation pointer. Do not retain any of the
 rejected source forms or infer exactness from the matching frame/node pair;
 the complete owner audit is still the acceptance gate.
+
+## 2026-12-08 — boss EH/stack-slot cross-check from original Ghidra
+
+The original `EnemyData::ecl_run_over_300` disassembly and a fresh Ghidra decompilation establish the following independent stack facts:
+
+- The `stageFog` `CameraSky` constructor receives `ECX = EBP-0x484` (`0x422823`). Ghidra represents this 28-byte object as `local_488[7]`.
+- The Fog allocation cleanup funclet at `0x48A6B0` passes the allocation pointer loaded from `EBP-0x420` to sized delete. The EH handler's first cookie read is relative to the same `EBP-0x484` frame region.
+- SPELL's destination base is `EBP-0x90`; the name length is stored at `EBP-0x41C`, the encrypted-source offset at `EBP-0x420`, and the key-step byte at `EBP-0x449`. The loop forms the current destination element (`dest+i`), reads at that address plus the encrypted-source offset, and writes back to the current element.
+- Ghidra splits nearby stack storage into `local_94[32]` and `abStack_74[96]`. These are decompiler stack variables, not proof that the C++ destination has either a 32-byte or 128-byte declared extent. Keep the destination's full source extent unresolved until the live ranges and all accesses are reconciled.
+
+The `uStack_424` value in the decompilation is also passed as an output/hidden-return storage pointer to the original helpers at `0x426160`, `0x40E5C0`, and `0x46E890`. Independent decompilations show these helpers write a four-byte result through that pointer. The same stack slot is used for SPELL's encrypted-source offset. This is direct evidence that the compiler reuses one four-byte slot across mutually exclusive ANM-return, Fog-construction, and SPELL lifetimes; it is not an arbitrary padding location.
+
+A focused C2 experiment in `.analysis/ecl-boss-focus/stack-lifetimes-20261208/et-offset-case-sky-spell80-named-fog/` reached the original scratch base `EBP-0x408` and SPELL base `EBP-0x90`, but its Fog cleanup pointer and EH node still differ (`EBP-0x470` and `EBP-0x4C0`). The next source investigation is to reproduce the original shared four-byte ANM return/out slot at `EBP-0x420` while retaining the exact 28-byte `CameraSky` object at `EBP-0x484`. Do not infer buffer extent from Ghidra's split stack-variable labels.
