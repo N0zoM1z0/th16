@@ -2501,15 +2501,13 @@ int EnemyData::ecl_run_over_300()
     // main animation.
     case ECL_OP_HITBOX_RECT:
     {
-        f32 width = get_float_arg(EclFloatArgIndex{0});
-        f32 height = get_float_arg(EclFloatArgIndex{1});
-        // Rectangle collision consumes width and height, not the Z component.
-        Float2 size;
-        size.x = width;
-        size.y = height;
+        // The rectangle consumer reads only the X and Y dimensions.
+        Float3 size;
+        size.x = get_float_arg(EclFloatArgIndex{0});
+        size.y = get_float_arg(EclFloatArgIndex{1});
         AnmVm *main_vm = anm_ids[0].find_or_clear();
-        g_BulletManager->cancel_rectangle_as_bomb(
-            &final_pos.pos, reinterpret_cast<Float3 *>(&size), main_vm->rotation.z, 1);
+        g_BulletManager->cancel_rectangle_as_bomb(&final_pos.pos, &size,
+                                                  main_vm->rotation.z, 1);
         break;
     }
     // etClear(radius): same area, but no cancel items.
