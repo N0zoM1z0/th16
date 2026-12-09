@@ -1123,3 +1123,58 @@ dirty source and all-case diagnostic are in
 .analysis/ecl-boss-focus/dec09-followup-final/. Continue recovering
 source lifetimes and dispatch/body differences. Do not alter the
 strict Oracle to accept a wrong EH graph.
+
+## 2026-12-09 — indexed spell output with source pointer traversal
+
+The sole active owner is still `EnemyData::ecl_run_over_300`
+(`0x0041DCB0`). Commit `2a064bd` restores curve/beam kind values 2/3:
+the target ECL pushes those constants, and the target allocator table
+at 0x43184c selects the curve/beam constructors in that order. The
+focused local audits of the two initialize consumers agree; the allocator
+and ECL owner remain incomplete.
+
+Commit `e882e8f` advances the encrypted input pointer while indexing
+the decoded output by the loop counter. C2 now computes the source/dest
+displacement itself and produces the target loop sequence (with different
+local slots and alignment), without subtracting pointers to unrelated
+objects in source.
+
+| Diagnostic | Previous | Current | Target |
+| --- | ---: | ---: | ---: |
+| Owner bytes | 21376 | 21424 | 21408 |
+| SPELL span | 229 | 259 | 265 |
+| SPELL normalized sequence ratio | 0.78788 | 0.93617 | 1.0 |
+| Resolved matching opcode entries | 37 | 49 | 702 |
+| Stack allocation | 0x478 | 0x478 | 0x478 |
+
+The 702 remap bytes and EH handler displacement -0x484 agree. Fog's
+hidden cleanup allocation pointer still occupies EBP-0x43c instead
+of EBP-0x420. The typed laser scratch starts at EBP-0x3dc instead of
+EBP-0x408; the spell destination is EBP-0x64 instead of EBP-0x90.
+A matching function length alone does not establish progress or exactness.
+
+The controlled trials under `.analysis/ecl-boss-focus/` preserve these
+additional results:
+- `dec09-spell-pointer-iteration`: advancing both pointers gives a
+  different countdown loop; advancing only the source reproduces the
+  retail indexed destination loop.
+- `dec09-reconcile-spell-layout`: extending the combined scratch name
+  to 0x80 matches the SPELL case's span, but grows the frame to 0x4b0.
+- `dec09-separate-name-reconcile`: a separate case-local 0x80 name
+  matches the destination address -0x90, but still grows the frame to
+  0x4b0, moves laser scratch to -0x414 and fails EH review. Neither
+  observation proves the original source array extent.
+- `dec09-origin-common-store`, `dec09-laser-xy-record`,
+  `dec09-alternate-common-return`, and `dec09-beam-natural-marker`:
+  the common XY store, temporary Float2 copy, alternate ANM return
+  and ordinary beam marker read did not improve the complete candidate.
+  Their source snapshots and focused measurements remain available.
+
+The retained checkpoint has been rebuilt incrementally and independently
+audited in `.analysis/ecl-boss-focus/dec09-followup-checkpoint/`.
+The owner is incomplete: the reviewed Fog cleanup or double-cookie
+handler comparison fails. Next, use a fresh owner-gated C2 trace on this
+specific committed decoder, and investigate why the real typed local
+objects cannot be colored into the original slots. Do not add filler,
+dummy locals, artificial volatile reads or assembly, or modify the
+strict comparison gate.

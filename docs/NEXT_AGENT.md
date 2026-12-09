@@ -116,3 +116,18 @@ are verified by original ECL callers and initializers. See
 docs/knowledge/ecl-boss-eh.md and
 .analysis/ecl-boss-focus/dec09-followup-final/ for the retained
 build and rejected source experiments. Continue the same owner.
+
+## 2026-12-09 — indexed spell source traversal checkpoint
+
+Keep `EnemyData::ecl_run_over_300` (0x0041DCB0) as the only active
+function. Current source commit `e882e8f` builds a 21424-byte owner
+with the original 0x478 frame, -0x484 EH handler operand and matching
+702-byte remap. The SPELL case now has the original displacement-based
+indexed loop generated from ordinary C++ source-pointer traversal.
+Fog cleanup still loads EBP-0x43c (target -0x420); scratch base and
+SPELL destination are 0x2c bytes above their target positions.
+Strict owner audit is incomplete. See
+[the measured decoder checkpoint](knowledge/ecl-boss-eh.md#2026-12-09--indexed-spell-output-with-source-pointer-traversal)
+and `.analysis/ecl-boss-focus/dec09-followup-checkpoint/`.
+The separate and larger spell-buffer controls failed the frame/EH
+checks; preserve their evidence, not their speculative source.
