@@ -92,3 +92,15 @@ Dated handoffs preserve historical trials and counts.
 Correction: the prior `exact` label in commits `d2c6cb1`/`fedca33` was wrong. The focused incremental audit of the committed source is incomplete: candidate PDB owner **21,396 bytes** versus target **21,408**, frame `0x4d0` versus `0x478`, Fog cleanup pointer `EBP-0x470` versus `EBP-0x420`, and EH handler cookie operand `[edx-0x4dc]` versus `[edx-0x484]`. See `docs/knowledge/ecl-boss-eh.md`, `.analysis/ecl-boss-focus/stack-lifetimes-20261207/restored-head-audit.json`, and `.analysis/ecl-boss-focus/stack-lifetimes-20261207/restored-head-c2/events.jsonl`.
 
 Keep the focus on `EnemyData::ecl_run_over_300` (`0x0041DCB0`). The typed union's C2 base is `EBP-0x414`; original line/curve/infinite/beam views are at `-0x3e8`, `-0x3e8`, `-0x408`, and `-0x3e4`. The current tail views are all 12 bytes too low. The original `FUN_00411860` initializes the 0x378-byte infinite-laser record and sets speed 8.0 at +0x2c. Investigate StackPack lifetimes/declaration order and the Fog temporary; do not replace the union with four address-taken locals (C2 forms a clique and grows the frame to 0xe54). No padding, dummy locals, volatile reads or assembly. Do not move to another owner until this function passes the focused exact audit.
+
+## 2026-12-09 — active ECL boss checkpoint
+
+Keep `EnemyData::ecl_run_over_300` at `0x0041DCB0` as the sole active
+function. The latest [ANM return lifetime checkpoint](knowledge/ecl-boss-eh.md#2026-12-09--confirmed-anm-getter-order-and-returned-id-lifetime)
+builds a 21376-byte owner (target 21408) with the original 0x478
+frame and -0x484 EH handler node. The Fog saved pointer is still
+EBP-0x43c, rather than -0x420. Strict owner audit is incomplete.
+The positioned/ordinary ANM entry offsets agree, and the ROTATE body
+has a matching normalized instruction sequence, not raw equality.
+Continue this owner; use the incremental build and focused audit in
+`.analysis/ecl-boss-focus/dec09-anm-return-value-lifetime/`.

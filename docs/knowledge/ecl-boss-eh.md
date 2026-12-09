@@ -1020,3 +1020,59 @@ for the transient slot at `-0x420`, the 28-byte stage `CameraSky` at
 shared laser scratch base at `-0x408`. This narrows the next experiment:
 reconcile the real spell/laser shared storage and the stage-Fog object's
 lifetime without losing the ANM/Fog transient reuse.
+
+## 2026-12-09 — confirmed ANM getter order and returned ID lifetime
+
+The only active owner remains `EnemyData::ecl_run_over_300`
+(`0x0041DCB0`). No other function is selected until this owner's complete
+strict comparison is exact.
+
+The target getter sequences are 3, 2, 4, 1, 0 for ANM_PLAY_POS and 1, 0
+for both ANM_PLAY and ANM_PLAY_ROTATE. The arguments can consume the replay
+RNG, so explicit evaluation in this order is a semantic correction, not
+only a register-allocation experiment. The indexed SPELL decoder also
+removes the unrelated-object pointer subtraction previously used to
+force an encrypted-source displacement. These changes have individual
+incremental builds and focused audits.
+
+The retained source obtains `insert_in_world_list_front(vm).id` while
+the ANM critical section is held and constructs the returned AnmId from
+that integer after releasing the lock. The target loads the returned
+integer before the unlock and stores it into the lookup object after
+the unlock; the ordinary C++ lifetime split reproduces both instructions.
+The retained worktree also uses independent ANM result objects and typed
+laser scratch with a real SPELL name member. That scratch organization
+and the 0x48 name extent remain hypotheses; the target's actual
+`EBP-0x90` destination is known, but the declaration extent is not proven.
+
+Measured against the preceding dirty baseline, changing only the
+returned ID lifetime gave:
+
+| Diagnostic | Before | Retained | Target |
+| --- | ---: | ---: | ---: |
+| Owner bytes | 21440 | 21376 | 21408 |
+| Stack allocation | 0x474 | 0x478 | 0x478 |
+| ANM_PLAY_POS span | 340 | 337 | 337 |
+| ANM_PLAY span | 257 | 203 | 194 |
+| ANM_PLAY_ROTATE span | 324 | 332 | 332 |
+
+The normalized ROTATE instruction sequence agrees (1.0), and the
+PLAY_POS and PLAY dispatch entries agree. This diagnostic masks stack
+displacements and linked addresses; it is not an exactness result.
+All 702 remap bytes agree; 37/702 resolved opcode
+entries agree. The saved Fog allocation is still at EBP-0x43c
+(target -0x420), while the double-cookie handler reads EDX-0x48376
+(target -0x484). The latest strict audit returns `incomplete`:
+reviewed EH parent: ECL candidate Fog cleanup or double-cookie handler differs.
+
+The explicitly shared ANM finalize label experiment is rejected: C2
+placed the common tail after ANM_PLAY rather than falling through from
+ANM_PLAY_POS, and changed the frame from 0x478 to 0x468. Its source and
+measurements remain in `.analysis/ecl-boss-focus/dec09-anm-shared-finalize/`.
+
+Evidence: `.analysis/ecl-boss-focus/dec09-anm-return-value-lifetime/`
+contains the precise baseline and retained sources, per-case diagnostics,
+build logs, and final focused audit. Continue by recovering the original
+Fog saved-pointer and shared ANM return buffer slots, then the remaining
+dispatch/body differences. Do not alter the strict Oracle to accept an
+incorrect EH graph, or substitute filler bytes or assembly for source.
