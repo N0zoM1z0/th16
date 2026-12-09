@@ -2195,15 +2195,12 @@ int EnemyData::ecl_run_over_300()
     {
         char dest[0x48];
         i32 name_length = instr->args[3].i;
-        transient.encrypted_offset = (i32)(reinterpret_cast<const u8 *>(&instr->args[4]) -
-                                             reinterpret_cast<const u8 *>(dest));
-        char *dest_ptr = dest;
+        const u8 *encrypted_name = reinterpret_cast<const u8 *>(&instr->args[4]);
         u8 key = 0x77;
         u8 key_step = 7;
         for (i32 i = 0; i < name_length; i++)
         {
-            *dest_ptr = (char)(dest_ptr[transient.encrypted_offset] ^ key);
-            dest_ptr++;
+            dest[i] = (char)(encrypted_name[i] ^ key);
             key = (u8)(key + key_step);
             key_step = (u8)(key_step + 0x10);
         }
