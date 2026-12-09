@@ -131,3 +131,18 @@ Strict owner audit is incomplete. See
 and `.analysis/ecl-boss-focus/dec09-followup-checkpoint/`.
 The separate and larger spell-buffer controls failed the frame/EH
 checks; preserve their evidence, not their speculative source.
+
+## 2026-12-09 — independent SPELL and movement-Z checkpoint
+
+Focus only on EnemyData::ecl_run_over_300 at 0x0041DCB0. Current
+source commits 4a73a14 and 0f66646 preserve natural independent SPELL
+storage and the retail normalized 150-byte MOVE_POS_3D/REL sequence.
+The current owner is 21392 bytes (target 21408), frame 0x478, EH
+handler -0x484, Fog cleanup -0x43c (target -0x420), strict incomplete.
+The fresh C2 trace and focused reports are in
+.analysis/ecl-boss-focus/dec09-scope-z-trace/ and dec09-scope-z-final/.
+A non-retained direct-sincosmul + separate 0x80 name experiment reaches
+both correct laser scratch and SPELL destination offsets (-0x408/-0x90)
+but fails the 0x478 frame and EH constraints. See the new
+independent-spell-lifetime section in docs/knowledge/ecl-boss-eh.md.
+Do not switch functions, add padding, or treat normalized matches as exact.

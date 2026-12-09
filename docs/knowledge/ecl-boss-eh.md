@@ -1178,3 +1178,77 @@ specific committed decoder, and investigate why the real typed local
 objects cannot be colored into the original slots. Do not add filler,
 dummy locals, artificial volatile reads or assembly, or modify the
 strict comparison gate.
+
+## 2026-12-09 — independent spell lifetime, movement Z and vector coloring
+
+The sole active function remains EnemyData::ecl_run_over_300
+(0x0041DCB0). Two source commits were retained:
+
+- `4a73a14`: remove the combined laser/spell aggregate and give the
+  existing 0x48 decoded-name array a genuine case-local lifetime. This
+  preserves the existing capacity, not a proof of the original capacity.
+  The intermediate owner has exactly 21408 bytes, 0x478 frame, -0x484
+  EH handler operand, 530/702 matching resolved opcode entries, and
+  30/174 matching distinct dispatch entries. SPELL sequence ratio improves
+  to 0.94286. Default opcodes repeat the same entry, so the 530 count must
+  not be mistaken for a count of exact case bodies.
+- `0f66646`: replace the artificial volatile Z store in MOVE_POS_3D /
+  MOVE_POS_3D_REL with an ordinary float assignment. The normalized
+  416/417 sequence now agrees in its entire 150-byte case, and the
+  positioned ANM case returns to the target 337-byte span with improved
+  normalized sequence. No other normalized case ratio regresses relative
+  to the preceding committed source. The resulting complete owner is
+  21392 bytes with 37/702 matching resolved entries (18/174 distinct).
+  These table/size changes are a disclosed layout tradeoff, not exactness.
+
+Both source commits have fresh incremental builds and focused audits.
+The current strict audit is incomplete because Fog cleanup reads
+EBP-0x43c rather than -0x420. Frame 0x478 and EH handler displacement
+-0x484 agree. The full remap bytes agree. The latest report is
+`.analysis/ecl-boss-focus/dec09-scope-z-final/audit.json`.
+
+A fresh owner-gated C2 trace of 0f66646 is stored under
+`.analysis/ecl-boss-focus/dec09-scope-z-trace/`. It captures 196
+colorElemental calls and paired returns, one final allocation, and the
+actual committed source/input hashes. The debugger and normal link
+have the same owner size and first 24 prologue bytes; complete
+byte equivalence of those two images was not asserted.
+
+| Object | Candidate EBP slot | Target EBP slot |
+| --- | ---: | ---: |
+| Separate 0x48 spell_name | -0x58 | -0x90 |
+| Typed laser scratch | -0x3dc | -0x408 |
+| etOffsetRad Float3 | -0x64 | -0x448 |
+| laserOffset / laserTrajectory Float3 | -0x448 | -0x448 |
+| CameraSky | -0x3f8 | -0x484 |
+| Fog cleanup allocation | -0x43c | -0x420 |
+
+The -0x64 color is shared by _offset and _bezier_2. It occupies
+12 bytes between the spell array and the laser scratch. This explains
+the remaining 12-byte scratch gap when the separate spell array is
+increased to the independently plausible 0x80 scorefile-name extent.
+
+The controlled direct call of the existing enemy_ecl_sincosmul helper
+(with no helper-body or ASM change) instead moves the radial temporary to
+-0x45c, removing that high 12-byte color. Combining the direct call with
+a separate 0x80 spell array gives BOTH original scratch/name bases
+(-0x408/-0x90). However the frame grows to 0x4b0, the Fog pointer
+becomes -0x468, and the EH handler displacement becomes -0x4bc.
+The owner size is 21440 and the audit is incomplete. This is a useful
+layout experiment, NOT a retained source solution. Its source and
+measurements are in
+`.analysis/ecl-boss-focus/dec09-vector-call-lifetime/direct-score-name.cpp`
+and `direct-score-name.json`.
+
+Other measured and rejected controls include named Fog result, case-local
+position/rotation, HUD-name capacity and declaration order, CameraSky
+reference/temporary/assignment, alternate ANM script/result forms,
+explicit shared Float3, and direct-call/radius-local variants. All source
+snapshots and focused audits are retained in the corresponding
+dec09-natural-scope-controls, dec09-sky-scope-current,
+dec09-alternate-argument-current, dec09-movement-z-current,
+dec09-shared-vector-lifetimes and dec09-vector-call-lifetime directories
+under .analysis/ecl-boss-focus. No synthetic stack padding or new ASM
+was introduced. Continue the same owner; investigate the other stack
+colors around the now-understood scratch/name layout without weakening
+the strict EH review.
