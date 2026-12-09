@@ -696,58 +696,44 @@ int EnemyData::ecl_run_over_300()
     case ECL_OP_MOVE_CURVE_OFFSET:
     case ECL_OP_MOVE_CURVE_REL_OFFSET:
     {
-        u32 pos_vel_offset;
-        if (instr->opcode == ECL_OP_MOVE_CURVE || instr->opcode == ECL_OP_MOVE_CURVE_OFFSET)
-        {
-            pos_vel_offset = offsetof(EnemyData, abs_pos);
-        }
-        else
-        {
-            pos_vel_offset = offsetof(EnemyData, rel_pos);
-        }
-        InterpStrange1 *interp;
-        if (instr->opcode == ECL_OP_MOVE_CURVE || instr->opcode == ECL_OP_MOVE_CURVE_OFFSET)
-        {
-            interp = &abs_pos_i;
-        }
-        else
-        {
-            interp = &rel_pos_i;
-        }
+        u32 pos_vel_offset = instr->opcode == ECL_OP_MOVE_CURVE || instr->opcode == ECL_OP_MOVE_CURVE_OFFSET
+                                 ? offsetof(EnemyData, abs_pos) : offsetof(EnemyData, rel_pos);
+        InterpStrange1 *interp = instr->opcode == ECL_OP_MOVE_CURVE || instr->opcode == ECL_OP_MOVE_CURVE_OFFSET
+                                    ? &abs_pos_i : &rel_pos_i;
         PosVel *pos_vel = reinterpret_cast<PosVel *>(reinterpret_cast<u8 *>(this) + pos_vel_offset);
         f32 x = full->context.current_context->get_float_arg(EclFloatArgIndex{3});
         f32 y = full->context.current_context->get_float_arg(EclFloatArgIndex{4});
-        if (full->context.current_context->get_int_arg(0) > 0)
+        if (full->context.current_context->get_int_arg(0) <= 0)
         {
-            if (instr->opcode == ECL_OP_MOVE_CURVE_OFFSET || instr->opcode == ECL_OP_MOVE_CURVE_REL_OFFSET)
-            {
-                f32 current_x = pos_vel->pos.x;
-                if (!(flags_low & ENEMY_FLAG_MIRRORED))
-                {
-                    current_x += x;
-                }
-                else
-                {
-                    current_x -= x;
-                }
-                x = current_x;
-                y = pos_vel->pos.y + y;
-            }
-            interp->end_time = full->context.current_context->get_int_arg(0);
-            interp->bezier_1 = g_zero_vec;
-            interp->bezier_2 = g_zero_vec;
-            interp->method_for_1d = static_cast<InterpMode>(full->context.current_context->get_int_arg(1));
-            interp->axis_flags |= 1;
-            interp->method_for_1d_y = static_cast<InterpMode>(full->context.current_context->get_int_arg(2));
-            interp->axis_flags |= 1;
-            movement_pos_vel_offset = pos_vel_offset;
-            movement_interp = interp;
-            movement_goal_x = x;
-            movement_goal_y = y;
-            goto ecl_movement_interp_finish;
+            interp->end_time = 0;
+            break;
         }
-        interp->end_time = 0;
-        break;
+        if (instr->opcode == ECL_OP_MOVE_CURVE_OFFSET || instr->opcode == ECL_OP_MOVE_CURVE_REL_OFFSET)
+        {
+            f32 current_x = pos_vel->pos.x;
+            if (!(flags_low & ENEMY_FLAG_MIRRORED))
+            {
+                current_x += x;
+            }
+            else
+            {
+                current_x -= x;
+            }
+            x = current_x;
+            y = pos_vel->pos.y + y;
+        }
+        interp->end_time = full->context.current_context->get_int_arg(0);
+        interp->bezier_1 = g_zero_vec;
+        interp->bezier_2 = g_zero_vec;
+        interp->method_for_1d = static_cast<InterpMode>(full->context.current_context->get_int_arg(1));
+        interp->axis_flags |= 1;
+        interp->method_for_1d_y = static_cast<InterpMode>(full->context.current_context->get_int_arg(2));
+        interp->axis_flags |= 1;
+        movement_pos_vel_offset = pos_vel_offset;
+        movement_interp = interp;
+        movement_goal_x = x;
+        movement_goal_y = y;
+        goto ecl_movement_interp_finish;
     }
     // moveBezier(time, b1x, b1y, x, y, b2x, b2y), moveBezierRel
     case ECL_OP_MOVE_BEZIER:
