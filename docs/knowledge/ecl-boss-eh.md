@@ -1061,7 +1061,7 @@ PLAY_POS and PLAY dispatch entries agree. This diagnostic masks stack
 displacements and linked addresses; it is not an exactness result.
 All 702 remap bytes agree; 37/702 resolved opcode
 entries agree. The saved Fog allocation is still at EBP-0x43c
-(target -0x420), while the double-cookie handler reads EDX-0x48376
+(target -0x420), while the double-cookie handler reads EDX-0x484
 (target -0x484). The latest strict audit returns `incomplete`:
 reviewed EH parent: ECL candidate Fog cleanup or double-cookie handler differs.
 
@@ -1076,3 +1076,50 @@ build logs, and final focused audit. Continue by recovering the original
 Fog saved-pointer and shared ANM return buffer slots, then the remaining
 dispatch/body differences. Do not alter the strict Oracle to accept an
 incorrect EH graph, or substitute filler bytes or assembly for source.
+
+
+## 2026-12-09 — laser kinds and SPELL traversal checkpoint
+
+The sole active owner remains EnemyData::ecl_run_over_300 (0x0041DCB0).
+
+The original ECL cases 711 and 713 pass 2 and 3, respectively, to the
+laser allocator. Its target jump table at 0x43184c selects the curve
+and beam constructors. The original curve initializer at 0x4370a0
+stores 2 at object offset 0x14, and the beam initializer at 0x43a860
+stores 3 there. Commit 2a064bd restores the shared LaserKind values;
+both affected initializers pass local focused strict audit. The
+allocator itself remains incomplete, and its implementation was
+not changed. This is an ECL dependency correction, not a new focus.
+
+Commit e882e8f walks the encrypted source pointer while indexing the
+destination. C2 emits the source displacement calculation without
+source-level subtraction of unrelated pointers. The SPELL entry
+matches, its span is 259 bytes (target 265), and its normalized
+instruction ratio is 0.93617 (previously 229 bytes and 0.78788).
+These are diagnostic comparisons, not exactness.
+
+Retained owner: 21,424 bytes, target 21,408; frame 0x478 and EH
+handler node -0x484 match. The Fog allocation pointer is at
+EBP-0x43c (target -0x420). All 702 remap bytes agree, 49 of 702
+resolved entries agree, and 29 unique case sequences differ under
+normalization. The focused strict audit remains incomplete.
+
+Rejected controlled experiments are preserved in .analysis/ecl-boss-focus/:
+dec09-followup (ANM context/null and DIFF_F default merge),
+dec09-origin-common-store and dec09-laser-xy-record (laser coordinate
+common stores), dec09-followup-alternate (ANM alternate return object),
+dec09-followup-spell80-layout (aggregate 0x80 spell buffer),
+dec09-separate-spell80-after-pointer-walk (independent buffer plus
+SET_DEATH copy trial), and dec09-set-death-copy (explicit copy loop).
+The combined independent-buffer trial reaches EBP-0x90 and a
+0.95035 normalized SPELL ratio, but increases the frame to 0x4b0.
+The isolated separate 0x80 buffer recheck has extent 21444 and
+the same 0x4b0 frame. Its saved Fog slot is -0x474. Neither variant
+is retained. The actual original buffer declaration is unresolved;
+do not infer it from a matching address alone.
+
+The final retained-source incremental build, focused report, preserved
+dirty source and all-case diagnostic are in
+.analysis/ecl-boss-focus/dec09-followup-final/. Continue recovering
+source lifetimes and dispatch/body differences. Do not alter the
+strict Oracle to accept a wrong EH graph.

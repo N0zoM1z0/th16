@@ -104,3 +104,15 @@ The positioned/ordinary ANM entry offsets agree, and the ROTATE body
 has a matching normalized instruction sequence, not raw equality.
 Continue this owner; use the incremental build and focused audit in
 `.analysis/ecl-boss-focus/dec09-anm-return-value-lifetime/`.
+
+## 2026-12-09 — ECL laser kind and SPELL traversal follow-up
+
+Keep EnemyData::ecl_run_over_300 (0x0041DCB0) as the sole active
+owner. Current candidate extent 21424, target 21408; frame 0x478
+and EH handler node -0x484 match, Fog pointer -0x43c still differs
+from -0x420. SPELL entry matches; normalized case ratio 0.93617.
+The focused strict audit is incomplete. The curve/beam type values
+are verified by original ECL callers and initializers. See
+docs/knowledge/ecl-boss-eh.md and
+.analysis/ecl-boss-focus/dec09-followup-final/ for the retained
+build and rejected source experiments. Continue the same owner.
