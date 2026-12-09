@@ -366,9 +366,10 @@ int EnemyData::ecl_run_over_300()
         Float3 offset(x, y, 0.0f);
         Float3 pos;
         D3DXVec3Add(&pos, &final_pos.pos, &offset);
-        AnmLoaded *file = g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)];
-        i32 script = full->context.current_context->get_int_arg(1);
+        // Preserve the original getter order: arguments can consume replay RNG.
         f32 rotation = full->context.current_context->get_float_arg(EclFloatArgIndex{4});
+        i32 script = full->context.current_context->get_int_arg(1);
+        AnmLoaded *file = g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)];
         ENTER_CS(CS_ANM_MANAGER);
         AnmVm *vm = prepare_vm_front_at(file, script, &pos, rotation);
         transient.anm_id = g_AnmManager->insert_in_world_list_front(vm);
@@ -379,8 +380,8 @@ int EnemyData::ecl_run_over_300()
     // anmPlay(file, script)
     case ECL_OP_ANM_PLAY:
     {
-        AnmLoaded *file = g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)];
         i32 script = full->context.current_context->get_int_arg(1);
+        AnmLoaded *file = g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)];
         ENTER_CS(CS_ANM_MANAGER);
         AnmVm *vm = prepare_vm_front_at(file, script, &final_pos.pos, 0.0f);
         transient.anm_id = g_AnmManager->insert_in_world_list_front(vm);
