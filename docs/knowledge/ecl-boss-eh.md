@@ -980,3 +980,43 @@ extra cleanup funclet, while assignment changes the frame/EH layout in the
 wrong direction. Do not infer exactness from the matching EH node alone.
 The next step remains to reconcile the natural CameraSky, Fog-allocation,
 and shared return-object lifetimes without changing the active function.
+
+## 2026-12-09 — shared ANM/Fog/SPELL transient experiment
+
+A retained working-tree experiment replaces the positioned-ANM helper's
+hidden `AnmId` return with an `AnmVm*` preparation helper. The ECL caller
+holds `CS_ANM_MANAGER`, inserts the prepared VM into the front list, and
+stores the resulting `AnmId` in a four-byte `EclTransientStorage` union.
+That union is also used for the pending Fog allocation pointer and SPELL's
+encrypted-source displacement. The experiment keeps ordinary C++ object
+and union lifetimes; it adds no padding or assembly.
+
+The incremental candidate builds, but the strict owner audit remains
+`incomplete`. Its complete owner is 21,236 bytes with a `0x488` frame.
+The Fog cleanup funclet loads its saved pointer from `EBP-0x434`, and the
+EH3 handler uses `[edx-0x494]`; the target requires `EBP-0x420` and
+`[edx-0x484]`. The target owner extent is 21,408 bytes and its frame is
+`0x478`. Do not treat this experiment as accepted source progress.
+
+The owner-gated C2 trace is
+`.analysis/ecl-boss-focus/dec09-c2-stackpack/events-color.jsonl`. It records
+185 `colorElemental` calls and 185 paired returns for this owner, 185
+StackPack elements, and 29 colors. The final StackAlloc symbol offsets are:
+
+| Symbol | Size | Final EBP-relative offset |
+| --- | ---: | ---: |
+| `_transient` | 4 | `-0x408` |
+| `_pos` (inlined positioned-ANM argument) | 12 | `-0x430` |
+| `_rotation` | 4 | `-0x414` |
+| `_sky` | 28 | `-0x3f8` |
+| `_dest` | 72 | `-0x58` |
+| `_scratch` | 888 | `-0x3dc` |
+
+The running color offsets are separate from final EBP offsets. In this
+pass, `_transient` advances 16 to 20, `_sky` 140 to 168, `_dest` 168 to
+240, and `_scratch` 240 to 1128. The original stack evidence still calls
+for the transient slot at `-0x420`, the 28-byte stage `CameraSky` at
+`-0x484`, the spell destination at `-0x94` with extent `0x80`, and the
+shared laser scratch base at `-0x408`. This narrows the next experiment:
+reconcile the real spell/laser shared storage and the stage-Fog object's
+lifetime without losing the ANM/Fog transient reuse.
