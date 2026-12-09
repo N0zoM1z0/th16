@@ -1252,3 +1252,70 @@ under .analysis/ecl-boss-focus. No synthetic stack padding or new ASM
 was introduced. Continue the same owner; investigate the other stack
 colors around the now-understood scratch/name layout without weakening
 the strict EH review.
+
+## 2026-12-09 — ordinary origin and field reads
+
+The active owner is still EnemyData::ecl_run_over_300 (0x0041DCB0).
+Commit `985dcb4` restores ordinary float-field reads of the absolute
+origin marker in the line, infinite and curve laser cases. The original
+instruction sequences through the EX copy now agree (apart from local
+slots and linked addresses). Normalized case diagnostics improve:
+702 0.67114 -> 0.74172, 703 0.64596 -> 0.71166,
+711 0.67153 -> 0.74820. None of the other distinct case ratios regress.
+The common packed XY store remains unresolved. The full owner grows
+from 21392 to 21428 bytes, against the original 21408. This is a
+source/normalized-sequence improvement with an extent tradeoff.
+
+Commit `0d98ddf` removes two additional unnecessary volatile reads
+(ANM_SELECT context and MOVE_RESET relative X). The complete linked
+owner bytes are identical before and after the combined change,
+SHA-256 25bed8582106b459b3f0beb7c10178cc969de3b86f676146cf60b9f3c7e8ea81.
+This is a byte-preserving source cleanup, not an increase in binary
+matching. Both commits were incrementally built and audited.
+
+Fresh final audit: `.analysis/ecl-boss-focus/dec09-ordinary-origin-final/`.
+The owner remains incomplete at the reviewed EH parent. The frame
+0x478, handler operand -0x484 and all 702 remap bytes agree; Fog
+cleanup reads EBP-0x43c rather than EBP-0x420.
+
+### New controlled layout evidence
+
+The fresh direct-sincosmul / separate 0x80 name trace under
+`.analysis/ecl-boss-focus/dec09-true-name-stack/` starts from the
+ordinary-origin checkpoint. It records 199 paired color events and
+one final allocation. Both target scratch/name addresses are reached,
+but the 21472-byte candidate has a 0x4b0 frame, Fog pointer -0x468
+and handler operand -0x4bc. The relevant colors are:
+
+| Object | Candidate EBP slot | Target EBP slot |
+| --- | ---: | ---: |
+| spell_name (0x80) | -0x90 | -0x90 |
+| laser scratch (0x378) | -0x408 | -0x408 |
+| CameraSky (0x1c) | -0x424 | -0x484 |
+| etOffsetRad / Bezier vector | -0x494 | -0x448 (etOffsetRad) |
+| laserOffset / trajectory vector | -0x474 | -0x448 |
+| hidden Fog allocation | -0x468 | -0x420 |
+
+There are also ten separate unnamed four-byte colors at -0x498
+through -0x4bc. These are observed compiler slots; their individual
+source lifetimes are not yet fully identified. Do not assume all of
+them are AnmId return buffers. Reducing the frame by the required 56
+bytes while relocating the sky object and preserving both high
+scratch bases remains the central layout problem.
+
+The joined-vector, copy-first, scalar XY and origin-reference variants
+did not reproduce the common store with a better overall candidate.
+The grouped ordinary-marker change was the retained control. Typed
+LifeMarker reference/record/maximum variants, naming all ANM return
+objects, isolated ABS result forms and the other volatile controls
+were built and measured; none justified retention beyond the two
+source commits above. In particular, naming all ANM return objects
+moves the Fog cleanup pointer to -0x450 or -0x47c; naming only the
+ABS result also moves it four bytes away from the target. The
+direct-score layout and these rejected variants remain as ignored
+source snapshots and focused reports in dec09-origin-vector-join,
+dec09-origin-individual, dec09-life-marker-typed,
+dec09-true-name-stack, dec09-named-anm-results-current,
+dec09-abs-result-current and dec09-ordinary-field-access.
+The next investigation should attribute the individual low unnamed
+colors to actual source temporaries before proposing further changes.

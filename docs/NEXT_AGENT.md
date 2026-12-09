@@ -146,3 +146,19 @@ both correct laser scratch and SPELL destination offsets (-0x408/-0x90)
 but fails the 0x478 frame and EH constraints. See the new
 independent-spell-lifetime section in docs/knowledge/ecl-boss-eh.md.
 Do not switch functions, add padding, or treat normalized matches as exact.
+
+## 2026-12-09 — ordinary origin checkpoint
+
+Keep EnemyData::ecl_run_over_300 (0x0041DCB0) as the sole active owner.
+Source commits 985dcb4 and 0d98ddf remove five artificial volatile
+reads, improve three laser origin sequences, and preserve the full
+frame/EH handler pair. The final owner is 21428 bytes, target 21408;
+strict incomplete, Fog cleanup -0x43c versus -0x420. The latter two
+read removals are byte-preserving. Final focused report:
+.analysis/ecl-boss-focus/dec09-ordinary-origin-final/audit.json.
+A fresh non-retained direct-score experiment places scratch and name
+at -0x408/-0x90 with frame 0x4b0. Its color trace identifies the
+remaining low slots (including ten unnamed four-byte colors).
+See docs/knowledge/ecl-boss-eh.md, ordinary origin section.
+Continue this function; identify those lifetimes rather than forcing
+stack offsets. Do not switch owners or weaken strict acceptance.
