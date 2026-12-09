@@ -29,31 +29,33 @@
 extern "C" const void *laser_infinite_vtable[];
 #pragma comment(linker, "/alternatename:_laser_infinite_vtable=??_7LaserInfiniteInf@@6B@")
 
-// Positioned front-list VM creation used by ECL's positioned ANM instructions.
-// Keep the shared rotation store after the position branch, as in the inlined
-// target setup sequence.
-static __forceinline AnmId create_vm_front_at(AnmLoaded *file, i32 script, Float3 *pos, f32 rotation)
+// Prepare a front-list VM while the caller holds CS_ANM_MANAGER. The
+// caller inserts it into the manager's front list so the AnmId return buffer
+// is the single hidden result object at the opcode site.
+static __forceinline AnmVm *prepare_vm_front_at(AnmLoaded *file, i32 script, Float3 *pos, f32 rotation)
 {
-    ENTER_CS(CS_ANM_MANAGER);
     file->vm_count++;
     AnmVm *vm = g_AnmManager->allocate_vm();
     file->copy_vm(vm, script);
     vm->flags_hi |= ANM_VM_CREATED_BY_GAME;
-    if (pos == NULL)
-    {
-        vm->entity_pos = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
-    }
-    else
-    {
-        vm->entity_pos = *pos;
-    }
+    vm->entity_pos = *pos;
     vm->rotation.z = rotation;
     vm->run();
     vm->mode_of_create_child = ANM_CREATE_FRONT;
-    AnmId id = g_AnmManager->insert_in_world_list_front(vm);
-    LEAVE_CS(CS_ANM_MANAGER);
-    return id;
+    return vm;
 }
+
+// The ECL dispatch reuses one four-byte result slot for ANM returns,
+// the pending Fog allocation and SPELL's encrypted-source displacement.
+union EclTransientStorage
+{
+    AnmId anm_id;
+    Fog *fog;
+    i32 encrypted_offset;
+
+    EclTransientStorage() : anm_id() {}
+};
+static_assert(sizeof(EclTransientStorage) == sizeof(AnmId), "ECL transient result slot");
 
 static_assert(offsetof(EnemyData, anm_ids) == 0x124, "ECL ANM id array offset");
 static_assert(sizeof(BulletEx) == 0x2c, "ECL transform stride");
@@ -223,6 +225,7 @@ int EnemyData::ecl_run_over_300()
     register EnemyInf *full_vm = full;
     register EclRawInstr *instr = full_vm->context.current_context->current_instr();
     EclScratchStorage scratch;
+    EclTransientStorage transient;
     switch ((i16)instr->opcode)
     {
     // enmCreateF and its variants: only without a boss.
@@ -363,18 +366,26 @@ int EnemyData::ecl_run_over_300()
         Float3 offset(x, y, 0.0f);
         Float3 pos;
         D3DXVec3Add(&pos, &final_pos.pos, &offset);
-        g_EffectManager->track(create_vm_front_at(
-            g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)],
-            full->context.current_context->get_int_arg(1), &pos,
-            full->context.current_context->get_float_arg(EclFloatArgIndex{4})));
+        AnmLoaded *file = g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)];
+        i32 script = full->context.current_context->get_int_arg(1);
+        f32 rotation = full->context.current_context->get_float_arg(EclFloatArgIndex{4});
+        ENTER_CS(CS_ANM_MANAGER);
+        AnmVm *vm = prepare_vm_front_at(file, script, &pos, rotation);
+        transient.anm_id = g_AnmManager->insert_in_world_list_front(vm);
+        LEAVE_CS(CS_ANM_MANAGER);
+        g_EffectManager->track(transient.anm_id);
         break;
     }
     // anmPlay(file, script)
     case ECL_OP_ANM_PLAY:
     {
-        g_EffectManager->track(create_vm_front_at(
-            g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)],
-            full->context.current_context->get_int_arg(1), &final_pos.pos, 0.0f));
+        AnmLoaded *file = g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)];
+        i32 script = full->context.current_context->get_int_arg(1);
+        ENTER_CS(CS_ANM_MANAGER);
+        AnmVm *vm = prepare_vm_front_at(file, script, &final_pos.pos, 0.0f);
+        transient.anm_id = g_AnmManager->insert_in_world_list_front(vm);
+        LEAVE_CS(CS_ANM_MANAGER);
+        g_EffectManager->track(transient.anm_id);
         break;
     }
     // anmPlayHigh(file, script): creates a VM at the enemy's current position.
@@ -383,7 +394,8 @@ int EnemyData::ecl_run_over_300()
         i32 script = full->context.current_context->get_int_arg(1);
         i32 file_index = full->context.current_context->get_int_arg(0);
         AnmLoaded *file = g_EnemyManager->anim_statement_anms[file_index];
-        g_EffectManager->track(file->create_vm(script, &final_pos.pos, 0.0f, -1, 0));
+        transient.anm_id = file->create_vm(script, &final_pos.pos, 0.0f, -1, 0);
+        g_EffectManager->track(transient.anm_id);
         break;
     }
     // anmPlayAbs(file, script): creates a VM at the origin on the front list.
@@ -392,8 +404,8 @@ int EnemyData::ecl_run_over_300()
         i32 file_index = full->context.current_context->get_int_arg(0);
         i32 script = full->context.current_context->get_int_arg(1);
         AnmLoaded *file = g_EnemyManager->anim_statement_anms[file_index];
-        AnmId created = file->create_vm_front(script, -1, full->context.current_context);
-        g_EffectManager->track(created);
+        transient.anm_id = file->create_vm_front(script, -1, full->context.current_context);
+        g_EffectManager->track(transient.anm_id);
         break;
     }
     // anmPlayPrewarm(file, script, frames): create the VM, then run it for some
@@ -403,9 +415,9 @@ int EnemyData::ecl_run_over_300()
         i32 file_index = full->context.current_context->get_int_arg(0);
         i32 script = full->context.current_context->get_int_arg(1);
         AnmLoaded *file = g_EnemyManager->anim_statement_anms[file_index];
-        AnmId id = file->create_vm_front(script, -1, file);
-        g_EffectManager->track(id);
-        AnmVm *vm = id.find_or_clear();
+        transient.anm_id = file->create_vm_front(script, -1, file);
+        g_EffectManager->track(transient.anm_id);
+        AnmVm *vm = transient.anm_id.find_or_clear();
         for (i32 i = 0; i < full->context.current_context->get_int_arg(2); i++)
         {
             vm->run();
@@ -415,17 +427,20 @@ int EnemyData::ecl_run_over_300()
     // anmPlayRotate(file, script, rotation)
     case ECL_OP_ANM_PLAY_ROTATE:
     {
-        AnmId id = create_vm_front_at(
-            g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)],
-            full->context.current_context->get_int_arg(1), &final_pos.pos, 0.0f);
-        AnmVm *vm = id.find_or_clear();
+        AnmLoaded *file = g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)];
+        i32 script = full->context.current_context->get_int_arg(1);
+        ENTER_CS(CS_ANM_MANAGER);
+        AnmVm *created_vm = prepare_vm_front_at(file, script, &final_pos.pos, 0.0f);
+        transient.anm_id = g_AnmManager->insert_in_world_list_front(created_vm);
+        LEAVE_CS(CS_ANM_MANAGER);
+        AnmVm *vm = transient.anm_id.find_or_clear();
         if (vm != NULL)
         {
             vm->entity_pos = final_pos.pos;
             vm->rotation.z = full->context.current_context->get_float_arg(EclFloatArgIndex{2});
             vm->flags_lo |= ANM_VM_ROTATION_CHANGED;
         }
-        g_EffectManager->track(id);
+        g_EffectManager->track(transient.anm_id);
         break;
     }
     // createTrackedEffect(effect)
@@ -447,7 +462,8 @@ int EnemyData::ecl_run_over_300()
         selected_vm.id = 0;
 
         AnmLoaded *file = g_EnemyManager->anim_statement_anms[selected_anm_index];
-        selected_vm = file->create_vm_front(script, anm_layers + 7, file);
+        transient.anm_id = file->create_vm_front(script, anm_layers + 7, file);
+        selected_vm = transient.anm_id;
         AnmVm *vm = selected_vm.find_or_clear();
 
         if (slot == 0)
@@ -477,7 +493,8 @@ int EnemyData::ecl_run_over_300()
         anm_ids[0].id = 0;
 
         AnmLoaded *file = g_EnemyManager->anim_statement_anms[selected_anm_index];
-        anm_ids[0] = file->create_vm_front(anm_set_main, anm_layers + 7, file);
+        transient.anm_id = file->create_vm_front(anm_set_main, anm_layers + 7, file);
+        anm_ids[0] = transient.anm_id;
 
         flags_low &= ~ENEMY_FLAG_DIRECTIONAL_ANM;
         anm_slot_0_script = anm_set_main;
@@ -495,7 +512,8 @@ int EnemyData::ecl_run_over_300()
         selected_vm.id = 0;
 
         AnmLoaded *file = g_EnemyManager->anim_statement_anms[selected_anm_index];
-        selected_vm = file->create_vm_front(anm_set_main + 5, anm_layers + 7, file);
+        transient.anm_id = file->create_vm_front(anm_set_main + 5, anm_layers + 7, file);
+        selected_vm = transient.anm_id;
         AnmVm *vm = selected_vm.find_or_clear();
         if (slot == 0)
         {
@@ -521,11 +539,13 @@ int EnemyData::ecl_run_over_300()
         i32 layer = anm_layers + 7;
         if (n >= 0)
         {
-            *id = anm->create_vm_front(anm_set_main + 5 + n, layer, 0);
+            transient.anm_id = anm->create_vm_front(anm_set_main + 5 + n, layer, 0);
+            *id = transient.anm_id;
         }
         else
         {
-            *id = anm->create_vm_front(anm_set_main, layer, 0);
+            transient.anm_id = anm->create_vm_front(anm_set_main, layer, 0);
+            *id = transient.anm_id;
         }
         AnmVm *vm = id->find_or_clear();
         if (slot == 0)
@@ -2175,14 +2195,14 @@ int EnemyData::ecl_run_over_300()
     {
         char dest[0x48];
         i32 name_length = instr->args[3].i;
-        i32 encrypted_offset = (i32)(reinterpret_cast<const u8 *>(&instr->args[4]) -
-                                      reinterpret_cast<const u8 *>(dest));
+        transient.encrypted_offset = (i32)(reinterpret_cast<const u8 *>(&instr->args[4]) -
+                                             reinterpret_cast<const u8 *>(dest));
         char *dest_ptr = dest;
         u8 key = 0x77;
         u8 key_step = 7;
         for (i32 i = 0; i < name_length; i++)
         {
-            *dest_ptr = (char)(dest_ptr[encrypted_offset] ^ key);
+            *dest_ptr = (char)(dest_ptr[transient.encrypted_offset] ^ key);
             dest_ptr++;
             key = (u8)(key + key_step);
             key_step = (u8)(key_step + 0x10);
@@ -2695,8 +2715,8 @@ int EnemyData::ecl_run_over_300()
         *(ZunAngle *)&fog.wave_angle_y = 0.0f;
         if (fog.fog_radius > 0.0f)
         {
-            Fog *created_fog = new Fog(0, 0x11, 0);
-            fog.fog_ptr = created_fog;
+            transient.fog = new Fog(0, 0x11, 0);
+            fog.fog_ptr = transient.fog;
         }
         break;
     // callSTD(label): jumps the stage script.

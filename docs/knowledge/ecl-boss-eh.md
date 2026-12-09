@@ -947,3 +947,36 @@ The original `EnemyData::ecl_run_over_300` disassembly and a fresh Ghidra decomp
 The `uStack_424` value in the decompilation is also passed as an output/hidden-return storage pointer to the original helpers at `0x426160`, `0x40E5C0`, and `0x46E890`. Independent decompilations show these helpers write a four-byte result through that pointer. The same stack slot is used for SPELL's encrypted-source offset. This is direct evidence that the compiler reuses one four-byte slot across mutually exclusive ANM-return, Fog-construction, and SPELL lifetimes; it is not an arbitrary padding location.
 
 A focused C2 experiment in `.analysis/ecl-boss-focus/stack-lifetimes-20261208/et-offset-case-sky-spell80-named-fog/` reached the original scratch base `EBP-0x408` and SPELL base `EBP-0x90`, but its Fog cleanup pointer and EH node still differ (`EBP-0x470` and `EBP-0x4C0`). The next source investigation is to reproduce the original shared four-byte ANM return/out slot at `EBP-0x420` while retaining the exact 28-byte `CameraSky` object at `EBP-0x484`. Do not infer buffer extent from Ghidra's split stack-variable labels.
+
+
+## 2026-12-09 — shared transient storage and direct ANM insertion
+
+The active target remains EnemyData::ecl_run_over_300 (0x0041DCB0).
+The focused C2 StackPack trace is retained at
+.analysis/ecl-boss-focus/dec09-c2-stackpack/events.jsonl; it records 1,118
+events for the current committed source. In that trace, the function-scope
+laser scratch union is allocated at EBP-0x410 with size 0x378, and the
+positioned-ANM Float3 at EBP-0x464 with size 12. The reviewed original
+uses EBP-0x408 for the scratch union and EBP-0x46c for that position
+object. This is a concrete eight-byte stack-coloring displacement, not a
+reason to add padding.
+
+A source-level helper refactor now separates front-list VM preparation
+(returning AnmVm *) from AnmManager::insert_in_world_list_front, which
+returns the AnmId directly at each opcode call site. This removes the
+extra nested AnmId return layer from the positioned ANM path. The
+four-byte ANM/Fog/SPELL transient is represented by a natural C++ union
+(AnmId, Fog *, or encrypted-source offset), reflecting the reviewed
+reuse of the same target stack slot across mutually exclusive opcode
+lifetimes. The focused candidate has one Fog cleanup funclet and the
+target EH handler node at EBP-0x484; its shared transient is currently at
+EBP-0x434 and its frame is 0x46c, so the strict owner audit remains
+incomplete (target transient EBP-0x420, frame 0x478).
+
+Rejected variants are retained under .analysis/ecl-boss-focus/dec09-*:
+per-case placement construction of the union member creates extra EH
+funclets; function-scope CameraSky placement construction also adds an
+extra cleanup funclet, while assignment changes the frame/EH layout in the
+wrong direction. Do not infer exactness from the matching EH node alone.
+The next step remains to reconcile the natural CameraSky, Fog-allocation,
+and shared return-object lifetimes without changing the active function.
