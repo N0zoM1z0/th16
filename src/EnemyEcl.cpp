@@ -2246,7 +2246,7 @@ int EnemyData::ecl_run_over_300()
     {
         ::new (&scratch.finite_slots.finite.line) LaserLineInner();
         i32 slot = get_int_arg(0);
-        f32 origin_enabled = *(volatile f32 *)&bullet_mgr_origins[slot].enabled;
+        f32 origin_enabled = bullet_mgr_origins[slot].enabled;
         memcpy(scratch.finite_slots.finite.line.ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
         if (origin_enabled > 0.9f)
         {
@@ -2282,7 +2282,7 @@ int EnemyData::ecl_run_over_300()
     {
         ::new (&scratch.infinite) LaserInfiniteInner();
         i32 slot = get_int_arg(0);
-        f32 origin_enabled = *(volatile f32 *)&bullet_mgr_origins[slot].enabled;
+        f32 origin_enabled = bullet_mgr_origins[slot].enabled;
         memcpy(scratch.infinite.ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
         if (origin_enabled > 0.9f)
         {
@@ -2341,7 +2341,7 @@ int EnemyData::ecl_run_over_300()
     {
         ::new (&scratch.finite_slots.finite.curve) LaserCurveInner();
         i32 slot = get_int_arg(0);
-        f32 origin_enabled = *(volatile f32 *)&bullet_mgr_origins[slot].enabled;
+        f32 origin_enabled = bullet_mgr_origins[slot].enabled;
         memcpy(scratch.finite_slots.finite.curve.ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
         if (origin_enabled > 0.9f)
         {
