@@ -610,22 +610,22 @@ HARNESS_CALLED i32 EclRunContext::call_sub(EclRunContext *dest, i32 start, i32 u
     // Where to return to.
     if (old_top != 0)
     {
-        *(f32 *)((u8 *)dest->stack.data + dest->stack.stack_offset) = time;
+        reinterpret_cast<EclStackItem *>(reinterpret_cast<u8 *>(dest->stack.data) + dest->stack.stack_offset)->f = time;
         dest->stack.stack_offset += 4;
-        *(i32 *)((u8 *)dest->stack.data + dest->stack.stack_offset) = cur_location.offset_from_first_instruction;
+        reinterpret_cast<EclStackItem *>(reinterpret_cast<u8 *>(dest->stack.data) + dest->stack.stack_offset)->i = cur_location.offset_from_first_instruction;
         dest->stack.stack_offset += 4;
-        *(i32 *)((u8 *)dest->stack.data + dest->stack.stack_offset) = cur_location.subroutine_index;
+        reinterpret_cast<EclStackItem *>(reinterpret_cast<u8 *>(dest->stack.data) + dest->stack.stack_offset)->i = cur_location.subroutine_index;
     }
     else
     {
-        *(i32 *)((u8 *)dest->stack.data + dest->stack.stack_offset) = -1;
+        reinterpret_cast<EclStackItem *>(reinterpret_cast<u8 *>(dest->stack.data) + dest->stack.stack_offset)->i = -1;
         dest->stack.stack_offset += 4;
-        *(i32 *)((u8 *)dest->stack.data + dest->stack.stack_offset) = -1;
+        reinterpret_cast<EclStackItem *>(reinterpret_cast<u8 *>(dest->stack.data) + dest->stack.stack_offset)->i = -1;
         dest->stack.stack_offset += 4;
-        *(i32 *)((u8 *)dest->stack.data + dest->stack.stack_offset) = -1;
+        reinterpret_cast<EclStackItem *>(reinterpret_cast<u8 *>(dest->stack.data) + dest->stack.stack_offset)->i = -1;
     }
     dest->stack.stack_offset += 4;
-    const char *name = (const char *)&ins->args[1];
+    const char *name = ins->string_arg(1);
     EclRunContext *saved = vm->context.current_context;
     vm->context.current_context = dest;
     SptInf *call_vm = vm;
