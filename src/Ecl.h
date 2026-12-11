@@ -407,13 +407,13 @@ struct EclRawFile
 struct EclSubroutinePtrs
 {
     const char *name;
-    void *bytecode;
+    u8 *bytecode;
 
     // Each bytecode pointer starts at a 16-byte subroutine header. Execution
     // locations use byte offsets relative to the first instruction after it.
     __forceinline EclRawInstr *instruction_at(i32 offset) const
     {
-        return (EclRawInstr *)((u8 *)bytecode + 0x10 + offset);
+        return (EclRawInstr *)(bytecode + 0x10 + offset);
     }
 };
 
@@ -438,7 +438,7 @@ class SptResourceInf
   public:
     i32 file_count;
     i32 subroutine_count;
-    void *file_data_pointers[0x20];
+    EclRawFile *file_data_pointers[0x20];
     EclSubroutinePtrs *subroutines;
     u8 unk_90[0x1090 - 0x90];
     SptResourceTail tail;

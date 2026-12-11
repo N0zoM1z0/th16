@@ -323,8 +323,8 @@ f32 *EclRunContext::get_float_arg_ptr(int index)
 // FUNCTION: TH16 0x474530
 int SptResourceInf::load_ecl_data(void *data)
 {
-    file_data_pointers[file_count] = data;
-    EclRawFile *file = (EclRawFile *)file_data_pointers[file_count];
+    file_data_pointers[file_count] = static_cast<EclRawFile *>(data);
+    EclRawFile *file = file_data_pointers[file_count];
     if (file->magic != 'TPCS')
     {
         file_data_pointers[file_count] = NULL;
@@ -354,13 +354,13 @@ int SptResourceInf::load_ecl_data(void *data)
     }
     else
     {
-        i32 count = subroutine_count - ((EclRawFile *)file_data_pointers[file_count])->sub_count;
+        i32 count = subroutine_count - file_data_pointers[file_count]->sub_count;
         memcpy(subroutines, old, count * sizeof(EclSubroutinePtrs));
         if (old != NULL)
         {
             free(old);
         }
-        for (i32 i = 0; i < ((EclRawFile *)file_data_pointers[file_count])->sub_count; i++)
+        for (i32 i = 0; i < file_data_pointers[file_count]->sub_count; i++)
         {
             i32 j;
             for (j = 0; j < count; j++)
@@ -382,7 +382,7 @@ int SptResourceInf::load_ecl_data(void *data)
         }
     }
     i32 index = file_count++;
-    file = (EclRawFile *)file_data_pointers[index];
+    file = file_data_pointers[index];
     if (file->include_length != 0)
     {
         load_includes((u8 *)file + sizeof(EclRawFile));
