@@ -772,3 +772,41 @@ and matched counts are preserved. Both retained case diagnostics reproduce
 on the final build. Trial source, measurements and audit are in
 `.analysis/ecl-boss-focus/dec11-web-round19/`. No new complete exact owner
 or Factory acceptance is claimed.
+
+## 2026-12-11 — typed stack reads and enemy death condition
+
+Snapshot allocation forms the packed ID using unsigned discriminator shifts
+(`aafbbf6`). Its complete 235-byte owner still matches 227 bytes; the
+next-discriminator helper experiment produces 232 bytes and is restored.
+`EclStack::peek` uses the actual word and entry views (`3f3460b`), rather
+than repeating the raw byte offset and tag casts. Its 136-owner comparison
+keeps all 126 exact controls; the two ECL interpreters keep their diagnostics.
+
+`EnemyData::step_logic` uses the actual `no_death` bitfield while retaining
+the non-short-circuit conjunction (`b67f2b8`). At the preceding 2195-byte
+extent, the normalized diagnostic improves from 0.902256 to 0.911654.
+The condition now assigns the flags and comparison to ECX and EAX in the
+target's order, then shifts ECX, compares life, complements ECX, sets AL
+and tests EAX against ECX. The life load and other owner residuals remain.
+The same commit names the season item index with `ITEM_SEASON`; the extra
+drop owner stays at 497/500 locally matched bytes.
+
+The grouped float difficulty labels reach 21408 bytes but do not recover
+the original table offset and lower the case diagnostic. Grouping both
+integer and float labels shrinks the upper owner to 21390. Neither is
+retained. The player-relative angle delta, speed goal temporary, shared
+angle sentinel, shooter reference and planar absolute-origin construction
+trials also regress case diagnostics and are restored. The simplified
+integer pop loses 40 matching lower dispatch entries. Separate NEGF
+writeback improves the negation and rotation sequences but loses 29
+matching dispatch entries, including in combination with SETF's raw pop.
+Restore the preceding expression helpers and keep these variants as
+controls rather than count the smaller owners as matches.
+
+The final local 189-owner audit (`final-audit.json`) reports 170 exact,
+14 incomplete and five mismatch. All 146 overlapping preceding owner
+verdicts, extents and matched counts survive. The upper and lower case
+reports reproduce the retained 21424/21408 and 7046/7046 checkpoints with
+52/702 and 51/94 correct resolved entries. Sources and reports reside in
+`.analysis/ecl-boss-focus/dec11-web-round20/`. No new complete local exact
+owner or Factory acceptance is claimed.
