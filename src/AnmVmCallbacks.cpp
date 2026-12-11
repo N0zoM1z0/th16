@@ -127,24 +127,23 @@ int __fastcall anm_gather_effect_on_tick(AnmVm *vm)
             continue;
         }
         child->slowdown = vm->get_slowdown_factor();
-        Float3 start;
         Float3 goal;
         Float3 tangent;
         Float3 mid_tangent;
         if (data->states[i] == 0)
         {
-            start = data->start_center;
+            pos = data->start_center;
             f32 angle = g_replay_safe_rng.randf_neg_1_to_1() * ZUN_PI;
             gather_sincosmul(&offset, angle, g_replay_safe_rng.randf_0_to_1() * 150.0f);
             offset.z = 0.0f;
-            start += offset;
+            pos += offset;
             goal = data->mid_center;
             angle = g_replay_safe_rng.randf_neg_1_to_1() * ZUN_PI;
             gather_sincosmul(&offset, angle, g_replay_safe_rng.randf_0_to_1() * 50.0f);
             offset.z = 0.0f;
             goal += offset;
             // Out of the start towards the middle and on to the end.
-            offset = goal - start;
+            offset = goal - pos;
             D3DXVec3Normalize(&mid_tangent, &offset);
             offset = data->end_center - goal;
             D3DXVec3Normalize(&tangent, &offset);
@@ -152,11 +151,11 @@ int __fastcall anm_gather_effect_on_tick(AnmVm *vm)
             f32 speed = g_replay_safe_rng.randf_0_to_1() * 200.0f + 200.0f;
             D3DXVec3Normalize(&mid_tangent, &mid_tangent);
             mid_tangent *= speed;
-            offset = goal - start;
+            offset = goal - pos;
             speed = g_replay_safe_rng.randf_0_to_1() * 100.0f + 100.0f;
             D3DXVec3Normalize(&tangent, &offset);
             tangent *= speed;
-            child->set_pos_bezier(vm->int_vars[0], &start, &tangent, &goal, &mid_tangent);
+            child->set_pos_bezier(vm->int_vars[0], &pos, &tangent, &goal, &mid_tangent);
             data->mids[i] = goal;
             data->mid_tangents[i] = mid_tangent;
             data->states[i] = 1;
