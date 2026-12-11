@@ -698,7 +698,7 @@ void StageInner::step_fog()
         {
             for (i32 j = 0; j < fog->strip_points; j++)
             {
-                ((u8 *)&vertex->diffuse)[3] = 0x80;
+                vertex->color.a = 0x80;
                 f32 t = j * amplitude / (fog->strip_points - 1);
                 d.x = sinf(angle_a.value) * t;
                 d.y = sinf(angle_b.value) * t;
@@ -740,10 +740,10 @@ void StageInner::step_fog()
                 {
                     t /= radius * radius;
                     vertex->diffuse = 0xffffffff;
-                    ((u8 *)&vertex->diffuse)[3] = 0x60;
-                    ((u8 *)&vertex->diffuse)[2] = 255.0f - (255 - ((u8 *)&vertex->diffuse)[2]) * t;
-                    ((u8 *)&vertex->diffuse)[1] = 255.0f - (255 - ((u8 *)&vertex->diffuse)[1]) * t;
-                    ((u8 *)&vertex->diffuse)[0] = 255.0f - (255 - ((u8 *)&vertex->diffuse)[0]) * t;
+                    vertex->color.a = 0x60;
+                    vertex->color.r = 255.0f - (255 - vertex->color.r) * t;
+                    vertex->color.g = 255.0f - (255 - vertex->color.g) * t;
+                    vertex->color.b = 255.0f - (255 - vertex->color.b) * t;
                     f32 scale = t * 32.0f;
                     D3DXVec3Normalize(&d, &d);
                     d *= scale;
@@ -756,7 +756,7 @@ void StageInner::step_fog()
                 }
                 else
                 {
-                    ((u8 *)&vertex->diffuse)[3] = 0;
+                    vertex->color.a = 0;
                 }
                 angle_a.value = wrap_angle(angle_a.value + ZUN_PI / 2);
                 angle_b.value = wrap_angle(angle_b.value - ZUN_PI * 2 / 9);

@@ -41,10 +41,10 @@ void EnemyData::update_fog()
             {
                 t /= radius * radius;
                 vertex->diffuse = fog.fog_color;
-                ((u8 *)&vertex->diffuse)[3] = 0xff;
-                ((u8 *)&vertex->diffuse)[2] = 255.0f - (255 - ((u8 *)&vertex->diffuse)[2]) * t;
-                ((u8 *)&vertex->diffuse)[1] = 255.0f - (255 - ((u8 *)&vertex->diffuse)[1]) * t;
-                ((u8 *)&vertex->diffuse)[0] = 255.0f - (255 - ((u8 *)&vertex->diffuse)[0]) * t;
+                vertex->color.a = 0xff;
+                vertex->color.r = 255.0f - (255 - vertex->color.r) * t;
+                vertex->color.g = 255.0f - (255 - vertex->color.g) * t;
+                vertex->color.b = 255.0f - (255 - vertex->color.b) * t;
                 f32 scale = t * 32.0f;
                 D3DXVec3Normalize(&d, &d);
                 d *= scale;
@@ -57,7 +57,7 @@ void EnemyData::update_fog()
             }
             else
             {
-                ((u8 *)&vertex->diffuse)[3] = 0;
+                vertex->color.a = 0;
             }
             angle_x.value = wrap_angle(angle_x.value + ZUN_PI / 32);
             angle_y.value = wrap_angle(angle_y.value - ZUN_PI / 64);

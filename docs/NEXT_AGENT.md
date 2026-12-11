@@ -361,3 +361,19 @@ vector controls did not improve their complete diagnostics. Their source
 snapshots and measurements are in `dec11-web-round3/`; the retained
 PosVel owner remains 696/700 bytes. Keep the upper return interference
 and lower interpolation loop as concrete compiler-input questions.
+
+## 2026-12-11 — lower ECL result words and typed fog buffers
+
+The lower ECL interpreter (`0x472030`) now has separate typed floating
+result/tag stores for MULF, DIVF and STACK_SIN. The incremental owner is
+7010/7046 bytes, with all 94 remap bytes and 33/67 normalized dispatch
+spans agreeing (previously 6942 bytes and 28 spans). Thirteen resolved
+entries agree; the owner is still incomplete. SET/SETF use the actual
+EclStackItem union. The upper ECL owner remains 21440/21408 bytes, frame
+0x4b0, with the existing Fog cleanup and return-slot issue. See
+`.analysis/ecl-boss-focus/dec11-web-round4/word-retained-audit.json` and
+`word-retained-lower.json`. The typed fog buffers and ZunColor channel
+view preserve both interpreter diagnostics and all 31 prior exact
+results in the focused 37-owner Fog/Stage/ECL scope. Rejected rotation,
+loader, arithmetic and upper laser XY experiments remain archived in
+that directory. No new exact owner or Factory acceptance is claimed.

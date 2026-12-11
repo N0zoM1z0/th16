@@ -8,7 +8,11 @@ struct FogVertex
 {
     D3DXVECTOR3 pos;
     f32 rhw;
-    D3DCOLOR diffuse;
+    union
+    {
+        D3DCOLOR diffuse;
+        ZunColor color;
+    };
     D3DXVECTOR2 uv;
 };
 
