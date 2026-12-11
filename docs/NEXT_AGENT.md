@@ -1038,3 +1038,43 @@ Final incremental audit covers 364 owners: 315 exact, 38 incomplete and
 11 mismatch; all overlapping earlier results and extents survive. Neither
 retained source change closes a new owner or raises its matching diagnostic.
 The shared Factory acceptance remains unsubmitted.
+
+## 2026-12-11 — typed laser rectangle damage and planar sampling
+
+The rectangle-damage virtual interface accepts the actual position and size
+pointers, floating angle, invulnerability filter and boss-hit output
+(`8bccf86`). The unused fourth word remains an integer. This removes the
+integer/pointer and integer/float reinterpretations without changing virtual
+slot order. The size pointer follows the existing rectangle interface;
+its unused Z component does not independently establish the original type.
+The base and beam leaves retain their complete five-byte local passes.
+The 344-owner before/after audit preserves all verdicts, extents and counts.
+
+`37b38d7` recovers the common finite-laser length calculation and the width
+contribution shared by line, infinite and curve samples. The infinite
+owner at 0x436010 retains 1615 bytes against the target's 1623 and improves
+its normalized diagnostic from 0.548765 to 0.574772. The other two owners
+retain their extents and diagnostics. `593f04c` represents the actual local
+rectangle coordinates as a Float2. The infinite owner retains the target
+0x168 frame and improves the diagnostic to 0.645752, at the cost of
+shrinking its extent to 1589 bytes. Keep 37b38d7 as the closer-extent
+control; neither source is a complete match. Using both local and world
+coordinate pairs produces 1567 bytes and a lower diagnostic, and the
+world-only control yields 1583 bytes and 0.598425. These are restored.
+
+The gather tick's lookup, saved goal, complementary color scope, tangent
+scope, random offset return and setup input trials are neutral or regress.
+The circle angle argument, preheader and segment count controls do not
+recover the initial angle-load schedule. The two helper trials need their
+annotation placement corrected before interpreting owner audit results;
+the sources are restored. Preload slot reference and pointer forms leave
+145/147 bytes; the alternate shutdown loop grows to 148. No artificial
+frame storage is retained.
+
+Final incremental 468-owner audit: 407 exact, 46 incomplete and 15 mismatch.
+Every verdict and all existing matched counts in both starting scopes
+survive; only the infinite rectangle-damage extent changes. The gather tick
+and circle diagnostics reproduce 0.889371 and 0.993902. The latter retains
+570/588 matching bytes. Both ECL case reports are unchanged. Evidence is in
+`.analysis/ecl-boss-focus/dec11-web-round28/`. No newly exact complete owner
+or Factory acceptance is claimed.
