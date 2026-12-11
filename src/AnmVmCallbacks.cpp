@@ -234,35 +234,30 @@ static AnmId snapshot_of_vm_id(AnmId id)
 
 // Copies the child VMs along with the VM: into snapshots (mode 0) or back
 // out of them (mode 1).
-// Both modes walk the destination array and use the source/destination
-// address difference to reach the corresponding source entry.
+// Both modes copy the corresponding entries of the source and destination arrays.
 // TODO: mode 0 still spills its counter; the original keeps it in ebx.
 // FUNCTION: TH16 0x405fa0
 int __fastcall anm_gather_effect_on_copy(AnmVm *vm, const AnmVm *other, i32 mode)
 {
     AnmGatherEffectData *dst = (AnmGatherEffectData *)vm->extra_data;
-    AnmGatherEffectData *src = (AnmGatherEffectData *)other->extra_data;
+    const AnmGatherEffectData *src = static_cast<const AnmGatherEffectData *>(other->extra_data);
     AnmId *dst_id = dst->vm_ids;
     const AnmId *src_id = src->vm_ids;
     if (mode == 0)
     {
-        i32 src_offset = (i32)((u32)src_id - (u32)dst_id);
-        i32 remaining = 200;
-        do
+        for (i32 i = 0; i < 200; i++)
         {
-            AnmId id = *(AnmId *)((u8 *)dst_id + src_offset);
-            *dst_id++ = snapshot_of_vm_id(id);
-        } while (--remaining);
+            AnmId id = src_id[i];
+            dst_id[i] = snapshot_of_vm_id(id);
+        }
     }
     else if (mode == 1)
     {
-        i32 src_offset = (i32)((u32)src_id - (u32)dst_id);
-        i32 remaining = 200;
-        do
+        for (i32 i = 0; i < 200; i++)
         {
-            AnmId id = *(AnmId *)((u8 *)dst_id + src_offset);
-            *dst_id++ = g_AnmManager->restore_snapshot(id);
-        } while (--remaining);
+            AnmId id = src_id[i];
+            dst_id[i] = g_AnmManager->restore_snapshot(id);
+        }
     }
     return 0;
 }
