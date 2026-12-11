@@ -2194,7 +2194,7 @@ void EnemyData::ecl_anm_vm_instr()
     {
         f32 y = full->get_float_arg(4);
         f32 x = full->get_float_arg(3);
-        i32 mode = full->get_int_arg(2);
+        InterpMode mode = static_cast<InterpMode>(full->get_int_arg(2));
         EnemyInf *time_owner = full;
         vm->scale_to(time_owner->get_int_arg(1), mode, x, y);
         break;
@@ -2210,7 +2210,7 @@ void EnemyData::ecl_anm_vm_instr()
         color.r = full->get_int_arg(3);
         color.g = full->get_int_arg(4);
         color.b = full->get_int_arg(5);
-        i32 mode = full->get_int_arg(2);
+        InterpMode mode = static_cast<InterpMode>(full->get_int_arg(2));
         EnemyInf *time_owner = full;
         vm->fade_rgb1(time_owner->get_int_arg(1), mode, &color);
         break;
@@ -2223,7 +2223,7 @@ void EnemyData::ecl_anm_vm_instr()
     case ECL_OP_ANM_ALPHA_TIME:
     {
         i32 alpha = full->get_int_arg(3);
-        i32 mode = full->get_int_arg(2);
+        InterpMode mode = static_cast<InterpMode>(full->get_int_arg(2));
         EnemyInf *time_owner = full;
         vm->fade_alpha1(time_owner->get_int_arg(1), mode, alpha);
         break;
@@ -2236,7 +2236,7 @@ void EnemyData::ecl_anm_vm_instr()
     case ECL_OP_ANM_ALPHA2_TIME:
     {
         i32 alpha = full->get_int_arg(3);
-        i32 mode = full->get_int_arg(2);
+        InterpMode mode = static_cast<InterpMode>(full->get_int_arg(2));
         EnemyInf *time_owner = full;
         vm->fade_alpha2(time_owner->get_int_arg(1), mode, alpha);
         break;

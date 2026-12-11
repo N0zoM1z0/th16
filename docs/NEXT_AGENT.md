@@ -377,3 +377,21 @@ view preserve both interpreter diagnostics and all 31 prior exact
 results in the focused 37-owner Fog/Stage/ECL scope. Rejected rotation,
 loader, arithmetic and upper laser XY experiments remain archived in
 that directory. No new exact owner or Factory acceptance is claimed.
+
+## 2026-12-11 — direct float assignment and ANM interpolation types
+
+The lower ECL owner now retains the explicit SETF word read and the selected
+interpolator reference. It remains 7010/7046 bytes, with the 94-byte remap
+unchanged. Opcode 45 improves from 0.59459 to 0.88889 normalized similarity;
+the total case score improves from 61.85190 to 62.15834. One formerly matching
+normalized span regresses slightly (53), leaving 32/67 matching spans and
+13/94 matching resolved entries. This is a source and instruction-flow
+improvement, not a complete strict match. The four ANM interpolation helpers
+now receive the actual `InterpMode` type. The 62-owner Enemy/ANM/ECL scope
+reports 56 exact, five incomplete and one mismatch; both interpreter case
+reports are unchanged by the interface recovery. The upper owner is still
+21440/21408 bytes with the 0x4b0 frame and the unresolved EH return slots.
+Evidence: `.analysis/ecl-boss-focus/dec11-web-round5/` (`direct-retained-*`,
+`interp-mode-*`). Integer tail, interpolation loop and laser-radius controls
+are archived there; the latter remains 109/119 bytes. Keep the original
+stack and alignment requirements unresolved rather than inventing storage.

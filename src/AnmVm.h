@@ -891,13 +891,13 @@ struct AnmVm
     __forceinline void set_sprite_uvs_inline(struct AnmManager *anm, i32 sprite);
     // ECL's anm instructions: interpolate from the current value to a goal.
     // 0x425e70
-    void fade_alpha1(i32 end_time, i32 method, u8 goal);
+    void fade_alpha1(i32 end_time, InterpMode method, u8 goal);
     // 0x425dd0
-    void fade_alpha2(i32 end_time, i32 method, u8 goal);
+    void fade_alpha2(i32 end_time, InterpMode method, u8 goal);
     // 0x425f10
-    void fade_rgb1(i32 end_time, i32 method, ZunColor *goal);
+    void fade_rgb1(i32 end_time, InterpMode method, ZunColor *goal);
     // 0x426020. LTCG passes x in xmm3.
-    HARNESS_CALLED void scale_to(i32 end_time, i32 method, f32 x, f32 y);
+    HARNESS_CALLED void scale_to(i32 end_time, InterpMode method, f32 x, f32 y);
     // 0x406a70. Scales a position by the screen scale and applies the
     // parents' rotation.
     // Every caller keeps its stack 8-byte aligned for it (LTCG moved the
