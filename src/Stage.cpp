@@ -951,7 +951,33 @@ static __declspec(safebuffers) __forceinline void sky_step_8(InterpCameraSky *s)
 static __declspec(safebuffers) __forceinline void sky_step_other(InterpCameraSky *s)
 {
     f32 x = interp_common_methods(s->method, s->time.current_f, (f32)s->end_time);
-    s->current = (s->goal - s->initial) * x + s->initial;
+    CameraSky delta;
+    delta.begin_distance = s->goal.begin_distance - s->initial.begin_distance;
+    delta.end_distance = s->goal.end_distance - s->initial.end_distance;
+    for (i32 i = 0; i < 4; i++)
+    {
+        delta.color[i] = s->goal.color_components[i] - s->initial.color_components[i];
+    }
+    delta.color_components[0] = s->goal.color_components[0] - s->initial.color_components[0];
+    delta.color_components[1] = s->goal.color_components[1] - s->initial.color_components[1];
+    delta.color_components[2] = s->goal.color_components[2] - s->initial.color_components[2];
+    delta.color_components[3] = s->goal.color_components[3] - s->initial.color_components[3];
+    CameraSky scaled;
+    scaled.begin_distance = delta.begin_distance * x;
+    scaled.end_distance = delta.end_distance * x;
+    f32 component0 = delta.color_components[0] * x;
+    scaled.color[0] = component0;
+    scaled.color_components[0] = component0;
+    f32 component1 = delta.color_components[1] * x;
+    scaled.color[1] = component1;
+    scaled.color_components[1] = component1;
+    f32 component2 = delta.color_components[2] * x;
+    scaled.color[2] = component2;
+    scaled.color_components[2] = component2;
+    f32 component3 = delta.color_components[3] * x;
+    scaled.color[3] = component3;
+    scaled.color_components[3] = component3;
+    s->current = scaled + s->initial;
 }
 
 // The finished interpolation's return is shared by the two checks of
