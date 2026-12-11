@@ -72,8 +72,10 @@ SptInf::SptInf()
     }
 }
 
-// FUNCTION: TH16 0x41a5a0
-void SptInf::reset_run_context()
+// The ECL dispatcher reuses the receiver after this call. Preserve the
+// original call graph so LTCG can see that the reset keeps ECX intact.
+// FUNCTION: TH16 0x41a5a0 NATURAL_LINK
+DECOMP_NOINLINE void SptInf::reset_run_context()
 {
     context.primary_context.async_flags =
         static_cast<EclAsyncFlags>(context.primary_context.async_flags & ~ECL_ASYNC_MARKED);
