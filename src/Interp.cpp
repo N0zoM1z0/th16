@@ -218,8 +218,10 @@ void InterpFloat3::reset_timer()
     time = 0;
 }
 
-// FUNCTION: TH16 0x425870
-void InterpStrange1::reset_timer()
+// The ECL position interpolators preserve their position selection across
+// this timer reset. Its only original caller is the enemy dispatcher.
+// FUNCTION: TH16 0x425870 NATURAL_LINK
+DECOMP_NOINLINE void InterpStrange1::reset_timer()
 {
     time = 0;
 }
