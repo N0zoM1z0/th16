@@ -863,8 +863,9 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
             case ECL_OP_SETF:
             {
                 EclStackItem *dst = reinterpret_cast<EclStackItem *>(get_float_arg_ptr(0));
-                dst->i = stack.pop_raw();
-                stack.stack_offset -= 4;
+                stack.stack_offset -= sizeof(EclStackItem);
+                dst->i = reinterpret_cast<EclStackItem *>(reinterpret_cast<u8 *>(stack.data) + stack.stack_offset)->i;
+                stack.stack_offset -= sizeof(EclStackItem);
                 EclStackEntry *entry = stack.entry_at(stack.stack_offset);
                 if (entry->type != ECL_STACK_FLOAT && entry->type == ECL_STACK_INTEGER)
                 {
@@ -1287,11 +1288,12 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
 step_float_i:
     for (i32 i = 0; i < 8; i++)
     {
-        if (float_i[i].end_time != 0)
+        InterpFloat &interp = float_i[i];
+        if (interp.end_time != 0)
         {
-            SptInf *vm = this->vm;
-            f32 *dst = float_arg_ptr_at(vm, &float_i_locs[i].offset_from_first_instruction, 1);
-            *dst = float_i[i].step();
+            SptInf *owner = vm;
+            f32 *dst = float_arg_ptr_at(owner, &float_i_locs[i].offset_from_first_instruction, 1);
+            *dst = interp.step();
         }
     }
     return 0;
