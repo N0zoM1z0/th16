@@ -1587,8 +1587,7 @@ i32 LaserInfiniteInf::sum_rect_damage(Float3 *pos, Float3 *size, f32 rect_angle,
     f32 ry = diff.y * cs + diff.x * s;
     Float3 local_step;
     laser_sincosmul(&local_step, wrap_angle(angle + rect_angle), 8.0f);
-    f32 local_x = local_step.x + rx;
-    f32 local_y = local_step.y + ry;
+    Float2 local_pos(local_step.x + rx, local_step.y + ry);
     f32 half_w = size->x * 0.5f;
     f32 half_h = size->y * 0.5f;
     local_step.z = 0.0f;
@@ -1612,7 +1611,7 @@ i32 LaserInfiniteInf::sum_rect_damage(Float3 *pos, Float3 *size, f32 rect_angle,
                 *boss_hit = 1;
             }
         }
-        if (!(-half_w > local_x || local_x > half_w || -half_h > local_y || local_y > half_h))
+        if (!(-half_w > local_pos.x || local_pos.x > half_w || -half_h > local_pos.y || local_pos.y > half_h))
         {
             count++;
             *h = 1;
@@ -1620,9 +1619,9 @@ i32 LaserInfiniteInf::sum_rect_damage(Float3 *pos, Float3 *size, f32 rect_angle,
             damage = rect_damage_for_width(damage, width);
             g_LaserManager->rect_damage_sum += damage;
         }
-        local_x += local_step.x;
+        local_pos.x += local_step.x;
         world_x += step.x;
-        local_y += local_step.y;
+        local_pos.y += local_step.y;
         world_y += step.y;
     }
     return count;
