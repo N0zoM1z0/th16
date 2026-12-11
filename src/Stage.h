@@ -90,6 +90,16 @@ struct StdInstance
 // STD instructions encode an opcode in a signed 16-bit field.
 enum StdOpcode : i16;
 
+// A word of the STD instruction payload. Each opcode determines how to read it.
+union StdArg
+{
+    i32 i;
+    f32 f;
+    u32 u;
+    u8 bytes[4];
+};
+static_assert(sizeof(StdArg) == 4, "stage argument word size");
+
 // A script instruction; the arguments follow.
 struct StdInstr
 {
@@ -97,7 +107,7 @@ struct StdInstr
     i32 time;
     StdOpcode opcode;
     i16 size;
-    i32 args[1];
+    StdArg args[1];
 };
 
 // STD instruction opcodes. Names from truth's TH14-TH17 stdmap where it has

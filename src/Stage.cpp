@@ -887,7 +887,7 @@ HARNESS_CALLED void Stage::jump_to_label(i32 label)
 {
     for (StdInstr *instr = script; instr->time >= 0; instr = (StdInstr *)((u8 *)instr + instr->size))
     {
-        if (instr->opcode == STD_INTERRUPT_LABEL && instr->args[0] == label)
+        if (instr->opcode == STD_INTERRUPT_LABEL && instr->args[0].i == label)
         {
             inner.cur_instr_offset = (u8 *)instr - (u8 *)script;
             inner.time_in_stage = ((StdInstr *)((u8 *)script + inner.cur_instr_offset))->time;
@@ -1077,95 +1077,95 @@ i32 StageInner::run_std()
         case STD_STOP:
             goto stopped;
         case STD_JMP:
-            time_in_stage.set_inline(ins->args[1]);
-            cur_instr_offset = ins->args[0];
+            time_in_stage.set_inline(ins->args[1].i);
+            cur_instr_offset = ins->args[0].i;
             ins = (StdInstr *)((u8 *)stage->script + cur_instr_offset);
             continue;
         // Also keeps how far the camera moved.
         case STD_POS:
             camera.position_delta = camera.position;
-            camera.position.x = *(f32 *)&ins->args[0];
-            camera.position.y = *(f32 *)&ins->args[1];
-            camera.position.z = *(f32 *)&ins->args[2];
+            camera.position.x = ins->args[0].f;
+            camera.position.y = ins->args[1].f;
+            camera.position.z = ins->args[2].f;
             camera.position_delta = camera.position - camera.position_delta;
             break;
         // Time, method, goal.
         case STD_POS_TIME:
         {
-            Float3 goal(*(f32 *)&ins->args[2], *(f32 *)&ins->args[3], *(f32 *)&ins->args[4]);
-            camera_pos_i.end_time = ins->args[0];
-            camera_pos_i.method = static_cast<InterpMode>(ins->args[1]);
+            Float3 goal(ins->args[2].f, ins->args[3].f, ins->args[4].f);
+            camera_pos_i.end_time = ins->args[0].i;
+            camera_pos_i.method = static_cast<InterpMode>(ins->args[1].i);
             camera_pos_i.initial = camera.position;
             camera_pos_i.goal = goal;
             camera_pos_i.reset_timer();
             break;
         }
         case STD_FACING:
-            camera.facing.x = *(f32 *)&ins->args[0];
-            camera.facing.y = *(f32 *)&ins->args[1];
-            camera.facing.z = *(f32 *)&ins->args[2];
+            camera.facing.x = ins->args[0].f;
+            camera.facing.y = ins->args[1].f;
+            camera.facing.z = ins->args[2].f;
             break;
         case STD_FACING_TIME:
         {
-            Float3 goal(*(f32 *)&ins->args[2], *(f32 *)&ins->args[3], *(f32 *)&ins->args[4]);
-            camera_facing_i.end_time = ins->args[0];
-            camera_facing_i.method = static_cast<InterpMode>(ins->args[1]);
+            Float3 goal(ins->args[2].f, ins->args[3].f, ins->args[4].f);
+            camera_facing_i.end_time = ins->args[0].i;
+            camera_facing_i.method = static_cast<InterpMode>(ins->args[1].i);
             camera_facing_i.initial = camera.facing;
             camera_facing_i.goal = goal;
             camera_facing_i.reset_timer();
             break;
         }
         case STD_UP:
-            camera.up.x = *(f32 *)&ins->args[0];
-            camera.up.y = *(f32 *)&ins->args[1];
-            camera.up.z = *(f32 *)&ins->args[2];
+            camera.up.x = ins->args[0].f;
+            camera.up.y = ins->args[1].f;
+            camera.up.z = ins->args[2].f;
             break;
         case STD_UP_TIME:
         {
-            Float3 goal(*(f32 *)&ins->args[2], *(f32 *)&ins->args[3], *(f32 *)&ins->args[4]);
-            camera_up_i.end_time = ins->args[0];
-            camera_up_i.method = static_cast<InterpMode>(ins->args[1]);
+            Float3 goal(ins->args[2].f, ins->args[3].f, ins->args[4].f);
+            camera_up_i.end_time = ins->args[0].i;
+            camera_up_i.method = static_cast<InterpMode>(ins->args[1].i);
             camera_up_i.initial = camera.up;
             camera_up_i.goal = goal;
             camera_up_i.reset_timer();
             break;
         }
         case STD_FOV:
-            camera.field_of_view = *(f32 *)&ins->args[0];
+            camera.field_of_view = ins->args[0].f;
             break;
         case STD_FOG:
-            *(i32 *)camera.sky.color = ins->args[0];
+            memcpy(camera.sky.color, ins->args[0].bytes, sizeof(camera.sky.color));
             camera.sky.color_components[0] = camera.sky.color[0];
             camera.sky.color_components[1] = camera.sky.color[1];
             camera.sky.color_components[2] = camera.sky.color[2];
             camera.sky.color_components[3] = camera.sky.color[3];
-            camera.sky.begin_distance = *(f32 *)&ins->args[1];
-            camera.sky.end_distance = *(f32 *)&ins->args[2];
+            camera.sky.begin_distance = ins->args[1].f;
+            camera.sky.end_distance = ins->args[2].f;
             break;
         // Time, method, color, begin and end distance.
         case STD_FOG_TIME:
         {
             CameraSky goal;
-            goal.begin_distance = *(f32 *)&ins->args[3];
-            goal.end_distance = *(f32 *)&ins->args[4];
-            goal.color_components[0] = ((u8 *)&ins->args[2])[0];
-            goal.color_components[1] = ((u8 *)&ins->args[2])[1];
-            goal.color_components[2] = ((u8 *)&ins->args[2])[2];
-            goal.color_components[3] = ((u8 *)&ins->args[2])[3];
+            goal.begin_distance = ins->args[3].f;
+            goal.end_distance = ins->args[4].f;
+            goal.color_components[0] = ins->args[2].bytes[0];
+            goal.color_components[1] = ins->args[2].bytes[1];
+            goal.color_components[2] = ins->args[2].bytes[2];
+            goal.color_components[3] = ins->args[2].bytes[3];
             for (i32 i = 0; i < 4; i++)
             {
                 goal.color[i] = goal.color_components[i];
             }
-            set_sky_interp(ins->args[0], static_cast<InterpMode>(ins->args[1]), goal);
+            set_sky_interp(ins->args[0].i, static_cast<InterpMode>(ins->args[1].i), goal);
             break;
         }
         // Time, then bezier_1, goal and bezier_2 (from the current value).
         case STD_POS_BEZIER:
         {
-            Float3 bezier_1(*(f32 *)&ins->args[2], *(f32 *)&ins->args[3], *(f32 *)&ins->args[4]);
-            Float3 goal(*(f32 *)&ins->args[5], *(f32 *)&ins->args[6], *(f32 *)&ins->args[7]);
-            Float3 bezier_2(*(f32 *)&ins->args[8], *(f32 *)&ins->args[9], *(f32 *)&ins->args[10]);
-            camera_pos_i.end_time = ins->args[0];
+            Float3 bezier_1(ins->args[2].f, ins->args[3].f, ins->args[4].f);
+            Float3 goal(ins->args[5].f, ins->args[6].f, ins->args[7].f);
+            Float3 bezier_2(ins->args[8].f, ins->args[9].f, ins->args[10].f);
+            camera_pos_i.end_time = ins->args[0].i;
             camera_pos_i.initial = camera.position;
             camera_pos_i.bezier_1 = bezier_1;
             camera_pos_i.goal = goal;
@@ -1176,10 +1176,10 @@ i32 StageInner::run_std()
         }
         case STD_FACING_BEZIER:
         {
-            Float3 bezier_1(*(f32 *)&ins->args[2], *(f32 *)&ins->args[3], *(f32 *)&ins->args[4]);
-            Float3 goal(*(f32 *)&ins->args[5], *(f32 *)&ins->args[6], *(f32 *)&ins->args[7]);
-            Float3 bezier_2(*(f32 *)&ins->args[8], *(f32 *)&ins->args[9], *(f32 *)&ins->args[10]);
-            camera_facing_i.end_time = ins->args[0];
+            Float3 bezier_1(ins->args[2].f, ins->args[3].f, ins->args[4].f);
+            Float3 goal(ins->args[5].f, ins->args[6].f, ins->args[7].f);
+            Float3 bezier_2(ins->args[8].f, ins->args[9].f, ins->args[10].f);
+            camera_facing_i.end_time = ins->args[0].i;
             camera_facing_i.initial = camera.facing;
             camera_facing_i.bezier_1 = bezier_1;
             camera_facing_i.goal = goal;
@@ -1189,7 +1189,7 @@ i32 StageInner::run_std()
             break;
         }
         case STD_ROCKING_MODE:
-            rocking_mode() = static_cast<StageRockingMode>(*(u8 *)&ins->args[0]);
+            rocking_mode() = static_cast<StageRockingMode>(ins->args[0].bytes[0]);
             if (rocking_mode() == STAGE_ROCK_NONE)
             {
                 camera.rocking_vector_1.x = 0.0f;
@@ -1203,16 +1203,16 @@ i32 StageInner::run_std()
             }
             break;
         case STD_BG_COLOR:
-            g_Supervisor.background_color = ins->args[0];
+            g_Supervisor.background_color = ins->args[0].u;
             break;
         // Slot, script, layer: script -2 hides the slot's VM, -1 also stops
         // its script.
         case STD_SPRITE:
         {
-            i32 script = ins->args[1];
+            i32 script = ins->args[1].i;
             if (script >= 0)
             {
-                AnmVm *vm = &anm_vms[ins->args[0]];
+                AnmVm *vm = &anm_vms[ins->args[0].i];
                 stage->stage_anm->copy_vm(vm, script);
                 vm->parent_vm = NULL;
                 vm->root_vm = NULL;
@@ -1222,16 +1222,16 @@ i32 StageInner::run_std()
             // -1 branch's shared flag store, as in the original.
             else if (script == -2)
             {
-                AnmVm *vm = &anm_vms[ins->args[0]];
+                AnmVm *vm = &anm_vms[ins->args[0].i];
                 vm->flags_lo &= ~1;
             }
             else if (script == -1)
             {
-                AnmVm *vm = &anm_vms[ins->args[0]];
+                AnmVm *vm = &anm_vms[ins->args[0].i];
                 vm->instr_offset = script;
                 vm->flags_lo &= ~1;
             }
-            anm_vm_layers[ins->args[0]] = ins->args[2];
+            anm_vm_layers[ins->args[0].i] = ins->args[2].i;
             break;
         }
         case STD_DISTORTION:
@@ -1246,7 +1246,7 @@ i32 StageInner::run_std()
             wave_angle_a = 0;
             wave_angle_b = 0;
             fog_timer.reset_inline();
-            fog_kind = ins->args[0];
+            fog_kind = ins->args[0].i;
             if (distortion_min_radius > 0.0f)
             {
                 if (fog_kind == 1)
@@ -1260,10 +1260,10 @@ i32 StageInner::run_std()
             }
             break;
         case STD_DRAW_DISTANCE:
-            draw_distance_sq = *(f32 *)&ins->args[0] * *(f32 *)&ins->args[0];
+            draw_distance_sq = ins->args[0].f * ins->args[0].f;
             break;
         case STD_INTERRUPT:
-            stage->interrupt_vms(ins->args[0] + 7);
+            stage->interrupt_vms(ins->args[0].i + 7);
             break;
         }
         cur_instr_offset += ins->size;
