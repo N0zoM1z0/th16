@@ -7,6 +7,7 @@
 #include "EnemyManager.h"
 #include "Globals.h"
 #include "Gui.h"
+#include "Item.h"
 #include "PopupManager.h"
 #include "SoundManager.h"
 #include "BulletManager.h"
@@ -1415,9 +1416,9 @@ int EnemyData::ecl_run_over_300()
     // dropClear(): forgets the extra drops except the season items.
     case ECL_OP_DROP_CLEAR:
     {
-        i32 season_items = drops.extra_counts[15];
+        i32 season_items = drops.extra_counts[ITEM_SEASON - 1];
         memset(drops.extra_counts, 0, sizeof(drops.extra_counts));
-        drops.extra_counts[15] = season_items;
+        drops.extra_counts[ITEM_SEASON - 1] = season_items;
         break;
     }
     // dropExtra(item_type, count)
@@ -1445,12 +1446,12 @@ int EnemyData::ecl_run_over_300()
         }
         if (drop_season.bonus_timer.current <= 0)
         {
-            drops.extra_counts[15] = drop_season.min_count;
+            drops.extra_counts[ITEM_SEASON - 1] = drop_season.min_count;
         }
         else
         {
-            drops.extra_counts[15] =
-                (drops.extra_counts[15] - drop_season.min_count) * drop_season.bonus_timer.current /
+            drops.extra_counts[ITEM_SEASON - 1] =
+                (drops.extra_counts[ITEM_SEASON - 1] - drop_season.min_count) * drop_season.bonus_timer.current /
                     drop_season.max_time +
                 drop_season.min_count;
         }
@@ -2706,7 +2707,7 @@ int EnemyData::ecl_run_over_300()
     case ECL_OP_SPEC0:
         drop_season.max_time = get_int_arg(0);
         drop_season.bonus_timer.set_value(drop_season.max_time);
-        drops.extra_counts[15] = get_int_arg(1);
+        drops.extra_counts[ITEM_SEASON - 1] = get_int_arg(1);
         drop_season.min_count = get_int_arg(2);
         break;
     // spec1(damage_per_drop)

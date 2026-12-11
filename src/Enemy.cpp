@@ -694,7 +694,7 @@ int EnemyData::step_logic()
             {
                 life_damage /= 30;
             }
-            if (!(flags_low & ENEMY_FLAG_INVINCIBLE) && set_invuln.current <= 0)
+            if (!flag_bits.invincible && set_invuln.current <= 0)
             {
                 life.receive_damage(life_damage);
             }
@@ -734,7 +734,7 @@ int EnemyData::step_logic()
             flags_low |= ENEMY_FLAG_DAMAGED;
         }
     }
-    if (life.is_spell & ENEMY_LIFE_KILL)
+    if (life.spell_flags.pending_kill)
     {
         if (full->die() != 0)
         {
