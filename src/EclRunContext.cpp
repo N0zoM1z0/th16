@@ -1207,10 +1207,11 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
                 f32 angle = normalize_angle(get_float_arg(EclFloatArgIndex{4}));
                 f32 s = zun_sinf(angle);
                 f32 c = zun_cosf(angle);
-                volatile f32 ry = y * c + x * s;
-                volatile f32 rx = x * c - y * s;
-                *get_float_arg_ptr(0) = rx;
-                *get_float_arg_ptr(1) = ry;
+                Float2 rotated;
+                rotated.y = y * c + x * s;
+                rotated.x = x * c - y * s;
+                *get_float_arg_ptr(0) = rotated.x;
+                *get_float_arg_ptr(1) = rotated.y;
                 break;
             }
             // floatTime(slot, var, time, mode, initial, goal): interpolates a
