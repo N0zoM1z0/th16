@@ -100,14 +100,6 @@ static __forceinline f32 mirror_angle(f32 angle)
      : g_Globals.difficulty == DIFFICULTY_HARD   ? get_float_arg(EclFloatArgIndex{(first) + 2})                  \
                                                  : get_float_arg(EclFloatArgIndex{(first) + 3}))
 
-// The bitfields of Spellcard::flags that ECL assigns (xor/and/xor).
-struct SpellcardFlagBits
-{
-    u32 reserved_0 : 8;
-    u32 text_at_bottom : 1;
-    u32 reserved_9 : 23;
-};
-
 extern EnemyFuncSetFunc const g_ecl_func_sets[3];
 int __fastcall ecl_ext_damage_stored(EnemyData *enemy, int damage);
 int __fastcall ecl_ext_damage_anm_hurtbox(EnemyData *enemy, int damage);
@@ -2173,7 +2165,7 @@ int EnemyData::ecl_run_over_300()
     }
     // spellTextAtBottom(on): the spell name at the bottom of the screen.
     case ECL_OP_SPELL_TEXT_AT_BOTTOM:
-        ((SpellcardFlagBits *)&g_Spellcard->flags)->text_at_bottom = get_int_arg(0);
+        g_Spellcard->flag_bits.text_at_bottom = get_int_arg(0);
         break;
     // flag8000000(on): ENEMY_FLAG_8000000.
     case ECL_OP_FLAG_8000000:

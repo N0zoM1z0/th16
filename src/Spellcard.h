@@ -51,7 +51,16 @@ struct Spellcard
     ZunTimer time;
     char name[0x40];
     i32 spell_id;
-    u32 flags;
+    union
+    {
+        u32 flags;
+        struct
+        {
+            u32 reserved_0 : 8;
+            u32 text_at_bottom : 1;
+            u32 reserved_9 : 23;
+        } flag_bits;
+    };
     i32 bonus;
     i32 bonus_max;
     i32 timeout;
