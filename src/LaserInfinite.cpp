@@ -82,10 +82,7 @@ i32 LaserInfiniteInf::touches_circle(Float3 *pos, f32 radius)
 }
 
 
-// One frame: et_ex, growth and rotation, following the boss (flag 1),
-// moving, then the warning (3), grow (4), full (2) and fade (5) states.
-// Nonzero once the laser is done.
-// TODO: the original keeps a NULL in ecx in the find_enemy_by_id loop and addresses vm_950 through a pointer in edi while ORing the scale flag twice and reloading the sprite index (an AnmVm pointer local, with the scales computed first or not, gives other registers).
+// The two axes independently convert the laser size to sprite scale.
 static inline void infinite_vm_set_width(AnmVm *vm, AnmManager *manager, f32 width)
 {
     f32 scale = width / manager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id].sprite_width;
@@ -100,26 +97,10 @@ static inline void infinite_vm_set_height(AnmVm *vm, AnmManager *manager, f32 he
     vm->scale.y = scale;
 }
 
-static inline EnemyInf *infinite_follow_boss()
-{
-    EnemyInf *enemy = NULL;
-    EnemyManager *manager = g_EnemyManager;
-    i32 boss_id = manager->inner.boss_ids[0];
-    if (boss_id == 0)
-    {
-        return NULL;
-    }
-    for (EnemyList *node = manager->active_enemy_list_head; node != NULL; node = node->next)
-    {
-        enemy = node->entry;
-        if (enemy->enemy_id == boss_id)
-        {
-            return enemy;
-        }
-    }
-    return enemy;
-}
-
+// One frame: et_ex, growth and rotation, following the boss (flag 1),
+// moving, then the warning (3), grow (4), full (2) and fade (5) states.
+// Nonzero once the laser is done. The boss lookup's null initialization
+// and loop alignment still differ from the original.
 // FUNCTION: TH16 0x4352f0
 i32 LaserInfiniteInf::on_tick()
 {
@@ -169,14 +150,16 @@ i32 LaserInfiniteInf::on_tick()
         }
     }
     angle = a;
-    if ((inner.flags & 1) && infinite_follow_boss() != NULL)
+    if (inner.flags & 1)
     {
-        position = g_EnemyManager->get_boss(0)->enemy.final_pos.pos;
+        EnemyRef boss;
+        boss.id = g_EnemyManager->inner.boss_ids[0];
+        if (boss.get() != NULL)
+        {
+            position = g_EnemyManager->get_boss(0)->enemy.final_pos.pos;
+        }
     }
-    Float3 v;
-    v.x = inner.velocity.x * g_game_speed;
-    v.y = inner.velocity.y * g_game_speed;
-    v.z = inner.velocity.z * g_game_speed;
+    Float3 v(inner.velocity.x * g_game_speed, inner.velocity.y * g_game_speed, inner.velocity.z * g_game_speed);
     position += v;
     switch (state)
     {
