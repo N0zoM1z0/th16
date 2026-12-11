@@ -226,3 +226,17 @@ control reaches 21408 bytes and 77 distinct entries but regresses its
 own instruction sequence, so it is preserved only as evidence.
 Continue the same owner and its real temporary lifetimes; do not switch
 functions or weaken acceptance.
+
+## 2026-12-11 — typed Fog member checkpoint
+
+Continue only `EnemyData::ecl_run_over_300` (0x0041DCB0). Commits
+8643d47 and 4cf4e53 recover Fog pointer and wave-angle member types,
+with identical complete ECL owner bytes. The explicit ANM output
+pointer experiment regressed two strict controls and the frame; its
+source and audit are preserved and the class-return API restored.
+Final focused verification: `.analysis/ecl-boss-focus/dec11-typed-fog-final/`.
+Six related controls are locally exact, ECL remains incomplete.
+21404/21408 bytes, frame 0x478, handler -0x484, Fog -0x428 versus
+-0x420, 54/702 matching resolved dispatch entries. No cold replay or
+new ASM/padding. Continue the natural temporary-lifetime and positioned
+ANM shared-tail investigation in the same owner.

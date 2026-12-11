@@ -1517,3 +1517,41 @@ count. The subsequent typed XY variants in `dec11-beam-xy-pair` also
 fail to improve the beam body. The original common XY store and the
 shared ANM return/Fog lifetime are still the main structural issues.
 No new ASM, padding or oracle modification was introduced.
+
+## 2026-12-11 — typed Fog fields and explicit-return control
+
+The sole active owner is `EnemyData::ecl_run_over_300` (`0x0041DCB0`).
+Commits `8643d47` and `4cf4e53` recover the actual `Fog *` and
+`ZunAngle` members of `EnemyFog`, removing the corresponding casts at
+creation, deletion, and wave-angle accesses. The complete ECL owner is
+byte-identical to the line-and-mode checkpoint, SHA-256
+`300a1f4125dfa008c1434f6abca6b5c1ccc6fdd0545899d4947b38b42eef0df4`.
+The directly affected constructors, destructor and fog update still
+pass their local strict comparisons. This is source type recovery, not
+additional matching credit.
+
+The explicit-output-pointer ANM API experiment was built and audited.
+It does reduce the owner frame, but to the wrong 0x464 value, with
+21436 bytes, only 13 matching resolved dispatch entries, and Fog at
+-0x428. The previously locally exact `create_vm_front` and
+`ecl_anm_set_sprite` fail their strict comparisons. This is evidence
+against replacing the existing C++ class return with an explicit
+output parameter merely to coalesce temporary slots. The experimental
+source and audits remain in `dec11-explicit-front-output-object` and
+`dec11-fog-delete-lifetime`; the natural class-return API was restored.
+The follow-up recovery call timed out at the client, but the live
+worktree and final incremental build were independently verified.
+Other measured controls (ANM assignment helper, receiver arguments,
+ordinary angle goals, string-copy lifetimes and beam components) did
+not improve the retained owner as a whole.
+
+Final report: `.analysis/ecl-boss-focus/dec11-typed-fog-final/audit.json`.
+Six related local strict controls are exact; the main owner remains
+incomplete at the reviewed EH parent. Extent 21404 versus 21408, frame
+0x478, handler operand -0x484, Fog slot -0x428 versus -0x420. All 702
+remap bytes agree; 54 resolved entries and 34 distinct starts agree.
+There are 148 matching normalized case sequences, not 148 exact cases.
+No Factory acceptance has been submitted. The next structural problem
+remains coalescing genuine class-return temporaries and reproducing the
+shared positioned-ANM tail while retaining natural source and the
+complete target frame. Do not change the Oracle or switch owners.
