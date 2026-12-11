@@ -952,13 +952,9 @@ int EnemyData::ecl_run_over_300()
             break;
         }
         InterpMode mode = static_cast<InterpMode>(get_int_arg(1));
-        if (mode != INTERP_CONSTANT_VELOCITY)
+        if (!(speed > -999999.0))
         {
-            speed = speed > -999999.0 ? speed : pv->speed;
-        }
-        else
-        {
-            speed = speed > -999999.0 ? speed : 0.0f;
+            speed = mode == INTERP_CONSTANT_VELOCITY ? 0.0f : pv->speed;
         }
         i32 duration = get_int_arg(0);
         speed_i->initial = initial;
