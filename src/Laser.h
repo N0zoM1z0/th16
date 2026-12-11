@@ -145,7 +145,7 @@ class LaserDataInf
     // ExpHP: method_1c. Adds a damage value to g_LaserManager's
     // rect_damage_sum for each point of the laser inside a rotated
     // rectangle (only the infinite laser's version is called).
-    virtual i32 sum_rect_damage(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f);
+    virtual i32 sum_rect_damage(Float3 *pos, Float3 *size, f32 rect_angle, i32 unused, i32 skip_invuln, i32 *boss_hit);
     // The cancels: inside a rotated rectangle, inside a circle, or the
     // whole laser. mode is a BulletCancelMode for the items; with
     // skip_invuln set, a laser under BULLET_EX_INVULN is spared.
@@ -241,7 +241,7 @@ class LaserLineInf : public LaserDataInf
     virtual i32 on_tick();
     virtual i32 on_draw();
     virtual i32 on_destroy();
-    virtual i32 sum_rect_damage(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f);
+    virtual i32 sum_rect_damage(Float3 *pos, Float3 *size, f32 rect_angle, i32 unused, i32 skip_invuln, i32 *boss_hit);
     virtual i32 cancel_as_bomb_rectangle(Float3 *center, Float3 *size, f32 rect_angle, i32 mode, i32 skip_invuln);
     virtual i32 cancel_as_bomb_circle(Float3 *center, f32 radius, i32 mode, i32 skip_invuln);
     virtual i32 cancel(i32 mode, i32 skip_invuln);
@@ -331,7 +331,7 @@ class LaserInfiniteInf : public LaserDataInf
     virtual i32 on_tick();
     virtual i32 on_draw();
     virtual i32 on_destroy();
-    virtual i32 sum_rect_damage(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f);
+    virtual i32 sum_rect_damage(Float3 *pos, Float3 *size, f32 rect_angle, i32 unused, i32 skip_invuln, i32 *boss_hit);
     virtual i32 cancel_as_bomb_rectangle(Float3 *center, Float3 *size, f32 rect_angle, i32 mode, i32 skip_invuln);
     virtual i32 cancel_as_bomb_circle(Float3 *center, f32 radius, i32 mode, i32 skip_invuln);
     virtual i32 cancel(i32 mode, i32 skip_invuln);
@@ -478,7 +478,7 @@ class LaserCurveInf : public LaserDataInf
     virtual i32 on_tick();
     virtual i32 on_draw();
     virtual i32 on_destroy();
-    virtual i32 sum_rect_damage(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f);
+    virtual i32 sum_rect_damage(Float3 *pos, Float3 *size, f32 rect_angle, i32 unused, i32 skip_invuln, i32 *boss_hit);
     virtual i32 cancel_as_bomb_rectangle(Float3 *center, Float3 *size, f32 rect_angle, i32 mode, i32 skip_invuln);
     virtual i32 cancel_as_bomb_circle(Float3 *center, f32 radius, i32 mode, i32 skip_invuln);
     virtual i32 cancel(i32 mode, i32 skip_invuln);
@@ -545,7 +545,7 @@ class LaserBeamInf : public LaserDataInf
     virtual i32 on_tick();
     virtual i32 on_draw();
     virtual i32 on_destroy();
-    virtual i32 sum_rect_damage(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f);
+    virtual i32 sum_rect_damage(Float3 *pos, Float3 *size, f32 rect_angle, i32 unused, i32 skip_invuln, i32 *boss_hit);
     virtual i32 cancel(i32 mode, i32 skip_invuln);
     virtual i32 touches_circle(Float3 *pos, f32 radius);
 };

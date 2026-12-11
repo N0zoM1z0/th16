@@ -19,7 +19,7 @@ i32 LaserBeamInf::on_destroy()
 }
 
 // FUNCTION: TH16 0x43ac30
-i32 LaserBeamInf::sum_rect_damage(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f)
+i32 LaserBeamInf::sum_rect_damage(Float3 *pos, Float3 *size, f32 rect_angle, i32 unused, i32 skip_invuln, i32 *boss_hit)
 {
     return 0;
 }

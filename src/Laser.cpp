@@ -420,7 +420,7 @@ i32 LaserDataInf::on_destroy()
 }
 
 // FUNCTION: TH16 0x430e90
-i32 LaserDataInf::sum_rect_damage(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f)
+i32 LaserDataInf::sum_rect_damage(Float3 *pos, Float3 *size, f32 rect_angle, i32 unused, i32 skip_invuln, i32 *boss_hit)
 {
     return 0;
 }
@@ -1476,13 +1476,9 @@ static_assert(offsetof(EnemyInf, enemy.anm_ids) == 0x1330, "EnemyInf::enemy.anm_
 // the laser's length, as in LaserCurveInf::sum_rect_damage.
 // TODO: register allocation differs as in LaserInfiniteInf::sum_rect_damage (the original keeps this in edi, size in esi).
 // FUNCTION: TH16 0x434010
-i32 LaserLineInf::sum_rect_damage(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f)
+i32 LaserLineInf::sum_rect_damage(Float3 *pos, Float3 *size, f32 rect_angle, i32 unused, i32 skip_invuln, i32 *boss_hit)
 {
-    Float3 *pos = (Float3 *)a;
-    Float3 *size = (Float3 *)b;
-    f32 rect_angle = *(f32 *)&c;
-    i32 *boss_hit = (i32 *)f;
-    if (e != 0 && ex_invuln_remaining_frames != 0)
+    if (skip_invuln != 0 && ex_invuln_remaining_frames != 0)
     {
         return 0;
     }
@@ -1562,13 +1558,9 @@ i32 LaserLineInf::sum_rect_damage(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f)
 // e (skip while ex_invuln_remaining_frames runs) and boss_hit.
 // TODO: register allocation differs (the original keeps this in edi, size in esi); it multiplies the sprite sizes before zun_sinf.
 // FUNCTION: TH16 0x436010
-i32 LaserInfiniteInf::sum_rect_damage(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f)
+i32 LaserInfiniteInf::sum_rect_damage(Float3 *pos, Float3 *size, f32 rect_angle, i32 unused, i32 skip_invuln, i32 *boss_hit)
 {
-    Float3 *pos = (Float3 *)a;
-    Float3 *size = (Float3 *)b;
-    f32 rect_angle = *(f32 *)&c;
-    i32 *boss_hit = (i32 *)f;
-    if (e != 0 && ex_invuln_remaining_frames != 0)
+    if (skip_invuln != 0 && ex_invuln_remaining_frames != 0)
     {
         return 0;
     }
@@ -1635,13 +1627,9 @@ i32 LaserInfiniteInf::sum_rect_damage(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f)
 // value by laser length and width for each to g_LaserManager->rect_damage_sum.
 // TODO: as LaserInfiniteInf::sum_rect_damage; ours also keeps g_EnemyManager in edi across the loop where the original reloads it.
 // FUNCTION: TH16 0x439d60
-i32 LaserCurveInf::sum_rect_damage(i32 a, i32 b, i32 c, i32 d, i32 e, i32 f)
+i32 LaserCurveInf::sum_rect_damage(Float3 *center, Float3 *size, f32 rect_angle, i32 unused, i32 skip_invuln, i32 *boss_hit)
 {
-    Float3 *center = (Float3 *)a;
-    Float3 *size = (Float3 *)b;
-    f32 rect_angle = *(f32 *)&c;
-    i32 *boss_hit = (i32 *)f;
-    if (e != 0 && ex_invuln_remaining_frames != 0)
+    if (skip_invuln != 0 && ex_invuln_remaining_frames != 0)
     {
         return 0;
     }
