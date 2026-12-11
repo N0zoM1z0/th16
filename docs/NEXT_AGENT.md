@@ -195,3 +195,18 @@ and the corresponding section in `docs/knowledge/ecl-boss-eh.md`.
 Do not switch owners until strict exactness is established. Preserve
 the measured rejected trials and continue recovering the real stack
 lifetimes and remaining case bodies.
+
+## 2026-12-11 — context-reset receiver checkpoint
+
+Continue only `EnemyData::ecl_run_over_300` (0x0041DCB0). Commit e16438d
+restores natural linkage of the directly called context reset; opcode 802
+now has its original 140-byte span and normalized instruction sequence.
+The original four callers and reset body were checked, with no loss of
+local exact controls. Commit a148d77 restores case-local animation
+parameters and speed sentinel expressions without changing any of the
+21412 owner bytes. Frame 0x478 and handler operand -0x484 match; Fog
+remains -0x428 versus -0x420. 54/702 dispatch entries agree. The focused
+strict audit remains incomplete. See
+`.analysis/ecl-boss-focus/dec11-context-and-scoped-final/` and the latest
+section of `docs/knowledge/ecl-boss-eh.md`. The unsuccessful stack and
+source trials are retained as ignored evidence, not committed source.

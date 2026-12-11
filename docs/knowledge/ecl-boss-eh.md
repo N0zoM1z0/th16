@@ -1420,3 +1420,51 @@ lead remains the actual hidden ANM-return, spell-name and laser-object
 lifetimes; continue to use the original call graph where it explains
 register preservation, and do not alter the strict gate to fit a
 candidate or manufacture a frame with filler.
+
+## 2026-12-11 — context-reset receiver and case-local source
+
+Keep `EnemyData::ecl_run_over_300` (`0x0041DCB0`) as the sole active
+owner. The original `SptInf::reset_run_context` has four callers, including
+this ECL owner. Its complete 196-byte body preserves ECX. The forced
+linker root prevented the ECL caller from exploiting that register lifetime.
+Commit `e16438d` retains the unchanged body through natural linkage.
+Opcode 802 (`bossesInterrupt`) loses the extra ECX reload, matches the
+original 140-byte span, and reaches normalized 1.0. The apparent regression
+for opcode 341 is only a trailing compiler alignment NOP after `ret`.
+The focused before/after audit covers all four original callers and the
+reset owner: the three locally exact controls remain exact, and the two
+incomplete owners remain incomplete. See
+`.analysis/ecl-boss-focus/dec11-context-reset-link/`.
+
+Commit `a148d77` scopes the positioned animation vector and rotation to the
+only case that uses them and expresses the speed-interpolation sentinel
+fallbacks directly. The complete linked ECL owner is byte-identical before
+and after this source change, with SHA-256
+`7a8ed303430622e9b9d3bada26dad74875d11af405d1de526a455a9eb1c0c52c`.
+See `dec11-scoped-position-speed` for both builds and hashes. This is a
+natural source cleanup, not matching credit.
+
+The new controlled name-capacity and vector-call trials confirm that a
+0x40-byte name array can place the Fog allocation at -0x420, but shrinks
+the frame to 0x470 and moves the handler operand to -0x47c. The 0x80-byte
+array with the direct radial-offset call gives the original spell-name
+and laser-scratch bases (-0x90 and -0x408), but grows the frame to 0x4b0.
+Neither capacity is established by this evidence alone. See
+`dec11-spell-vector-stack`. The laser pair-construction trials can move
+Fog to -0x41c, but regress several complete case sequences. The alternate
+animation result, life-marker, curve-tail, ordinary-field and getter-linkage
+experiments likewise did not justify further retained source changes.
+The complete experimental source, build and measurement files are under
+`.analysis/ecl-boss-focus/dec11-*`; the source of every rejected trial was
+restored. Do not confuse a matching isolated stack slot with a matching
+exception graph.
+
+The retained build and focused report are in
+`.analysis/ecl-boss-focus/dec11-context-and-scoped-final/`. The owner is
+21412 bytes (target 21408); the frame 0x478 and handler operand -0x484
+match, the Fog saved slot is -0x428 (target -0x420), all 702 remap bytes
+match, and 54 resolved entries (34 distinct case starts) agree. The
+focused eight-owner audit reports six locally exact related controls and
+two incomplete owners, including the active owner. No Factory acceptance
+was submitted. Continue investigating actual temporary lifetimes and
+shared stack colors; do not switch owners or weaken the strict gate.
