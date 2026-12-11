@@ -948,7 +948,7 @@ AnmVm *AnmManager::allocate_snapshot_vm(i32 *id)
         {
             next_snapshot_discriminator = 1;
         }
-        *id = (next_snapshot_discriminator << 13) | 0x80001fff;
+        *id = (static_cast<u32>(next_snapshot_discriminator) << 13) | 0x80001fff;
         AnmVm *vm = new AnmVm;
         vm->wipe();
         vm->fast_id = 0x1fff;
@@ -963,7 +963,7 @@ AnmVm *AnmManager::allocate_snapshot_vm(i32 *id)
         next_snapshot_discriminator = 1;
     }
     i32 fast_id = next_snapshot_fast_id;
-    *id = 0x80000000 | (next_snapshot_discriminator << 13) | fast_id;
+    *id = 0x80000000 | (static_cast<u32>(next_snapshot_discriminator) << 13) | fast_id;
     snapshot_fast_array[fast_id].is_alive = true;
     next_snapshot_fast_id++;
     return vm;
