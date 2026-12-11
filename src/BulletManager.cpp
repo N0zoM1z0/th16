@@ -1285,6 +1285,7 @@ void Bullet::run_ex()
 // FUNCTION: TH16 0x414da0
 HARNESS_CALLED i32 BulletManager::shoot_bullets(EnemyBulletShooter *props)
 {
+    BulletManager *manager = g_BulletManager;
     f32 dy = g_Player->inner.pos.y - props->pos.y;
     f32 dx = g_Player->inner.pos.x - props->pos.x;
     f32 angle;
@@ -1300,7 +1301,7 @@ HARNESS_CALLED i32 BulletManager::shoot_bullets(EnemyBulletShooter *props)
     {
         for (i32 i = 0; i < props->count; i++)
         {
-            i32 result = shoot_one(props, i, layer, angle);
+            i32 result = manager->shoot_one(props, i, layer, angle);
             if (result != 0 && result == 1)
             {
                 goto done;
