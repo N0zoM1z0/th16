@@ -422,7 +422,11 @@ struct EnemyData
     ZunTimer damaged_timer;
     f32 bomb_damage_multiplier;
     EnemyDropSeason drop_season;
-    u32 flags_low;
+    union
+    {
+        u32 flags_low;
+        EnemyFlagsLow flag_bits;
+    };
     u32 flags_high;
     i32 bombshield_on_anm_main;
     i32 bombshield_off_anm_main;

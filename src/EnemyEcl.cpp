@@ -239,7 +239,7 @@ int EnemyData::ecl_run_over_300()
     }
     // moveSetMirror(mirrored)
     case ECL_OP_MOVE_SET_MIRROR:
-        ((EnemyFlagsLow *)&flags_low)->mirrored = full->context.current_context->get_int_arg(0);
+        flag_bits.mirrored = full->context.current_context->get_int_arg(0);
         break;
     // lifeHide(hide)
     case ECL_OP_LIFE_HIDE:
@@ -1417,7 +1417,7 @@ int EnemyData::ecl_run_over_300()
         break;
     // rectHitbox(on)
     case ECL_OP_RECT_HITBOX:
-        ((EnemyFlagsLow *)&flags_low)->rect_hitbox = get_int_arg(0);
+        flag_bits.rect_hitbox = get_int_arg(0);
         break;
     // setRotation(angle): sets rotation.
     case ECL_OP_SET_ROTATION:
@@ -1441,7 +1441,7 @@ int EnemyData::ecl_run_over_300()
     // flagClear(flags)
     case ECL_OP_FLAG_CLEAR:
         flags_low &= ~get_int_arg(0);
-        if (!((EnemyFlagsLow *)&flags_low)->intangible)
+        if (!flag_bits.intangible)
         {
             for (i32 i = 0; i < 16; i++)
             {
@@ -1508,7 +1508,7 @@ int EnemyData::ecl_run_over_300()
         life.remaining_for_cur_attack = value;
         if (flags_low & ENEMY_FLAG_BOSS)
         {
-            ((EnemyFlagsLow *)&flags_low)->big_life = 1;
+            flag_bits.big_life = 1;
         }
         life.current_scaled_by_seven = value * 7;
         break;
@@ -2094,7 +2094,7 @@ int EnemyData::ecl_run_over_300()
         break;
     // flagMirror(on).
     case ECL_OP_FLAG_MIRROR:
-        ((EnemyFlagsLow *)&flags_low)->mirrored = get_int_arg(0);
+        flag_bits.mirrored = get_int_arg(0);
         break;
     // spell(id, time_limit, boss_index, name) and its per-difficulty forms.
     // The script supplies encrypted name bytes directly after its arguments.
@@ -2169,7 +2169,7 @@ int EnemyData::ecl_run_over_300()
         break;
     // flag8000000(on): ENEMY_FLAG_8000000.
     case ECL_OP_FLAG_8000000:
-        ((EnemyFlagsLow *)&flags_low)->flag_8000000 = get_int_arg(0);
+        flag_bits.flag_8000000 = get_int_arg(0);
         break;
     // laserOn(et): a line laser from the shooter's settings.
     case ECL_OP_LASER_ON:
@@ -2557,7 +2557,7 @@ int EnemyData::ecl_run_over_300()
         break;
     // bombShield(on, anm_script)
     case ECL_OP_BOMB_SHIELD:
-        ((EnemyFlagsLow *)&flags_low)->bombshield = get_int_arg(0);
+        flag_bits.bombshield = get_int_arg(0);
         bombshield_on_anm_main = get_int_arg(1);
         flags_low &= ~(ENEMY_FLAG_BOMBSHIELD_UP | ENEMY_FLAG_NO_HURTBOX);
         bombshield_off_anm_main = anm_set_main;
@@ -2646,7 +2646,7 @@ int EnemyData::ecl_run_over_300()
     }
     // magentaFlash(flag)
     case ECL_OP_MAGENTA_FLASH:
-        ((EnemyFlagsLow *)&flags_low)->magenta_flash = get_int_arg(0);
+        flag_bits.magenta_flash = get_int_arg(0);
         break;
     // setKillGroup(value)
     case ECL_OP_SET_KILL_GROUP:
