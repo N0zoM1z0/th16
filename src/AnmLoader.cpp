@@ -207,7 +207,7 @@ HARNESS_CALLED i32 AnmManager::load_texture_from_file(AnmLoadedD3D *d3d, i32 for
     texture->GetSurfaceLevel(0, &src_surface);
     src_surface->GetDesc(&desc);
     convert_texture(texture);
-    if (desc.Width == width && desc.Height == height && !ANM_TEXTURE_DOWNSCALED((AnmRawEntry *)d3d->entry))
+    if (desc.Width == width && desc.Height == height && !ANM_TEXTURE_DOWNSCALED(d3d->entry))
     {
         d3d->texture = texture;
         if (src_surface != NULL)
@@ -228,7 +228,7 @@ HARNESS_CALLED i32 AnmManager::load_texture_from_file(AnmLoadedD3D *d3d, i32 for
         {
             crop_height = desc.Height - offset_y;
         }
-        if (ANM_TEXTURE_DOWNSCALED((AnmRawEntry *)d3d->entry))
+        if (ANM_TEXTURE_DOWNSCALED(d3d->entry))
         {
             width = width * g_screen_coord_scale * 0.5f;
             height = height * g_screen_coord_scale * 0.5f;
@@ -242,7 +242,7 @@ HARNESS_CALLED i32 AnmManager::load_texture_from_file(AnmLoadedD3D *d3d, i32 for
         src_rect.right = crop_width + offset_x;
         src_rect.bottom = crop_height + offset_y;
         D3DXLoadSurfaceFromSurface(dst_surface, NULL, NULL, src_surface, NULL, &src_rect,
-                                   ANM_TEXTURE_DOWNSCALED((AnmRawEntry *)d3d->entry)
+                                   ANM_TEXTURE_DOWNSCALED(d3d->entry)
                                        ? D3DX_FILTER_TRIANGLE | D3DX_FILTER_MIRROR_U | D3DX_FILTER_MIRROR_V
                                        : D3DX_FILTER_NONE,
                                    0);
@@ -294,7 +294,7 @@ i32 __stdcall AnmManager::load_texture_from_data(AnmLoadedD3D *d3d, AnmRawTextur
     d3d->flags &= ~ANM_D3D_RENDER_TARGET;
     RECT src_rect = {0, 0, raw->width, raw->height};
     RECT dst_rect = {0, 0, src_rect.right, src_rect.bottom};
-    if (ANM_TEXTURE_DOWNSCALED((AnmRawEntry *)d3d->entry))
+    if (ANM_TEXTURE_DOWNSCALED(d3d->entry))
     {
         dst_rect.right = src_rect.right * g_screen_coord_scale * 0.5f;
         dst_rect.bottom = src_rect.bottom * g_screen_coord_scale * 0.5f;
@@ -313,7 +313,7 @@ i32 __stdcall AnmManager::load_texture_from_data(AnmLoadedD3D *d3d, AnmRawTextur
     d3d->texture->GetSurfaceLevel(0, &surface);
     D3DXLoadSurfaceFromMemory(surface, NULL, &dst_rect, raw->data, g_anm_d3d_formats[raw->format],
                               raw->width * g_anm_format_bpp[raw->format], NULL, &src_rect,
-                              ANM_TEXTURE_DOWNSCALED((AnmRawEntry *)d3d->entry)
+                              ANM_TEXTURE_DOWNSCALED(d3d->entry)
                                   ? D3DX_FILTER_TRIANGLE | D3DX_FILTER_MIRROR_U | D3DX_FILTER_MIRROR_V
                                   : D3DX_FILTER_NONE,
                               0);
@@ -441,7 +441,7 @@ AnmLoaded *__stdcall AnmManager::load_next_entry(AnmLoaded *anm)
     i32 i = 0;
     i32 first_sprite = 0;
     i32 index = 0;
-    AnmRawEntry *entry = (AnmRawEntry *)anm->anm_file;
+    AnmRawEntry *entry = anm->anm_file;
     BOOL loaded = FALSE;
     while (true)
     {

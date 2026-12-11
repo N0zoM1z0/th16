@@ -70,6 +70,8 @@ enum AnmLoadedD3DFlags
     ANM_D3D_RENDER_TARGET = 1 << 0,
 };
 
+struct AnmRawEntry;
+
 // The texture of one entry of a loaded .anm file (ExpHP: zAnmLoadedD3D).
 struct AnmLoadedD3D
 {
@@ -78,8 +80,8 @@ struct AnmLoadedD3D
     void *src_data;
     u32 src_data_size;
     i32 bytes_per_pixel;
-    // The AnmRawEntry.
-    void *entry;
+    // Header of the entry backing this texture.
+    AnmRawEntry *entry;
     // AnmLoadedD3DFlags.
     i32 flags;
 
@@ -121,7 +123,7 @@ struct AnmLoaded
 {
     i32 slot_num;
     char name[0x104];
-    void *anm_file;
+    AnmRawEntry *anm_file;
     // One prototype VM per script.
     AnmVm *vms;
     i32 entry_count;

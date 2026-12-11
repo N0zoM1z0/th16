@@ -46,7 +46,7 @@ HARNESS_CALLED void AnmManager::create_d3d_textures_for_loaded_anms()
         {
             if (*(u8 *)&(*anm)->d3d[j].flags & ANM_D3D_RENDER_TARGET)
             {
-                AnmRawEntry *entry = (AnmRawEntry *)(*anm)->d3d[j].entry;
+                AnmRawEntry *entry = (*anm)->d3d[j].entry;
                 (*anm)->d3d[j].create_render_target(entry->width, entry->height);
             }
         }
