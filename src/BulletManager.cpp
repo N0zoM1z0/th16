@@ -723,7 +723,7 @@ i32 BulletManager::shoot_one(EnemyBulletShooter *props, i32 i, i32 layer, f32 an
     bullet->ex_loop_count = 0;
     bullet->ex_index = props->start_transform;
     memcpy(bullet->et_ex, props->ex, sizeof(bullet->et_ex));
-    if (props->ex[props->start_transform].type == BULLET_EX_ANIM)
+    if (props->ex[bullet->ex_index].type == BULLET_EX_ANIM)
     {
         if ((i16)props->ex[bullet->ex_index].a != 1)
         {
