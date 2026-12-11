@@ -946,3 +946,38 @@ count is preserved. The ECL upper and lower case reports remain unchanged.
 All trial sources, build logs and diagnostics reside in
 `.analysis/ecl-boss-focus/dec11-web-round24/`. No new complete exact owner
 or Factory acceptance is claimed.
+
+## 2026-12-11 — shared gather polar sampling and snapshot lookup
+
+`c84c411` factors the four planar random-offset samples into an inline
+helper that draws angle then radius and clears Z. The gather tick owner
+remains 1978/1973 bytes and retains the target 0x90 frame; its normalized
+instruction diagnostic rises from 0.798265 to 0.832972. The helper is a
+real common operation, with the same RNG calls, bounds and order. The
+state-reference, shared angle, center addition and color controls fail to
+improve the preceding checkpoint. A tangent scaling helper and separate
+radius local regress the retained polar checkpoint; they are restored.
+
+`b2f9ed7` shares the snapshot lookup body with the existing inline caller.
+The first ordinary-inline variant produces a nine-byte wrapper and loses
+the 102-byte pass. Using the existing forceinline convention for that
+common lookup reproduces the complete 102-byte strict local pass and
+all other outcomes, including the gather serializer. The header-dependent
+incremental build completes despite the tool invocation timing out; its
+build log and complete audit are present. No compiler profile changes.
+
+The copy callback's typed array references, shared result and branch-local
+arrays are neutral or worse. Screen-copy named sprite indices and explicit
+lookup are neutral; capturing the rectangle arguments grows its owner to
+130 bytes. Player option paired delta calculation improves the diagnostic
+but grows its owner to 494/480 bytes; it and the other option controls
+are restored. ECL file loader count capture is neutral. Keep these source
+controls instead of repeating them as new discoveries.
+
+The final 201-owner local audit (`lookup-forceinline-audit.json`) reports
+176 exact, 20 incomplete and five mismatch. It preserves all outcomes,
+extents and matched counts of `polar-retained-audit.json` and all 146
+previously compared owners. Both ECL interpreters reproduce the preceding
+case metrics; the gather tick and copy reproduce their retained diagnostics.
+Evidence is under `.analysis/ecl-boss-focus/dec11-web-round25/`. No new
+complete exact owner or Factory acceptance is claimed.
