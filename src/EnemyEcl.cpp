@@ -2148,9 +2148,10 @@ int EnemyData::ecl_run_over_300()
     case ECL_OP_LASER_ON:
     {
         ::new (&scratch.finite_slots.finite.line) LaserLineInner();
+        LaserLineInner &params = scratch.finite_slots.finite.line;
         i32 slot = get_int_arg(0);
         f32 origin_enabled = bullet_mgr_origins[slot].enabled;
-        memcpy(scratch.finite_slots.finite.line.ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
+        memcpy(params.ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
         Float3 position;
         if (origin_enabled > 0.9f)
         {
@@ -2161,117 +2162,120 @@ int EnemyData::ecl_run_over_300()
         {
             position = bullet_mgr_offsets[slot] + final_pos.pos;
         }
-        scratch.finite_slots.finite.line.start_pos = position;
+        params.start_pos = position;
         const EnemyBulletShooter &shooter = bullet_props[slot];
         i32 bullet_type = shooter.type;
         f32 ang_aim = shooter.ang_aim;
-        scratch.finite_slots.finite.line.bullet_type = bullet_type;
+        params.bullet_type = bullet_type;
         i32 bullet_color = shooter.color;
-        scratch.finite_slots.finite.line.bullet_color = bullet_color;
-        scratch.finite_slots.finite.line.ang_aim = normalize_angle(ang_aim);
-        scratch.finite_slots.finite.line.flags = shooter.flags | 1;
-        scratch.finite_slots.finite.line.speed = shooter.spd1;
-        scratch.finite_slots.finite.line.laser_new_arg_1 = shooter.pos.x;
-        scratch.finite_slots.finite.line.laser_new_arg_2 = shooter.pos.y;
-        scratch.finite_slots.finite.line.shot_sfx = shooter.shot_sfx;
-        scratch.finite_slots.finite.line.laser_new_arg_3 = shooter.pos.z;
-        scratch.finite_slots.finite.line.shot_transform_sfx = shooter.shot_transform_sfx;
-        scratch.finite_slots.finite.line.laser_new_arg_4 = shooter.laser_new_arg_4;
-        scratch.finite_slots.finite.line.distance = shooter.distance;
-        g_LaserManager->allocate_new_laser(LASER_LINE, &scratch.finite_slots.finite.line);
+        params.bullet_color = bullet_color;
+        params.ang_aim = normalize_angle(ang_aim);
+        params.flags = shooter.flags | 1;
+        params.speed = shooter.spd1;
+        params.laser_new_arg_1 = shooter.pos.x;
+        params.laser_new_arg_2 = shooter.pos.y;
+        params.shot_sfx = shooter.shot_sfx;
+        params.laser_new_arg_3 = shooter.pos.z;
+        params.shot_transform_sfx = shooter.shot_transform_sfx;
+        params.laser_new_arg_4 = shooter.laser_new_arg_4;
+        params.distance = shooter.distance;
+        g_LaserManager->allocate_new_laser(LASER_LINE, &params);
         break;
     }
     // laserStOn(et, a): an infinite laser.
     case ECL_OP_LASER_ST_ON:
     {
         ::new (&scratch.infinite) LaserInfiniteInner();
+        LaserInfiniteInner &params = scratch.infinite;
         i32 slot = get_int_arg(0);
         f32 origin_enabled = bullet_mgr_origins[slot].enabled;
-        memcpy(scratch.infinite.ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
+        memcpy(params.ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
         if (origin_enabled > 0.9f)
         {
             Float3 origin(bullet_mgr_origins[slot].xy.x, bullet_mgr_origins[slot].xy.y, 0.0f);
-            scratch.infinite.start_pos = origin + bullet_mgr_offsets[slot];
-            scratch.infinite.start_pos.z = 0.0f;
+            params.start_pos = origin + bullet_mgr_offsets[slot];
+            params.start_pos.z = 0.0f;
         }
         else
         {
-            scratch.infinite.start_pos = bullet_mgr_offsets[slot] + final_pos.pos;
+            params.start_pos = bullet_mgr_offsets[slot] + final_pos.pos;
         }
         const EnemyBulletShooter &shooter = bullet_props[slot];
         i32 type = shooter.type;
         f32 ang_aim = shooter.ang_aim;
-        scratch.infinite.type = type;
+        params.type = type;
         i32 color = shooter.color;
-        scratch.infinite.color = color;
-        scratch.infinite.ang_aim = normalize_angle(ang_aim);
-        scratch.infinite.start_time = shooter.laser_timing.start_time;
-        scratch.infinite.expand_time = shooter.laser_timing.expand_time;
-        scratch.infinite.speed = shooter.spd1;
-        scratch.infinite.duration = shooter.laser_timing.duration;
-        scratch.infinite.laser_new_arg_1 = shooter.pos.x;
-        scratch.infinite.shrink_time = shooter.laser_timing.shrink_time;
-        scratch.infinite.flags = shooter.flags | 2;
-        scratch.infinite.laser_new_arg_2 = shooter.pos.y;
-        scratch.infinite.laser_new_arg_4 = shooter.laser_new_arg_4;
-        scratch.infinite.shot_sfx = shooter.shot_sfx;
-        scratch.infinite.distance = shooter.distance;
-        scratch.infinite.shot_transform_sfx = shooter.shot_transform_sfx;
-        scratch.infinite.laser_st_on_arg_1 = get_int_arg(1);
-        g_LaserManager->allocate_new_laser(LASER_INFINITE, &scratch.infinite);
+        params.color = color;
+        params.ang_aim = normalize_angle(ang_aim);
+        params.start_time = shooter.laser_timing.start_time;
+        params.expand_time = shooter.laser_timing.expand_time;
+        params.speed = shooter.spd1;
+        params.duration = shooter.laser_timing.duration;
+        params.laser_new_arg_1 = shooter.pos.x;
+        params.shrink_time = shooter.laser_timing.shrink_time;
+        params.flags = shooter.flags | 2;
+        params.laser_new_arg_2 = shooter.pos.y;
+        params.laser_new_arg_4 = shooter.laser_new_arg_4;
+        params.shot_sfx = shooter.shot_sfx;
+        params.distance = shooter.distance;
+        params.shot_transform_sfx = shooter.shot_transform_sfx;
+        params.laser_st_on_arg_1 = get_int_arg(1);
+        g_LaserManager->allocate_new_laser(LASER_INFINITE, &params);
         break;
     }
     // laserBeamOn(et, id): create a beam laser from the shooter settings.
     case ECL_OP_LASER_BEAM_ON:
     {
         ::new (&scratch.finite_slots.finite.beam_slot.beam) LaserBeamInner();
+        LaserBeamInner &params = scratch.finite_slots.finite.beam_slot.beam;
         i32 slot = get_int_arg(0);
-        copy_ex_and_get_shot_origin(this, slot, &scratch.finite_slots.finite.beam_slot.beam.start_pos, scratch.finite_slots.finite.beam_slot.beam.ex);
+        copy_ex_and_get_shot_origin(this, slot, &params.start_pos, params.ex);
         const EnemyBulletShooter &shooter = bullet_props[slot];
         i32 color = shooter.color;
         f32 ang_aim = shooter.ang_aim;
-        scratch.finite_slots.finite.beam_slot.beam.color = color;
-        scratch.finite_slots.finite.beam_slot.beam.ang_aim = normalize_angle(ang_aim);
-        scratch.finite_slots.finite.beam_slot.beam.timing = shooter.laser_timing.start_time;
-        scratch.finite_slots.finite.beam_slot.beam.laser_new_arg_4 = shooter.laser_new_arg_4;
-        scratch.finite_slots.finite.beam_slot.beam.length = shooter.pos.z;
-        scratch.finite_slots.finite.beam_slot.beam.distance = shooter.distance;
-        scratch.finite_slots.finite.beam_slot.beam.id = get_int_arg(1);
-        g_LaserManager->allocate_new_laser(LASER_BEAM, &scratch.finite_slots.finite.beam_slot.beam);
+        params.color = color;
+        params.ang_aim = normalize_angle(ang_aim);
+        params.timing = shooter.laser_timing.start_time;
+        params.laser_new_arg_4 = shooter.laser_new_arg_4;
+        params.length = shooter.pos.z;
+        params.distance = shooter.distance;
+        params.id = get_int_arg(1);
+        g_LaserManager->allocate_new_laser(LASER_BEAM, &params);
         break;
     }
     // laserCuOn(et): a curvy laser.
     case ECL_OP_LASER_CU_ON:
     {
         ::new (&scratch.finite_slots.finite.curve) LaserCurveInner();
+        LaserCurveInner &params = scratch.finite_slots.finite.curve;
         i32 slot = get_int_arg(0);
         f32 origin_enabled = bullet_mgr_origins[slot].enabled;
-        memcpy(scratch.finite_slots.finite.curve.ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
+        memcpy(params.ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
         if (origin_enabled > 0.9f)
         {
             Float3 origin(bullet_mgr_origins[slot].xy.x, bullet_mgr_origins[slot].xy.y, 0.0f);
-            scratch.finite_slots.finite.curve.start_pos = origin + bullet_mgr_offsets[slot];
-            scratch.finite_slots.finite.curve.start_pos.z = 0.0f;
+            params.start_pos = origin + bullet_mgr_offsets[slot];
+            params.start_pos.z = 0.0f;
         }
         else
         {
-            scratch.finite_slots.finite.curve.start_pos = bullet_mgr_offsets[slot] + final_pos.pos;
+            params.start_pos = bullet_mgr_offsets[slot] + final_pos.pos;
         }
         const EnemyBulletShooter &shooter = bullet_props[slot];
         i32 type = shooter.type;
         f32 ang_aim = shooter.ang_aim;
-        scratch.finite_slots.finite.curve.type = type;
+        params.type = type;
         i32 color = shooter.color;
-        scratch.finite_slots.finite.curve.color = color;
-        scratch.finite_slots.finite.curve.ang_aim = normalize_angle(ang_aim);
-        scratch.finite_slots.finite.curve.segment_count = shooter.laser_timing.start_time;
-        scratch.finite_slots.finite.curve.creation_flags |= LASER_CURVE_CREATED_BY_ECL;
-        scratch.finite_slots.finite.curve.shot_sfx = shooter.shot_sfx;
-        scratch.finite_slots.finite.curve.speed = shooter.spd1;
-        scratch.finite_slots.finite.curve.shot_transform_sfx = shooter.shot_transform_sfx;
-        scratch.finite_slots.finite.curve.laser_new_arg_4 = shooter.laser_new_arg_4;
-        scratch.finite_slots.finite.curve.distance = shooter.distance;
-        g_LaserManager->allocate_new_laser(LASER_CURVE, &scratch.finite_slots.finite.curve);
+        params.color = color;
+        params.ang_aim = normalize_angle(ang_aim);
+        params.segment_count = shooter.laser_timing.start_time;
+        params.creation_flags |= LASER_CURVE_CREATED_BY_ECL;
+        params.shot_sfx = shooter.shot_sfx;
+        params.speed = shooter.spd1;
+        params.shot_transform_sfx = shooter.shot_transform_sfx;
+        params.laser_new_arg_4 = shooter.laser_new_arg_4;
+        params.distance = shooter.distance;
+        g_LaserManager->allocate_new_laser(LASER_CURVE, &params);
         break;
     }
     // laserStEnd(id): cancels every laser with the id.

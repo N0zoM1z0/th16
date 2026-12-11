@@ -1807,3 +1807,26 @@ locally exact controls and the incomplete active owner. The earlier
 smaller-frame checkpoint remains in Git. No acceptance is claimed.
 Continue with the distinct return-object interference; do not compensate
 for it by reducing the name capacity or adding artificial storage.
+
+## 2026-12-11 — typed laser record references and ANM argument controls
+
+The four laser arms now name the active record after its placement
+construction. They retain the same shared storage and field accesses, rather
+than using the placement-new return pointer as a second object identity.
+The latter trial regresses the infinite-laser body (500 to 415 bytes against
+480, normalized ratio 0.33129), so it is not retained. The named member
+references preserve all four case lengths and normalized instruction sequences,
+the 21452-byte owner, 0x4b0 frame, 702 remap bytes and 37 resolved entries.
+The normalized score change in SET_DEATH is only the commuted base/index of
+`[ecx + edi + 0x44d7]`, with the same address and instruction length.
+The focused audit in `dec11-web-takeover/alias-params-audit.json` reports
+nine locally exact related controls and the incomplete ECL owner.
+
+The inherited zero/integer third-argument experiment is preserved under
+`dec11-unused-front-argument-global/` and `dec11-web-takeover/`. The null
+argument control loses the previously matching 0x423260 caller. Restore
+its original caller value, not an invented zero. The direct-member-body
+experiment for 0x426160 also loses one byte (stack allocation 0xc instead
+of 0x10), so the forceinline helper is restored. A named receiver in
+ANM_PLAY_ABS produces a different register allocation and is not retained.
+No new exact owner or Factory acceptance is claimed.
