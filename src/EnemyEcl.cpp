@@ -833,30 +833,21 @@ int EnemyData::ecl_run_over_300()
             {
                 angle = pv->angle.value;
             }
-            if (!(speed > -999999.0))
-            {
-                speed = pv->speed;
-            }
+            speed = speed > -999999.0 ? speed : pv->speed;
         }
         else
         {
             if (angle > -999999.0)
             {
-                if ((flags_low & ENEMY_FLAG_MIRRORED) &&
-                    (instr->opcode == ECL_OP_MOVE_VEL_TIME ||
-                     instr->opcode == ECL_OP_MOVE_VEL_REL_TIME))
-                {
-                    angle = -angle;
-                }
+                angle = ((flags_low & ENEMY_FLAG_MIRRORED) &&
+                         (instr->opcode == ECL_OP_MOVE_VEL_TIME ||
+                          instr->opcode == ECL_OP_MOVE_VEL_REL_TIME)) ? -angle : angle;
             }
             else
             {
                 angle = 0.0f;
             }
-            if (!(speed > -999999.0))
-            {
-                speed = 0.0f;
-            }
+            speed = speed > -999999.0 ? speed : 0.0f;
         }
 
         f32 initial_angle = pv->angle.value;
