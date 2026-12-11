@@ -649,3 +649,47 @@ all 85 exact, seven incomplete and one mismatch verdicts, with only the
 lower interpreter extent changed. The final case reports reproduce the
 retained measurements. No new complete exact owner or Factory acceptance
 is claimed.
+
+## 2026-12-11 — typed expression helpers and planar damage callbacks
+
+The expression stack's inlined push/pop helpers now use its typed word and
+entry accessors (`f9827df`). The lower interpreter's complete extent is
+7046 bytes, equal to the independently bounded target, and 51 of 94
+resolved dispatch entries agree (previously 22). The common advance and
+interpolation span is now 251/251 bytes. The normalized case count rises
+from 33/67 to 34/67, while the aggregate normalized score falls from
+62.96427 to 62.19794. In particular, opcode 90 regresses from 175 bytes
+and ratio 1.0 to 173 bytes and 0.83951. This is a deliberate source and
+layout checkpoint, not a monotonic improvement in every case. Keep the
+preceding `54ede41` source and case report as a control. The raw-only,
+push-only and typed-except-int-pop trials do not recover the dispatch
+layout. Moving the integer arithmetic label to the first case does not
+alter the result. The separate float arithmetic/negation paths and the
+full union float pop trial regress the overall layout; they are restored.
+
+All callers of `Player::compute_damage_to_enemy` supply a planar rectangle
+size, or null for a circle. The size is now `Float2 *` instead of an
+artificial `Float3 *` (`81b497c`), including the laser-hit implementation.
+The shot and damage-source callback tables now pass the real position and
+size pointers (`2edeb8d`); the player no longer converts those pointers to
+integer arguments. The 131-owner before/after reports preserve every
+verdict, extent and matched count, including the 285-byte
+`ecl_ext_damage_anm_hurtbox` pass and the existing incomplete damage
+queries. The mangled names are source-derived; historical ledger rows
+are not acceptance records and are not rewritten to imply a new pass.
+
+The upper ECL infinite-laser planar copy trial grows opcode 703 to 512
+bytes against 480 and lowers its normalized ratio to 0.60606. The
+retained upper owner remains 21440/21408 with the 0x4b0 frame, unchanged
+case diagnostics and unresolved EH cleanup. The score-status pointer
+cursor trial remains 181/183 bytes and does not recover the original
+cached EnterCriticalSection address; it is restored. These sources and
+measurements remain under `.analysis/ecl-boss-focus/dec11-web-round17/`.
+The final incremental 146-owner scope contains Enemy, EnemyEcl,
+EnemyManager, EclRunContext, SptInf, Player and PlayerShot: 129 exact,
+14 incomplete and three mismatch. All 93 overlapping prior verdicts
+survive, with only the lower interpreter extent changed; both final case
+reports reproduce their retained checkpoints. No new complete exact
+owner or Factory acceptance is claimed. Continue with actual operand
+lifetimes, especially the arithmetic common tails and rotation inputs,
+without adding synthetic storage or weakening the comparison.
