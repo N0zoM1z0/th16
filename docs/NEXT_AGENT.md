@@ -1111,3 +1111,38 @@ retain their current diagnostics (line 0.577778, infinite 0.645752,
 curve 0.709010); both ECL interpreter case reports are unchanged.
 Evidence is under `.analysis/ecl-boss-focus/dec11-web-round29/`.
 No newly exact complete owner or Factory acceptance is claimed.
+
+## 2026-12-11 — indexed laser samples and typed death callback
+
+`be86979` uses the actual hit-array index in the infinite rectangle damage
+loop. Its 1589/1623-byte extent is unchanged and its normalized diagnostic
+rises from 0.645752 to 0.650980. `f48188b` recovers the corresponding straight
+laser sample index at 1803/1815 bytes, raising 0.577778 to 0.580117. Both
+retain the previous scoped strict owner outcomes. A bool hit array and
+reordered count declaration are neutral controls and are restored.
+
+`bba6fc6` declares the enemy death callback with the function pointer type
+inferred from its observed fastcall invocation, rather than a void pointer
+and cast at the call. It also names the remaining season drop indices using
+ITEM_SEASON. The complete 467-byte EnemyInf::die pass and every one of the
+375 overlapping prior results survive the header-dependent incremental
+build. The 434-owner post-change audit extends the scope to the directly
+related GUI, fog and spellcard implementations; no independent original
+callback declaration is claimed.
+
+Sharing the standalone circle/rectangle body with the curve damage path
+improves the curve candidate to 1392/1410 bytes and 0.760646, but the forced
+inline wrapper shrinks the previously exact 400-byte standalone query to
+398 bytes. The ordinary inline wrapper shrinks it to 73 bytes. Neither is
+retained. The curve's manager lookup variants, separate dimensions and
+relative vector do not improve the retained 1383-byte owner. The three
+kill_all_no_set_death controls are neutral at 305/301 bytes. Keep the actual
+standalone query intact and avoid new artificial stack storage.
+
+Final incremental 453-owner audit: 400 exact, 44 incomplete and nine
+mismatch. All 375 starting scoped verdicts, extents and matched counts
+and all 434 post-death-type scoped results survive. The standalone collision
+query retains 400/400 and the enemy death function retains 467/467. Both
+ECL case reports remain unchanged. Evidence and restored trial sources are
+under `.analysis/ecl-boss-focus/dec11-web-round30/`. No new complete exact
+owner or Factory acceptance is claimed.
