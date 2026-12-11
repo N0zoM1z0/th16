@@ -86,6 +86,20 @@ i32 LaserInfiniteInf::touches_circle(Float3 *pos, f32 radius)
 // moving, then the warning (3), grow (4), full (2) and fade (5) states.
 // Nonzero once the laser is done.
 // TODO: the original keeps a NULL in ecx in the find_enemy_by_id loop and addresses vm_950 through a pointer in edi while ORing the scale flag twice and reloading the sprite index (an AnmVm pointer local, with the scales computed first or not, gives other registers).
+static inline void infinite_vm_set_width(AnmVm *vm, AnmManager *manager, f32 width)
+{
+    f32 scale = width / manager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id].sprite_width;
+    vm->flags_lo |= ANM_VM_SCALE_CHANGED;
+    vm->scale.x = scale;
+}
+
+static inline void infinite_vm_set_height(AnmVm *vm, AnmManager *manager, f32 height)
+{
+    f32 scale = height / manager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id].sprite_height;
+    vm->flags_lo |= ANM_VM_SCALE_CHANGED;
+    vm->scale.y = scale;
+}
+
 // FUNCTION: TH16 0x4352f0
 i32 LaserInfiniteInf::on_tick()
 {
@@ -199,13 +213,8 @@ i32 LaserInfiniteInf::on_tick()
     // Scale the infinite laser's VM by its sprite dimensions: its hitbox
     // width maps to the sprite width and its length to the sprite height.
     // Recompute both after the collision check; each marks the VM dirty.
-    AnmVm *vm = &vm_950;
-    f32 scale_x = width / g_AnmManager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id].sprite_width;
-    vm->flags_lo |= ANM_VM_SCALE_CHANGED;
-    vm->scale.x = scale_x;
-    f32 scale_y = hit_length / g_AnmManager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id].sprite_height;
-    vm->flags_lo |= ANM_VM_SCALE_CHANGED;
-    vm->scale.y = scale_y;
+    infinite_vm_set_width(&vm_950, g_AnmManager, width);
+    infinite_vm_set_height(&vm_950, g_AnmManager, hit_length);
     vm_950.run();
     if (start_offset == 0.0f)
     {
