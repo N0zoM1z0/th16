@@ -619,8 +619,9 @@ struct LaserManager
 
     // cancel_in_radius as the season releases have it inlined, without the
     // count. Our build needs the __forceinline to agree.
-    __forceinline void cancel_in_radius_inline(Float3 *pos, f32 radius, i32 c, i32 d)
+    __forceinline i32 cancel_in_radius_inline(Float3 *pos, f32 radius, i32 mode, i32 skip_invuln)
     {
+        i32 cancelled = 0;
         LaserDataInf *laser = list_head.next;
         cancel_pos = *pos;
         while (laser != NULL)
@@ -628,10 +629,11 @@ struct LaserManager
             LaserDataInf *next = laser->next;
             if (laser->state != LASER_STATE_CANCELLED)
             {
-                laser->cancel_as_bomb_circle(pos, radius, c, d);
+                cancelled += laser->cancel_as_bomb_circle(pos, radius, mode, skip_invuln);
             }
             laser = next;
         }
+        return cancelled;
     }
 
     void append(LaserDataInf *laser)

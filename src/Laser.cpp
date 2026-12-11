@@ -830,20 +830,7 @@ i32 LaserManager::cancel_all()
 // FUNCTION: TH16 0x431a70
 HARNESS_CALLED i32 LaserManager::cancel_in_radius(Float3 *pos, f32 radius, i32 mode, i32 skip_invuln)
 {
-    LaserManager *mgr = g_LaserManager;
-    i32 cancelled = 0;
-    LaserDataInf *laser = mgr->list_head.next;
-    mgr->cancel_pos = *pos;
-    while (laser != NULL)
-    {
-        LaserDataInf *next = laser->next;
-        if (laser->state != LASER_STATE_CANCELLED)
-        {
-            cancelled += laser->cancel_as_bomb_circle(pos, radius, mode, skip_invuln);
-        }
-        laser = next;
-    }
-    return cancelled;
+    return g_LaserManager->cancel_in_radius_inline(pos, radius, mode, skip_invuln);
 }
 
 // FUNCTION: TH16 0x431af0
