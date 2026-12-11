@@ -1860,3 +1860,19 @@ bytes, so that experiment is rejected. PosVel::step operand reversals
 still canonicalize to the same 696/700-byte result. Preserve the
 rejected source controls and reports in the ignored takeover directory.
 No new fully exact owner or Factory acceptance is claimed.
+
+## 2026-12-11 — lower ECL floating comparisons
+
+The ordinary comparisons in `EclRunContext::ecl_run` express the ordered
+floating equality and unordered-or-unequal comparison seen in the target,
+rather than the SSE comparison intrinsics that produced packed mask results.
+Named real sin/cos results also remove the old volatile sine temporary.
+The normalized sequence scores of 60 and 62 rise from 0.62338 to 0.77922;
+80 reaches 0.95455 and its 89-byte target span. Opcode 79 grows by three
+bytes and its score falls slightly. The aggregate case diagnostic rises
+from 60.57314 to 61.15561 across 67 dispatch groups, but the lower owner
+shrinks from 6958 to 6942 bytes (target 7046). This is source recovery,
+not an exact extent improvement. The upper owner retains all its case
+scores, spans, frame and entry offsets. The focused 27-owner audit reports
+23 exact and four incomplete. See the retained measurements under
+`dec11-web-round3/lower-best-*`; no exact owner is newly closed.

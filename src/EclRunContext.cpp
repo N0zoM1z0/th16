@@ -1000,14 +1000,14 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
             {
                 f32 b = stack.pop_float();
                 f32 a = stack.pop_float();
-                stack_result = _mm_ucomieq_ss(_mm_set_ss(a), _mm_set_ss(b));
+                stack_result = a == b;
                 goto push_expression_result;
             }
             case ECL_OP_NEQF:
             {
                 f32 b = stack.pop_float();
                 f32 a = stack.pop_float();
-                stack_result = _mm_ucomineq_ss(_mm_set_ss(a), _mm_set_ss(b));
+                stack_result = a != b;
                 goto push_expression_result;
             }
             case ECL_OP_LESSF:
@@ -1094,7 +1094,7 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
             }
             case ECL_OP_STACK_SIN:
             {
-                volatile f32 result = (f32)sin(stack.pop_float());
+                f32 result = (f32)sin(stack.pop_float());
                 stack.push_float(result);
                 goto next_instr;
             }
@@ -1102,8 +1102,11 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
                 stack.push_float(sqrtf(stack.pop_float()));
                 goto next_instr;
             case ECL_OP_STACK_COS:
-                stack.push_float((f32)cos(stack.pop_float()));
+            {
+                f32 result = (f32)cos(stack.pop_float());
+                stack.push_float(result);
                 goto next_instr;
+            }
             // x, y = radius at angle
             case ECL_OP_MATH_CIRCLE_POS:
             {
