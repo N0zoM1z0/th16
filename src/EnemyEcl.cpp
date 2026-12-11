@@ -523,11 +523,11 @@ int EnemyData::ecl_run_over_300()
         i32 layer = anm_layers + 7;
         if (n >= 0)
         {
-            *id = anm->create_vm_front(anm_set_main + 5 + n, layer, 0);
+            *id = anm->create_vm_front(anm_set_main + 5 + n, layer, anm);
         }
         else
         {
-            *id = anm->create_vm_front(anm_set_main, layer, 0);
+            *id = anm->create_vm_front(anm_set_main, layer, anm);
         }
         AnmVm *vm = id->find_or_clear();
         if (slot == 0)
