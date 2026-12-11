@@ -572,3 +572,36 @@ reports remain unchanged by this interface change. Evidence is in
 `.analysis/ecl-boss-focus/dec11-web-round14/`, including `rotate-retained-*`,
 `effect-array-{before,after}-audit.json` and the rejected source controls.
 No new complete exact owner or Factory acceptance is claimed.
+
+## 2026-12-11 — typed ECL stack words and saved instruction locations
+
+The lower interpreter now uses the existing typed stack-word accessor for
+its expression operands (`3305712`). Frame entry and return likewise use
+that accessor for their saved base (`3ac251d`); both complete local owners
+remain exact at 66 and 37 bytes. The interpolation helper takes a real
+`EclLocation` instead of indexing backwards from an individual member,
+and subroutine return time is read from the typed stack word (`ba32428`).
+The final lower diagnostic retains 7050/7046 bytes, all 94 remap bytes,
+22 resolved entries and 33/67 agreeing normalized case sequences. Its
+aggregate score rises from 62.68164 to 62.73139, with opcode 90 now agreeing
+at its original 175-byte span (0.80488 to 1.0). This is not a strict match;
+the interpolation tail (case 0) and some addressing encodings regress.
+
+The upper owner retains 21440/21408 bytes and a 0x4b0 frame against 0x478;
+its remap, case diagnostics and exception-cleanup residuals are unchanged.
+The curve branch's shared XY trial did reach 394/394 bytes and reduce the
+upper extent to 21424, but decreased normalized similarity and introduced
+regressions in other cases. It was restored, as were the ordinary flag and
+spell stores, the call-frame stack-reference trial, and the explicit lower
+interpolation iterator and arithmetic stores. Removing the existing
+volatile drop stores reduced the 500-byte owner's matched bytes from 497
+to 455; that trial was also restored.
+
+The final incremental 93-owner scope (Enemy, EnemyEcl, EnemyManager,
+EclRunContext, SptInf) reports 85 exact, seven incomplete and one mismatch.
+The final upper and lower case reports reproduce the retained reports
+exactly. Evidence and rejected sources are in
+`.analysis/ecl-boss-focus/dec11-web-round15/`, including `final-*`,
+`location-ref-*`, `curve-shared-xy-*`, `call-upper-drop-*`,
+`loop-pointer-*` and `arith-explicit-*`. No newly exact complete owner,
+full cold replay, or Factory acceptance is claimed.
