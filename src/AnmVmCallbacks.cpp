@@ -27,16 +27,25 @@ static void __fastcall jagged_line_sincosmul(Float3 *dst, f32 angle, f32 radius)
     ZUN_ASM_SINCOSMUL(dst, angle, radius);
 }
 
+// The two flight phases and the initial state of a gather particle.
+enum AnmGatherParticleState : i32
+{
+    GATHER_PARTICLE_NEW = 0,
+    GATHER_PARTICLE_OUTBOUND = 1,
+    GATHER_PARTICLE_RETURNING = 2,
+};
+
 // Extra data of the gather effect (EffectManager effect 1): up to 200
 // child VMs that fly in towards the VM.
 struct AnmGatherEffectData
 {
-    AnmId vm_ids[200];
+    static const i32 CHILD_COUNT = 200;
+    AnmId vm_ids[CHILD_COUNT];
     // Per child: where its first curve ended and the bezier term it ended
     // with, and how far along it is (0 new, 1 on the way out, 2 back).
-    Float3 mids[200];
-    Float3 mid_tangents[200];
-    i32 states[200];
+    Float3 mids[CHILD_COUNT];
+    Float3 mid_tangents[CHILD_COUNT];
+    AnmGatherParticleState states[CHILD_COUNT];
     // The points the curves run between: the start area circles the VM at
     // 300 pixels, the middle area at 150 (turned by F6), the end is the VM.
     Float3 mid_center;
@@ -119,7 +128,7 @@ int __fastcall anm_gather_effect_on_tick(AnmVm *vm)
         complement.b = 0x2c - color.b;
         gather_setup_child(&data->vm_ids[n + 3], complement, vm);
     }
-    for (i32 i = 0; i < 200; i++)
+    for (i32 i = 0; i < AnmGatherEffectData::CHILD_COUNT; i++)
     {
         AnmVm *child = g_AnmManager->get_vm_with_id(data->vm_ids[i]);
         if (child == NULL)
@@ -131,7 +140,7 @@ int __fastcall anm_gather_effect_on_tick(AnmVm *vm)
         Float3 goal;
         Float3 tangent;
         Float3 mid_tangent;
-        if (data->states[i] == 0)
+        if (data->states[i] == GATHER_PARTICLE_NEW)
         {
             pos = data->start_center;
             f32 angle = g_replay_safe_rng.randf_neg_1_to_1() * ZUN_PI;
@@ -159,9 +168,9 @@ int __fastcall anm_gather_effect_on_tick(AnmVm *vm)
             child->set_pos_bezier(vm->int_vars[0], &pos, &tangent, &goal, &mid_tangent);
             data->mids[i] = goal;
             data->mid_tangents[i] = mid_tangent;
-            data->states[i] = 1;
+            data->states[i] = GATHER_PARTICLE_OUTBOUND;
         }
-        else if (child->time_in_script.current >= vm->int_vars[0] + 1 && data->states[i] == 1)
+        else if (child->time_in_script.current >= vm->int_vars[0] + 1 && data->states[i] == GATHER_PARTICLE_OUTBOUND)
         {
             goal = vm->entity_pos;
             f32 angle = g_replay_safe_rng.randf_neg_1_to_1() * ZUN_PI;
@@ -172,7 +181,7 @@ int __fastcall anm_gather_effect_on_tick(AnmVm *vm)
             gather_sincosmul(&tangent, angle, g_replay_safe_rng.randf_0_to_1() * 20.0f);
             tangent.z = 0.0f;
             child->set_pos_bezier(vm->int_vars[0], &data->mids[i], &data->mid_tangents[i], &goal, &tangent);
-            data->states[i] = 2;
+            data->states[i] = GATHER_PARTICLE_RETURNING;
         }
         alive++;
     }
@@ -195,7 +204,7 @@ int __fastcall anm_gather_effect_on_destroy(AnmVm *vm)
 {
     AnmGatherEffectData *data = (AnmGatherEffectData *)vm->extra_data;
     AnmManager *anm_manager = g_AnmManager;
-    for (i32 i = 0; i < 200; i++)
+    for (i32 i = 0; i < AnmGatherEffectData::CHILD_COUNT; i++)
     {
         AnmVm *child = anm_manager->get_vm_with_id(data->vm_ids[i]);
         if (child == NULL)
@@ -246,7 +255,7 @@ int __fastcall anm_gather_effect_on_copy(AnmVm *vm, const AnmVm *other, i32 mode
     const AnmId *src_id = src->vm_ids;
     if (mode == 0)
     {
-        for (i32 i = 0; i < 200; i++)
+        for (i32 i = 0; i < AnmGatherEffectData::CHILD_COUNT; i++)
         {
             AnmId id = src_id[i];
             dst_id[i] = snapshot_of_vm_id(id);
@@ -254,7 +263,7 @@ int __fastcall anm_gather_effect_on_copy(AnmVm *vm, const AnmVm *other, i32 mode
     }
     else if (mode == 1)
     {
-        for (i32 i = 0; i < 200; i++)
+        for (i32 i = 0; i < AnmGatherEffectData::CHILD_COUNT; i++)
         {
             AnmId id = src_id[i];
             dst_id[i] = g_AnmManager->restore_snapshot(id);
@@ -276,7 +285,7 @@ int __fastcall anm_gather_effect_on_serialize(AnmVm *vm, u8 *buffer, i32 *size, 
     i32 child_size;
     if (mode == 0)
     {
-        for (i32 i = 0; i < 200; i++)
+        for (i32 i = 0; i < AnmGatherEffectData::CHILD_COUNT; i++)
         {
             child_size = 0;
             AnmVm *child = g_AnmManager->get_snapshot_vm_with_id_inline(data->vm_ids[i]);
@@ -295,7 +304,7 @@ int __fastcall anm_gather_effect_on_serialize(AnmVm *vm, u8 *buffer, i32 *size, 
     }
     else if (mode == 1)
     {
-        for (i32 i = 0; i < 200; i++)
+        for (i32 i = 0; i < AnmGatherEffectData::CHILD_COUNT; i++)
         {
             if (saved->vm_ids[i].id != 0)
             {
