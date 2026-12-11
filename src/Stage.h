@@ -178,6 +178,14 @@ struct StdHeader
 
 struct Stage;
 
+// STD_DISTORTION selects the shape of the stage distortion mesh.
+enum StageFogKind : i32
+{
+    STAGE_FOG_NONE = 0,
+    STAGE_FOG_WAVE = 1,
+    STAGE_FOG_DISC = 2,
+};
+
 // What a Stage keeps twice: the live state and a snapshot of it.
 struct StageInner
 {
@@ -218,11 +226,11 @@ struct StageInner
     i32 unk_3320;
     ZunTimer fog_timer;
     // Angles that step_fog advances to wave the mesh.
-    f32 wave_angle_a;
-    f32 wave_angle_b;
+    ZunAngle wave_angle_a;
+    ZunAngle wave_angle_b;
     // STD_DISTORTION's argument: 1 waves the bottom of the screen (7 points
     // per strip), 2 bulges a disc in the middle (17).
-    i32 fog_kind;
+    StageFogKind fog_kind;
     // Color passed to the ANM manager; the top byte flags a new value.
     union
     {

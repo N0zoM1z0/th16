@@ -673,11 +673,11 @@ void StageInner::step_fog()
         return;
     }
     // The angles are ZunAngles in ZUN's struct: copied as such.
-    ZunAngle angle_a = *(ZunAngle *)&wave_angle_a;
-    ZunAngle angle_b = *(ZunAngle *)&wave_angle_b;
+    ZunAngle angle_a = wave_angle_a;
+    ZunAngle angle_b = wave_angle_b;
     D3DXVECTOR3 *point = fog->points;
     D3DXVECTOR3 d;
-    if (fog_kind == 1)
+    if (fog_kind == STAGE_FOG_WAVE)
     {
         if (g_Spellcard != NULL && (g_Spellcard->flags & SPELLCARD_ACTIVE))
         {
@@ -718,10 +718,10 @@ void StageInner::step_fog()
             }
             angle_b.value = wrap_angle(angle_b.value - ZUN_PI * 10.0f / 21.0f);
         }
-        wave_angle_a = wrap_angle(wave_angle_a + ZUN_PI / 64);
-        wave_angle_b = wrap_angle(wave_angle_b + ZUN_PI / 80);
+        wave_angle_a.value = wrap_angle(wave_angle_a.value + ZUN_PI / 64);
+        wave_angle_b.value = wrap_angle(wave_angle_b.value + ZUN_PI / 80);
     }
-    else if (fog_kind == 2)
+    else if (fog_kind == STAGE_FOG_DISC)
     {
         f32 radius = distortion_radius;
         if (radius > distortion_min_radius)
@@ -764,10 +764,10 @@ void StageInner::step_fog()
                 point++;
             }
         }
-        wave_angle_a = wrap_angle(wave_angle_a + ZUN_PI / 64);
-        // The random number in a local: the sum then adds wave_angle_b last.
+        wave_angle_a.value = wrap_angle(wave_angle_a.value + ZUN_PI / 64);
+        // The random number in a local: the sum then adds wave_angle_b.value last.
         f32 r = g_replay_unsafe_rng.randf_0_to_1();
-        wave_angle_b = wrap_angle(r * ZUN_PI / 40.0f + ZUN_PI / 80 + wave_angle_b);
+        wave_angle_b.value = wrap_angle(r * ZUN_PI / 40.0f + ZUN_PI / 80 + wave_angle_b.value);
     }
 tick:
     fog_timer.tick_split();
@@ -1002,21 +1002,21 @@ CameraSky InterpCameraSky::step()
     else if (end_time == 0)
     {
     finished:
-        if (method == 7 || method == 17)
+        if (method == INTERP_CONSTANT_VELOCITY || method == INTERP_CONSTANT_ACCEL)
         {
             return initial;
         }
         return goal;
     }
-    if (method == 7)
+    if (method == INTERP_CONSTANT_VELOCITY)
     {
         sky_step_7(this);
     }
-    else if (method == 17)
+    else if (method == INTERP_CONSTANT_ACCEL)
     {
         sky_step_17(this);
     }
-    else if (method == 8)
+    else if (method == INTERP_BEZIER)
     {
         sky_step_8(this);
     }
@@ -1269,13 +1269,13 @@ i32 StageInner::run_std()
             distortion_min_radius = 112.0f;
             distortion_radius = 192.0f;
             unk_3320 = -1;
-            wave_angle_a = 0;
-            wave_angle_b = 0;
+            wave_angle_a.value = 0;
+            wave_angle_b.value = 0;
             fog_timer.reset_inline();
-            fog_kind = ins->args[0].i;
+            fog_kind = static_cast<StageFogKind>(ins->args[0].i);
             if (distortion_min_radius > 0.0f)
             {
-                if (fog_kind == 1)
+                if (fog_kind == STAGE_FOG_WAVE)
                 {
                     fog = new Fog(0, 7, 0);
                 }
