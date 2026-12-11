@@ -543,3 +543,32 @@ extents and matched counts are preserved; the two ECL case diagnostics
 remain unchanged. Evidence: `.analysis/ecl-boss-focus/dec11-web-round13/`,
 including `bullet-retained-*`, `fog-types-*` and `final-*`. No new exact
 owner or Factory acceptance is claimed.
+
+## 2026-12-11 — ECL rotation input and effect ANM file array
+
+The lower interpreter retains the actual two-component rotation input and
+output vectors, with a named popped integer for NEG (`670031b`). Opcode 90
+now occupies its original 175 bytes (previously 157); its normalized
+similarity rises from 0.67532 to 0.80488. The complete lower owner moves
+from 7034 to 7050 bytes against 7046, with 33/67 normalized spans agreeing
+instead of 31, all 94 remap bytes unchanged and 22 resolved entries agreeing.
+The aggregate diagnostic rises from 62.38800 to 62.68164. Opcode 75 has a
+small regression (0.95455 to 0.90909); this is not a complete strict match.
+The 64-owner Stage/ECL audit preserves all 56 local exact results and the
+upper owner retains its 21440-byte diagnostic. The separate Stage vector
+assignment and runtime sample/quotient trials did not close their owners;
+`get_runtime` remains 330/332 bytes locally.
+
+The two adjacent effect ANM file pointers are now represented as an actual
+array with named indices, consistent with the indexed load in both original
+creators and their EffectData table. This removes pointer arithmetic across
+independent members. The 213-owner before/after scope covering the modified
+consumers and ECL reports 187 exact, 22 incomplete and four mismatch in both
+builds; every scoped verdict, extent and matched count is preserved. The
+world and UI effect creators still have the callback-copy register residuals
+(161/171 and 175/180 bytes respectively); the array is a layout recovery,
+not a claim that the original declaration has been proven. Both ECL case
+reports remain unchanged by this interface change. Evidence is in
+`.analysis/ecl-boss-focus/dec11-web-round14/`, including `rotate-retained-*`,
+`effect-array-{before,after}-audit.json` and the rejected source controls.
+No new complete exact owner or Factory acceptance is claimed.

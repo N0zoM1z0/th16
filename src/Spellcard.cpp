@@ -261,7 +261,7 @@ void Spellcard::start(i32 spell_id, const char *name, i32 time_limit, i32 boss_i
     AnmManager *anm = g_AnmManager;
     g_AnmManager->draw_text_right(get_vm_or_clear(text_anm_ids[1]), 0xffffff, 0, 0, 0, name);
     g_SoundManager.play_sound_centered(SE_CAT00, 0);
-    boss_anm_id = create_effect_via_pointer(g_EffectManager->effect_anm, 0xd, -1, NULL);
+    boss_anm_id = create_effect_via_pointer(g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT], 0xd, -1, NULL);
     EnemyInf *boss = NULL;
     i32 boss_id = g_EnemyManager->inner.boss_ids[0];
     if (boss_id != 0)
@@ -287,7 +287,7 @@ void Spellcard::start(i32 spell_id, const char *name, i32 time_limit, i32 boss_i
     i32 bonuses[5] = {500000, 1000000, 1500000, 2000000, 1000000};
     bonus = bonuses[g_Globals.difficulty] * g_Globals.stage_num;
     bonus_max = bonus >= 1000000000 ? 999999999 : bonus;
-    (g_EffectManager->effect_anm->*anm_create_effect_func())(0x14, -1, NULL);
+    (g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT]->*anm_create_effect_func())(0x14, -1, NULL);
     // Keep the selection across creation and read the stage table again for its flags.
     i32 background_boss_index = g_Globals.chapter < 43 && g_stage_data->bosses[1].spell_bg_anm_slot != -1;
     background_anm_id = create_effect_via_pointer(

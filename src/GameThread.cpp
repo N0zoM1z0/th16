@@ -568,8 +568,8 @@ DECOMP_NOINLINE GameThread::~GameThread()
     {
         g_EnemyManager->destroy_all();
     }
-    g_AnmManager->disable_vms_from_anm_file(g_EffectManager->effect_anm);
-    g_AnmManager->disable_vms_from_anm_file(g_EffectManager->bullet_anm);
+    g_AnmManager->disable_vms_from_anm_file(g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT]);
+    g_AnmManager->disable_vms_from_anm_file(g_EffectManager->anm_files[EFFECT_ANM_FILE_BULLET]);
     BombInf::destroy_all();
     delete g_Spellcard;
     g_UpdateFuncRegistry->unregister_locked(on_tick);

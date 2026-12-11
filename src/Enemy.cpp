@@ -205,7 +205,7 @@ HARNESS_CALLED EnemyInf *EnemyManager::find_enemy_by_id(int id)
 int EnemyManager::initialize(const char *ecl_filename)
 {
     anim_statement_anms[0] = g_BulletManager->bullet_anm;
-    anim_statement_anms[1] = g_EffectManager->effect_anm;
+    anim_statement_anms[1] = g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT];
     file_manager = new EclResourceInf;
     file_manager->load_file(ecl_filename);
 

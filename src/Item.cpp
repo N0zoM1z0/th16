@@ -630,7 +630,7 @@ i32 Item::spawn_effect()
 {
     if (item_type == ITEM_LIFE_PIECE || item_type == ITEM_BOMB_PIECE || item_type == ITEM_DDC || item_type == ITEM_LIFE || item_type == ITEM_BOMB)
     {
-        g_EffectManager->effect_anm->create_vm(0x65, &position, 0.0f, -1, 0);
+        g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT]->create_vm(0x65, &position, 0.0f, -1, 0);
         if (item_type == ITEM_LIFE_PIECE || item_type == ITEM_LIFE)
         {
             g_SoundManager.play_sound_centered(SE_BONUS4, 0);

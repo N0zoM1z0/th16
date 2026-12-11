@@ -100,13 +100,13 @@ int __fastcall anm_gather_effect_on_tick(AnmVm *vm)
     if (data->timer.current != data->timer.previous && data->timer.current < 50)
     {
         i32 n = data->timer.current * 4;
-        data->vm_ids[n] = create_effect_via_pointer(g_EffectManager->effect_anm,
+        data->vm_ids[n] = create_effect_via_pointer(g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT],
                                                     EFFECT_SCRIPT_GATHER_PARTICLE, -1, NULL);
-        data->vm_ids[n + 1] = create_effect_via_pointer(g_EffectManager->effect_anm,
+        data->vm_ids[n + 1] = create_effect_via_pointer(g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT],
                                                         EFFECT_SCRIPT_GATHER_PARTICLE, -1, NULL);
-        data->vm_ids[n + 2] = create_effect_via_pointer(g_EffectManager->effect_anm,
+        data->vm_ids[n + 2] = create_effect_via_pointer(g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT],
                                                         EFFECT_SCRIPT_GATHER_PARTICLE, -1, NULL);
-        data->vm_ids[n + 3] = create_effect_via_pointer(g_EffectManager->effect_anm,
+        data->vm_ids[n + 3] = create_effect_via_pointer(g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT],
                                                         EFFECT_SCRIPT_GATHER_PARTICLE_2, -1, NULL);
         ZunColor color = vm->color_1;
         gather_setup_child(&data->vm_ids[n], color, vm);
@@ -458,14 +458,14 @@ int __fastcall anm_masked_effect_init(AnmVm *vm, D3DXVECTOR3 *pos)
     D3DXVECTOR3 center(320.0f, 240.0f, 0.0f);
     for (i32 i = 0; i < 4; i++)
     {
-        g_EffectManager->effect_anm->copy_vm_and_run(&data->vms[i], i + EFFECT_SCRIPT_MASK_FIRST);
+        g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT]->copy_vm_and_run(&data->vms[i], i + EFFECT_SCRIPT_MASK_FIRST);
         data->vms[i].entity_pos = center;
     }
     data->mode = ANM_MASK_FULL_SCREEN;
     vm->set_layer(40);
     data->vms[3].entity_pos = data->vms[2].entity_pos = data->vms[1].entity_pos = data->vms[0].entity_pos =
         D3DXVECTOR3(320.0f, 240.0f, 0.0f);
-    g_EffectManager->effect_anm->copy_vm_and_run(&data->overlay, EFFECT_SCRIPT_MASK_OVERLAY);
+    g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT]->copy_vm_and_run(&data->overlay, EFFECT_SCRIPT_MASK_OVERLAY);
     return 0;
 }
 
@@ -501,7 +501,7 @@ int __fastcall anm_masked_effect_on_switch(AnmVm *vm, i32 n)
     case 1:
         for (i32 i = 0; i < 4; i++)
         {
-            g_EffectManager->effect_anm->copy_vm_and_run(&data->vms[i], i + EFFECT_SCRIPT_MASK_SECOND_FIRST);
+            g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT]->copy_vm_and_run(&data->vms[i], i + EFFECT_SCRIPT_MASK_SECOND_FIRST);
         }
         return 0;
     case 7:

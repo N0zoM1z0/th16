@@ -58,6 +58,14 @@ struct EffectData
 
 extern EffectData g_effect_table[4];
 
+// Indices used by EffectData::anm_index.
+enum EffectAnmFile : i32
+{
+    EFFECT_ANM_FILE_EFFECT = 0,
+    EFFECT_ANM_FILE_BULLET = 1,
+    EFFECT_ANM_FILE_COUNT = 2,
+};
+
 // Fire-and-forget ANM effects (explosions, item sparkles, ...). Layout from
 // ExpHP (zEffectManager).
 struct EffectManager
@@ -65,8 +73,7 @@ struct EffectManager
     u32 flags;
     UpdateFunc *on_tick;
     UpdateFunc *on_draw;
-    AnmLoaded *effect_anm;
-    AnmLoaded *bullet_anm;
+    AnmLoaded *anm_files[EFFECT_ANM_FILE_COUNT];
     u8 unk_14[4];
     i32 last_used_index;
     AnmId anm_ids[EFFECT_COUNT];

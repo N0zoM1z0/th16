@@ -55,15 +55,15 @@ i32 preload_bullet_and_effect_anm()
 // FUNCTION: TH16 0x4187d0
 i32 EffectManager::initialize()
 {
-    bullet_anm = AnmManager::preload_anm(ANM_SLOT_BULLET, "bullet.anm");
-    if (bullet_anm == NULL)
+    anm_files[EFFECT_ANM_FILE_BULLET] = AnmManager::preload_anm(ANM_SLOT_BULLET, "bullet.anm");
+    if (anm_files[EFFECT_ANM_FILE_BULLET] == NULL)
     {
         // "Screen layout data not found. The data is corrupt."
         g_GameErrorContext.log("\x89\xe6\x96\xca\x8d\\\x90\xac\x83" "f\x81[\x83^\x82\xaa\x8c\xa9\x82\xc2\x82\xa9\x82\xe8\x82\xdc\x82\xb9\x82\xf1\x81" "B\x83" "f\x81[\x83^\x82\xaa\x89\xf3\x82\xea\x82\xc4\x82\xa2\x82\xdc\x82\xb7\r\n");
         return -1;
     }
-    effect_anm = AnmManager::preload_anm(ANM_SLOT_EFFECT, "effect.anm");
-    if (effect_anm == NULL)
+    anm_files[EFFECT_ANM_FILE_EFFECT] = AnmManager::preload_anm(ANM_SLOT_EFFECT, "effect.anm");
+    if (anm_files[EFFECT_ANM_FILE_EFFECT] == NULL)
     {
         g_GameErrorContext.log("\x89\xe6\x96\xca\x8d\\\x90\xac\x83" "f\x81[\x83^\x82\xaa\x8c\xa9\x82\xc2\x82\xa9\x82\xe8\x82\xdc\x82\xb9\x82\xf1\x81" "B\x83" "f\x81[\x83^\x82\xaa\x89\xf3\x82\xea\x82\xc4\x82\xa2\x82\xdc\x82\xb7\r\n");
         return -1;
@@ -95,8 +95,8 @@ i32 EffectManager::initialize()
 // FUNCTION: TH16 0x4188d0
 EffectManager::~EffectManager()
 {
-    g_AnmManager->disable_vms_from_anm_file(effect_anm);
-    g_AnmManager->disable_vms_from_anm_file(bullet_anm);
+    g_AnmManager->disable_vms_from_anm_file(anm_files[EFFECT_ANM_FILE_EFFECT]);
+    g_AnmManager->disable_vms_from_anm_file(anm_files[EFFECT_ANM_FILE_BULLET]);
     g_UpdateFuncRegistry->unregister_locked(on_tick);
     g_UpdateFuncRegistry->unregister_locked(on_draw);
     g_AnmManager->unload_anm(ANM_SLOT_EFFECT);
@@ -193,7 +193,7 @@ AnmId EffectManager::create_effect(i32 effect, D3DXVECTOR3 *pos, AnmVm *vm)
         // Through the member pointer (see create_effect_via_pointer), which
         // keeps the original's shrink-wrapped edi; the helper itself loads
         // the table index in another order here.
-        id = ((&effect_anm)[data->anm_index]->*anm_create_effect_func())(data->script, -1, NULL);
+        id = (anm_files[data->anm_index]->*anm_create_effect_func())(data->script, -1, NULL);
         vm = get_vm_or_clear(id);
     }
     else
@@ -226,7 +226,7 @@ HARNESS_CALLED AnmId EffectManager::create_ui_effect(i32 effect, D3DXVECTOR3 *po
     }
     if (vm == NULL)
     {
-        id = (&effect_anm)[data->anm_index]->create_ui_vm_at_origin(data->script, 0);
+        id = anm_files[data->anm_index]->create_ui_vm_at_origin(data->script, 0);
         vm = get_vm_or_clear(id);
     }
     else

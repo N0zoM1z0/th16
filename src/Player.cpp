@@ -301,7 +301,7 @@ void Player::lose_life()
     i32 index = effects->next_index();
     if (index != -1)
     {
-        effects->anm_ids[index] = effects->effect_anm->create_vm(0x1c, &inner.pos, 0.0f, -1, 0);
+        effects->anm_ids[index] = effects->anm_files[EFFECT_ANM_FILE_EFFECT]->create_vm(0x1c, &inner.pos, 0.0f, -1, 0);
     }
     g_Globals.lives--;
     // Every life starts with three bombs.
@@ -353,7 +353,7 @@ void Player::die()
     {
         g_SoundManager.play_sound_centered(SE_PLDEAD00, 0);
     }
-    g_EffectManager->effect_anm->create_vm(0x1d, &inner.pos, 0.0f, -1, 0);
+    g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT]->create_vm(0x1d, &inner.pos, 0.0f, -1, 0);
     if (g_Spellcard->flags & SPELLCARD_ACTIVE)
     {
         if (g_Spellcard->time.current >= 60)
@@ -787,7 +787,7 @@ HARNESS_CALLED void Player::do_graze(Float3 *pos)
     g_Globals.graze_in_chapter = graze_in_chapter > 99999999 ? 99999999 : graze_in_chapter;
     Float3 mid = (player->inner.pos + *pos) * 0.5f;
     mid.z = 0.0f;
-    g_EffectManager->effect_anm->create_vm(0x18, &mid, 0.0f, -1, 0);
+    g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT]->create_vm(0x18, &mid, 0.0f, -1, 0);
     g_PopupManager->generate_small_score_popup(&mid, g_Globals.graze_in_chapter, 0xffc0c0ff);
     g_SoundManager.play_sound_at_position(SE_GRAZE, pos->x);
     g_ItemManager->spawn_item(ITEM_SEASON, pos, 0,
@@ -1266,7 +1266,7 @@ i32 Player::move()
         if (inner.anm_id_focused_hitbox.id == 0)
         {
             // effect.anm's focused hitbox.
-            inner.anm_id_focused_hitbox = g_EffectManager->effect_anm->create_effect(0x1a, 0xe, NULL);
+            inner.anm_id_focused_hitbox = g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT]->create_effect(0x1a, 0xe, NULL);
         }
         AnmVm *vm = get_vm_or_clear(inner.anm_id_focused_hitbox);
         if (vm != NULL)
@@ -1389,7 +1389,7 @@ i32 Player::move()
     {
         if (get_vm_or_clear(inner.timed_effect_anm_id) == NULL)
         {
-            inner.timed_effect_anm_id = g_EffectManager->effect_anm->create_effect(0x1b, 0xe, NULL);
+            inner.timed_effect_anm_id = g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT]->create_effect(0x1b, 0xe, NULL);
         }
         AnmVm *vm = g_AnmManager->get_vm_with_id(inner.timed_effect_anm_id);
         if (vm != NULL)

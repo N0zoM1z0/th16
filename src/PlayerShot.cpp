@@ -408,7 +408,7 @@ i32 __fastcall sht_on_hit_spark_back(PlayerBullet *bullet, i32 enemy_pos, i32 en
 {
     f32 angle = wrap_angle(bullet->pos.angle.value + g_replay_unsafe_rng.randf_neg_1_to_1() * 0.34906584f);
     angle = wrap_angle(angle + ZUN_PI);
-    AnmId id = g_EffectManager->effect_anm->create_vm(0x98, &bullet->pos.pos, angle, -1, 0);
+    AnmId id = g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT]->create_vm(0x98, &bullet->pos.pos, angle, -1, 0);
     AnmVm *vm = g_AnmManager->get_vm_with_id(id);
     vm->color_1.r = (g_replay_unsafe_rng.rand_u32() & 0x7f) + 0x7f;
     vm->color_1.g = (g_replay_unsafe_rng.rand_u32() & 0x3f) + 0x40;
@@ -423,7 +423,7 @@ i32 __fastcall sht_on_hit_spark_back(PlayerBullet *bullet, i32 enemy_pos, i32 en
 i32 __fastcall sht_on_hit_spark(PlayerBullet *bullet, i32 enemy_pos, i32 enemy_size, f32 rotation, f32 radius)
 {
     f32 angle = wrap_angle(bullet->pos.angle.value + g_replay_unsafe_rng.randf_neg_1_to_1() * 0.34906584f);
-    g_EffectManager->effect_anm->create_vm(0x98, &bullet->pos.pos, angle, -1, 0);
+    g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT]->create_vm(0x98, &bullet->pos.pos, angle, -1, 0);
     return bullet->hit();
 }
 
@@ -453,7 +453,7 @@ i32 __fastcall sht_on_hit_burst(PlayerBullet *bullet, i32 enemy_pos, i32 enemy_s
 i32 __fastcall sht_on_hit_spark_grow(PlayerBullet *bullet, i32 enemy_pos, i32 enemy_size, f32 rotation, f32 radius)
 {
     f32 angle = wrap_angle(bullet->pos.angle.value + g_replay_unsafe_rng.randf_neg_1_to_1() * 0.34906584f);
-    AnmId id = g_EffectManager->effect_anm->create_vm(0x98, &bullet->pos.pos, angle, -1, 0);
+    AnmId id = g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT]->create_vm(0x98, &bullet->pos.pos, angle, -1, 0);
     AnmVm *vm = g_AnmManager->get_vm_with_id(id);
     D3DXVECTOR2 initial(1.0f, 1.0f);
     D3DXVECTOR2 goal(3.0f, 3.0f);
