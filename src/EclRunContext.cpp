@@ -699,6 +699,12 @@ __forceinline f32 *EclRunContext::float_arg_ptr_at(SptInf *vm, const EclLocation
 // Division/remainder, direct pushes and decrement keep separate exits.
 // TODO: block placement, stack slots and base/index register order still differ;
 // the original float_i loop keeps vm in esi.
+// Instruction lengths and jump displacements are both byte offsets.
+static __forceinline EclRawInstr *advance_instruction(EclRawInstr *instruction, i32 displacement)
+{
+    return reinterpret_cast<EclRawInstr *>(reinterpret_cast<u8 *>(instruction) + displacement);
+}
+
 // FUNCTION: TH16 0x472030
 HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
 {
@@ -829,7 +835,7 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
             jump:
                 time = ins->args[1].i;
                 cur_location.offset_from_first_instruction += ins->args[0].i;
-                ins = (EclRawInstr *)((u8 *)ins + ins->args[0].i);
+                ins = advance_instruction(ins, ins->args[0].i);
                 continue;
             case ECL_OP_WAIT:
                 time -= get_int_arg(0);
@@ -1304,7 +1310,7 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
         }
     next_instr:
         cur_location.offset_from_first_instruction += ins->total_size;
-        ins = (EclRawInstr *)((u8 *)ins + ins->total_size);
+        ins = advance_instruction(ins, ins->total_size);
     }
     time += speed;
 step_float_i:
