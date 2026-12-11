@@ -1523,9 +1523,8 @@ i32 LaserLineInf::sum_rect_damage(Float3 *pos, Float3 *size, f32 rect_angle, i32
     f32 half_w = size->x * 0.5f;
     local_step.z = 0.0f;
     f32 half_h = size->y * 0.5f;
-    f32 local_x = local_step.x + rx;
+    Float2 local_pos(local_step.x + rx, local_step.y + ry);
     local_step.x += local_step.x;
-    f32 local_y = local_step.y + ry;
     local_step.y += local_step.y;
     Float3 step;
     laser_sincosmul(&step, angle, 8.0f);
@@ -1547,7 +1546,7 @@ i32 LaserLineInf::sum_rect_damage(Float3 *pos, Float3 *size, f32 rect_angle, i32
                 *boss_hit = 1;
             }
         }
-        if (!(-half_w > local_x || local_x > half_w || -half_h > local_y || local_y > half_h))
+        if (!(-half_w > local_pos.x || local_pos.x > half_w || -half_h > local_pos.y || local_pos.y > half_h))
         {
             count++;
             *h = 1;
@@ -1557,8 +1556,8 @@ i32 LaserLineInf::sum_rect_damage(Float3 *pos, Float3 *size, f32 rect_angle, i32
         }
         world_y += step.y;
         world_x += step.x;
-        local_x += local_step.x;
-        local_y += local_step.y;
+        local_pos.x += local_step.x;
+        local_pos.y += local_step.y;
     }
     return count;
 }
