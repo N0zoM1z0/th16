@@ -127,7 +127,8 @@ i32 BulletManager::initialize()
     return 0;
 }
 
-// TODO: the original has an unused 4-byte frame and keeps mgr in ebx.
+// TODO: the original has a 4-byte frame, addresses the sentinel through the
+// manager, and restores esi/edi before the final counter stores.
 // FUNCTION: TH16 0x411b70
 void BulletManager::destroy_all()
 {

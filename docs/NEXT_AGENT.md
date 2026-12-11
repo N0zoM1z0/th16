@@ -491,3 +491,30 @@ Evidence: `.analysis/ecl-boss-focus/dec11-web-round11/`, particularly
 trial tool call timed out after writing all three results; the final retained
 combination was rebuilt and audited independently. No new complete exact
 owner or Factory acceptance is claimed.
+
+## 2026-12-11 — camera fog scalar interpolation and bullet pool reset
+
+`InterpCameraSky::step` now explicitly forms a complete delta, converting
+its four byte channels before the float differences, and shares each
+scaled scalar between the float and byte views (`c88f0db`). The general
+path no longer uses the previous packed multiply and duplicate products.
+The complete normalized instruction diagnostic improves from 0.848780 to
+0.914425, while the extent moves from 1630 to 1635 (target 1623). The
+return-buffer lifetime, Bezier multiply order and residual scalar
+register choices remain open. The Stage interpreter stays 3200/3204 with
+0.977075 similarity. The 64-owner Stage/ECL audit retains all 56 local
+exact results. `BulletManager::destroy_all` now names the real bullet
+pool base and uses it for clearing, publishing next_free and the sentinel
+(`2ea90a8`). The candidate remains 297/300 bytes, but the diagnostic rises
+from 0.656934 to 0.905109. The manager and loop-index register roles agree;
+its frame, sentinel address base and epilogue scheduling still differ.
+The independently rebuilt before/after 57-owner BulletManager/GameThread
+scope retains all 47 local exact results. Both ECL interpreter diagnostics
+remain unchanged. No new exact owner or Factory acceptance is claimed.
+
+Evidence: `.analysis/ecl-boss-focus/dec11-web-round12/`, particularly
+`sky-retained-*` and `bullet-verified-{before,after}-*`. The earlier
+`bullet-scope-before-*` report was built with the candidate source still
+present and is superseded by the verified committed-source comparison.
+Rejected Stage timer, vector goal, sky return and bullet list controls
+are retained there; none justifies synthetic stack storage or padding.

@@ -982,10 +982,10 @@ static __declspec(safebuffers) __forceinline void sky_step_other(InterpCameraSky
 
 // The finished interpolation's return is shared by the two checks of
 // end_time (goto): written out twice, it stayed two copies.
-// TODO: ours keeps the return pointer in ebx where the original reloads it at each
-// return; method 8's color loops multiply in the other operand order (no loop form
-// changes it), and for the other methods ours vectorizes (goal - initial) * x
-// (mulps) where the original recomputes the differences field by field.
+// TODO: the original reloads the return pointer at each return; ours keeps it
+// in ebx. Method 8 still differs in color multiply operand order. The general
+// easing path now uses scalar products, but its difference loop setup and
+// several scalar register choices still differ.
 // FUNCTION: TH16 0x40cd10
 CameraSky InterpCameraSky::step()
 {
