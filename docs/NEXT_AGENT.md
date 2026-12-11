@@ -395,3 +395,32 @@ Evidence: `.analysis/ecl-boss-focus/dec11-web-round5/` (`direct-retained-*`,
 `interp-mode-*`). Integer tail, interpolation loop and laser-radius controls
 are archived there; the latter remains 109/119 bytes. Keep the original
 stack and alignment requirements unresolved rather than inventing storage.
+
+## 2026-12-11 — typed call frames and floating comparison result paths
+
+The float argument pop owners (0x474090, 0x474240) now read the typed stack
+word and entry tag, preserving both complete 229-byte local passes
+(`2f5524c`). The saved frame words and call-record stride in `call_sub`
+are typed as well (`f688378`); that owner remains 611/632 bytes.
+
+The lower interpreter now explicitly publishes the integer result word for
+floating equality/inequality and the shared integer expression tail. The
+retained 7058-byte owner is 12 bytes larger than the 7046-byte target,
+compared with the earlier 7010-byte owner. Both opcode 60 and 62 spans
+are now 146 bytes (target 146), with the target's conditional-move
+comparison sequences instead of conditional branches to a literal-one
+store. Each normalized span score improves from 0.77922 to 0.90244.
+Resolved matching dispatch entries increase from 13 to 22 of 94; all 94
+remap bytes agree. The aggregate span score increases from 62.15834 to
+62.23829, while fully matching normalized spans decrease from 32 to 31.
+In particular the contiguous cosine span score falls from 0.95455 to
+0.69388. This is a partial control-flow and dataflow recovery, not a
+complete owner match. The upper interpreter's diagnostics are unchanged.
+The focused 31-owner audit has 25 exact and six incomplete results.
+
+Evidence: `.analysis/ecl-boss-focus/dec11-web-round6/common-retained-*`.
+Other comparison, rotation, screen-copy, and enemy step-logic hypotheses
+are archived in that directory. The last step-logic trial was resumed
+after timeout and then reverted (2199 bytes, lower normalized similarity);
+its retained owner remains 2195/2207. Keep the source and build receipt
+aligned before comparing. No new Factory acceptance is claimed.
