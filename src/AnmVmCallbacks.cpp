@@ -131,9 +131,9 @@ int __fastcall anm_gather_effect_on_tick(AnmVm *vm)
         gather_setup_child(&data->vm_ids[n + 2], color, vm);
         // The last one in the complementary color.
         ZunColor complement = color;
-        complement.r = 0x2c - color.r;
-        complement.g = 0x2c - color.g;
-        complement.b = 0x2c - color.b;
+        complement.r = 0x2c - complement.r;
+        complement.g = 0x2c - complement.g;
+        complement.b = 0x2c - complement.b;
         gather_setup_child(&data->vm_ids[n + 3], complement, vm);
     }
     for (i32 i = 0; i < AnmGatherEffectData::CHILD_COUNT; i++)
