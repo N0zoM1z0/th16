@@ -1584,8 +1584,8 @@ i32 LaserInfiniteInf::sum_rect_damage(Float3 *pos, Float3 *size, f32 rect_angle,
     step.x += step.x;
     step.z = 0.0f;
     u8 hit[0x100];
-    u8 *h = hit;
-    for (; dist + 8.0f <= hit_length; dist += 16.0f, h++)
+    i32 sample_index = 0;
+    for (; dist + 8.0f <= hit_length; dist += 16.0f, sample_index++)
     {
         if (*boss_hit == 0)
         {
@@ -1599,7 +1599,7 @@ i32 LaserInfiniteInf::sum_rect_damage(Float3 *pos, Float3 *size, f32 rect_angle,
         if (!(-half_w > local_pos.x || local_pos.x > half_w || -half_h > local_pos.y || local_pos.y > half_h))
         {
             count++;
-            *h = 1;
+            hit[sample_index] = 1;
             i32 damage = 18;
             damage = rect_damage_for_width(damage, width);
             g_LaserManager->rect_damage_sum += damage;
