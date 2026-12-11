@@ -774,7 +774,7 @@ int EnemyData::ecl_run_over_300()
             speed_i->end_time = 0;
             break;
         }
-        i32 mode = full->context.current_context->get_int_arg(1);
+        InterpMode mode = static_cast<InterpMode>(full->context.current_context->get_int_arg(1));
         if (mode != INTERP_CONSTANT_VELOCITY)
         {
             if (angle > -999999.0)
@@ -826,7 +826,7 @@ int EnemyData::ecl_run_over_300()
         i32 angle_duration = full->context.current_context->get_int_arg(0);
         angle_i->initial = initial_angle;
         angle_i->end_time = angle_duration;
-        angle_i->method = static_cast<InterpMode>(mode);
+        angle_i->method = mode;
         angle_i->bezier_1 = 0.0f;
         angle_i->bezier_2 = 0.0f;
         angle_i->goal = angle;
@@ -835,7 +835,7 @@ int EnemyData::ecl_run_over_300()
         i32 speed_duration = get_int_arg(0);
         speed_i->initial = initial_speed;
         speed_i->end_time = speed_duration;
-        speed_i->method = static_cast<InterpMode>(mode);
+        speed_i->method = mode;
         speed_i->bezier_1 = 0.0f;
         speed_i->bezier_2 = 0.0f;
         speed_i->goal = speed;
@@ -870,7 +870,7 @@ int EnemyData::ecl_run_over_300()
             angle_i->end_time = 0;
             break;
         }
-        i32 mode = get_int_arg(1);
+        InterpMode mode = static_cast<InterpMode>(get_int_arg(1));
         if (mode != INTERP_CONSTANT_VELOCITY)
         {
             if (angle > -999999.0)
@@ -921,7 +921,7 @@ int EnemyData::ecl_run_over_300()
             delta = angle - initial;
         }
         angle_i->end_time = get_int_arg(0);
-        angle_i->method = static_cast<InterpMode>(mode);
+        angle_i->method = mode;
         angle_i->bezier_1 = 0.0f;
         angle_i->bezier_2 = 0.0f;
         angle_i->initial = initial;
@@ -956,7 +956,7 @@ int EnemyData::ecl_run_over_300()
             speed_i->end_time = 0;
             break;
         }
-        i32 mode = get_int_arg(1);
+        InterpMode mode = static_cast<InterpMode>(get_int_arg(1));
         if (mode != INTERP_CONSTANT_VELOCITY)
         {
             speed = speed > -999999.0 ? speed : pv->speed;
@@ -968,7 +968,7 @@ int EnemyData::ecl_run_over_300()
         i32 duration = get_int_arg(0);
         speed_i->initial = initial;
         speed_i->end_time = duration;
-        speed_i->method = static_cast<InterpMode>(mode);
+        speed_i->method = mode;
         speed_i->bezier_1 = 0.0f;
         speed_i->bezier_2 = 0.0f;
         speed_i->goal = speed;
@@ -1043,7 +1043,7 @@ int EnemyData::ecl_run_over_300()
         D3DXVECTOR2 initial_radial(initial_radius, initial_radial_speed);
 
         i32 time = get_int_arg(0);
-        i32 mode = get_int_arg(1);
+        InterpMode mode = static_cast<InterpMode>(get_int_arg(1));
         if (time <= 0)
         {
             speed_i->end_time = 0;
@@ -1054,7 +1054,7 @@ int EnemyData::ecl_run_over_300()
         radial_i->end_time = time;
         radial_i->bezier_1 = g_zero_vec2;
         radial_i->bezier_2 = g_zero_vec2;
-        radial_i->method = static_cast<InterpMode>(mode);
+        radial_i->method = mode;
         radial_i->initial = initial_radial;
         radial_i->goal = goal_radial;
         radial_i->reset_timer();
@@ -1152,7 +1152,7 @@ int EnemyData::ecl_run_over_300()
                             ellipse_ratio > -999999.0 ? ellipse_ratio : pv->ellipse_ratio);
         Float2 ellipse_initial(pv->ellipse_angle.value, pv->ellipse_ratio);
         i32 time = get_int_arg(0);
-        i32 mode = get_int_arg(1);
+        InterpMode mode = static_cast<InterpMode>(get_int_arg(1));
         if (time <= 0)
         {
             speed_i->end_time = 0;
@@ -1161,9 +1161,9 @@ int EnemyData::ecl_run_over_300()
             break;
         }
         speed_i->start(time, mode, initial_speed, speed);
-        radial_i->start(time, static_cast<InterpMode>(mode), radial_initial, radial_goal);
+        radial_i->start(time, mode, radial_initial, radial_goal);
 
-        ellipse_i->start(time, static_cast<InterpMode>(mode), ellipse_initial, ellipse_goal);
+        ellipse_i->start(time, mode, ellipse_initial, ellipse_goal);
         pv->velocity = pv->pos;
         pv->flags = pv->flags & ~0xf | POSVEL_MODE_ELLIPSE;
         pv->step_from_center();
@@ -1289,11 +1289,11 @@ int EnemyData::ecl_run_over_300()
             }
         }
 
-        i32 mode = get_int_arg(1);
+        InterpMode mode = static_cast<InterpMode>(get_int_arg(1));
         f32 speed = get_float_arg(EclFloatArgIndex{2});
 
         angle_i->end_time = get_int_arg(0);
-        angle_i->method = static_cast<InterpMode>(mode);
+        angle_i->method = mode;
         angle_i->bezier_1 = 0.0f;
         angle_i->bezier_2 = 0.0f;
         angle_i->initial = angle;
@@ -1302,7 +1302,7 @@ int EnemyData::ecl_run_over_300()
 
         speed_i->end_time = get_int_arg(0);
         // The original writes the mode to angle_i again, not speed_i.
-        angle_i->method = static_cast<InterpMode>(mode);
+        angle_i->method = mode;
         speed_i->bezier_1 = 0.0f;
         speed_i->bezier_2 = 0.0f;
         speed_i->initial = speed;
