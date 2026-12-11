@@ -1383,8 +1383,10 @@ stopped:
         case STAGE_ROCK_SMALL_X_SWAY:
         {
             f32 s = sinf(rocking_timer.current_f * ZUN_PI * 2.0f / 512.0f - ZUN_PI);
-            camera.up.x = s * -0.01f;
-            camera.rocking_vector_1.x = s * -15.0f;
+            f32 x = s * -15.0f;
+            f32 up_x = s * -0.01f;
+            camera.rocking_vector_1.x = x;
+            camera.up.x = up_x;
             rocking_timer++;
             if (rocking_timer.current >= 0x200)
             {
