@@ -2192,16 +2192,17 @@ int EnemyData::ecl_run_over_300()
         i32 slot = get_int_arg(0);
         f32 origin_enabled = bullet_mgr_origins[slot].enabled;
         memcpy(scratch.finite_slots.finite.line.ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
+        Float3 position;
         if (origin_enabled > 0.9f)
         {
-            Float3 origin(bullet_mgr_origins[slot].xy.x, bullet_mgr_origins[slot].xy.y, 0.0f);
-            scratch.finite_slots.finite.line.start_pos = origin + bullet_mgr_offsets[slot];
-            scratch.finite_slots.finite.line.start_pos.z = 0.0f;
+            position = Float3(bullet_mgr_origins[slot].xy.x + bullet_mgr_offsets[slot].x,
+                              bullet_mgr_offsets[slot].y + bullet_mgr_origins[slot].xy.y, 0.0f);
         }
         else
         {
-            scratch.finite_slots.finite.line.start_pos = bullet_mgr_offsets[slot] + final_pos.pos;
+            position = bullet_mgr_offsets[slot] + final_pos.pos;
         }
+        scratch.finite_slots.finite.line.start_pos = position;
         const EnemyBulletShooter &shooter = bullet_props[slot];
         i32 bullet_type = shooter.type;
         f32 ang_aim = shooter.ang_aim;
