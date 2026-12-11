@@ -1169,8 +1169,8 @@ i32 StageInner::run_std()
             camera_pos_i.initial = camera.position;
             camera_pos_i.bezier_1 = bezier_1;
             camera_pos_i.goal = goal;
-            camera_pos_i.bezier_2 = bezier_2;
             camera_pos_i.method = INTERP_BEZIER;
+            camera_pos_i.bezier_2 = bezier_2;
             camera_pos_i.reset_timer();
             break;
         }
@@ -1183,8 +1183,8 @@ i32 StageInner::run_std()
             camera_facing_i.initial = camera.facing;
             camera_facing_i.bezier_1 = bezier_1;
             camera_facing_i.goal = goal;
-            camera_facing_i.bezier_2 = bezier_2;
             camera_facing_i.method = INTERP_BEZIER;
+            camera_facing_i.bezier_2 = bezier_2;
             camera_facing_i.reset_timer();
             break;
         }
