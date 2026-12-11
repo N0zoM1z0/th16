@@ -78,8 +78,8 @@ static __forceinline void gather_setup_child(AnmId *id, ZunColor color, AnmVm *v
 
 // The direction temporaries reuse offset, as the original's stack slots
 // show (it computes mid - start once for both normalizations).
-// TODO: different stack slot layout (the original's frame is 0x90 bytes,
-// ours 0xa8).
+// TODO: the frame is 0x90 bytes as in the original, but the stack homes
+// of the endpoints, callback results and scalar inputs still differ.
 // Spawns four child VMs per frame for 50 frames and flies each along two
 // bezier curves: out from a point that circles the VM to one that circles
 // it closer, then back to the VM.
@@ -129,8 +129,8 @@ int __fastcall anm_gather_effect_on_tick(AnmVm *vm)
         child->slowdown = vm->get_slowdown_factor();
         Float3 start;
         Float3 goal;
-        Float3 bezier_1;
-        Float3 bezier_2;
+        Float3 tangent;
+        Float3 mid_tangent;
         if (data->states[i] == 0)
         {
             start = data->start_center;
@@ -145,20 +145,20 @@ int __fastcall anm_gather_effect_on_tick(AnmVm *vm)
             goal += offset;
             // Out of the start towards the middle and on to the end.
             offset = goal - start;
-            D3DXVec3Normalize(&bezier_2, &offset);
+            D3DXVec3Normalize(&mid_tangent, &offset);
             offset = data->end_center - goal;
-            D3DXVec3Normalize(&bezier_1, &offset);
-            bezier_2 += bezier_1;
+            D3DXVec3Normalize(&tangent, &offset);
+            mid_tangent += tangent;
             f32 speed = g_replay_safe_rng.randf_0_to_1() * 200.0f + 200.0f;
-            D3DXVec3Normalize(&bezier_2, &bezier_2);
-            bezier_2 *= speed;
+            D3DXVec3Normalize(&mid_tangent, &mid_tangent);
+            mid_tangent *= speed;
             offset = goal - start;
             speed = g_replay_safe_rng.randf_0_to_1() * 100.0f + 100.0f;
-            D3DXVec3Normalize(&bezier_1, &offset);
-            bezier_1 *= speed;
-            child->set_pos_bezier(vm->int_vars[0], &start, &bezier_1, &goal, &bezier_2);
+            D3DXVec3Normalize(&tangent, &offset);
+            tangent *= speed;
+            child->set_pos_bezier(vm->int_vars[0], &start, &tangent, &goal, &mid_tangent);
             data->mids[i] = goal;
-            data->mid_tangents[i] = bezier_2;
+            data->mid_tangents[i] = mid_tangent;
             data->states[i] = 1;
         }
         else if (child->time_in_script.current >= vm->int_vars[0] + 1 && data->states[i] == 1)
@@ -169,9 +169,9 @@ int __fastcall anm_gather_effect_on_tick(AnmVm *vm)
             offset.z = 0.0f;
             goal += offset;
             angle = g_replay_safe_rng.randf_neg_1_to_1() * ZUN_PI;
-            gather_sincosmul(&bezier_2, angle, g_replay_safe_rng.randf_0_to_1() * 20.0f);
-            bezier_2.z = 0.0f;
-            child->set_pos_bezier(vm->int_vars[0], &data->mids[i], &data->mid_tangents[i], &goal, &bezier_2);
+            gather_sincosmul(&tangent, angle, g_replay_safe_rng.randf_0_to_1() * 20.0f);
+            tangent.z = 0.0f;
+            child->set_pos_bezier(vm->int_vars[0], &data->mids[i], &data->mid_tangents[i], &goal, &tangent);
             data->states[i] = 2;
         }
         alive++;
