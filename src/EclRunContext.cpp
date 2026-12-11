@@ -65,7 +65,7 @@ HARNESS_CALLED f32 LTCG_VECTORCALL EclRunContext::get_float_arg(EclFloatArgIndex
         f32 value = ins->args[index.value].f;
         if (value >= 0.0f)
         {
-            return *(f32 *)((u8 *)stack.data + stack.base_offset + (i32)value);
+            return *reinterpret_cast<f32 *>(stack.local_ptr((i32)value));
         }
         if (value <= -1.0f && value >= -100.0f)
         {
@@ -112,7 +112,7 @@ HARNESS_CALLED f32 EclRunContext::get_float_arg_given_value(int index, f32 value
     {
         if (value >= 0.0f)
         {
-            return *(f32 *)((u8 *)stack.data + stack.base_offset + (i32)value);
+            return *reinterpret_cast<f32 *>(stack.local_ptr((i32)value));
         }
         if (value <= -1.0f && value >= -100.0f)
         {
@@ -180,7 +180,7 @@ HARNESS_CALLED f32 EclRunContext::pop_float_arg(int index)
         f32 value = ins->args[index].f;
         if (value >= 0.0f)
         {
-            return *(f32 *)((u8 *)stack.data + stack.base_offset + (i32)value);
+            return *reinterpret_cast<f32 *>(stack.local_ptr((i32)value));
         }
         if (value <= -1.0f && value >= -100.0f)
         {
@@ -254,7 +254,7 @@ HARNESS_CALLED f32 EclRunContext::pop_float_arg_given_value(int index, f32 value
     {
         if (value >= 0.0f)
         {
-            return *(f32 *)((u8 *)stack.data + stack.base_offset + (i32)value);
+            return *reinterpret_cast<f32 *>(stack.local_ptr((i32)value));
         }
         if (value <= -1.0f && value >= -100.0f)
         {
