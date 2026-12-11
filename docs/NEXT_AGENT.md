@@ -1010,3 +1010,31 @@ unchanged. The final gather diagnostic improves at the same complete
 extent; both ECL interpreter diagnostics remain unchanged. Evidence is
 under `.analysis/ecl-boss-focus/dec11-web-round26/`. No new complete exact
 owner or Factory acceptance is claimed.
+
+## 2026-12-11 — gather lookup and special strip controls
+
+`aea9eda` uses the existing ID reference lookup in the gather child setup;
+`a26cf14` names the actual 3D strip segment divisor shared by the angle and
+texture-coordinate steps. Both preserve the affected strict owner outcomes.
+The gather tick retains 1978/1973 bytes, frame 0x90 and diagnostic 0.889371.
+The special-vertices owner retains 2097/2101 bytes and diagnostic 0.553520;
+its normalized stream is not claimed identical. Combining the divisor with
+shared radius inputs or the two screen-space divisors lowers that diagnostic
+and is restored. Shared case locals, cursor, radius and color controls do
+not recover the original frame or complete body.
+
+Circle drawing remains 570/588 matching bytes: the initial angle load
+precedes rather than follows the two bound constant loads. The guarded
+countdown, explicit normalization, scalar bounds and angle-step controls
+are neutral or worse. Entry-loader shared index and cached VM receiver
+regress the complete extent; explicit timer reset is neutral. Direct
+text rectangle field assignments lose the right and centered text owners'
+complete local passes and are restored. Gather color, center, curve and
+scalar lifetime trials do not improve the retained 0.889371 checkpoint.
+Keep these rejected source snapshots and reports in
+`.analysis/ecl-boss-focus/dec11-web-round27/`.
+
+Final incremental audit covers 364 owners: 315 exact, 38 incomplete and
+11 mismatch; all overlapping earlier results and extents survive. Neither
+retained source change closes a new owner or raises its matching diagnostic.
+The shared Factory acceptance remains unsubmitted.
