@@ -435,7 +435,8 @@ HARNESS_CALLED i32 EclStack::enter(i32 size)
         return -1;
     }
     stack_offset += size;
-    *(i32 *)((u8 *)data + stack_offset) = *base;
+    EclStackItem *saved_base = reinterpret_cast<EclStackItem *>(reinterpret_cast<u8 *>(data) + stack_offset);
+    saved_base->i = *base;
     stack_offset += 4;
     *base = old_offset;
     return 0;
@@ -446,7 +447,8 @@ HARNESS_CALLED i32 EclStack::ecl_return()
 {
     stack_offset -= 4;
     i32 old_base = base_offset;
-    base_offset = *(i32 *)((u8 *)data + stack_offset);
+    const EclStackItem *saved_base = reinterpret_cast<const EclStackItem *>(reinterpret_cast<const u8 *>(data) + stack_offset);
+    base_offset = saved_base->i;
     stack_offset = old_base;
     return 0;
 }
