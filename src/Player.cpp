@@ -844,7 +844,7 @@ HARNESS_CALLED i32 Player::check_hit_rotated_rect(Float3 *pos, f32 angle, f32 wi
 // TODO: the original keeps enemy_id live across the source walk and
 // rereads pos/size from the stack. Frame alignment and block order differ.
 // FUNCTION: TH16 0x445a30
-HARNESS_CALLED i32 Player::compute_damage_to_enemy(Float3 *pos, Float3 *size, f32 rotation, f32 radius,
+HARNESS_CALLED i32 Player::compute_damage_to_enemy(Float3 *pos, Float2 *size, f32 rotation, f32 radius,
                                                    i32 *bomb_hit, Float3 *hit_pos, i32 no_score, i32 enemy_id)
 {
     Player *player = g_Player;

@@ -620,7 +620,7 @@ i32 __fastcall sht_on_tick_laser(PlayerBullet *bullet)
 i32 __fastcall sht_on_hit_laser(PlayerBullet *bullet, i32 enemy_pos, i32 enemy_size, f32 rotation, f32 radius)
 {
     Float3 *pos = (Float3 *)enemy_pos;
-    Float3 *size = (Float3 *)enemy_size;
+    Float2 *size = reinterpret_cast<Float2 *>(enemy_size);
     bullet->laser_hitting = 1;
     if (bullet->laser_hit_anim == 0)
     {

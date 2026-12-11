@@ -653,7 +653,7 @@ struct Player
     // enemy_id stops a source hitting the same enemy twice in a frame.
     // Reaches the player through g_Player; LTCG dropped this and passes
     // rotation in xmm3.
-    HARNESS_CALLED i32 compute_damage_to_enemy(Float3 *pos, Float3 *size, f32 rotation, f32 radius, i32 *bomb_hit,
+    HARNESS_CALLED i32 compute_damage_to_enemy(Float3 *pos, Float2 *size, f32 rotation, f32 radius, i32 *bomb_hit,
                                                Float3 *hit_pos, i32 no_score, i32 enemy_id);
 
     // Members that reach the player through g_Player; LTCG dropped this.
