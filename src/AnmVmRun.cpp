@@ -381,10 +381,11 @@ void AnmVm::update_special_vertices()
         f32 width = float_vars[0];
         f32 angle = wrap_angle(float_vars[3] - width * 0.5f);
         i32 n = int_vars[0];
-        f32 angle_step = width / (n - 1);
+        f32 segment_count = static_cast<f32>(n - 1);
+        f32 angle_step = width / segment_count;
         f32 v = 0.0f;
         RenderVertexXyzDiffuseTex *vertex = (RenderVertexXyzDiffuseTex *)extra_data;
-        f32 v_step = (f32)int_vars[1] / (n - 1);
+        f32 v_step = (f32)int_vars[1] / segment_count;
         D3DCOLOR color = (flags_lo & ANM_VM_COLOR_MODE_MASK) ? color_2.d3d : color_1.d3d;
         f32 y = float_vars[1] * 0.5f;
         f32 radius_top = float_vars[2];
