@@ -724,8 +724,7 @@ int EnemyData::step_logic()
                     return -1;
                 }
             }
-            // Bit 7 is ENEMY_FLAG_NO_DEATH.
-            if ((life.current <= 0) & ~(flags_low >> 7))
+            if ((life.current <= 0) & !flag_bits.no_death)
             {
                 if (full->die() != 0)
                 {
@@ -905,9 +904,9 @@ void EnemyDrop::eject_all_drops(D3DXVECTOR3 *pos)
 void EnemyDrop::eject_extra_drops(D3DXVECTOR3 *pos)
 {
     f32 angle = g_replay_safe_rng.randf_neg_1_to_1() * ZUN_PI;
-    for (i32 i = 0; i < 16; i++)
+    for (i32 i = 0; i < ITEM_SEASON; i++)
     {
-        if (i != 15)
+        if (i != ITEM_SEASON - 1)
         {
             for (i32 j = 0; j < extra_counts[i]; j++)
             {
@@ -930,7 +929,7 @@ void EnemyDrop::eject_extra_drops(D3DXVECTOR3 *pos)
         }
         else
         {
-            for (i32 j = 0; j < extra_counts[15]; j++)
+            for (i32 j = 0; j < extra_counts[ITEM_SEASON - 1]; j++)
             {
                 g_ItemManager->spawn_item(ITEM_SEASON, pos, 0, g_replay_safe_rng.randf_neg_pi_to_pi(),
                                           g_replay_safe_rng.randf_0_to_1() * 1.9f + 0.2f, 0, 0);
