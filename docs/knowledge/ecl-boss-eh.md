@@ -1830,3 +1830,33 @@ experiment for 0x426160 also loses one byte (stack allocation 0xc instead
 of 0x10), so the forceinline helper is restored. A named receiver in
 ANM_PLAY_ABS produces a different register allocation and is not retained.
 No new exact owner or Factory acceptance is claimed.
+
+## 2026-12-11 — common infinite-laser origin writeback
+
+Use the selected shooter reference for the parameter copy in all three
+applicable arms. For infinite laser creation (703), select the real Float3
+position from the absolute or relative origin and assign it to the active
+record once after the branch. The previous two writes and explicit zeroing
+obscured that common destination. This is an ordinary typed vector local,
+not padding or an artificial stack-slot control.
+
+The retained build reduces the owner from 21452 to 21440 bytes (target
+21408). The 703 span falls from 500 to 492 bytes (target 480); normalized
+similarity rises from 0.71166 to 0.75309. Opcode 711 improves from 0.74820
+to 0.76259. The normalized sequences and spans of 710 and 802 now agree
+with their originals. Opcode 341's score decreases to 0.96 only because
+of a compiler-generated three-byte alignment NOP after its return.
+There are 148/174 matching normalized sequences and 37/702 resolved
+entries, with all remap bytes matching. Frame 0x4b0, Fog cleanup -0x454,
+and handler operand -0x4bc remain unresolved.
+
+The focused fifteen-owner audit in `dec11-web-takeover/infinite-retained-audit.json`
+reports fourteen locally exact related owners and one incomplete owner
+(0x41dcb0). The matching 317-byte sprite caller (0x423260) now uses the
+actual AnmId reference and intangible bitfield (`93703f5`). Its change
+does not alter the ECL diagnostics. A named ANM return in opcode 308
+improves its own normalized sequence but grows the overall frame by four
+bytes, so that experiment is rejected. PosVel::step operand reversals
+still canonicalize to the same 696/700-byte result. Preserve the
+rejected source controls and reports in the ignored takeover directory.
+No new fully exact owner or Factory acceptance is claimed.

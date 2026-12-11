@@ -2150,8 +2150,9 @@ int EnemyData::ecl_run_over_300()
         ::new (&scratch.finite_slots.finite.line) LaserLineInner();
         LaserLineInner &params = scratch.finite_slots.finite.line;
         i32 slot = get_int_arg(0);
+        const EnemyBulletShooter &shooter = bullet_props[slot];
         f32 origin_enabled = bullet_mgr_origins[slot].enabled;
-        memcpy(params.ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
+        memcpy(params.ex, shooter.ex, sizeof(params.ex));
         Float3 position;
         if (origin_enabled > 0.9f)
         {
@@ -2163,7 +2164,6 @@ int EnemyData::ecl_run_over_300()
             position = bullet_mgr_offsets[slot] + final_pos.pos;
         }
         params.start_pos = position;
-        const EnemyBulletShooter &shooter = bullet_props[slot];
         i32 bullet_type = shooter.type;
         f32 ang_aim = shooter.ang_aim;
         params.bullet_type = bullet_type;
@@ -2188,19 +2188,20 @@ int EnemyData::ecl_run_over_300()
         ::new (&scratch.infinite) LaserInfiniteInner();
         LaserInfiniteInner &params = scratch.infinite;
         i32 slot = get_int_arg(0);
+        const EnemyBulletShooter &shooter = bullet_props[slot];
         f32 origin_enabled = bullet_mgr_origins[slot].enabled;
-        memcpy(params.ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
+        memcpy(params.ex, shooter.ex, sizeof(params.ex));
+        Float3 position;
         if (origin_enabled > 0.9f)
         {
-            Float3 origin(bullet_mgr_origins[slot].xy.x, bullet_mgr_origins[slot].xy.y, 0.0f);
-            params.start_pos = origin + bullet_mgr_offsets[slot];
-            params.start_pos.z = 0.0f;
+            position = Float3(bullet_mgr_offsets[slot].x + bullet_mgr_origins[slot].xy.x,
+                              bullet_mgr_offsets[slot].y + bullet_mgr_origins[slot].xy.y, 0.0f);
         }
         else
         {
-            params.start_pos = bullet_mgr_offsets[slot] + final_pos.pos;
+            position = bullet_mgr_offsets[slot] + final_pos.pos;
         }
-        const EnemyBulletShooter &shooter = bullet_props[slot];
+        params.start_pos = position;
         i32 type = shooter.type;
         f32 ang_aim = shooter.ang_aim;
         params.type = type;
@@ -2249,8 +2250,9 @@ int EnemyData::ecl_run_over_300()
         ::new (&scratch.finite_slots.finite.curve) LaserCurveInner();
         LaserCurveInner &params = scratch.finite_slots.finite.curve;
         i32 slot = get_int_arg(0);
+        const EnemyBulletShooter &shooter = bullet_props[slot];
         f32 origin_enabled = bullet_mgr_origins[slot].enabled;
-        memcpy(params.ex, bullet_props[slot].ex, sizeof(bullet_props[slot].ex));
+        memcpy(params.ex, shooter.ex, sizeof(params.ex));
         if (origin_enabled > 0.9f)
         {
             Float3 origin(bullet_mgr_origins[slot].xy.x, bullet_mgr_origins[slot].xy.y, 0.0f);
@@ -2261,7 +2263,6 @@ int EnemyData::ecl_run_over_300()
         {
             params.start_pos = bullet_mgr_offsets[slot] + final_pos.pos;
         }
-        const EnemyBulletShooter &shooter = bullet_props[slot];
         i32 type = shooter.type;
         f32 ang_aim = shooter.ang_aim;
         params.type = type;

@@ -321,3 +321,16 @@ selection. See `dec11-return-color-interference/` and
 `dec11-buffer-and-return-colors-final/` under the ECL analysis directory.
 Keep the same owner, restore the actual lifetimes, and do not weaken
 the strict gate. The previous smaller-frame source is preserved in Git.
+
+## 2026-12-11 — common laser origin checkpoint
+
+Continue `EnemyData::ecl_run_over_300` (0x0041DCB0), with the typed laser
+records and common infinite-laser position writeback now retained. The
+latest focused build is 21440/21408 bytes; frame 0x4b0, Fog -0x454,
+handler -0x4bc, 148/174 normalized sequences and 37/702 resolved entries.
+All 702 remap bytes match. Fourteen related owners pass the local strict
+gate, but the boss owner is incomplete. See the latest ECL knowledge
+note and `.analysis/ecl-boss-focus/dec11-web-takeover/infinite-retained-audit.json`.
+The main unresolved issue remains ANM return-object interference, not
+missing artificial stack storage. Keep the actual buffer capacity and
+recovered object bases; use focused incremental comparisons.
