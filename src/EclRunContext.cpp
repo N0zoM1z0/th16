@@ -1105,8 +1105,11 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
             }
             // Negation.
             case ECL_OP_NEG:
-                stack_result = -stack.pop_int();
+            {
+                i32 value = stack.pop_int();
+                stack_result = -value;
                 goto push_expression_result;
+            }
             case ECL_OP_NEGF:
                 stack.push_float(-stack.pop_float());
                 goto next_instr;
@@ -1202,14 +1205,15 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
             // Rotate (x, y) by an angle.
             case ECL_OP_POINT_ROTATE:
             {
-                f32 x = get_float_arg(EclFloatArgIndex{2});
-                f32 y = get_float_arg(EclFloatArgIndex{3});
+                Float2 point;
+                point.x = get_float_arg(EclFloatArgIndex{2});
+                point.y = get_float_arg(EclFloatArgIndex{3});
                 f32 angle = normalize_angle(get_float_arg(EclFloatArgIndex{4}));
                 f32 s = zun_sinf(angle);
                 f32 c = zun_cosf(angle);
                 Float2 rotated;
-                rotated.y = y * c + x * s;
-                rotated.x = x * c - y * s;
+                rotated.y = point.y * c + point.x * s;
+                rotated.x = point.x * c - point.y * s;
                 *get_float_arg_ptr(0) = rotated.x;
                 *get_float_arg_ptr(1) = rotated.y;
                 break;
