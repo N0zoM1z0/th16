@@ -605,3 +605,47 @@ exactly. Evidence and rejected sources are in
 `location-ref-*`, `curve-shared-xy-*`, `call-upper-drop-*`,
 `loop-pointer-*` and `arith-explicit-*`. No newly exact complete owner,
 full cold replay, or Factory acceptance is claimed.
+
+## 2026-12-11 — ECL call frame and interpolation local address
+
+The subroutine call's parameter destination and saved frame words now use
+`EclStack::word_at` (`6bbfd3b`). This keeps the 611-byte incomplete call
+owner and all 36 exact controls in the 40-owner scope unchanged. Removing
+the existing volatile stack offset or loading the value directly from
+`EclCallArg` changes codegen; the separately archived record-value trial
+produces 609 bytes with lower normalized similarity.
+
+The interpolation pointer getter now uses the same real frame-base address
+interface as the other pointer getters (`ccbfea5`). The lower interpreter
+changes from 7050 to 7042 bytes against the original 7046. Case 0 (the
+common advance and interpolation tail) changes from 260 to 252 bytes
+against 251, and its normalized instruction similarity increases from
+0.67123 to 0.90411. All other case diagnostics are preserved, including
+the 175-byte rotation case. The VM and result pointer now occupy ESI in
+the relevant regions, as in the target; the saved location cursor and
+loop increment scheduling still differ. The 67-case diagnostic sum
+increases from 62.73139 to 62.96427. Both interpreters' remap bytes and
+resolved entry counts are unchanged.
+
+The two float pop getters use the typed word accessor, keeping their
+complete 229-byte passes. The four float value getters also use the existing
+local-address interface; all four retain their complete passes (244, 229,
+229 and 229 bytes). Applying that same helper to the integer getters
+instead produces two extra bytes in each, so those changes are restored.
+The direct union-result control for the float pop getters also loses two
+complete passes and is restored.
+
+The guarded cursor, separate arithmetic/expression result locals and named
+subroutine trials do not improve the retained lower interpreter. The
+upper interpreter's ANM reset receiver, protection value, direct virtual
+beam call and ordinary beam origin read controls are likewise rejected;
+its final 21440-byte case diagnostic is unchanged. The screen-copy global
+receiver produces 118/119 bytes and the infinite-laser EX index loop
+176/195; neither is retained. All rejected sources and focused reports
+are under `.analysis/ecl-boss-focus/dec11-web-round16/`.
+
+The final incremental 93-owner comparison (`final-audit.json`) preserves
+all 85 exact, seven incomplete and one mismatch verdicts, with only the
+lower interpreter extent changed. The final case reports reproduce the
+retained measurements. No new complete exact owner or Factory acceptance
+is claimed.
