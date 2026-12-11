@@ -210,3 +210,19 @@ strict audit remains incomplete. See
 `.analysis/ecl-boss-focus/dec11-context-and-scoped-final/` and the latest
 section of `docs/knowledge/ecl-boss-eh.md`. The unsuccessful stack and
 source trials are retained as ignored evidence, not committed source.
+
+## 2026-12-11 — typed line origin and interpolation mode checkpoint
+
+Continue only `EnemyData::ecl_run_over_300` (0x0041DCB0). Source
+commits 2794a43 and b31788a recover typed line-laser origin construction
+and the position-interpolator mode write order. Owner extent 21404
+(target 21408), frame 0x478, handler operand -0x484, Fog slot -0x428
+(target -0x420). The focused strict audit is incomplete; six directly
+related controls remain locally exact. All remap bytes agree, with
+54/702 resolved entries and 34/174 distinct entries matching. See
+`.analysis/ecl-boss-focus/dec11-line-and-mode-final/` and the latest
+section of `docs/knowledge/ecl-boss-eh.md`. The beam vector layout
+control reaches 21408 bytes and 77 distinct entries but regresses its
+own instruction sequence, so it is preserved only as evidence.
+Continue the same owner and its real temporary lifetimes; do not switch
+functions or weaken acceptance.

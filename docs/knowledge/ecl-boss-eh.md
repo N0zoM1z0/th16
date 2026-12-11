@@ -1468,3 +1468,52 @@ focused eight-owner audit reports six locally exact related controls and
 two incomplete owners, including the active owner. No Factory acceptance
 was submitted. Continue investigating actual temporary lifetimes and
 shared stack colors; do not switch owners or weaken the strict gate.
+
+## 2026-12-11 — typed laser origin and interpolation mode order
+
+Keep `EnemyData::ecl_run_over_300` (`0x0041DCB0`) as the only active
+owner. Commit `2794a43` constructs the line-laser origin as an ordinary
+`Float3` with its original zero Z coordinate for the absolute-origin
+path, then copies it into the parameter record. This removes the
+intermediate three-dimensional addition followed by a Z overwrite.
+Opcode 702 shrinks from 455 to 447 bytes (target 441) and its
+normalized diagnostic improves from 0.75497 to 0.76000. Opcode 703
+also improves from 0.71166 to 0.72393. Opcode 802 retains its normalized
+operation sequence when automatic loop-alignment NOPs are omitted;
+its measured span grows by two bytes. This is a diagnostic tradeoff,
+not an exact case claim.
+
+Commit `b31788a` reads the position interpolation mode, clears the
+per-axis flag, and writes the mode in the order observed in the target.
+It also uses the named `INTERP_STRANGE_PER_AXIS` mask in the curve case.
+The curve-laser normalized sequence improves from 0.74820 to 0.76259;
+no case ratio decreases relative to `2794a43`.
+
+The final incremental build and affected-owner audit are preserved in
+`.analysis/ecl-boss-focus/dec11-line-and-mode-final/`. The owner has
+21404 bytes versus 21408, frame 0x478, Fog slot -0x428 (target -0x420),
+handler operand -0x484, and identical 702-byte remap. 54/702 resolved
+entries agree, representing 34/174 distinct entries. 148 case
+instruction sequences agree under diagnostic normalization. Six related
+owners remain locally exact; the active owner is still incomplete at
+the reviewed EH parent. No acceptance receipt was submitted.
+
+New controlled evidence: moving the laser parameter objects into four
+force-inlined source helpers still forms the address-taken interference
+clique, with frame 0xe7c (`dec11-inline-laser-lifetimes`). Unwrapping the
+ANM front-creation helper into its public callee did not improve the
+active owner and lost that callee's local strict match
+(`dec11-front-return-lifetime`). The ANM conditional-result, typed
+common-tail, movement early-return, difficulty default and ordinary
+field-write controls did not justify retention. Their source snapshots
+and measurements remain in the corresponding ignored dec11 directories.
+
+A useful but rejected layout control is `dec11-laser-other-origin/beam.cpp`:
+the typed beam-origin vector yields 21408 bytes and 575/702 resolved
+entries (77/174 distinct), but the beam case itself regresses from
+0.76336 to 0.50769 and opcode 416 changes. The Fog slot remains -0x428.
+Do not retain this solely for its matching extent or inflated dispatch
+count. The subsequent typed XY variants in `dec11-beam-xy-pair` also
+fail to improve the beam body. The original common XY store and the
+shared ANM return/Fog lifetime are still the main structural issues.
+No new ASM, padding or oracle modification was introduced.
