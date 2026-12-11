@@ -253,3 +253,16 @@ controls locally exact, two owners incomplete. The ECL extent is
 21404/21408, frame 0x478, handler -0x484, Fog -0x428 versus -0x420,
 54/702 matching resolved dispatch entries. No new binary matching
 credit. Keep recovering actual stack lifetimes and shared case tails.
+
+## 2026-12-11 — typed enemy and Spellcard flags checkpoint
+
+The active owner remains `EnemyData::ecl_run_over_300` at 0x0041DCB0.
+Commits 7f86a77 and 599035e recover actual member bitfield accesses
+with unchanged complete owner bytes. The AnmId copy-assignment and
+copy-constructor experiments were rejected and restored; see the latest
+section in `docs/knowledge/ecl-boss-eh.md`. Final incremental evidence:
+`.analysis/ecl-boss-focus/dec11-typed-enemy-flags-final/`. Fifteen related
+controls are locally exact; the active owner is incomplete. 21404/21408
+bytes, 0x478 frame, Fog -0x428 versus -0x420, handler -0x484; 54/702
+resolved entries and 148/174 normalized case sequences agree. Continue
+with the same owner; no exactness credit is claimed for the type cleanup.

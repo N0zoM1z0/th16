@@ -1585,3 +1585,32 @@ versus -0x420, handler -0x484, 54/702 resolved and 34/174 distinct
 matching dispatch entries, and 148 normalized matching case sequences.
 No new matching credit or Factory acceptance is claimed for this
 byte-preserving type correction. Continue the original function.
+
+## 2026-12-11 — typed flag members and ANM copy semantics
+
+`7f86a77` moves the spell text-placement bitfield into Spellcard;
+`599035e` exposes the existing EnemyFlagsLow layout as a member of
+EnemyData. These replace the dispatcher's unrelated-pointer casts without
+changing the 21404 linked owner bytes. The related strict controls retain
+their local exact results. The earlier life-flag checkpoint `1d91914`
+already establishes the same byte-preserving result for SPELL_MODE.
+
+A user-defined AnmId copy assignment preserves the six checked ANM
+controls but changes the scheduling of several ECL cases without fixing
+Fog. A user-defined copy constructor changes the by-value call behavior,
+loses the strict matches of 0x423260 and 0x46f2e0, increases the active
+owner to 21516 bytes, and changes the frame to 0x470. Both trials are
+rejected; the original class definition and six exact controls were
+restored and rebuilt. See `dec11-anmid-copy-semantics/` under the ECL
+analysis directory. The positioned front-list helper value/branch
+variants and angle-result expression variants likewise do not improve
+the complete owner. Preserve their measurements in
+`dec11-front-position-value-forms/` and `dec11-angle-result-expression/`.
+
+The final focused audit in `dec11-typed-enemy-flags-final/` reports fifteen
+locally exact related controls and the incomplete active ECL owner. Its
+SHA-256 remains `300a1f4125dfa008c1434f6abca6b5c1ccc6fdd0545899d4947b38b42eef0df4`.
+The next structural task remains reproducing the compiler's original
+shared return-object and stack lifetimes, rather than adding arbitrary
+local storage. The 26 differing normalized case sequences and the
+reviewed EH graph still prevent exactness. No Factory receipt was submitted.
