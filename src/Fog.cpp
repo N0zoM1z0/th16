@@ -39,8 +39,8 @@ HARNESS_CALLED Fog::Fog(i32 unused_0, i32 points_per_strip, i32 unused_2)
     vm_ids = (AnmId *)malloc(sizeof(AnmId) * FOG_STRIP_COUNT - 1);
     vms = (AnmVm **)malloc(sizeof(AnmVm *) * FOG_STRIP_COUNT - 1);
     i32 num_points = FOG_STRIP_COUNT * points_per_strip;
-    vertices = malloc(num_points * sizeof(FogVertex));
-    points = malloc(num_points * sizeof(D3DXVECTOR3));
+    vertices = static_cast<FogVertex *>(malloc(num_points * sizeof(FogVertex)));
+    points = static_cast<D3DXVECTOR3 *>(malloc(num_points * sizeof(D3DXVECTOR3)));
     AnmId id = fog_create_main_vm();
     AnmVm *vm = g_AnmManager->get_vm_with_id(id);
     if (vm == NULL)
@@ -78,8 +78,8 @@ HARNESS_CALLED void Fog::set_rect(f32 x, f32 y, f32 width, f32 height)
     pos.x = (f32)g_game_2d_origin_x + x;
     pos.y = (f32)g_game_2d_origin_y + y;
     height /= (f32)(strip_points - 1);
-    D3DXVECTOR3 *point = (D3DXVECTOR3 *)points;
-    FogVertex *vertex = (FogVertex *)vertices;
+    D3DXVECTOR3 *point = points;
+    FogVertex *vertex = vertices;
     pos.z = 0.0f;
     for (i32 i = 0; i < strip_count; i++)
     {
@@ -118,7 +118,7 @@ void Fog::update_vms()
     {
         return;
     }
-    FogVertex *src = (FogVertex *)vertices;
+    FogVertex *src = vertices;
     for (i32 i = 0; i < strip_count - 1; i++)
     {
         FogVertex *dst = (FogVertex *)vms[i]->extra_data;

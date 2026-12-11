@@ -16,7 +16,7 @@ void EnemyData::update_fog()
     {
         return;
     }
-    D3DXVECTOR3 *points = (D3DXVECTOR3 *)mesh->points;
+    D3DXVECTOR3 *points = mesh->points;
     f32 radius = fog.cur_radius;
     // The angles are ZunAngles in ZUN's struct: copied as such.
     ZunAngle angle_x = fog.wave_angle_x;
@@ -30,7 +30,7 @@ void EnemyData::update_fog()
     f32 center_x = g_resolution_x * 0.5f + pos.x;
     f32 center_y = g_game_2d_origin_y + pos.y;
     D3DXVECTOR3 d;
-    FogVertex *vertex = (FogVertex *)fog.fog_ptr->vertices;
+    FogVertex *vertex = fog.fog_ptr->vertices;
     for (i32 i = 0; i < fog.fog_ptr->strip_count; i++)
     {
         for (i32 j = 0; j < fog.fog_ptr->strip_points; j++)

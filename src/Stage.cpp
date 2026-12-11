@@ -675,7 +675,7 @@ void StageInner::step_fog()
     // The angles are ZunAngles in ZUN's struct: copied as such.
     ZunAngle angle_a = *(ZunAngle *)&wave_angle_a;
     ZunAngle angle_b = *(ZunAngle *)&wave_angle_b;
-    D3DXVECTOR3 *point = (D3DXVECTOR3 *)fog->points;
+    D3DXVECTOR3 *point = fog->points;
     D3DXVECTOR3 d;
     if (fog_kind == 1)
     {
@@ -693,7 +693,7 @@ void StageInner::step_fog()
         {
             amplitude = 6.0f;
         }
-        FogVertex *vertex = (FogVertex *)fog->vertices;
+        FogVertex *vertex = fog->vertices;
         for (i32 i = 0; i < fog->strip_count; i++)
         {
             for (i32 j = 0; j < fog->strip_points; j++)
@@ -729,7 +729,7 @@ void StageInner::step_fog()
             distortion_radius = radius - 2.0f;
         }
         fog->set_rect(-radius, 224.0f - radius, radius + radius, radius + radius);
-        FogVertex *vertex = (FogVertex *)fog->vertices;
+        FogVertex *vertex = fog->vertices;
         for (i32 i = 0; i < fog->strip_count; i++)
         {
             for (i32 j = 0; j < fog->strip_points; j++)

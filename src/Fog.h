@@ -28,8 +28,8 @@ struct Fog
     AnmVm **vms;
     // The grid's points as drawn (FogVertex), and their undistorted
     // positions (D3DXVECTOR3).
-    void *vertices;
-    void *points;
+    FogVertex *vertices;
+    D3DXVECTOR3 *points;
 
     // 0x418c70 (ExpHP: Fog::initialize). Every caller passes the same
     // first and third arguments, which LTCG folded away.
