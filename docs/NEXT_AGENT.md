@@ -178,3 +178,20 @@ Dec 11 checkpoint in docs/knowledge/ecl-boss-eh.md for the movement,
 return-object and laser experiment tradeoffs. Continue investigating
 the actual temporary lifetimes and shared tail; do not switch owners
 or weaken acceptance.
+
+## 2026-12-11 — ellipse and position timer checkpoint
+
+Continue only `EnemyData::ecl_run_over_300` (0x0041DCB0). The source
+commits 8167ce3, 842524a and 0fbe338 restore the ellipse goal-pair
+construction and natural linkage of its two directly called timer
+resets. Their bodies are unchanged and locally raw exact. ECL opcode
+421 has the target 780-byte span and matching normalized sequence;
+401 has the target 476-byte span and normalized 0.97980. Fog cleanup
+now uses -0x428 (target -0x420); the 0x478 frame and -0x484 handler
+operand match. Owner extent remains 21412 against 21408; 54/702
+resolved entries agree (previously 60). The focused audit remains
+incomplete. See `.analysis/ecl-boss-focus/dec11-ellipse-and-position-final/`
+and the corresponding section in `docs/knowledge/ecl-boss-eh.md`.
+Do not switch owners until strict exactness is established. Preserve
+the measured rejected trials and continue recovering the real stack
+lifetimes and remaining case bodies.

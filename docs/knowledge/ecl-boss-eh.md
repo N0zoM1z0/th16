@@ -1366,3 +1366,57 @@ Factory acceptance was submitted. Further work must establish the
 lifetimes of the hidden allocation/animation result slots and shared
 movement-tail state rather than force stack offsets. No ASM, padding
 or oracle changes were introduced by these experiments.
+
+## 2026-12-11 — ellipse goal construction and natural timer linkage
+
+The sole active owner remains `EnemyData::ecl_run_over_300` at
+`0x0041DCB0`. Commit `8167ce3` separates the five parsed ellipse arguments
+from the final two-dimensional goal objects. Constructing the goal pairs
+with sentinel fallbacks, then invoking the existing `InterpFloat2::start`,
+reproduces the target's fallback evaluation and nearly all of opcode 421.
+The saved Fog allocation moves from EBP-0x43c to EBP-0x428 while the
+0x478 frame and -0x484 handler operand remain unchanged.
+
+The last extra load in opcode 421 came from the forced linker root for
+`InterpFloat2::reset_timer`. Ghidra function context confirms its sole
+original caller is the active ECL owner. Commit `842524a` gives that
+unchanged body natural linkage. The 63-byte timer reset remains raw exact
+in the focused audit, while opcode 421 reaches the original 780-byte span
+and matching normalized instruction sequence. Commit `0fbe338` applies
+the same justified linkage correction to `InterpStrange1::reset_timer`,
+also independently confirmed to have the ECL owner as its only original
+caller. Its 63-byte body remains raw exact, and opcode 401 retains EDX
+across the reset and reaches the target 476-byte span (normalized 0.97980).
+The remaining position-tail instruction differences are scheduling and
+shared-tail layout, not a missing timer operation.
+
+| Diagnostic | Starting checkpoint | Retained | Target |
+|---|---:|---:|---:|
+| Owner bytes | 21412 | 21412 | 21408 |
+| Frame | 0x478 | 0x478 | 0x478 |
+| Fog saved slot | -0x43c | -0x428 | -0x420 |
+| Handler operand | -0x484 | -0x484 | -0x484 |
+| Matching resolved dispatch entries | 60/702 | 54/702 | 702/702 |
+| Distinct matching dispatch entries | 35/174 | 34/174 | 174/174 |
+| Normalized matching case sequences | 147 | 148 | 174 |
+
+All remap bytes still match. The dispatch-offset tradeoff is disclosed;
+no other normalized case ratio regresses relative to the starting source.
+Opcode 702 improves from 0.74172 to 0.75497. The final focused audit of the
+wrapper, active owner and the two directly affected timer resets reports
+three exact controls and the incomplete ECL owner. See
+`.analysis/ecl-boss-focus/dec11-ellipse-and-position-final/`. No Factory
+acceptance has been submitted.
+
+Controlled source variants are retained in the corresponding dec11
+analysis directories. The explicit shared ANM tail altered the frame;
+member-id assignment and a named Fog allocation result did not improve
+the owner. The direct curve tail moved Fog back to -0x43c. The direct
+position goal/mode construction changed a laser case without improving
+the position case. Removing the active owner's forced linker root alone
+left the case diagnostics unchanged. These source trials were measured
+and rejected, not left in the worktree. The next unresolved structural
+lead remains the actual hidden ANM-return, spell-name and laser-object
+lifetimes; continue to use the original call graph where it explains
+register preservation, and do not alter the strict gate to fit a
+candidate or manufacture a frame with filler.
