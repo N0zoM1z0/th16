@@ -968,7 +968,10 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
                 stack_result = a == b;
             }
             push_expression_result:
-                stack.push_int(stack_result);
+                stack.entry_at(stack.stack_offset)->type = ECL_STACK_INTEGER;
+                stack.stack_offset += sizeof(EclStackItem);
+                reinterpret_cast<EclStackItem *>(reinterpret_cast<u8 *>(stack.data) + stack.stack_offset)->i = stack_result;
+                stack.stack_offset += sizeof(EclStackItem);
                 goto next_instr;
             case ECL_OP_NEQ:
             {
@@ -1013,15 +1016,25 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
             {
                 f32 b = stack.pop_float();
                 f32 a = stack.pop_float();
-                stack_result = a == b;
-                goto push_expression_result;
+                EclStackItem result;
+                result.i = a == b;
+                stack.entry_at(stack.stack_offset)->type = ECL_STACK_INTEGER;
+                stack.stack_offset += sizeof(EclStackItem);
+                reinterpret_cast<EclStackItem *>(reinterpret_cast<u8 *>(stack.data) + stack.stack_offset)->i = result.i;
+                stack.stack_offset += sizeof(EclStackItem);
+                goto next_instr;
             }
             case ECL_OP_NEQF:
             {
                 f32 b = stack.pop_float();
                 f32 a = stack.pop_float();
-                stack_result = a != b;
-                goto push_expression_result;
+                EclStackItem result;
+                result.i = a != b;
+                stack.entry_at(stack.stack_offset)->type = ECL_STACK_INTEGER;
+                stack.stack_offset += sizeof(EclStackItem);
+                reinterpret_cast<EclStackItem *>(reinterpret_cast<u8 *>(stack.data) + stack.stack_offset)->i = result.i;
+                stack.stack_offset += sizeof(EclStackItem);
+                goto next_instr;
             }
             case ECL_OP_LESSF:
             {
