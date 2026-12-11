@@ -82,13 +82,9 @@ static inline void gather_random_offset(Float3 *dst, f32 max_radius)
 }
 
 // Gives a new child VM its color and flight time.
-static __forceinline void gather_setup_child(AnmId *id, ZunColor color, AnmVm *vm)
+static __forceinline void gather_setup_child(AnmId &id, ZunColor color, AnmVm *vm)
 {
-    AnmVm *child = g_AnmManager->get_vm_with_id(*id);
-    if (child == NULL)
-    {
-        id->id = 0;
-    }
+    AnmVm *child = get_vm_or_clear(id);
     child->color_1 = color;
     child->int_vars[0] = vm->int_vars[0];
 }
@@ -126,15 +122,15 @@ int __fastcall anm_gather_effect_on_tick(AnmVm *vm)
         data->vm_ids[n + 3] = create_effect_via_pointer(g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT],
                                                         EFFECT_SCRIPT_GATHER_PARTICLE_2, -1, NULL);
         ZunColor color = vm->color_1;
-        gather_setup_child(&data->vm_ids[n], color, vm);
-        gather_setup_child(&data->vm_ids[n + 1], color, vm);
-        gather_setup_child(&data->vm_ids[n + 2], color, vm);
+        gather_setup_child(data->vm_ids[n], color, vm);
+        gather_setup_child(data->vm_ids[n + 1], color, vm);
+        gather_setup_child(data->vm_ids[n + 2], color, vm);
         // The last one in the complementary color.
         ZunColor complement = color;
         complement.r = 0x2c - complement.r;
         complement.g = 0x2c - complement.g;
         complement.b = 0x2c - complement.b;
-        gather_setup_child(&data->vm_ids[n + 3], complement, vm);
+        gather_setup_child(data->vm_ids[n + 3], complement, vm);
     }
     for (i32 i = 0; i < AnmGatherEffectData::CHILD_COUNT; i++)
     {
