@@ -882,3 +882,39 @@ reproduce the preceding checkpoint. All trial sources and reports are in
 `.analysis/ecl-boss-focus/dec11-web-round22/`. This round removes duplicated
 source operations; it does not improve the retained native matching scores
 or close a new owner. Factory acceptance remains unsubmitted.
+
+## 2026-12-11 — gather-effect segment lifetimes and disc radius
+
+The disc fog branch computes its real squared radius once per point
+(`d501811`). The 2172-byte `StageInner::step_fog` candidate against the
+2156-byte target retains its normalized diagnostic of 0.927342. Moving
+the square before both loops instead lowers the diagnostic to 0.743786;
+that source is restored.
+
+`anm_gather_effect_on_copy` uses typed source/destination array indices
+instead of computing a byte difference between separate allocations
+(`b3688e9`). The owner remains 164/146 bytes and 0.803279 normalized
+similarity; the restore-loop memory operand exchanges its equivalent
+base/index encoding. A const source pointer expresses the read-only
+source. Explicit result initialization, reused helper result and end
+pointer trials shrink the owner but lower its instruction diagnostic;
+none is retained.
+
+The main gather callback now reuses the actual Bezier segment endpoint
+and tangent objects across its two flight phases (`a6f4d5f`). The
+complete candidate shrinks from 1993 to 1978 bytes against 1973, and
+its frame shrinks from 0xa8 to the target's 0x90. Its normalized score
+rises from 0.747826 to 0.771739. Reuse of the random tangent across both
+phases (`9d7c391`) further raises that diagnostic to 0.780435 with the
+same extent and frame. The target still differs in endpoint and scalar
+stack homes, initial center additions, callback result lifetimes and
+some register assignments. Center-addition reversal lowers the score;
+separating speed scalars and naming the frame count are neutral. Those
+trials are restored.
+
+The final incremental 146-owner audit reports 131 exact, 12 incomplete
+and three mismatch. All 132 overlapping baseline verdicts survive;
+only the gather tick extent changes. Both ECL interpreter case reports
+remain unchanged. Sources, build logs, diagnostics and complete scoped
+reports are in `.analysis/ecl-boss-focus/dec11-web-round23/`. No new
+complete exact owner or Factory acceptance is claimed.
