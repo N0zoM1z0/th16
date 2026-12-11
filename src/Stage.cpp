@@ -29,12 +29,12 @@ StageData *g_stage_data;
 
 // STD_FOG_TIME.
 // FUNCTION: TH16 0x409490
-void StageInner::set_sky_interp(i32 end_time, i32 method, CameraSky *goal)
+void StageInner::set_sky_interp(i32 end_time, i32 method, const CameraSky &goal)
 {
     camera_sky_i.end_time = end_time;
     camera_sky_i.method = static_cast<InterpMode>(method);
     camera_sky_i.initial = camera.sky;
-    camera_sky_i.goal = *goal;
+    camera_sky_i.goal = goal;
     camera_sky_i.time.reset();
 }
 
@@ -1156,7 +1156,7 @@ i32 StageInner::run_std()
             {
                 goal.color[i] = goal.color_components[i];
             }
-            set_sky_interp(ins->args[0], ins->args[1], &goal);
+            set_sky_interp(ins->args[0], ins->args[1], goal);
             break;
         }
         // Time, then bezier_1, goal and bezier_2 (from the current value).

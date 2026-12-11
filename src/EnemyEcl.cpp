@@ -2641,7 +2641,7 @@ int EnemyData::ecl_run_over_300()
         CameraSky sky(
             get_float_arg(EclFloatArgIndex{3}), get_float_arg(EclFloatArgIndex{4}),
             color.b, color.g, color.r, color.a);
-        g_Stage->inner.set_sky_interp(time, method, &sky);
+        g_Stage->inner.set_sky_interp(time, method, sky);
         break;
     }
     // magentaFlash(flag)
