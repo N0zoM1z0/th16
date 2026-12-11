@@ -937,7 +937,12 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
             {
                 f32 b = stack.pop_float();
                 f32 a = stack.pop_float();
-                stack.push_float(a * b);
+                EclStackItem result;
+                result.f = a * b;
+                stack.entry_at(stack.stack_offset)->type = ECL_STACK_FLOAT;
+                stack.stack_offset += sizeof(EclStackItem);
+                *(EclStackItem *)((u8 *)stack.data + stack.stack_offset) = result;
+                stack.stack_offset += sizeof(EclStackItem);
                 ins->num_stack_refs = 0;
                 goto next_instr;
             }
@@ -945,7 +950,12 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
             {
                 f32 b = stack.pop_float();
                 f32 a = stack.pop_float();
-                stack.push_float(a / b);
+                EclStackItem result;
+                result.f = a / b;
+                stack.entry_at(stack.stack_offset)->type = ECL_STACK_FLOAT;
+                stack.stack_offset += sizeof(EclStackItem);
+                *(EclStackItem *)((u8 *)stack.data + stack.stack_offset) = result;
+                stack.stack_offset += sizeof(EclStackItem);
                 ins->num_stack_refs = 0;
                 goto next_instr;
             }
@@ -1096,8 +1106,12 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
             }
             case ECL_OP_STACK_SIN:
             {
-                f32 result = (f32)sin(stack.pop_float());
-                stack.push_float(result);
+                EclStackItem result;
+                result.f = (f32)sin(stack.pop_float());
+                stack.entry_at(stack.stack_offset)->type = ECL_STACK_FLOAT;
+                stack.stack_offset += sizeof(EclStackItem);
+                *(EclStackItem *)((u8 *)stack.data + stack.stack_offset) = result;
+                stack.stack_offset += sizeof(EclStackItem);
                 goto next_instr;
             }
             case ECL_OP_STACK_SQRT:

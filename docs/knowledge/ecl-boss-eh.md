@@ -1876,3 +1876,22 @@ not an exact extent improvement. The upper owner retains all its case
 scores, spans, frame and entry offsets. The focused 27-owner audit reports
 23 exact and four incomplete. See the retained measurements under
 `dec11-web-round3/lower-best-*`; no exact owner is newly closed.
+
+## 2026-12-11 — recover separate lower-interpreter float result paths
+
+The SET and SETF arms now store and convert the actual `EclStackItem` word
+(`ed7af06`); both interpreters retain their preceding diagnostic results.
+The target's multiply/divide and sine paths have distinct result stores.
+Keep their computed floating word and tag write explicit, with the two
+real stack cursor advances. Combining them with the scalar push helper
+again merges the separate paths. The retained lower owner grows from
+6942 to 7010 bytes (target 7046). Of the 67 normalized contiguous dispatch
+spans, 33 now agree instead of 28; all 94 remap bytes agree. Opcode 55
+occupies the original 172 bytes, and opcode 79 occupies the original 119
+bytes with score 0.96296 (previously 89 bytes and 0.73469). Opcode 73
+has a longer shared-tail span and a lower diagnostic score. These are
+layout diagnostics, not strict matches. The upper ECL case diagnostics
+are unchanged. The 27-owner incremental audit remains 23 exact and four
+incomplete (`dec11-web-round4/word-retained-audit.json`). The separate
+rotation, resource-loader, and upper laser XY controls are archived in
+that directory; none justified retention.
