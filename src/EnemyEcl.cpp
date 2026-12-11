@@ -1917,37 +1917,35 @@ int EnemyData::ecl_run_over_300()
         {
             ex_index = get_int_arg(1);
         }
-        BulletEx *ex = &bullet_props[et].ex[ex_index];
-#define ECL_EX_FIELD(field) (ex->field)
-        ECL_EX_FIELD(slot) = get_int_arg(arg);
+        BulletEx &ex = bullet_props[et].ex[ex_index];
+        ex.slot = get_int_arg(arg);
         ++arg;
-        ECL_EX_FIELD(type) = static_cast<BulletExType>(get_int_arg(arg));
+        ex.type = static_cast<BulletExType>(get_int_arg(arg));
         ++arg;
-        ECL_EX_FIELD(a) = get_int_arg(arg);
+        ex.a = get_int_arg(arg);
         ++arg;
-        ECL_EX_FIELD(b) = get_int_arg(arg);
+        ex.b = get_int_arg(arg);
         ++arg;
         if (instr->opcode == ECL_OP_ET_EX_FULL || instr->opcode == ECL_OP_ET_EX_FULL_NEXT)
         {
             // The c word is part of the selected transform record.
             bullet_props[et].ex[ex_index].c = get_int_arg(arg);
             ++arg;
-            ECL_EX_FIELD(d) = get_int_arg(arg);
+            ex.d = get_int_arg(arg);
             ++arg;
         }
 
-        ECL_EX_FIELD(r) = get_float_arg(EclFloatArgIndex{arg});
+        ex.r = get_float_arg(EclFloatArgIndex{arg});
         ++arg;
-        ECL_EX_FIELD(s) = get_float_arg(EclFloatArgIndex{arg});
+        ex.s = get_float_arg(EclFloatArgIndex{arg});
         ++arg;
         if (instr->opcode == ECL_OP_ET_EX_FULL || instr->opcode == ECL_OP_ET_EX_FULL_NEXT)
         {
-            ECL_EX_FIELD(m) = get_float_arg(EclFloatArgIndex{arg});
+            ex.m = get_float_arg(EclFloatArgIndex{arg});
             ++arg;
-            ECL_EX_FIELD(n) = get_float_arg(EclFloatArgIndex{arg});
+            ex.n = get_float_arg(EclFloatArgIndex{arg});
             ++arg;
         }
-#undef ECL_EX_FIELD
 
         if (instr->opcode == ECL_OP_ET_EX_NEXT || instr->opcode == ECL_OP_ET_EX_FULL_NEXT)
         {
