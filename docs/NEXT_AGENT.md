@@ -518,3 +518,28 @@ Evidence: `.analysis/ecl-boss-focus/dec11-web-round12/`, particularly
 present and is superseded by the verified committed-source comparison.
 Rejected Stage timer, vector goal, sky return and bullet list controls
 are retained there; none justifies synthetic stack storage or padding.
+
+## 2026-12-11 — bullet reset and typed stage distortion state
+
+The bullet-pool base recovery is committed in `2ea90a8`. Stage distortion
+now stores its actual `ZunAngle` fields and a signed 32-bit mode enum;
+`InterpCameraSky::step` uses the existing `InterpMode` constants
+(`4580dfe`). This representation change preserves the local owner audit
+and the normalized diagnostics of both ECL interpreters and all three
+Stage interpolation/distortion functions. The `step_fog` extent remains
+2172/2156 bytes (0.927342 normalized similarity). Explicit radius-square,
+planar product, color result and wave-position trials did not improve its
+complete diagnostic. The sky return-path and difference-helper trials
+also fail to improve the retained 1635-byte scalar interpolation owner.
+`Stage::on_draw_03` remains 1147/1144 bytes (0.987250); expanding the real
+fade allocation and initialization does not recover the original combined
+stack cleanup or effect-pointer scheduling. Do not use artificial locals
+or padding for these residuals.
+
+The final incremental scope combines Stage, Fog, EnemyFog, ECL,
+BulletManager, GameThread and the affected helpers: 119 annotated owners,
+104 locally exact and 15 incomplete. All preceding scoped verdicts,
+extents and matched counts are preserved; the two ECL case diagnostics
+remain unchanged. Evidence: `.analysis/ecl-boss-focus/dec11-web-round13/`,
+including `bullet-retained-*`, `fog-types-*` and `final-*`. No new exact
+owner or Factory acceptance is claimed.
