@@ -810,3 +810,41 @@ reports reproduce the retained 21424/21408 and 7046/7046 checkpoints with
 52/702 and 51/94 correct resolved entries. Sources and reports reside in
 `.analysis/ecl-boss-focus/dec11-web-round20/`. No new complete local exact
 owner or Factory acceptance is claimed.
+
+## 2026-12-11 — bomb damage query types and life flags
+
+The Bomb virtual damage query accepts the actual 3D position and planar
+size pointers from `Player::compute_damage_to_enemy` (`1116a50`). All ten
+virtual implementations retain their complete five-byte local passes; the
+225-owner Bomb/Player/Enemy/ECL before/after comparisons agree in every
+verdict, extent and matched count. These unused parameters' source types
+follow the sole caller, not independent original debug symbols.
+
+Enemy logic uses the invincible and pending-kill fields of its existing
+flag views, and ECL drop instructions use the season item enumeration
+(`358ebe5`). The first enum trial required the actual Item.h declaration;
+the rebuilt source preserves both interpreter diagnostics and the
+2195-byte step_logic diagnostic of 0.911654.
+
+The life reference scoped to the damage path produces 2192 bytes and
+0.881801; reusing the damage variable after the statistics block produces
+2199 bytes and 0.886385. Both are restored. A common collision result in
+Player::compute_damage_to_enemy produces 759/774 bytes but lowers its
+linear instruction diagnostic from 0.359813 to 0.301624. Naming the enemy
+ID is neutral. The ANM reset store order, ring radius span, boss-life
+marker reference and fan texture index trials do not improve their
+respective owners and are restored.
+
+The current scalar `get_int_arg_given_value` owner at 0x473e40 already
+passes all 175 bytes, as does its 518-byte enemy creation caller. Older
+incomplete reports describe historical inputs. Changing the peek output
+to a named EclStackItem union shrinks the getter to 165 bytes and loses
+its pass. Restore the existing scalar argument home and generic peek
+output; the final independent build verifies both complete passes.
+
+Final 241-owner local audit: 218 exact, 15 incomplete and eight mismatch.
+All 225 preceding Bomb/Player/Enemy/ECL results survive. Both ECL case
+reports retain 52/702 and 51/94 matching destinations, with no case
+metric change. All experiments and final reports are under
+`.analysis/ecl-boss-focus/dec11-web-round21/`. No newly exact complete
+owner or Factory acceptance is claimed.
