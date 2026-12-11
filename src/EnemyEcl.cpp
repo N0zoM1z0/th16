@@ -85,21 +85,6 @@ static __forceinline f32 mirror_angle(f32 angle)
     return normalize_angle(ZUN_PI / 2 - normalize_angle(angle - ZUN_PI / 2));
 }
 
-// The argument for the current difficulty, out of four starting at first:
-// one get_*_arg call per difficulty (the binary pushes each index in its
-// own branch before one shared call).
-#define ECL_DIFF_ARG(get, first)                                                                                   \
-    (g_Globals.difficulty == DIFFICULTY_EASY     ? get(first)                                                      \
-     : g_Globals.difficulty == DIFFICULTY_NORMAL ? get((first) + 1)                                                \
-     : g_Globals.difficulty == DIFFICULTY_HARD   ? get((first) + 2)                                                \
-                                                 : get((first) + 3))
-
-#define ECL_DIFF_FLOAT_ARG(first)                                                                                   \
-    (g_Globals.difficulty == DIFFICULTY_EASY     ? get_float_arg(EclFloatArgIndex{first})                        \
-     : g_Globals.difficulty == DIFFICULTY_NORMAL ? get_float_arg(EclFloatArgIndex{(first) + 1})                  \
-     : g_Globals.difficulty == DIFFICULTY_HARD   ? get_float_arg(EclFloatArgIndex{(first) + 2})                  \
-                                                 : get_float_arg(EclFloatArgIndex{(first) + 3}))
-
 extern EnemyFuncSetFunc const g_ecl_func_sets[3];
 int __fastcall ecl_ext_damage_stored(EnemyData *enemy, int damage);
 int __fastcall ecl_ext_damage_anm_hurtbox(EnemyData *enemy, int damage);
@@ -1735,16 +1720,24 @@ int EnemyData::ecl_run_over_300()
     case ECL_OP_ET_SPEED_D:
     {
         i32 slot = get_int_arg(0);
-        bullet_props[slot].spd1 = ECL_DIFF_FLOAT_ARG(1);
-        bullet_props[slot].spd2 = ECL_DIFF_FLOAT_ARG(5);
+        bullet_props[slot].spd1 = (g_Globals.difficulty == DIFFICULTY_EASY ? get_float_arg(EclFloatArgIndex{1}) :
+             g_Globals.difficulty == DIFFICULTY_NORMAL ? get_float_arg(EclFloatArgIndex{2}) :
+             g_Globals.difficulty == DIFFICULTY_HARD ? get_float_arg(EclFloatArgIndex{3}) : get_float_arg(EclFloatArgIndex{4}));
+        bullet_props[slot].spd2 = (g_Globals.difficulty == DIFFICULTY_EASY ? get_float_arg(EclFloatArgIndex{5}) :
+             g_Globals.difficulty == DIFFICULTY_NORMAL ? get_float_arg(EclFloatArgIndex{6}) :
+             g_Globals.difficulty == DIFFICULTY_HARD ? get_float_arg(EclFloatArgIndex{7}) : get_float_arg(EclFloatArgIndex{8}));
         break;
     }
     // etCountD(slot, count x4, layers x4): etCount per difficulty.
     case ECL_OP_ET_COUNT_D:
     {
         i32 slot = get_int_arg(0);
-        bullet_props[slot].count = ECL_DIFF_ARG((u16)get_int_arg, 1);
-        bullet_props[slot].layers = ECL_DIFF_ARG((u16)get_int_arg, 5);
+        bullet_props[slot].count = (g_Globals.difficulty == DIFFICULTY_EASY ? static_cast<u16>(get_int_arg(1)) :
+             g_Globals.difficulty == DIFFICULTY_NORMAL ? static_cast<u16>(get_int_arg(2)) :
+             g_Globals.difficulty == DIFFICULTY_HARD ? static_cast<u16>(get_int_arg(3)) : static_cast<u16>(get_int_arg(4)));
+        bullet_props[slot].layers = (g_Globals.difficulty == DIFFICULTY_EASY ? static_cast<u16>(get_int_arg(5)) :
+             g_Globals.difficulty == DIFFICULTY_NORMAL ? static_cast<u16>(get_int_arg(6)) :
+             g_Globals.difficulty == DIFFICULTY_HARD ? static_cast<u16>(get_int_arg(7)) : static_cast<u16>(get_int_arg(8)));
         break;
     }
     // etSpeedR3(slot, speed1, speed2 x3): etSpeed by rank (low, mid, high).
