@@ -1319,3 +1319,50 @@ dec09-true-name-stack, dec09-named-anm-results-current,
 dec09-abs-result-current and dec09-ordinary-field-access.
 The next investigation should attribute the individual low unnamed
 colors to actual source temporaries before proposing further changes.
+
+## 2026-12-11 — alternate ANM receiver and interpolation checkpoint
+
+Keep EnemyData::ecl_run_over_300 (0x0041DCB0) as the sole active
+owner. Starting at c6476e9, commit 13f1f0e restores the original
+receiver argument in both ANM_PLAY_ALTERNATE calls to create_vm_front.
+The candidate callee does not use that argument; the retail call-site
+argument is the evidence. Opcode 316 improves from normalized 0.89320
+(220 bytes) to 0.91262 (219 bytes, target 212). Matching resolved
+entries rise from 52 to 60 of 702, and distinct matching entries from
+33 to 35 of 174, without loss of any previously matching case offset
+or regression in another normalized case ratio. There are still 147
+normalized matching sequences, not 147 exact cases. The owner extent
+remains 21412 bytes. See dec11-alternate-receiver under the existing
+ignored .analysis/ecl-boss-focus evidence directory.
+
+Commit b3a485d expresses velocity interpolation goals directly using
+ordinary conditional expressions, preserving the sentinel comparisons
+and the order of ECL argument reads. The complete linked owner is
+byte-identical before and after this change, SHA-256
+9660a274faf3ec303dca459f06b5b9222931dcb3749bb0367e518f48556fd950.
+See dec11-vel-goals-retest for both builds and hashes. This is a
+byte-preserving source cleanup, not additional matching credit.
+
+Controlled alternatives were built and measured. Explicit shared
+movement state (dec11-movement-shared-state) moves the saved Fog
+pointer to -0x428 but changes the frame to 0x47c and EH operand to
+-0x488. The direct movement tail (dec11-curve-direct-current) improves
+434 to 0.99371 but regresses 601 to 0.86364. A named ABS animation
+result (dec11-abs-named-result) improves 308 but increases the extent
+to 21556 and regresses the movement sequences. Ordinary beam origin
+and the combined alternate-branch changes can reach the target extent
+without improving the complete owner. The final dirty line-origin
+components experiment (dec11-line-origin-components) also reaches
+21408 bytes but shifts the Fog slot to -0x448 and regresses 702 to
+0.64430. The complete experimental source and audit are retained;
+the verified input source was restored and rebuilt. Do not infer
+exactness from extent equality or a normalized diagnostic alone.
+
+The fresh retained report is dec11-retained-final/audit.json. Extent
+21412 versus 21408, frame 0x478, handler operand -0x484, all 702 remap
+bytes equal, Fog cleanup -0x43c versus target -0x420. The focused
+strict audit remains incomplete at the reviewed EH parent, and no
+Factory acceptance was submitted. Further work must establish the
+lifetimes of the hidden allocation/animation result slots and shared
+movement-tail state rather than force stack offsets. No ASM, padding
+or oracle changes were introduced by these experiments.

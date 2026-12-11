@@ -162,3 +162,19 @@ remaining low slots (including ten unnamed four-byte colors).
 See docs/knowledge/ecl-boss-eh.md, ordinary origin section.
 Continue this function; identify those lifetimes rather than forcing
 stack offsets. Do not switch owners or weaken strict acceptance.
+
+## 2026-12-11 — alternate ANM receiver checkpoint
+
+Keep EnemyData::ecl_run_over_300 (0x0041DCB0) as the sole active
+owner until exact. Retained source commits 13f1f0e and b3a485d improve
+opcode 316 from normalized 0.89320 to 0.91262 and resolved matching
+entries from 52/702 to 60/702; the second change is byte-preserving.
+Extent 21412 versus 21408, frame 0x478 and EH operand -0x484 match,
+Fog cleanup -0x43c versus -0x420, strict incomplete. The latest
+incremental rebuild and audit are in
+.analysis/ecl-boss-focus/dec11-retained-final/. The dirty line-origin
+trial was measured, preserved and rejected, not ignored. See the
+Dec 11 checkpoint in docs/knowledge/ecl-boss-eh.md for the movement,
+return-object and laser experiment tradeoffs. Continue investigating
+the actual temporary lifetimes and shared tail; do not switch owners
+or weaken acceptance.
