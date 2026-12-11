@@ -204,7 +204,9 @@ HARNESS_CALLED f32 InterpFloat::step()
     return current;
 }
 
-// FUNCTION: TH16 0x425530
+// Retained by the enemy ECL dispatcher, which preserves its duration
+// across this call. Let LTCG see the actual callers.
+// FUNCTION: TH16 0x425530 NATURAL_LINK
 DECOMP_NOINLINE void InterpFloat2::reset_timer()
 {
     time = 0;
