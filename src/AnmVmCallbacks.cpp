@@ -74,6 +74,13 @@ static void __fastcall gather_sincosmul(Float3 *dst, f32 angle, f32 radius)
 }
 
 // Gives a new child VM its color and flight time.
+static inline void gather_random_offset(Float3 *dst, f32 max_radius)
+{
+    f32 angle = g_replay_safe_rng.randf_neg_1_to_1() * ZUN_PI;
+    gather_sincosmul(dst, angle, g_replay_safe_rng.randf_0_to_1() * max_radius);
+    dst->z = 0.0f;
+}
+
 static __forceinline void gather_setup_child(AnmId *id, ZunColor color, AnmVm *vm)
 {
     AnmVm *child = g_AnmManager->get_vm_with_id(*id);
@@ -143,14 +150,10 @@ int __fastcall anm_gather_effect_on_tick(AnmVm *vm)
         if (data->states[i] == GATHER_PARTICLE_NEW)
         {
             pos = data->start_center;
-            f32 angle = g_replay_safe_rng.randf_neg_1_to_1() * ZUN_PI;
-            gather_sincosmul(&offset, angle, g_replay_safe_rng.randf_0_to_1() * 150.0f);
-            offset.z = 0.0f;
+            gather_random_offset(&offset, 150.0f);
             pos += offset;
             goal = data->mid_center;
-            angle = g_replay_safe_rng.randf_neg_1_to_1() * ZUN_PI;
-            gather_sincosmul(&offset, angle, g_replay_safe_rng.randf_0_to_1() * 50.0f);
-            offset.z = 0.0f;
+            gather_random_offset(&offset, 50.0f);
             goal += offset;
             // Out of the start towards the middle and on to the end.
             offset = goal - pos;
@@ -173,13 +176,9 @@ int __fastcall anm_gather_effect_on_tick(AnmVm *vm)
         else if (child->time_in_script.current >= vm->int_vars[0] + 1 && data->states[i] == GATHER_PARTICLE_OUTBOUND)
         {
             goal = vm->entity_pos;
-            f32 angle = g_replay_safe_rng.randf_neg_1_to_1() * ZUN_PI;
-            gather_sincosmul(&offset, angle, g_replay_safe_rng.randf_0_to_1() * 20.0f);
-            offset.z = 0.0f;
+            gather_random_offset(&offset, 20.0f);
             goal += offset;
-            angle = g_replay_safe_rng.randf_neg_1_to_1() * ZUN_PI;
-            gather_sincosmul(&tangent, angle, g_replay_safe_rng.randf_0_to_1() * 20.0f);
-            tangent.z = 0.0f;
+            gather_random_offset(&tangent, 20.0f);
             child->set_pos_bezier(vm->int_vars[0], &data->mids[i], &data->mid_tangents[i], &goal, &tangent);
             data->states[i] = GATHER_PARTICLE_RETURNING;
         }
