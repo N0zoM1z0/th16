@@ -545,7 +545,7 @@ HARNESS_CALLED i32 EclRunContext::call_sub(EclRunContext *dest, i32 start, i32 u
     if (old_top == 0)
     {
         locals = 0x14;
-        *(i32 *)((u8 *)dest->stack.data + old_top) = old_top;
+        reinterpret_cast<EclStackItem *>(reinterpret_cast<u8 *>(dest->stack.data) + old_top)->i = old_top;
         dest->stack.stack_offset += 4;
     }
     // Call arguments follow the variable-length subroutine name. Their type
@@ -588,7 +588,7 @@ HARNESS_CALLED i32 EclRunContext::call_sub(EclRunContext *dest, i32 start, i32 u
                 }
             }
             i++;
-            arg_offset += 8;
+            arg_offset += sizeof(EclCallArg);
             local++;
         } while (i < ins->param_count);
     }
@@ -597,15 +597,15 @@ HARNESS_CALLED i32 EclRunContext::call_sub(EclRunContext *dest, i32 start, i32 u
     if (old_top != 0)
     {
         stack_offset -= 4;
-        i32 value = *(i32 *)((u8 *)dest->stack.data + stack_offset);
+        i32 value = reinterpret_cast<EclStackItem *>(reinterpret_cast<u8 *>(dest->stack.data) + stack_offset)->i;
         stack_offset = old_top;
-        *(i32 *)((u8 *)dest->stack.data + old_top - 4) = value;
+        reinterpret_cast<EclStackItem *>(reinterpret_cast<u8 *>(dest->stack.data) + old_top - sizeof(EclStackItem))->i = value;
     }
     else
     {
         stack_offset = 4;
     }
-    *(i32 *)((u8 *)dest->stack.data + stack_offset) = top;
+    reinterpret_cast<EclStackItem *>(reinterpret_cast<u8 *>(dest->stack.data) + stack_offset)->i = top;
     stack_offset += 4;
     // Where to return to.
     if (old_top != 0)
