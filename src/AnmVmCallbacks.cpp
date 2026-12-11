@@ -113,10 +113,11 @@ int __fastcall anm_gather_effect_on_tick(AnmVm *vm)
         gather_setup_child(&data->vm_ids[n + 1], color, vm);
         gather_setup_child(&data->vm_ids[n + 2], color, vm);
         // The last one in the complementary color.
-        color.r = 0x2c - color.r;
-        color.g = 0x2c - color.g;
-        color.b = 0x2c - color.b;
-        gather_setup_child(&data->vm_ids[n + 3], color, vm);
+        ZunColor complement = color;
+        complement.r = 0x2c - color.r;
+        complement.g = 0x2c - color.g;
+        complement.b = 0x2c - color.b;
+        gather_setup_child(&data->vm_ids[n + 3], complement, vm);
     }
     for (i32 i = 0; i < 200; i++)
     {
