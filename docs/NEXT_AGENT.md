@@ -1146,3 +1146,41 @@ query retains 400/400 and the enemy death function retains 467/467. Both
 ECL case reports remain unchanged. Evidence and restored trial sources are
 under `.analysis/ecl-boss-focus/dec11-web-round30/`. No new complete exact
 owner or Factory acceptance is claimed.
+
+## 2026-12-12 — restore bullet volley receiver and active spawn index
+
+`1d3f82b` captures the global BulletManager once before the volley loop
+and calls shoot_one through that receiver, instead of using the incoming
+this. The original loads the global and preserves the receiver across the
+loop. Reloading the global on every iteration is a failed 261-byte control.
+The captured receiver restores the complete 279-byte local pass for
+shoot_bullets (0x414da0), from 263 bytes, and the LTCG caller
+LaserCurveInf::run_ex (0x438cb0) restores its complete 1548-byte local pass
+from 1556. LaserLineInf::run_ex shrinks from 1596 to 1592 against 1588; its
+remaining ordinary loop/return placement is not closed. The 365-owner
+comparison loses no prior pass, and both ECL interpreter case diagnostics
+remain unchanged. This is ordinary source compilation, not the diagnostic
+compiler interventions documented in line-run-ex-compiler-trace.md.
+
+`3082a53` reads the newly initialized bullet's active transform index for
+the spawn-animation check, matching its subsequent argument accesses. The
+shoot_one compound owner shrinks from 3024 to 3020 bytes against 2984.
+The instruction diagnostic through the last decoded code return improves
+from 0.932163 to 0.933759; the older linear whole-extent diagnostic also
+improves from 0.875749 to 0.877246. Neither diagnostic compares the complete
+owned dispatch tables, so neither establishes an exact compound owner.
+The local index capture and copied-transform variants regress, as do the
+shared ring-angle tails, displacement vector and protection delta controls.
+The copied-transform control also loses a recovered pass. The separate
+angle-normalization and ring-layer value controls are neutral. All rejected
+variants are restored. The collision goal-lifetime controls are neutral or
+regress the 449/448-byte owner; the shared HIT/state-5 movement and spawning
+coordinate construction controls regress the main bullet tick diagnostic.
+
+Final incremental 453-owner audit: 402 exact, 42 incomplete, nine mismatch.
+Compared with the same starting scope, only four owners change: the two restored passes and the
+straight-laser and shoot_one extent changes; all other verdicts and matched counts survive. Both
+ECL case reports remain unchanged (upper 21424/21408 and 52 matching
+dispatch entries; lower 7046/7046 and 51). The complete local reports and
+trial sources reside in `.analysis/ecl-boss-focus/dec12-web-round31/`.
+No Factory acceptance is claimed or full cold replay submitted.
