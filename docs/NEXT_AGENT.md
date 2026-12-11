@@ -334,3 +334,30 @@ note and `.analysis/ecl-boss-focus/dec11-web-takeover/infinite-retained-audit.js
 The main unresolved issue remains ANM return-object interference, not
 missing artificial stack storage. Keep the actual buffer capacity and
 recovered object bases; use focused incremental comparisons.
+
+## 2026-12-11 — upper and lower ECL source checkpoint
+
+The upper ECL owner remains 21440/21408 bytes with frame 0x4b0,
+Fog cleanup -0x454 and handler -0x4bc. All 702 remap bytes, 37 resolved
+entries and 148 normalized case sequences agree. The final build keeps
+these diagnostics after the lower interpreter and frame-word changes.
+The lower `EclRunContext::ecl_run` owner is 6942/7046 bytes; all 94 remap
+bytes agree, 13 resolved entries and 28 of 67 normalized case sequences
+match. Ordinary float comparisons and named sin/cos results improve the
+aggregate diagnostic from 60.57314 to 61.15561, but not the owner extent.
+The typed saved-frame word operations at 0x474810 and 0x474860 retain
+complete 66- and 37-byte local strict passes. The final incremental
+34-owner audit reports 28 exact, five incomplete and one mismatch.
+See `.analysis/ecl-boss-focus/dec11-web-round3/final-audit.json`,
+`final-lower.json` and `final-boss.json`. No new complete match is claimed.
+
+The prior three source commits restored LaserKind allocation, alternate
+ANM handle references and ECL call tags. The location-reference trial
+changes the lower interpreter's original displacement addressing
+(`[edx-4]` / `[edx]` becomes `[edx]` / `[edx+4]`); restore the prior
+cursor interface until the whole loop's real value lifetimes are resolved.
+The upper ANM XY/Z split, ET_ON receiver variants, and new PosVel circle
+vector controls did not improve their complete diagnostics. Their source
+snapshots and measurements are in `dec11-web-round3/`; the retained
+PosVel owner remains 696/700 bytes. Keep the upper return interference
+and lower interpolation loop as concrete compiler-input questions.
