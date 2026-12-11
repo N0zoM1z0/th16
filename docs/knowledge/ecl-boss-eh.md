@@ -1555,3 +1555,33 @@ No Factory acceptance has been submitted. The next structural problem
 remains coalescing genuine class-return temporaries and reproducing the
 shared positioned-ANM tail while retaining natural source and the
 complete target frame. Do not change the Oracle or switch owners.
+
+## 2026-12-11 — typed spell life flag checkpoint
+
+Commit `1d91914` recovers the named bitfields of the life flag word at
+`EnemyLife+0x18`, removing the separate ECL-only cast for SPELL_MODE.
+The complete ECL owner remains byte-identical to the typed Fog checkpoint
+(SHA-256 `300a1f4125dfa008c1434f6abca6b5c1ccc6fdd0545899d4947b38b42eef0df4`).
+Using the bitfield directly for SPELL activation too is semantically
+natural, but the measured variant moves the current-life load before the
+flag write, unlike the original. The existing volatile write remains
+unresolved; the candidate bitfield variant and focused audit are retained
+under `dec11-life-flag-union/` rather than claimed as a matching advance.
+
+The separate goal and in-place fallback trials in
+`dec11-speed-goal-distinct-lifetime/` did not improve opcode 445 or the
+complete owner. The explicit typed ANM output API trial coalesced several
+return objects, but changed the frame to 0x464 and lost the local strict
+matches of 0x426160 and 0x423260. The combined scoped-Fog experiment was
+also measured; all those changes were restored and the two related
+strict matches reverified. See `dec11-explicit-front-output-object/`,
+`dec11-fog-delete-lifetime/`, and `dec11-output-api-rollback/`.
+
+The retained incremental report `dec11-life-flags-final/audit.json`
+checks the active owner and nine affected/directly related controls:
+eight are locally exact and two remain incomplete. The active owner
+is still 21404 bytes versus 21408, frame 0x478, saved Fog slot -0x428
+versus -0x420, handler -0x484, 54/702 resolved and 34/174 distinct
+matching dispatch entries, and 148 normalized matching case sequences.
+No new matching credit or Factory acceptance is claimed for this
+byte-preserving type correction. Continue the original function.

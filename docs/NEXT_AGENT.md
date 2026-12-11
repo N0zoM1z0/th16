@@ -240,3 +240,16 @@ Six related controls are locally exact, ECL remains incomplete.
 -0x420, 54/702 matching resolved dispatch entries. No cold replay or
 new ASM/padding. Continue the natural temporary-lifetime and positioned
 ANM shared-tail investigation in the same owner.
+
+## 2026-12-11 — typed spell life flag checkpoint
+
+Continue only `EnemyData::ecl_run_over_300` (0x0041DCB0). Commit
+1d91914 replaces the SPELL_MODE pointer cast with the real life-word
+bitfields; its complete linked ECL owner is byte-identical to 4cf4e53.
+The direct bitfield activation and distinct speed-goal variants were
+measured and rejected. The final affected-owner audit is
+`.analysis/ecl-boss-focus/dec11-life-flags-final/`: eight related
+controls locally exact, two owners incomplete. The ECL extent is
+21404/21408, frame 0x478, handler -0x484, Fog -0x428 versus -0x420,
+54/702 matching resolved dispatch entries. No new binary matching
+credit. Keep recovering actual stack lifetimes and shared case tails.
