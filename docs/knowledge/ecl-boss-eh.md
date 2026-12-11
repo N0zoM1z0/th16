@@ -1614,3 +1614,57 @@ The next structural task remains reproducing the compiler's original
 shared return-object and stack lifetimes, rather than adding arbitrary
 local storage. The 26 differing normalized case sequences and the
 reviewed EH graph still prevent exactness. No Factory receipt was submitted.
+
+## 2026-12-11 — local curve interpolation and read-only sky goal
+
+The active owner remains `EnemyData::ecl_run_over_300` (0x0041DCB0).
+Commit `d1c6295` expresses the non-null, read-only `CameraSky` goal as
+`const CameraSky &`. Original function context confirms that the only
+callers of `StageInner::set_sky_interp` are this owner and `run_std`;
+the function only reads the goal. Its complete 191-byte local strict
+comparison is unchanged, and the ECL owner is byte-identical to the
+preceding checkpoint. The `run_std` audit remains incomplete because
+one linked field lacks an independent binding.
+
+Commit `34cfc0a` removes the explicit movement-finalizer label and four
+function-scope temporaries, restores the two mode getter / per-axis
+flag / mode-store sequences, and resolves the curve position member
+only when it is needed. C2 merges the ordinary case tails. Opcode 434
+now differs by just the EDX reload within its contiguous diagnostic
+span; opcode 556 now uses the original ECX source cursor in the
+inlined string-copy loop, differing only in automatic alignment NOP
+encoding and layout. The original source of 556 was not changed.
+
+| Diagnostic | Before | Retained | Target |
+|---|---:|---:|---:|
+| Owner extent | 21404 | 21420 | 21408 |
+| Frame | 0x478 | 0x478 | 0x478 |
+| Fog saved slot | -0x428 | -0x428 | -0x420 |
+| Handler operand | -0x484 | -0x484 | -0x484 |
+| Resolved matching entries | 54/702 | 37/702 | 702/702 |
+| Normalized case 434 | 0.96154 | 0.99371 | 1 |
+| Normalized case 556 | 0.33333 | 0.88889 | 1 |
+| Normalized case 702 | 0.76000 | 0.78667 | 1 |
+| Normalized case 711 | 0.76259 | 0.74820 | 1 |
+
+This is a source-structure and instruction-sequence improvement with a
+layout tradeoff, not an exactness claim. All 702 remap bytes agree;
+148/174 normalized case sequences and 18/174 distinct starts agree.
+The retained incremental build, SHA-256, diagnostics and 11-owner audit
+are in `.analysis/ecl-boss-focus/dec11-curve-and-sky-final/`. Eight related
+controls are locally exact, and the ECL owner, `run_std`, and laser
+allocator remain incomplete. No acceptance receipt was submitted.
+
+Rejected controls remain under `dec11-laser-allocator-common-site`,
+`dec11-readonly-laser-parameters`, `dec11-sky-natural-link`,
+`dec11-infinite-ctor-natural`, `dec11-member-interp-tail`,
+`dec11-direct-curve-member-lifetime`, `dec11-direct-curve-origin-followup`,
+and `dec11-curve-receiver-scope`. Making the allocator and virtual
+initializers read-only does not remove the four independent objects'
+interference clique: the frame still grows to 0xe7c. Reusing an explicit
+common allocator call also regresses the case bodies. Moving the curve
+position receiver to after the second mode getter loses the recovered
+ECX string-copy loop. All these variants were restored. Continue the
+same owner, with the original shared return and scratch lifetimes as
+the primary structural problem. Do not weaken the strict gate or add
+filler to force the frame or case offsets.

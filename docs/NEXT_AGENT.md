@@ -266,3 +266,16 @@ controls are locally exact; the active owner is incomplete. 21404/21408
 bytes, 0x478 frame, Fog -0x428 versus -0x420, handler -0x484; 54/702
 resolved entries and 148/174 normalized case sequences agree. Continue
 with the same owner; no exactness credit is claimed for the type cleanup.
+
+## 2026-12-11 — local curve and sky goal checkpoint
+
+Continue only `EnemyData::ecl_run_over_300` (0x0041DCB0). Commits
+d1c6295 and 34cfc0a recover the read-only sky goal and natural local
+curve interpolation lifetimes. The latter improves normalized cases
+434, 556 and 702; 711 regresses slightly. Retained extent 21420/21408,
+frame 0x478, handler -0x484, Fog -0x428 versus -0x420, matching resolved
+entries 37/702, 148/174 normalized sequences. See
+`.analysis/ecl-boss-focus/dec11-curve-and-sky-final/` and the corresponding
+knowledge note. The focused audit is still incomplete. Read-only laser
+parameters do not resolve the C2 interference clique. Continue the same
+owner and preserve the measured rejected controls.
