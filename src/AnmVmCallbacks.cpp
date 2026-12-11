@@ -189,7 +189,7 @@ int __fastcall anm_gather_effect_on_tick(AnmVm *vm)
     {
         return -1;
     }
-    data->timer.tick_goto();
+    data->timer.tick_split();
     return 0;
 }
 
