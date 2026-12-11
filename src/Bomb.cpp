@@ -37,7 +37,7 @@ i32 BombInf::on_draw()
 }
 
 // FUNCTION: TH16 0x40d550
-i32 BombInf::compute_damage(i32 enemy_pos, i32 enemy_size)
+i32 BombInf::compute_damage(Float3 *enemy_pos, Float2 *enemy_size)
 {
     return 0;
 }
@@ -417,7 +417,7 @@ i32 BombAyaAInf::on_draw()
 }
 
 // FUNCTION: TH16 0x40ebf0
-i32 BombAyaAInf::compute_damage(i32 enemy_pos, i32 enemy_size)
+i32 BombAyaAInf::compute_damage(Float3 *enemy_pos, Float2 *enemy_size)
 {
     return 0;
 }
@@ -434,7 +434,7 @@ i32 BombCirnoAInf::on_draw()
 }
 
 // FUNCTION: TH16 0x40f4a0
-i32 BombCirnoAInf::compute_damage(i32 enemy_pos, i32 enemy_size)
+i32 BombCirnoAInf::compute_damage(Float3 *enemy_pos, Float2 *enemy_size)
 {
     return 0;
 }
@@ -451,7 +451,7 @@ i32 BombMarisaAInf::on_draw()
 }
 
 // FUNCTION: TH16 0x40fe70
-i32 BombMarisaAInf::compute_damage(i32 enemy_pos, i32 enemy_size)
+i32 BombMarisaAInf::compute_damage(Float3 *enemy_pos, Float2 *enemy_size)
 {
     return 0;
 }
@@ -468,7 +468,7 @@ i32 BombReimuAInf::on_draw()
 }
 
 // FUNCTION: TH16 0x411270
-i32 BombReimuAInf::compute_damage(i32 enemy_pos, i32 enemy_size)
+i32 BombReimuAInf::compute_damage(Float3 *enemy_pos, Float2 *enemy_size)
 {
     return 0;
 }

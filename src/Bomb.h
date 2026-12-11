@@ -94,7 +94,7 @@ class BombInf : public TaskInf
     // The bomb's own damage to an enemy at enemy_pos (with enemy_size for
     // a rectangle; both Float3 pointers): 0 for every bomb, which hurt
     // through damage sources instead.
-    virtual i32 compute_damage(i32 enemy_pos, i32 enemy_size);
+    virtual i32 compute_damage(Float3 *enemy_pos, Float2 *enemy_size);
     // Cancels the bullets and lasers the bomb covers this frame.
     virtual i32 cancel_bullets();
     // Ends a bomb still running when the stage is cleared (only Reimu's
@@ -190,7 +190,7 @@ class BombReimuAInf : public BombInf
     virtual i32 cancel_bullets();
     virtual void end_at_stage_clear();
     virtual i32 on_draw();
-    virtual i32 compute_damage(i32 enemy_pos, i32 enemy_size);
+    virtual i32 compute_damage(Float3 *enemy_pos, Float2 *enemy_size);
 };
 
 // Cirno's bomb: a circle of ice that grows around where she bombed.
@@ -202,7 +202,7 @@ class BombCirnoAInf : public BombInf
     virtual i32 on_tick();
     virtual i32 cancel_bullets();
     virtual i32 on_draw();
-    virtual i32 compute_damage(i32 enemy_pos, i32 enemy_size);
+    virtual i32 compute_damage(Float3 *enemy_pos, Float2 *enemy_size);
     virtual void end_at_stage_clear();
 };
 
@@ -215,7 +215,7 @@ class BombAyaAInf : public BombInf
     virtual i32 on_tick();
     virtual i32 cancel_bullets();
     virtual i32 on_draw();
-    virtual i32 compute_damage(i32 enemy_pos, i32 enemy_size);
+    virtual i32 compute_damage(Float3 *enemy_pos, Float2 *enemy_size);
     virtual void end_at_stage_clear();
 };
 
@@ -229,7 +229,7 @@ class BombMarisaAInf : public BombInf
     __declspec(safebuffers) virtual i32 on_tick();
     virtual i32 cancel_bullets();
     virtual i32 on_draw();
-    virtual i32 compute_damage(i32 enemy_pos, i32 enemy_size);
+    virtual i32 compute_damage(Float3 *enemy_pos, Float2 *enemy_size);
     virtual void end_at_stage_clear();
 };
 
@@ -241,7 +241,7 @@ class BombReimuSubInf : public BombInf
     virtual i32 begin();
     virtual i32 on_tick();
     virtual i32 on_draw();
-    virtual i32 compute_damage(i32 enemy_pos, i32 enemy_size);
+    virtual i32 compute_damage(Float3 *enemy_pos, Float2 *enemy_size);
     virtual i32 cancel_bullets();
     virtual void end_at_stage_clear();
 };
@@ -254,7 +254,7 @@ class BombCirnoSubInf : public BombInf
     virtual i32 begin();
     virtual i32 on_tick();
     virtual i32 on_draw();
-    virtual i32 compute_damage(i32 enemy_pos, i32 enemy_size);
+    virtual i32 compute_damage(Float3 *enemy_pos, Float2 *enemy_size);
     virtual i32 cancel_bullets();
     virtual void end_at_stage_clear();
 };
@@ -267,7 +267,7 @@ class BombAyaSubInf : public BombInf
     virtual i32 begin();
     virtual i32 on_tick();
     virtual i32 on_draw();
-    virtual i32 compute_damage(i32 enemy_pos, i32 enemy_size);
+    virtual i32 compute_damage(Float3 *enemy_pos, Float2 *enemy_size);
     virtual i32 cancel_bullets();
     virtual void end_at_stage_clear();
 };
@@ -280,7 +280,7 @@ class BombMarisaSubInf : public BombInf
     virtual i32 begin();
     virtual i32 on_tick();
     virtual i32 on_draw();
-    virtual i32 compute_damage(i32 enemy_pos, i32 enemy_size);
+    virtual i32 compute_damage(Float3 *enemy_pos, Float2 *enemy_size);
     virtual i32 cancel_bullets();
     virtual void end_at_stage_clear();
 };
@@ -293,7 +293,7 @@ class BombAllSubInf : public BombInf
     virtual i32 begin();
     virtual i32 on_tick();
     virtual i32 on_draw();
-    virtual i32 compute_damage(i32 enemy_pos, i32 enemy_size);
+    virtual i32 compute_damage(Float3 *enemy_pos, Float2 *enemy_size);
     virtual i32 cancel_bullets();
     virtual void end_at_stage_clear();
 };
