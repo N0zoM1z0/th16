@@ -476,20 +476,20 @@ int EnemyData::ecl_run_over_300()
     {
         i32 slot = full->context.current_context->get_int_arg(0);
         i32 n = full->context.current_context->get_int_arg(1);
-        AnmId *id = &anm_ids[slot];
-        g_AnmManager->delete_vm(*id);
-        id->id = 0;
+        AnmId &id = anm_ids[slot];
+        g_AnmManager->delete_vm(id);
+        id.id = 0;
         AnmLoaded *anm = g_EnemyManager->anim_statement_anms[selected_anm_index];
         i32 layer = anm_layers + 7;
         if (n >= 0)
         {
-            *id = anm->create_vm_front(anm_set_main + 5 + n, layer, anm);
+            id = anm->create_vm_front(anm_set_main + 5 + n, layer, anm);
         }
         else
         {
-            *id = anm->create_vm_front(anm_set_main, layer, anm);
+            id = anm->create_vm_front(anm_set_main, layer, anm);
         }
-        AnmVm *vm = id->find_or_clear();
+        AnmVm *vm = id.find_or_clear();
         if (slot == 0)
         {
             final_sprite_size.x = vm->scale.y * vm->sprite_size.y;
@@ -497,7 +497,7 @@ int EnemyData::ecl_run_over_300()
         }
         if (flags_low & ENEMY_FLAG_INTANGIBLE)
         {
-            id->hide_tree();
+            id.hide_tree();
         }
         break;
     }
