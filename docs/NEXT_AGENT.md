@@ -693,3 +693,43 @@ reports reproduce their retained checkpoints. No new complete exact
 owner or Factory acceptance is claimed. Continue with actual operand
 lifetimes, especially the arithmetic common tails and rotation inputs,
 without adding synthetic storage or weakening the comparison.
+
+## 2026-12-11 — typed animation entry pointers and cancellation arguments
+
+`AnmLoaded::anm_file` and `AnmLoadedD3D::entry` hold actual `AnmRawEntry *`
+values (`4cb8fdb`). Remove the casts in texture loading, device reset, and
+entry traversal. The 48-owner before/after comparison preserves all 40 exact,
+seven incomplete and one mismatch results. The first incremental compilation
+of the changed header timed out; the next invocation completed using the
+existing object cache. No clean build was performed.
+
+`LaserManager::cancel_in_rectangle` forwards its real mode and protection
+arguments instead of hardcoding the values at the virtual call (`6bf8bd8`).
+The original caller's constant arguments still fold under LTCG. The complete
+142-byte candidate retains 66 matched bytes and its frame residual. All 150
+scoped Laser/Bomb/Player/ECL verdicts, extents and matched counts agree with
+the freshly rebuilt preceding checkpoint (123 exact, 22 incomplete, five
+mismatch). The radius owner remains 109/119 bytes.
+
+Independent integer arithmetic stores increase the lower ECL owner to 7106
+bytes, and relocating its existing arithmetic label is neutral. The SETF
+raw-pop trial reaches the target's rotation sequence but reduces the owner to
+7010 bytes and regresses other dispatch spans. Both are restored. The planar
+hitbox rotation trial changes EnemyData::step_logic to 2198/2207 and lowers
+its instruction diagnostic; the original scalar source is restored. The ANM
+loader's unsigned count and saved-owner input experiment emits 423/430 bytes
+but loses normalized similarity and the correct frame. It is not retained.
+The inherited float-getter bit-copy experiment preserves both interpreter
+case diagnostics but loses the two 229-byte getter passes (202 and 203 bytes
+matched), so it is also restored after an independent build and audit.
+
+The final 285-owner incremental audit at the typed ECL resource checkpoint
+`f398963` reports 244 exact, 33 incomplete and eight mismatch. All 146 owners
+in the preceding ECL/Player/Enemy scope retain their verdicts, extents and
+matched counts. The 7046-byte lower and 21440-byte upper interpreter case
+reports reproduce the preceding checkpoint exactly. Retain the focused
+measurements under `.analysis/ecl-boss-focus/dec11-web-round18b/`, including
+`anm-{before,after}-audit.json`, `rectangle-{before,retained}-audit.json`,
+`restored-final-*` and the rejected trial sources. This checkpoint restores
+source types and genuine parameter use; it does not close a new exact owner
+or claim Factory acceptance.
