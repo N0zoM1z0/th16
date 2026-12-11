@@ -118,16 +118,26 @@ int EclResourceInf::load_file(const char *filename)
     return 0;
 }
 
+// An ANIM or ECLI block begins with its magic and string count.
+// The variable-length, NUL-terminated names follow the two words.
+struct EclIncludeList
+{
+    u32 magic;
+    u32 count;
+    char names[1];
+};
+static_assert(offsetof(EclIncludeList, names) == 8, "ECL include names offset");
+
 // FUNCTION: TH16 0x41b040
 int EclResourceInf::load_includes(void *data)
 {
-    u32 *header = (u32 *)data;
-    if (header[0] != 'MINA')
+    EclIncludeList *header = static_cast<EclIncludeList *>(data);
+    if (header->magic != 'MINA')
     {
         return 0;
     }
-    char *name = (char *)&header[2];
-    for (u32 i = 0; i < header[1]; i++)
+    char *name = header->names;
+    for (u32 i = 0; i < header->count; i++)
     {
         g_EnemyManager->anim_statement_anms[2 + i] = AnmManager::preload_anm(i + ANM_SLOT_ENEMY_FIRST, name);
         if (g_EnemyManager->anim_statement_anms[2 + i] == NULL)
@@ -142,11 +152,11 @@ int EclResourceInf::load_includes(void *data)
     {
         name += 4 - misalign;
     }
-    header = (u32 *)name;
-    if (header[0] == 'ILCE')
+    header = reinterpret_cast<EclIncludeList *>(name);
+    if (header->magic == 'ILCE')
     {
-        name = (char *)&header[2];
-        for (u32 i = 0; i < header[1]; i++)
+        name = header->names;
+        for (u32 i = 0; i < header->count; i++)
         {
             load_file(name);
             name += strlen(name) + 1;
