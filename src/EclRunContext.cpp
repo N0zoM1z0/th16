@@ -186,7 +186,7 @@ HARNESS_CALLED f32 EclRunContext::pop_float_arg(int index)
         {
             // Read as an int, as in pop_float_arg_given_value.
             stack.stack_offset -= 4;
-            i32 item = reinterpret_cast<EclStackItem *>(reinterpret_cast<u8 *>(stack.data) + stack.stack_offset)->i;
+            i32 item = stack.word_at(stack.stack_offset)->i;
             stack.stack_offset -= 4;
             EclStackValueKind type = stack.entry_at(stack.stack_offset)->type;
             f32 result;
@@ -261,7 +261,7 @@ HARNESS_CALLED f32 EclRunContext::pop_float_arg_given_value(int index, f32 value
             // The entry is read as an int and reinterpreted for the float
             // return; through EclStackItem the registers come out swapped.
             stack.stack_offset -= 4;
-            i32 item = reinterpret_cast<EclStackItem *>(reinterpret_cast<u8 *>(stack.data) + stack.stack_offset)->i;
+            i32 item = stack.word_at(stack.stack_offset)->i;
             stack.stack_offset -= 4;
             EclStackValueKind type = stack.entry_at(stack.stack_offset)->type;
             f32 result;
@@ -684,7 +684,7 @@ __forceinline f32 *EclRunContext::float_arg_ptr_at(SptInf *vm, const EclLocation
         f32 value = ins->args[index].f;
         if (value >= 0.0f)
         {
-            return (f32 *)((u8 *)stack.data + (stack.base_offset + (i32)value));
+            return reinterpret_cast<f32 *>(stack.local_ptr((i32)value));
         }
         return vm->get_float_global_ptr((i32)value);
     }
