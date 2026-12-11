@@ -1668,3 +1668,63 @@ ECX string-copy loop. All these variants were restored. Continue the
 same owner, with the original shared return and scratch lifetimes as
 the primary structural problem. Do not weaken the strict gate or add
 filler to force the frame or case offsets.
+
+## 2026-12-11 — typed operands and current ANM return colors
+
+The active owner remains `EnemyData::ecl_run_over_300` at 0x0041DCB0.
+Commit `9f9df87` removes the transform-field macro and accesses the
+selected `BulletEx` through a reference. The separately indexed `c`
+field is retained: rewriting it through the reference changes the
+original address calculation and the surrounding case layout.
+Commit `5d82b22` exposes the inline instruction string operand as a
+read-only character pointer and makes the stored transform subroutine
+name const-correct. The directly affected `0x413860` and `0x41aa70`
+consumers pass their focused strict comparisons.
+
+The complete linked ECL owner is unchanged by both commits. The
+owner-gated C2 trace in
+`.analysis/ecl-boss-focus/dec11-current-curve-stackpack/` recorded 202
+paired color calls, 202 elements and 29 colors. Its debugger-linked
+owner and the final ordinary incremental owner both hash to
+`258d225d5469bdb9b524d9a6a0370815d6a02054376d587b14a9e5ce4903b974`.
+The trace therefore describes the retained owner, not an older
+experimental binary.
+
+| Candidate slot | Observed use | Original slot |
+|---|---|---|
+| -0x464 | 338 front-list insertion result | -0x420 |
+| -0x468 | 307 front-list insertion result | -0x420 (shared tail) |
+| -0x46c | 314 animation creation result | -0x420 |
+| -0x470 | 308 absolute animation result | -0x40c |
+| -0x474 | 315 front-list insertion result | -0x420 |
+| -0x478 | 306 main animation result | -0x420 |
+| -0x47c | 318 reset animation result | -0x420 |
+| -0x480 | 313 selected animation result | -0x420 |
+| -0x484 | 316 nonnegative alternate result | -0x420 |
+| -0x428 | Six co-colored four-byte temporaries, including 316 negative branch and Fog cleanup | -0x420 |
+| -0x418 | 339 named animation result | -0x414 |
+| -0x3f8 | CameraSky | -0x484 |
+| -0x3dc | Laser scratch union base | -0x408 |
+| -0x58 | SPELL name destination | -0x90 |
+
+The nine unique anonymous return slots each advance the running color
+offset by four bytes; the six co-colored elements at -0x428 only
+advance it once. This is a measured stack allocation distinction, not
+an inference that every anonymous symbol represents an ANM result.
+The subsequent direct case-local named-result, const-reference and
+member-id experiments (`dec11-case-local-anm-copy-result`) change
+this allocation but enlarge the frame to 0x47c or regress case
+instructions. The explicit output API remains rejected. The next
+structural investigation must explain why the first nine return
+objects cannot share a color while the six other temporaries can,
+without changing the already-matching return ABI or inventing storage.
+
+The other sky-temporary, alternate-script, positioned-effect helper,
+shooter constructor, and constructed-record-reference experiments
+are preserved in their dec11 analysis directories. None justified
+retention. The final incremental nine-owner audit in
+`.analysis/ecl-boss-focus/dec11-typed-operands-and-stackpack-final/`
+reports eight locally exact related controls and the incomplete active
+owner. Extent 21420/21408, frame 0x478, Fog -0x428/-0x420, handler
+-0x484, remap 702/702, resolved entries 37/702, normalized sequences
+148/174. No new binary matching credit or Factory acceptance is claimed.

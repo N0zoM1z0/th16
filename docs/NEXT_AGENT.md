@@ -279,3 +279,18 @@ entries 37/702, 148/174 normalized sequences. See
 knowledge note. The focused audit is still incomplete. Read-only laser
 parameters do not resolve the C2 interference clique. Continue the same
 owner and preserve the measured rejected controls.
+
+## 2026-12-11 — typed operands and return-color checkpoint
+
+Continue only `EnemyData::ecl_run_over_300` (0x0041DCB0). Commits
+9f9df87 and 5d82b22 restore typed transform and string operand access;
+the complete owner bytes remain unchanged. The current owner-gated
+StackPack trace identifies nine independent ANM return slots at
+-0x464 through -0x484, versus the target's mostly shared -0x420 slot.
+Six other four-byte elements already share -0x428. See the latest
+knowledge note and `.analysis/ecl-boss-focus/dec11-current-curve-stackpack/`.
+Final focused verification: `dec11-typed-operands-and-stackpack-final/`.
+The owner remains incomplete; 21420/21408 bytes, frame 0x478, handler
+-0x484, Fog -0x428 versus -0x420. Investigate the interference distinction
+between the actual return objects, not arbitrary slot offsets. Do not
+switch owners or weaken the strict gate.
