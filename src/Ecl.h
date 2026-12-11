@@ -214,11 +214,10 @@ struct EclStack
         {
             offset += sizeof(EclStackItem);
         }
-        memcpy(output, (const u8 *)data + (stack_offset + offset), sizeof(EclStackItem));
+        memcpy(output, word_at(stack_offset + offset), sizeof(EclStackItem));
         if (requested_type)
         {
-            EclStackValueKind actual = *(EclStackValueKind *)
-                ((u8 *)data + stack_offset + offset - sizeof(EclStackItem));
+            EclStackValueKind actual = entry_at(stack_offset + offset - sizeof(EclStackItem))->type;
             switch (actual)
             {
             case ECL_STACK_FLOAT:
