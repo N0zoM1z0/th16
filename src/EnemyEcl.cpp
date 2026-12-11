@@ -2613,7 +2613,7 @@ int EnemyData::ecl_run_over_300()
     case ECL_OP_STAGE_FOG:
     {
         i32 time = get_int_arg(0);
-        i32 method = get_int_arg(1);
+        InterpMode method = static_cast<InterpMode>(get_int_arg(1));
         ZunColor color;
         color.d3d = get_int_arg(2);
         CameraSky sky(

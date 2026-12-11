@@ -445,3 +445,26 @@ worse normalized similarity and was rejected. The enemy timer controls do
 not close `kill_all_no_set_death`. Evidence is in
 `.analysis/ecl-boss-focus/dec11-web-round9/`. Preserve the existing call
 frame changes; no new exact owner or Factory acceptance is claimed.
+
+## 2026-12-11 — Stage small sway and typed sky interpolation
+
+`StageInner::run_std` now calculates the small-X-sway displacement and
+camera tilt as separate real values before the two writes (`57bfc1c`).
+The complete candidate extent moves from 3184 to 3200 bytes (target 3204);
+the normalized contiguous instruction diagnostic improves from 0.965954
+to 0.973913. The three position/facing/up interpolation goal copies and
+Bezier stores still differ in scheduling; the stage timer tick's scalar
+register choice and the original EH owner review also remain open. The
+Stage/EnemyFog/Fog scope and the two ECL interpreters preserve all 31
+preceding local exact results. The shared sky interpolation helper now
+accepts InterpMode directly, with the two bytecode callers converting at
+the input boundary. It remains locally exact at 191/191 bytes. The final
+38-owner incremental audit reports 32 exact and six incomplete; both
+ECL case reports and the 3200-byte Stage diagnostic are unchanged by
+this interface recovery. No new complete exact owner is claimed.
+
+Evidence: `.analysis/ecl-boss-focus/dec11-web-round10/`, including
+`stage-rock-retained-*` and `sky-mode-*`. The snapshot discriminator,
+PosVel circle and texture-reload controls did not close their respective
+owners and have been restored. Retain the natural small-sway result
+variables, not the unsuccessful timer or whole-vector copy controls.
