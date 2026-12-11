@@ -203,10 +203,6 @@ static __forceinline void copy_ex_and_get_shot_origin(
 // FUNCTION: TH16 0x41dcb0
 int EnemyData::ecl_run_over_300()
 {
-    PosVel EnemyData::*movement_pos_vel_member;
-    register InterpStrange1 *movement_interp;
-    register f32 movement_goal_x;
-    register f32 movement_goal_y;
     register EnemyInf *full_vm = full;
     register EclRawInstr *instr = full_vm->context.current_context->current_instr();
     EclLaserScratchStorage scratch;
@@ -603,13 +599,14 @@ int EnemyData::ecl_run_over_300()
     case ECL_OP_MOVE_POS_TIME_OFFSET:
     case ECL_OP_MOVE_POS_REL_TIME_OFFSET:
     {
+        PosVel EnemyData::*position_member;
         if (instr->opcode == ECL_OP_MOVE_POS_TIME || instr->opcode == ECL_OP_MOVE_POS_TIME_OFFSET)
         {
-            movement_pos_vel_member = &EnemyData::abs_pos;
+            position_member = &EnemyData::abs_pos;
         }
         else
         {
-            movement_pos_vel_member = &EnemyData::rel_pos;
+            position_member = &EnemyData::rel_pos;
         }
         InterpStrange1 EnemyData::*position_interp_member;
         if (instr->opcode == ECL_OP_MOVE_POS_TIME || instr->opcode == ECL_OP_MOVE_POS_TIME_OFFSET)
@@ -620,9 +617,8 @@ int EnemyData::ecl_run_over_300()
         {
             position_interp_member = &EnemyData::rel_pos_i;
         }
-        PosVel *pos_vel = &(this->*movement_pos_vel_member);
-        InterpStrange1 *position_interp =
-            &(this->*position_interp_member);
+        PosVel *pos_vel = &(this->*position_member);
+        InterpStrange1 *position_interp = &(this->*position_interp_member);
 
         f32 goal_x = full->context.current_context->get_float_arg(EclFloatArgIndex{2});
         f32 goal_y = full->context.current_context->get_float_arg(EclFloatArgIndex{3});
@@ -661,19 +657,6 @@ int EnemyData::ecl_run_over_300()
         pos_vel->flags &= ~0xf;
         break;
     }
-    // moveCurve and moveBezier share the interpolation's final position,
-    // goal, timer and PosVel-flag updates.
-    ecl_movement_interp_finish:
-    {
-        PosVel *movement_pos_vel = &(this->*movement_pos_vel_member);
-        movement_interp->initial = movement_pos_vel->pos;
-        f32 goal_y = movement_goal_y > -999999.0 ? movement_goal_y : movement_pos_vel->pos.y;
-        f32 goal_x = movement_goal_x > -999999.0 ? movement_goal_x : movement_pos_vel->pos.x;
-        movement_interp->goal = Float3(goal_x, goal_y, 0.0f);
-        movement_interp->reset_timer();
-        movement_pos_vel->flags &= ~0xf;
-        break;
-    }
     // moveCurve(time, mode_x, mode_y, x, y) and its variants: separate
     // modes for x and y.
     case ECL_OP_MOVE_CURVE:
@@ -685,7 +668,6 @@ int EnemyData::ecl_run_over_300()
                                  ? &EnemyData::abs_pos : &EnemyData::rel_pos;
         InterpStrange1 *interp = instr->opcode == ECL_OP_MOVE_CURVE || instr->opcode == ECL_OP_MOVE_CURVE_OFFSET
                                     ? &abs_pos_i : &rel_pos_i;
-        PosVel *pos_vel = &(this->*pos_vel_member);
         f32 x = full->context.current_context->get_float_arg(EclFloatArgIndex{3});
         f32 y = full->context.current_context->get_float_arg(EclFloatArgIndex{4});
         if (full->context.current_context->get_int_arg(0) <= 0)
@@ -693,6 +675,7 @@ int EnemyData::ecl_run_over_300()
             interp->end_time = 0;
             break;
         }
+        PosVel *pos_vel = &(this->*pos_vel_member);
         if (instr->opcode == ECL_OP_MOVE_CURVE_OFFSET || instr->opcode == ECL_OP_MOVE_CURVE_REL_OFFSET)
         {
             f32 current_x = pos_vel->pos.x;
@@ -710,15 +693,19 @@ int EnemyData::ecl_run_over_300()
         interp->end_time = full->context.current_context->get_int_arg(0);
         interp->bezier_1 = g_zero_vec;
         interp->bezier_2 = g_zero_vec;
-        interp->method_for_1d = static_cast<InterpMode>(full->context.current_context->get_int_arg(1));
+        InterpMode mode_x = static_cast<InterpMode>(full->context.current_context->get_int_arg(1));
         interp->axis_flags |= INTERP_STRANGE_PER_AXIS;
-        interp->method_for_1d_y = static_cast<InterpMode>(full->context.current_context->get_int_arg(2));
+        interp->method_for_1d = mode_x;
+        InterpMode mode_y = static_cast<InterpMode>(full->context.current_context->get_int_arg(2));
         interp->axis_flags |= INTERP_STRANGE_PER_AXIS;
-        movement_pos_vel_member = pos_vel_member;
-        movement_interp = interp;
-        movement_goal_x = x;
-        movement_goal_y = y;
-        goto ecl_movement_interp_finish;
+        interp->method_for_1d_y = mode_y;
+        interp->initial = pos_vel->pos;
+        f32 goal_y = y > -999999.0 ? y : pos_vel->pos.y;
+        f32 goal_x = x > -999999.0 ? x : pos_vel->pos.x;
+        interp->goal = Float3(goal_x, goal_y, 0.0f);
+        interp->reset_timer();
+        pos_vel->flags &= ~0xf;
+        break;
     }
     // moveBezier(time, b1x, b1y, x, y, b2x, b2y), moveBezierRel
     case ECL_OP_MOVE_BEZIER:
