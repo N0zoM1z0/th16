@@ -468,3 +468,26 @@ Evidence: `.analysis/ecl-boss-focus/dec11-web-round10/`, including
 PosVel circle and texture-reload controls did not close their respective
 owners and have been restored. Retain the natural small-sway result
 variables, not the unsuccessful timer or whole-vector copy controls.
+
+## 2026-12-11 — STD argument words and Bezier field order
+
+The two STD Bezier setup arms now store the interpolation method before
+publishing the second control vector (`7f7f694`). The complete Stage owner
+remains 3200/3204 bytes; its normalized contiguous instruction diagnostic
+improves from 0.973913 to 0.977075. Timer register selection, vector copy
+scheduling and the unbound EH field are still open. STD argument words now
+have integer, float, unsigned and byte views (`cc6ffc2`), eliminating the
+old scattered pointer casts. The 141-byte jump-to-label owner remains
+locally exact, and the Stage and both ECL diagnostics are unchanged by
+this representation change. The integer argument pop leaves now use a
+word accessor and the typed stack tag, retaining 171/171 and 179/179 bytes.
+The conditional typed peek from `55dffed` already closes the 175-byte
+integer getter locally; the older argument-codegen frontier text is historical.
+The broader inline push/pop rewrites were rejected after their arithmetic
+case regressions. The final 64-owner incremental scope reports 56 exact
+and eight incomplete, with unchanged ECL extents (7034 and 21440 bytes).
+Evidence: `.analysis/ecl-boss-focus/dec11-web-round11/`, particularly
+`bezier-retained-*`, `typed-std-*` and `leaf-retained-*`. The split stack
+trial tool call timed out after writing all three results; the final retained
+combination was rebuilt and audited independently. No new complete exact
+owner or Factory acceptance is claimed.

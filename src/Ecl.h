@@ -244,6 +244,12 @@ struct EclStack
         return (i32 *)((u8 *)data + base_offset + offset);
     }
 
+    // The stack also holds plain words in call frames and locals.
+    __forceinline EclStackItem *word_at(i32 byte_offset)
+    {
+        return reinterpret_cast<EclStackItem *>(reinterpret_cast<u8 *>(data) + byte_offset);
+    }
+
     // Typed pushes and pops of the expression stack, inlined into
     // EclRunContext::ecl_run.
     __forceinline i32 pop_int()

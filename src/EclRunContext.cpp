@@ -145,10 +145,10 @@ HARNESS_CALLED i32 EclRunContext::pop_int_arg(int index)
         // As in get_int_arg (matching).
         if (ins->args[index].i <= -1 && value >= -100)
         {
-            stack.stack_offset -= 4;
-            EclStackItem item = *(EclStackItem *)((u8 *)stack.data + stack.stack_offset);
-            stack.stack_offset -= 4;
-            EclStackValueKind type = *(EclStackValueKind *)((u8 *)stack.data + stack.stack_offset);
+            stack.stack_offset -= sizeof(EclStackItem);
+            EclStackItem item = *stack.word_at(stack.stack_offset);
+            stack.stack_offset -= sizeof(EclStackItem);
+            EclStackValueKind type = stack.entry_at(stack.stack_offset)->type;
             // As in get_int_arg (matching).
             i32 result;
             if (type == ECL_STACK_FLOAT)
@@ -221,10 +221,10 @@ i32 EclRunContext::pop_int_arg_given_value(int index, i32 value)
         }
         if (value <= -1 && value >= -100)
         {
-            stack.stack_offset -= 4;
-            EclStackItem item = *(EclStackItem *)((u8 *)stack.data + stack.stack_offset);
-            stack.stack_offset -= 4;
-            EclStackValueKind type = *(EclStackValueKind *)((u8 *)stack.data + stack.stack_offset);
+            stack.stack_offset -= sizeof(EclStackItem);
+            EclStackItem item = *stack.word_at(stack.stack_offset);
+            stack.stack_offset -= sizeof(EclStackItem);
+            EclStackValueKind type = stack.entry_at(stack.stack_offset)->type;
             // As in get_int_arg (matching).
             i32 result;
             if (type == ECL_STACK_FLOAT)
