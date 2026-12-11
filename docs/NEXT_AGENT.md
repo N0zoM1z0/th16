@@ -305,3 +305,19 @@ PosVel bitfield reset variants regress opcode 427 and were restored.
 The owner remains incomplete, 21420/21408 bytes, 0x478 frame, Fog
 -0x428 versus -0x420. The nine distinct ANM return colors remain the
 main unresolved stack-lifetime issue. Keep the same owner.
+
+## 2026-12-11 — spell capacity and return interference checkpoint
+
+Continue only `EnemyData::ecl_run_over_300` (0x0041DCB0). Commits
+131d813 and 45b0218 restore the plausible retail 0x80 spell-name
+capacity and direct radial-offset call. The SPELL and all four laser
+object bases agree with the original. This intentionally leaves the
+extra temporary storage visible: frame 0x4b0 versus 0x478, extent
+21452/21408, Fog -0x454 versus -0x420, handler -0x4bc versus -0x484.
+37/702 resolved entries and 147/174 normalized sequences agree.
+The preceding owner-gated interference trace demonstrates that the
+ANM return-object clique forms during ComputeLiveOnDef, not color
+selection. See `dec11-return-color-interference/` and
+`dec11-buffer-and-return-colors-final/` under the ECL analysis directory.
+Keep the same owner, restore the actual lifetimes, and do not weaken
+the strict gate. The previous smaller-frame source is preserved in Git.

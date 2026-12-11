@@ -1753,3 +1753,57 @@ Eight directly related controls remain locally exact; the selected owner
 is incomplete. Continue investigating the distinct ANM return colors and
 Fog/CameraSky lifetimes rather than repeating the rejected bitfield or
 index-first variants. No Factory acceptance has been claimed.
+
+## 2026-12-11 — return interference and retail-sized spell buffer
+
+The owner remains `EnemyData::ecl_run_over_300` (0x0041DCB0). The
+owner-gated C2 observations in `dec11-return-color-interference/` are
+from the preceding 9c55226 source, not the new buffer-size checkpoint.
+The corrected trace filters on both the StackPack and tagFUNC identities
+and captures 202 elements at each of the three phase entries. The initial
+and pre-ComputeLiveOnDef interference rows are empty. At ColorStackElements
+entry, vertices 27, 28, 152 through 161, 199, 200 and 201 all contain each
+of the other vertices in this selected set. These are the named and
+anonymous ANM return objects, CameraSky, spell buffer and laser scratch.
+The anonymous return rows contain 37–39 bits, the sky row 38, the spell
+buffer row 43 and the scratch row 174. ComputeLiveOnDef therefore creates
+the mutual interference before final color selection. Do not equate this
+observation with proof of the upstream escape-analysis cause. The earlier
+ungated samples and failed second-argument decoder are excluded evidence.
+
+`131d813` restores the SPELL destination to 0x80 and uses the typed string
+operand accessor. Its original destination begins at EBP-0x90, exactly
+0x80 bytes below the GS cookie at -0x10; no other case accesses the
+intervening range, and the pinned reference uses the same capacity.
+The scorefile name array also has this extent. These facts support the
+capacity reconstruction, although the original declaration is not present.
+The previous 0x48 array reduced the candidate frame by compensating for
+other excess temporary storage. Retain the source-level buffer capacity
+rather than undersizing it to make the frame appear close.
+
+`45b0218` removes the radial offset function-pointer wrapper and calls the
+existing per-object-file helper directly. Its locally strict body remains
+exact; no new assembly or padding was introduced. The four laser object
+bases now agree with the target, as does the SPELL name destination.
+
+| Object or diagnostic | Prior | Retained | Target |
+|---|---:|---:|---:|
+| SPELL name | -0x58 | -0x90 | -0x90 |
+| Infinite laser | -0x3dc | -0x408 | -0x408 |
+| Line / curve | -0x3bc | -0x3e8 | -0x3e8 |
+| Beam | -0x3b8 | -0x3e4 | -0x3e4 |
+| CameraSky | -0x3f8 | -0x424 | -0x484 |
+| Fog cleanup | -0x428 | -0x454 | -0x420 |
+| Handler operand | -0x484 | -0x4bc | -0x484 |
+| Frame | 0x478 | 0x4b0 | 0x478 |
+| Extent | 21420 | 21452 | 21408 |
+
+The retained change trades overall frame/extent closeness for a natural
+source capacity and five correct object bases. It is not a complete-body
+matching improvement: 147/174 normalized sequences and 37/702 resolved
+entries match, versus 148/174 and 37/702 before. The focused nine-owner
+comparison in `dec11-buffer-and-return-colors-final/` reports eight
+locally exact controls and the incomplete active owner. The earlier
+smaller-frame checkpoint remains in Git. No acceptance is claimed.
+Continue with the distinct return-object interference; do not compensate
+for it by reducing the name capacity or adding artificial storage.
