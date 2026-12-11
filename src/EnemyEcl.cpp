@@ -203,7 +203,7 @@ static __forceinline void copy_ex_and_get_shot_origin(
 // FUNCTION: TH16 0x41dcb0
 int EnemyData::ecl_run_over_300()
 {
-    register u32 movement_pos_vel_offset;
+    PosVel EnemyData::*movement_pos_vel_member;
     register InterpStrange1 *movement_interp;
     register f32 movement_goal_x;
     register f32 movement_goal_y;
@@ -605,24 +605,24 @@ int EnemyData::ecl_run_over_300()
     {
         if (instr->opcode == ECL_OP_MOVE_POS_TIME || instr->opcode == ECL_OP_MOVE_POS_TIME_OFFSET)
         {
-            movement_pos_vel_offset = offsetof(EnemyData, abs_pos);
+            movement_pos_vel_member = &EnemyData::abs_pos;
         }
         else
         {
-            movement_pos_vel_offset = offsetof(EnemyData, rel_pos);
+            movement_pos_vel_member = &EnemyData::rel_pos;
         }
-        u32 position_interp_offset;
+        InterpStrange1 EnemyData::*position_interp_member;
         if (instr->opcode == ECL_OP_MOVE_POS_TIME || instr->opcode == ECL_OP_MOVE_POS_TIME_OFFSET)
         {
-            position_interp_offset = offsetof(EnemyData, abs_pos_i);
+            position_interp_member = &EnemyData::abs_pos_i;
         }
         else
         {
-            position_interp_offset = offsetof(EnemyData, rel_pos_i);
+            position_interp_member = &EnemyData::rel_pos_i;
         }
-        PosVel *pos_vel = reinterpret_cast<PosVel *>(reinterpret_cast<u8 *>(this) + movement_pos_vel_offset);
+        PosVel *pos_vel = &(this->*movement_pos_vel_member);
         InterpStrange1 *position_interp =
-            reinterpret_cast<InterpStrange1 *>(reinterpret_cast<u8 *>(this) + position_interp_offset);
+            &(this->*position_interp_member);
 
         f32 goal_x = full->context.current_context->get_float_arg(EclFloatArgIndex{2});
         f32 goal_y = full->context.current_context->get_float_arg(EclFloatArgIndex{3});
@@ -665,7 +665,7 @@ int EnemyData::ecl_run_over_300()
     // goal, timer and PosVel-flag updates.
     ecl_movement_interp_finish:
     {
-        PosVel *movement_pos_vel = reinterpret_cast<PosVel *>(reinterpret_cast<u8 *>(this) + movement_pos_vel_offset);
+        PosVel *movement_pos_vel = &(this->*movement_pos_vel_member);
         movement_interp->initial = movement_pos_vel->pos;
         f32 goal_y = movement_goal_y > -999999.0 ? movement_goal_y : movement_pos_vel->pos.y;
         f32 goal_x = movement_goal_x > -999999.0 ? movement_goal_x : movement_pos_vel->pos.x;
@@ -681,11 +681,11 @@ int EnemyData::ecl_run_over_300()
     case ECL_OP_MOVE_CURVE_OFFSET:
     case ECL_OP_MOVE_CURVE_REL_OFFSET:
     {
-        u32 pos_vel_offset = instr->opcode == ECL_OP_MOVE_CURVE || instr->opcode == ECL_OP_MOVE_CURVE_OFFSET
-                                 ? offsetof(EnemyData, abs_pos) : offsetof(EnemyData, rel_pos);
+        PosVel EnemyData::*pos_vel_member = instr->opcode == ECL_OP_MOVE_CURVE || instr->opcode == ECL_OP_MOVE_CURVE_OFFSET
+                                 ? &EnemyData::abs_pos : &EnemyData::rel_pos;
         InterpStrange1 *interp = instr->opcode == ECL_OP_MOVE_CURVE || instr->opcode == ECL_OP_MOVE_CURVE_OFFSET
                                     ? &abs_pos_i : &rel_pos_i;
-        PosVel *pos_vel = reinterpret_cast<PosVel *>(reinterpret_cast<u8 *>(this) + pos_vel_offset);
+        PosVel *pos_vel = &(this->*pos_vel_member);
         f32 x = full->context.current_context->get_float_arg(EclFloatArgIndex{3});
         f32 y = full->context.current_context->get_float_arg(EclFloatArgIndex{4});
         if (full->context.current_context->get_int_arg(0) <= 0)
@@ -714,7 +714,7 @@ int EnemyData::ecl_run_over_300()
         interp->axis_flags |= INTERP_STRANGE_PER_AXIS;
         interp->method_for_1d_y = static_cast<InterpMode>(full->context.current_context->get_int_arg(2));
         interp->axis_flags |= INTERP_STRANGE_PER_AXIS;
-        movement_pos_vel_offset = pos_vel_offset;
+        movement_pos_vel_member = pos_vel_member;
         movement_interp = interp;
         movement_goal_x = x;
         movement_goal_y = y;
@@ -724,7 +724,7 @@ int EnemyData::ecl_run_over_300()
     case ECL_OP_MOVE_BEZIER:
     case ECL_OP_MOVE_BEZIER_REL:
     {
-        u32 pos_vel_offset = instr->opcode == ECL_OP_MOVE_BEZIER ? offsetof(EnemyData, abs_pos) : offsetof(EnemyData, rel_pos);
+        PosVel EnemyData::*pos_vel_member = instr->opcode == ECL_OP_MOVE_BEZIER ? &EnemyData::abs_pos : &EnemyData::rel_pos;
         InterpStrange1 *interp = instr->opcode == ECL_OP_MOVE_BEZIER ? &abs_pos_i : &rel_pos_i;
         f32 x = full->context.current_context->get_float_arg(EclFloatArgIndex{3});
         f32 y = full->context.current_context->get_float_arg(EclFloatArgIndex{4});
@@ -741,7 +741,7 @@ int EnemyData::ecl_run_over_300()
         interp->bezier_2 = bezier_2;
         interp->method_for_3d = INTERP_BEZIER;
         interp->axis_flags &= ~INTERP_STRANGE_PER_AXIS;
-        PosVel *pos_vel = reinterpret_cast<PosVel *>(reinterpret_cast<u8 *>(this) + pos_vel_offset);
+        PosVel *pos_vel = &(this->*pos_vel_member);
         interp->initial = pos_vel->pos;
         f32 goal_y = y > -999999.0 ? y : pos_vel->pos.y;
         f32 goal_x = x > -999999.0 ? x : pos_vel->pos.x;
