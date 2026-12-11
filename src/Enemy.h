@@ -881,7 +881,7 @@ class EnemyInf : public SptInf
 {
   public:
     EnemyData enemy;
-    void *on_death_callback;
+    void (__fastcall *on_death_callback)(EnemyInf *);
     i32 enemy_id;
     // Id of the enemy whose enmCreate made this one (ECL PARENT_ID).
     i32 parent_enemy_id;

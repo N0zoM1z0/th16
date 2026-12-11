@@ -1166,12 +1166,12 @@ int EnemyInf::die()
     }
     if (enemy.drop_season.bonus_timer.current <= 0)
     {
-        enemy.drops.extra_counts[15] = enemy.drop_season.min_count;
+        enemy.drops.extra_counts[ITEM_SEASON - 1] = enemy.drop_season.min_count;
     }
     else
     {
-        enemy.drops.extra_counts[15] =
-            (enemy.drops.extra_counts[15] - enemy.drop_season.min_count) * enemy.drop_season.bonus_timer.current /
+        enemy.drops.extra_counts[ITEM_SEASON - 1] =
+            (enemy.drops.extra_counts[ITEM_SEASON - 1] - enemy.drop_season.min_count) * enemy.drop_season.bonus_timer.current /
                 enemy.drop_season.max_time +
             enemy.drop_season.min_count;
     }
@@ -1193,7 +1193,7 @@ int EnemyInf::die()
     }
     if (on_death_callback != NULL)
     {
-        ((void(__fastcall *)(EnemyInf *))on_death_callback)(this);
+        on_death_callback(this);
     }
     return 1;
 }
@@ -1417,7 +1417,7 @@ HARNESS_CALLED EnemyInf *EnemyManager::allocate_new_enemy(const char *sub_name, 
     enemy->enemy.life.current = params->life;
     enemy->enemy.life.maximum = params->life;
     enemy->enemy.drops.main_type = static_cast<ItemType>(params->item_drop);
-    enemy->enemy.drops.extra_counts[15] = 10;
+    enemy->enemy.drops.extra_counts[ITEM_SEASON - 1] = 10;
     enemy->enemy.drop_season.bonus_timer = 60;
     enemy->enemy.drop_season.max_time = 60;
     enemy->enemy.drop_season.min_count = 1;
