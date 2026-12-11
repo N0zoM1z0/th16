@@ -22,19 +22,19 @@ void LaserInfiniteInf::run_ex()
 {
     while (ex_index < 0x12)
     {
-        BulletEx *ex = &inner.ex[ex_index];
-        if (ex->type == 0)
+        const BulletEx &ex = inner.ex[ex_index];
+        if (ex.type == 0)
         {
             return;
         }
-        if (ex->slot == 0 && ex_flags != 0)
+        if (ex.slot == 0 && ex_flags != 0)
         {
             return;
         }
-        switch (ex->type)
+        switch (ex.type)
         {
         case BULLET_EX_INVULN:
-            ex_invuln_remaining_frames = ex->a;
+            ex_invuln_remaining_frames = ex.a;
             break;
         case BULLET_EX_DELETE:
             state = LASER_STATE_WARNING;
@@ -44,7 +44,7 @@ void LaserInfiniteInf::run_ex()
             // Through a VM pointer: the original then increments ex_index
             // in memory (inc, reload) in this case.
             AnmVm *vm = &vm_950;
-            if (ex->a != 0)
+            if (ex.a != 0)
             {
                 vm->flags_lo = vm->flags_lo & ~ANM_VM_BLEND_MODE_MASK | (1 << ANM_VM_BLEND_MODE_SHIFT);
             }

@@ -2167,7 +2167,7 @@ int EnemyData::ecl_run_over_300()
         i32 bullet_type = shooter.type;
         f32 ang_aim = shooter.ang_aim;
         params.bullet_type = bullet_type;
-        i32 bullet_color = shooter.color;
+        u32 bullet_color = shooter.color;
         params.bullet_color = bullet_color;
         params.ang_aim = normalize_angle(ang_aim);
         params.flags = shooter.flags | 1;
@@ -2266,7 +2266,7 @@ int EnemyData::ecl_run_over_300()
         i32 type = shooter.type;
         f32 ang_aim = shooter.ang_aim;
         params.type = type;
-        i32 color = shooter.color;
+        u32 color = shooter.color;
         params.color = color;
         params.ang_aim = normalize_angle(ang_aim);
         params.segment_count = shooter.laser_timing.start_time;

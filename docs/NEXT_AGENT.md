@@ -424,3 +424,24 @@ are archived in that directory. The last step-logic trial was resumed
 after timeout and then reverted (2199 bytes, lower normalized similarity);
 its retained owner remains 2195/2207. Keep the source and build receipt
 aligned before comparing. No new Factory acceptance is claimed.
+
+## 2026-12-11 — natural point rotation and laser input types
+
+The lower ECL interpreter uses a real `Float2` rotation result instead of
+forcing two volatile scalar stores (`e6868e2`). With the typed comparison
+stores and saved return positions retained, its complete extent is now
+7034/7046 bytes (previously 7058). All 94 remap bytes and 22 resolved entries
+remain unchanged. The aggregate normalized span score improves from
+62.23829 to 62.38800; 31/67 spans match. Opcode 90 improves from 0.63158 to
+0.67532, 62 from 0.90244 to 0.95122, and cosine (80) returns to its original
+89-byte span with 0.90909 similarity. Several other spans regress slightly,
+so this is not a complete strict match. The 27-owner ECL audit retains 23
+exact and four incomplete results. Both ECL case diagnostics survive the
+read-only infinite-laser transform reference and unsigned line/curve color
+inputs. The focused 11-owner laser audit has six exact and five incomplete
+results; `run_ex` is still 188/195 bytes. Gather-copy controls remain
+164/146 bytes at the retained baseline: the shorter 150-byte version has
+worse normalized similarity and was rejected. The enemy timer controls do
+not close `kill_all_no_set_death`. Evidence is in
+`.analysis/ecl-boss-focus/dec11-web-round9/`. Preserve the existing call
+frame changes; no new exact owner or Factory acceptance is claimed.
