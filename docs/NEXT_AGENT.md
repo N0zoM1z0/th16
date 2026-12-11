@@ -848,3 +848,37 @@ reports retain 52/702 and 51/94 matching destinations, with no case
 metric change. All experiments and final reports are under
 `.analysis/ecl-boss-focus/dec11-web-round21/`. No newly exact complete
 owner or Factory acceptance is claimed.
+
+## 2026-12-11 — shared instruction and cancellation traversal
+
+`advance_instruction` expresses the byte displacement shared by sequential
+ECL instruction traversal and jumps (`ad43b0a`). The lower interpreter's
+7046-byte extent, 51 matching dispatch entries and case diagnostics are
+unchanged. The upper ET_EX reference control instead grows to 21472 bytes
+and regresses opcode 609; it is restored.
+
+The laser radius wrapper and inlined callers now share the actual list
+traversal and cancellation sum (`b94711a`). Unused sums disappear at the
+inline callers. The full 318-owner before/after local comparison retains all
+281 exact, 30 incomplete and seven mismatch results, including extents and
+matched counts. The radius owner still has its 109/119-byte frame and loop
+alignment residual. Do not manufacture a local to fill the frame.
+
+The independent infinite-laser type snapshot is neutral at 188/195 bytes.
+The upper infinite parameter simplification, life marker value, and lower
+rotation constructor trials regress case diagnostics. Distinct raw/filtered
+enemy damage and explicit branch result yield 2199 bytes and 0.886385;
+the life pointer at the receive/death boundary yields 2211 and 0.882849.
+The flag trials and explicit dialogue guard are neutral or worse. The two
+PosVel circle addition controls yield 752 and 732 bytes against 700.
+All these controls are restored. Fresh leaf measurements confirm that the
+historically incomplete ASCII tick, pause tick and player-data menu owners
+already pass locally; do not count them as new closures.
+
+The final 322-owner incremental audit reports 284 exact, 30 incomplete and
+eight mismatch. All 318 overlapping verdicts, extents and matched counts
+survive. The upper/lower interpreter reports and step_logic diagnostic
+reproduce the preceding checkpoint. All trial sources and reports are in
+`.analysis/ecl-boss-focus/dec11-web-round22/`. This round removes duplicated
+source operations; it does not improve the retained native matching scores
+or close a new owner. Factory acceptance remains unsubmitted.
