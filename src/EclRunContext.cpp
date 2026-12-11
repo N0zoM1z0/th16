@@ -850,25 +850,25 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
             // set: stores the popped value, then converts it in place.
             case ECL_OP_SET:
             {
-                i32 *dst = get_int_arg_ptr(0);
-                *dst = stack.pop_raw();
+                EclStackItem *dst = reinterpret_cast<EclStackItem *>(get_int_arg_ptr(0));
+                dst->i = stack.pop_raw();
                 stack.stack_offset -= 4;
                 EclStackEntry *entry = stack.entry_at(stack.stack_offset);
                 if (entry->type == ECL_STACK_FLOAT)
                 {
-                    *dst = (i32) * (f32 *)dst;
+                    dst->i = static_cast<i32>(dst->f);
                 }
                 goto next_instr;
             }
             case ECL_OP_SETF:
             {
-                f32 *dst = get_float_arg_ptr(0);
-                *(i32 *)dst = stack.pop_raw();
+                EclStackItem *dst = reinterpret_cast<EclStackItem *>(get_float_arg_ptr(0));
+                dst->i = stack.pop_raw();
                 stack.stack_offset -= 4;
                 EclStackEntry *entry = stack.entry_at(stack.stack_offset);
                 if (entry->type != ECL_STACK_FLOAT && entry->type == ECL_STACK_INTEGER)
                 {
-                    *dst = (f32) * (i32 *)dst;
+                    dst->f = static_cast<f32>(dst->i);
                 }
                 goto next_instr;
             }
