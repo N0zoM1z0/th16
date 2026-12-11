@@ -15,6 +15,7 @@
 
 class EnemyInf;
 struct EnemyData;
+struct Fog;
 enum ItemType : i32;
 
 // ECL-installed callbacks. Hook signatures are part of the EnemyData layout:
@@ -200,7 +201,7 @@ struct EnemyDropSeason
 struct EnemyFog
 {
     // The Fog mesh (NULL without fog).
-    void *fog_ptr;
+    Fog *fog_ptr;
     u8 unk_4[4];
     // Target radius; cur_radius grows towards it by 2 per frame from 16.
     f32 fog_radius;

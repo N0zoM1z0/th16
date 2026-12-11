@@ -874,7 +874,7 @@ EnemyInf::~EnemyInf()
     }
     if (enemy.fog.fog_ptr != NULL)
     {
-        delete (Fog *)enemy.fog.fog_ptr;
+        delete enemy.fog.fog_ptr;
     }
     enemy.fog.fog_ptr = NULL;
 }

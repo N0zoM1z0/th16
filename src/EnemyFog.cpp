@@ -11,7 +11,7 @@
 // FUNCTION: TH16 0x41cbd0
 void EnemyData::update_fog()
 {
-    Fog *mesh = (Fog *)fog.fog_ptr;
+    Fog *mesh = fog.fog_ptr;
     if (mesh == NULL)
     {
         return;
@@ -30,10 +30,10 @@ void EnemyData::update_fog()
     f32 center_x = g_resolution_x * 0.5f + pos.x;
     f32 center_y = g_game_2d_origin_y + pos.y;
     D3DXVECTOR3 d;
-    FogVertex *vertex = (FogVertex *)((Fog *)fog.fog_ptr)->vertices;
-    for (i32 i = 0; i < ((Fog *)fog.fog_ptr)->strip_count; i++)
+    FogVertex *vertex = (FogVertex *)fog.fog_ptr->vertices;
+    for (i32 i = 0; i < fog.fog_ptr->strip_count; i++)
     {
-        for (i32 j = 0; j < ((Fog *)fog.fog_ptr)->strip_points; j++)
+        for (i32 j = 0; j < fog.fog_ptr->strip_points; j++)
         {
             d = D3DXVECTOR3(points->x - center_x, points->y - center_y, points->z - pos.z);
             f32 t = radius * radius - (d.x * d.x + d.y * d.y);

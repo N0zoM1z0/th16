@@ -2628,7 +2628,7 @@ int EnemyData::ecl_run_over_300()
     case ECL_OP_FOG:
         if (fog.fog_ptr != NULL)
         {
-            delete (Fog *)fog.fog_ptr;
+            delete fog.fog_ptr;
         }
         fog.fog_ptr = NULL;
         fog.fog_radius = get_float_arg(EclFloatArgIndex{0});
