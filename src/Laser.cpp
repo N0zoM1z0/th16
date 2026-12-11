@@ -1471,6 +1471,35 @@ static __forceinline AnmLoadedSprite *laser_boss_sprite()
 
 static_assert(offsetof(EnemyInf, enemy.anm_ids) == 0x1330, "EnemyInf::enemy.anm_ids");
 
+// Base damage of a finite laser sample, before the width contribution.
+static inline i32 rect_damage_for_length(f32 length)
+{
+    i32 damage = 15;
+    if (length >= 12.0f)
+    {
+        damage = 45;
+    }
+    else if (length >= 4.0f && 12.0f > length)
+    {
+        damage = (i32)(((length - 4.0f) / 8.0f * 2.0f + 1.0f) * 15.0f);
+    }
+    return damage;
+}
+
+// The width-dependent contribution to one rectangle-damage sample.
+static inline i32 rect_damage_for_width(i32 damage, f32 width)
+{
+    if (width >= 96.0f)
+    {
+        damage = (i32)(damage + 3.0f + 1.0f);
+    }
+    else if (width >= 16.0f && 96.0f > width)
+    {
+        damage = (i32)((width - 16.0f) / 80.0f * 3.0f + damage + 1.0f);
+    }
+    return damage;
+}
+
 // Never called. LaserInfiniteInf::sum_rect_damage for a straight laser: the boss
 // is only tested when it exists, and the damage per point also depends on
 // the laser's length, as in LaserCurveInf::sum_rect_damage.
@@ -1522,23 +1551,8 @@ i32 LaserLineInf::sum_rect_damage(Float3 *pos, Float3 *size, f32 rect_angle, i32
         {
             count++;
             *h = 1;
-            i32 damage = 15;
-            if (length >= 12.0f)
-            {
-                damage = 45;
-            }
-            else if (length >= 4.0f && 12.0f > length)
-            {
-                damage = (i32)(((length - 4.0f) / 8.0f * 2.0f + 1.0f) * 15.0f);
-            }
-            if (width >= 96.0f)
-            {
-                damage = (i32)(damage + 3.0f + 1.0f);
-            }
-            else if (width >= 16.0f && 96.0f > width)
-            {
-                damage = (i32)((width - 16.0f) / 80.0f * 3.0f + damage + 1.0f);
-            }
+            i32 damage = rect_damage_for_length(length);
+            damage = rect_damage_for_width(damage, width);
             g_LaserManager->rect_damage_sum += damage;
         }
         world_y += step.y;
@@ -1603,14 +1617,7 @@ i32 LaserInfiniteInf::sum_rect_damage(Float3 *pos, Float3 *size, f32 rect_angle,
             count++;
             *h = 1;
             i32 damage = 18;
-            if (width >= 96.0f)
-            {
-                damage = (i32)(damage + 3.0f + 1.0f);
-            }
-            else if (width >= 16.0f && 96.0f > width)
-            {
-                damage = (i32)((width - 16.0f) / 80.0f * 3.0f + damage + 1.0f);
-            }
+            damage = rect_damage_for_width(damage, width);
             g_LaserManager->rect_damage_sum += damage;
         }
         local_x += local_step.x;
@@ -1663,23 +1670,8 @@ i32 LaserCurveInf::sum_rect_damage(Float3 *center, Float3 *size, f32 rect_angle,
         if (half_w * 0.5f >= (f32)fabs(dx) && half_h * 0.5f >= (f32)fabs(dy))
         {
             count++;
-            i32 damage = 15;
-            if (length >= 12.0f)
-            {
-                damage = 45;
-            }
-            else if (length >= 4.0f && 12.0f > length)
-            {
-                damage = (i32)(((length - 4.0f) / 8.0f * 2.0f + 1.0f) * 15.0f);
-            }
-            if (width >= 96.0f)
-            {
-                damage = (i32)(damage + 3.0f + 1.0f);
-            }
-            else if (width >= 16.0f && 96.0f > width)
-            {
-                damage = (i32)((width - 16.0f) / 80.0f * 3.0f + damage + 1.0f);
-            }
+            i32 damage = rect_damage_for_length(length);
+            damage = rect_damage_for_width(damage, width);
             g_LaserManager->rect_damage_sum += damage;
         }
     }
