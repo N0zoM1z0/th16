@@ -127,50 +127,51 @@ int __fastcall anm_gather_effect_on_tick(AnmVm *vm)
             continue;
         }
         child->slowdown = vm->get_slowdown_factor();
+        Float3 start;
+        Float3 goal;
+        Float3 bezier_1;
+        Float3 bezier_2;
         if (data->states[i] == 0)
         {
-            Float3 start = data->start_center;
+            start = data->start_center;
             f32 angle = g_replay_safe_rng.randf_neg_1_to_1() * ZUN_PI;
             gather_sincosmul(&offset, angle, g_replay_safe_rng.randf_0_to_1() * 150.0f);
             offset.z = 0.0f;
             start += offset;
-            Float3 mid = data->mid_center;
+            goal = data->mid_center;
             angle = g_replay_safe_rng.randf_neg_1_to_1() * ZUN_PI;
             gather_sincosmul(&offset, angle, g_replay_safe_rng.randf_0_to_1() * 50.0f);
             offset.z = 0.0f;
-            mid += offset;
-            Float3 bezier_2;
-            Float3 bezier_1;
+            goal += offset;
             // Out of the start towards the middle and on to the end.
-            offset = mid - start;
+            offset = goal - start;
             D3DXVec3Normalize(&bezier_2, &offset);
-            offset = data->end_center - mid;
+            offset = data->end_center - goal;
             D3DXVec3Normalize(&bezier_1, &offset);
             bezier_2 += bezier_1;
             f32 speed = g_replay_safe_rng.randf_0_to_1() * 200.0f + 200.0f;
             D3DXVec3Normalize(&bezier_2, &bezier_2);
             bezier_2 *= speed;
-            offset = mid - start;
+            offset = goal - start;
             speed = g_replay_safe_rng.randf_0_to_1() * 100.0f + 100.0f;
             D3DXVec3Normalize(&bezier_1, &offset);
             bezier_1 *= speed;
-            child->set_pos_bezier(vm->int_vars[0], &start, &bezier_1, &mid, &bezier_2);
-            data->mids[i] = mid;
+            child->set_pos_bezier(vm->int_vars[0], &start, &bezier_1, &goal, &bezier_2);
+            data->mids[i] = goal;
             data->mid_tangents[i] = bezier_2;
             data->states[i] = 1;
         }
         else if (child->time_in_script.current >= vm->int_vars[0] + 1 && data->states[i] == 1)
         {
-            Float3 end = vm->entity_pos;
+            goal = vm->entity_pos;
             f32 angle = g_replay_safe_rng.randf_neg_1_to_1() * ZUN_PI;
             gather_sincosmul(&offset, angle, g_replay_safe_rng.randf_0_to_1() * 20.0f);
             offset.z = 0.0f;
-            end += offset;
-            Float3 bezier_2;
+            goal += offset;
             angle = g_replay_safe_rng.randf_neg_1_to_1() * ZUN_PI;
             gather_sincosmul(&bezier_2, angle, g_replay_safe_rng.randf_0_to_1() * 20.0f);
             bezier_2.z = 0.0f;
-            child->set_pos_bezier(vm->int_vars[0], &data->mids[i], &data->mid_tangents[i], &end, &bezier_2);
+            child->set_pos_bezier(vm->int_vars[0], &data->mids[i], &data->mid_tangents[i], &goal, &bezier_2);
             data->states[i] = 2;
         }
         alive++;
