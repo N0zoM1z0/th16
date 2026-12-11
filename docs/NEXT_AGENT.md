@@ -1078,3 +1078,36 @@ and circle diagnostics reproduce 0.889371 and 0.993902. The latter retains
 570/588 matching bytes. Both ECL case reports are unchanged. Evidence is in
 `.analysis/ecl-boss-focus/dec11-web-round28/`. No newly exact complete owner
 or Factory acceptance is claimed.
+
+## 2026-12-11 — straight laser planar sampling and rectangle traversal
+
+`0859962` represents the line laser's local rectangle cursor as a real
+Float2, consistent with the infinite laser's earlier reconstruction.
+The owner at 0x434010 remains 1803/1815 bytes and its normalized
+instruction diagnostic rises from 0.568421 to 0.577778. The complete
+344-owner comparison preserves every prior strict result and extent.
+`156f3e8` shares the rectangle cancellation traversal between the wrapper
+and Marisa's inlined bomb call, including the accumulated cancellation
+count. This preserves the 142-byte wrapper's existing 66 matched bytes
+and all other scoped outcomes; its frame/allocation residual remains.
+
+Capturing boss collision inputs separately regresses infinite laser damage.
+Sharing the boss traversal gives 1597 bytes and 0.644823 instead of 1589
+and 0.645752; retain the previous implementation. The common standalone
+circle/rectangle body improves the curve owner to 1392/1410 bytes and
+0.760646, but regresses the line and infinite diagnostics, so it is
+restored. Its offset, half-product, final-return and corner-vector controls
+are neutral or have cross-owner tradeoffs. The independent curve cursor,
+size and segment reference trials do not improve the retained source.
+The rotation and coordinate initialization controls are neutral or worse.
+Fan device-accessor and texture-reference trials preserve 309/313 bytes
+but do not recover the device/vtable register assignment. All rejected
+source variants are restored.
+
+The final incremental comparison covers 360 owners: 318 exact, 32
+incomplete and ten mismatch. All 360 overlapping previous verdicts,
+extents and matched counts survive. The three rectangle damage owners
+retain their current diagnostics (line 0.577778, infinite 0.645752,
+curve 0.709010); both ECL interpreter case reports are unchanged.
+Evidence is under `.analysis/ecl-boss-focus/dec11-web-round29/`.
+No newly exact complete owner or Factory acceptance is claimed.
