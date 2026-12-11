@@ -1378,28 +1378,29 @@ int EnemyData::ecl_anm_set_sprite()
 {
     i32 slot = full->context.current_context->get_int_arg(0);
     i32 script = full->context.current_context->get_int_arg(1);
-    delete_vm_and_clear(anm_ids[slot]);
+    AnmId &selected = anm_ids[slot];
+    delete_vm_and_clear(selected);
     if (script < 0)
     {
         return 0;
     }
     script = full->context.current_context->get_int_arg(1);
     AnmLoaded *file = g_EnemyManager->anim_statement_anms[selected_anm_index];
-    anm_ids[slot] = file->create_vm_front(script, anm_layers + 7, file);
+    selected = file->create_vm_front(script, anm_layers + 7, file);
     if (slot == 0)
     {
         anm_slot_0_script = full->context.current_context->get_int_arg(1);
         anm_slot_0_anm_index = selected_anm_index;
     }
-    AnmVm *vm = get_vm_or_clear(anm_ids[slot]);
+    AnmVm *vm = get_vm_or_clear(selected);
     if (slot == 0)
     {
         final_sprite_size.x = vm->scale.y * vm->sprite_size.y;
         final_sprite_size.y = vm->scale.x * vm->sprite_size.x;
     }
-    if (flags_low & ENEMY_FLAG_INTANGIBLE)
+    if (flag_bits.intangible)
     {
-        vm = get_vm(anm_ids[slot]);
+        vm = get_vm(selected);
         if (vm != NULL)
         {
             vm->hide_tree_inline();
