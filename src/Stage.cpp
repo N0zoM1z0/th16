@@ -734,11 +734,12 @@ void StageInner::step_fog()
         {
             for (i32 j = 0; j < fog->strip_points; j++)
             {
-                d = D3DXVECTOR3(point->x - 224.0f, point->y - 240.0f, point->z - radius * radius);
-                f32 t = radius * radius - (d.x * d.x + d.y * d.y);
+                f32 radius_squared = radius * radius;
+                d = D3DXVECTOR3(point->x - 224.0f, point->y - 240.0f, point->z - radius_squared);
+                f32 t = radius_squared - (d.x * d.x + d.y * d.y);
                 if (t >= 0.0f)
                 {
-                    t /= radius * radius;
+                    t /= radius_squared;
                     vertex->diffuse = 0xffffffff;
                     vertex->color.a = 0x60;
                     vertex->color.r = 255.0f - (255 - vertex->color.r) * t;
