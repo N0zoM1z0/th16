@@ -100,6 +100,26 @@ static inline void infinite_vm_set_height(AnmVm *vm, AnmManager *manager, f32 he
     vm->scale.y = scale;
 }
 
+static inline EnemyInf *infinite_follow_boss()
+{
+    EnemyInf *enemy = NULL;
+    EnemyManager *manager = g_EnemyManager;
+    i32 boss_id = manager->inner.boss_ids[0];
+    if (boss_id == 0)
+    {
+        return NULL;
+    }
+    for (EnemyList *node = manager->active_enemy_list_head; node != NULL; node = node->next)
+    {
+        enemy = node->entry;
+        if (enemy->enemy_id == boss_id)
+        {
+            return enemy;
+        }
+    }
+    return enemy;
+}
+
 // FUNCTION: TH16 0x4352f0
 i32 LaserInfiniteInf::on_tick()
 {
@@ -149,22 +169,9 @@ i32 LaserInfiniteInf::on_tick()
         }
     }
     angle = a;
-    if (inner.flags & 1)
+    if ((inner.flags & 1) && infinite_follow_boss() != NULL)
     {
-        EnemyInf *enemy = NULL;
-        i32 boss_id = g_EnemyManager->inner.boss_ids[0];
-        if (boss_id != 0)
-        {
-            for (EnemyList *node = g_EnemyManager->active_enemy_list_head;
-                 node != NULL && (enemy = node->entry)->enemy_id != boss_id;
-                 node = node->next)
-            {
-            }
-            if (enemy != NULL)
-            {
-                position = g_EnemyManager->get_boss(0)->enemy.final_pos.pos;
-            }
-        }
+        position = g_EnemyManager->get_boss(0)->enemy.final_pos.pos;
     }
     Float3 v;
     v.x = inner.velocity.x * g_game_speed;
