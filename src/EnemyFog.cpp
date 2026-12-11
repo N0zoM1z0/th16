@@ -19,8 +19,8 @@ void EnemyData::update_fog()
     D3DXVECTOR3 *points = (D3DXVECTOR3 *)mesh->points;
     f32 radius = fog.cur_radius;
     // The angles are ZunAngles in ZUN's struct: copied as such.
-    ZunAngle angle_x = *(ZunAngle *)&fog.wave_angle_x;
-    ZunAngle angle_y = *(ZunAngle *)&fog.wave_angle_y;
+    ZunAngle angle_x = fog.wave_angle_x;
+    ZunAngle angle_y = fog.wave_angle_y;
     if (fog.fog_radius > radius)
     {
         fog.cur_radius = g_game_speed * 2.0f + radius;
@@ -97,6 +97,6 @@ void EnemyData::update_fog()
             vertex++;
         }
     }
-    fog.wave_angle_x = wrap_angle(g_game_speed * (ZUN_PI / 16) + fog.wave_angle_x);
-    fog.wave_angle_y = wrap_angle(g_game_speed * (ZUN_PI / 32) + fog.wave_angle_y);
+    fog.wave_angle_x.value = wrap_angle(g_game_speed * (ZUN_PI / 16) + fog.wave_angle_x.value);
+    fog.wave_angle_y.value = wrap_angle(g_game_speed * (ZUN_PI / 32) + fog.wave_angle_y.value);
 }

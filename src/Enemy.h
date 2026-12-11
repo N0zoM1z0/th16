@@ -208,8 +208,8 @@ struct EnemyFog
     f32 cur_radius;
     i32 fog_color;
     // Phases of the mesh's wobble, turning by pi/16 and pi/32 per frame.
-    f32 wave_angle_x;
-    f32 wave_angle_y;
+    ZunAngle wave_angle_x;
+    ZunAngle wave_angle_y;
 };
 
 // ExpHP: zEnemyInterrupt.

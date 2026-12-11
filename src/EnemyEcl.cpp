@@ -2634,8 +2634,8 @@ int EnemyData::ecl_run_over_300()
         fog.fog_radius = get_float_arg(EclFloatArgIndex{0});
         fog.cur_radius = 16.0f;
         fog.fog_color = get_int_arg(1);
-        *(ZunAngle *)&fog.wave_angle_x = 0.0f;
-        *(ZunAngle *)&fog.wave_angle_y = 0.0f;
+        fog.wave_angle_x = 0.0f;
+        fog.wave_angle_y = 0.0f;
         if (fog.fog_radius > 0.0f)
         {
             fog.fog_ptr = new Fog(0, 0x11, 0);
