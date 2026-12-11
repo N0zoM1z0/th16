@@ -59,6 +59,12 @@ struct EclRawInstr
     u8 num_stack_refs;
     u8 unk_d[3];
     EclStackItem args[1];
+
+    // String operands are stored directly in the instruction payload.
+    const char *string_arg(i32 index) const
+    {
+        return reinterpret_cast<const char *>(&args[index]);
+    }
 };
 
 // The instructions every ECL VM runs (EclRunContext::ecl_run). Names follow

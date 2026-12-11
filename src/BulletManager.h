@@ -94,7 +94,7 @@ struct BulletEx
     // 0: waits until no other transform runs.
     i32 slot;
     // BULLET_EX_ENEMY's subroutine name.
-    char *string;
+    const char *string;
 };
 
 static_assert(sizeof(BulletExType) == sizeof(i32), "BulletEx opcode storage is 32-bit");
