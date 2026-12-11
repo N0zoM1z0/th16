@@ -254,10 +254,10 @@ struct EclStack
     // EclRunContext::ecl_run.
     __forceinline i32 pop_int()
     {
-        stack_offset -= 4;
-        EclStackItem item = *(EclStackItem *)((u8 *)data + stack_offset);
-        stack_offset -= 4;
-        EclStackValueKind type = *(EclStackValueKind *)((u8 *)data + stack_offset);
+        stack_offset -= sizeof(EclStackItem);
+        EclStackItem item = *word_at(stack_offset);
+        stack_offset -= sizeof(EclStackItem);
+        EclStackValueKind type = entry_at(stack_offset)->type;
         if (type == ECL_STACK_FLOAT)
         {
             return (i32)item.f;
@@ -272,10 +272,10 @@ struct EclStack
     // return (EclRunContext::pop_float_arg does the same).
     __forceinline f32 pop_float()
     {
-        stack_offset -= 4;
-        i32 item = *(i32 *)((u8 *)data + stack_offset);
-        stack_offset -= 4;
-        EclStackValueKind type = *(EclStackValueKind *)((u8 *)data + stack_offset);
+        stack_offset -= sizeof(EclStackItem);
+        i32 item = word_at(stack_offset)->i;
+        stack_offset -= sizeof(EclStackItem);
+        EclStackValueKind type = entry_at(stack_offset)->type;
         if (type != ECL_STACK_FLOAT && type == ECL_STACK_INTEGER)
         {
             return (f32)item;
@@ -284,25 +284,25 @@ struct EclStack
     }
     __forceinline void push_int(i32 value)
     {
-        *(EclStackValueKind *)((u8 *)data + stack_offset) = ECL_STACK_INTEGER;
-        stack_offset += 4;
-        *(i32 *)((char *)data + stack_offset) = value;
-        stack_offset += 4;
+        entry_at(stack_offset)->type = ECL_STACK_INTEGER;
+        stack_offset += sizeof(EclStackItem);
+        word_at(stack_offset)->i = value;
+        stack_offset += sizeof(EclStackItem);
     }
     __forceinline void push_float(f32 value)
     {
         EclStackItem item;
         item.f = value;
-        *(EclStackValueKind *)((u8 *)data + stack_offset) = ECL_STACK_FLOAT;
-        stack_offset += 4;
-        *(i32 *)((u8 *)data + stack_offset) = item.i;
-        stack_offset += 4;
+        entry_at(stack_offset)->type = ECL_STACK_FLOAT;
+        stack_offset += sizeof(EclStackItem);
+        word_at(stack_offset)->i = item.i;
+        stack_offset += sizeof(EclStackItem);
     }
     // Pops the saved value of a call frame.
     __forceinline i32 pop_raw()
     {
-        stack_offset -= 4;
-        return *(i32 *)((u8 *)data + stack_offset);
+        stack_offset -= sizeof(EclStackItem);
+        return word_at(stack_offset)->i;
     }
 };
 
