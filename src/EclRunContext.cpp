@@ -675,10 +675,10 @@ i32 SptInf::create_async(i32 id, i32 start)
 
 // The pointer argument getter for an instruction other than the current
 // one (the interpolation's own instruction).
-__forceinline f32 *EclRunContext::float_arg_ptr_at(SptInf *vm, i32 *offset_from_first_instruction, int index)
+__forceinline f32 *EclRunContext::float_arg_ptr_at(SptInf *vm, const EclLocation &location, int index)
 {
-    EclRawInstr *ins = vm->file_manager->subroutines[offset_from_first_instruction[-1]].instruction_at(
-        offset_from_first_instruction[0]);
+    EclRawInstr *ins = vm->file_manager->subroutines[location.subroutine_index].instruction_at(
+        location.offset_from_first_instruction);
     if (ins->variable_mask & (1 << index))
     {
         f32 value = ins->args[index].f;
@@ -726,7 +726,9 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
                 {
                     cur_location.subroutine_index = stack.pop_raw();
                     cur_location.offset_from_first_instruction = stack.pop_raw();
-                    *(i32 *)&time = stack.pop_raw();
+                    EclStackItem return_time;
+                    return_time.i = stack.pop_raw();
+                    time = return_time.f;
                     stack.stack_offset = stack.pop_raw();
                     ins = get_subroutine_ptr();
                     if (cur_location.offset_from_first_instruction >= 0)
@@ -1310,7 +1312,7 @@ step_float_i:
         if (interp.end_time != 0)
         {
             SptInf *owner = vm;
-            f32 *dst = float_arg_ptr_at(owner, &float_i_locs[i].offset_from_first_instruction, 1);
+            f32 *dst = float_arg_ptr_at(owner, float_i_locs[i], 1);
             *dst = interp.step();
         }
     }
