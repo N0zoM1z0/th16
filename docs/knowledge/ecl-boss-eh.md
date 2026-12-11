@@ -1728,3 +1728,28 @@ reports eight locally exact related controls and the incomplete active
 owner. Extent 21420/21408, frame 0x478, Fog -0x428/-0x420, handler
 -0x484, remap 702/702, resolved entries 37/702, normalized sequences
 148/174. No new binary matching credit or Factory acceptance is claimed.
+
+## 2026-12-11 — typed difficulty and interpolation modes
+
+`4b2f875` replaces the difficulty argument macros with typed C++
+expressions in the two affected opcode arms, preserving argument order.
+Choosing the argument index first instead changes the compiled case
+bodies. `d886c86` retains the actual `InterpMode` type throughout the
+six remaining interpolation mode lifetimes. Both commits preserve the
+complete owner hash from the preceding checkpoint.
+
+The `dec11-posvel-mode-bitfield` and `dec11-posvel-reset-order` controls
+model the four low motion bits as a real bitfield. Replacing the existing
+volatile reset access lets the optimizer move the absolute velocity Z
+store after both mode clears. The ordinary vector-copy, reference,
+constructor and component-store variants do not restore the target order.
+The header and all rejected source variants have been restored. This is
+not evidence that the retail mode field was necessarily volatile.
+
+Final affected-owner evidence: `.analysis/ecl-boss-focus/dec11-typed-modes-final/`.
+The owner is 21420 bytes, frame 0x478, Fog slot -0x428, handler -0x484;
+37/702 resolved dispatch entries and 148/174 normalized sequences match.
+Eight directly related controls remain locally exact; the selected owner
+is incomplete. Continue investigating the distinct ANM return colors and
+Fog/CameraSky lifetimes rather than repeating the rejected bitfield or
+index-first variants. No Factory acceptance has been claimed.

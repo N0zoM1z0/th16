@@ -294,3 +294,14 @@ The owner remains incomplete; 21420/21408 bytes, frame 0x478, handler
 -0x484, Fog -0x428 versus -0x420. Investigate the interference distinction
 between the actual return objects, not arbitrary slot offsets. Do not
 switch owners or weaken the strict gate.
+
+## 2026-12-11 — typed difficulty and interpolation checkpoint
+
+Continue only `EnemyData::ecl_run_over_300` (0x0041DCB0). Commits
+4b2f875 and d886c86 recover typed difficulty expressions and mode
+locals without changing the linked owner. Final incremental evidence:
+`.analysis/ecl-boss-focus/dec11-typed-modes-final/`. The ordinary
+PosVel bitfield reset variants regress opcode 427 and were restored.
+The owner remains incomplete, 21420/21408 bytes, 0x478 frame, Fog
+-0x428 versus -0x420. The nine distinct ANM return colors remain the
+main unresolved stack-lifetime issue. Keep the same owner.
