@@ -981,3 +981,32 @@ previously compared owners. Both ECL interpreters reproduce the preceding
 case metrics; the gather tick and copy reproduce their retained diagnostics.
 Evidence is under `.analysis/ecl-boss-focus/dec11-web-round25/`. No new
 complete exact owner or Factory acceptance is claimed.
+
+## 2026-12-11 — gather color channels and split timer writeback
+
+Starting checkpoint `e590cb8` retains the common polar displacement and
+snapshot lookup changes from the preceding round. The gather tick is
+1978/1973 bytes with a normalized instruction diagnostic of 0.832972.
+Updating the complementary color's own channels (`170065b`) gives
+1974 bytes and 0.878525, retaining the target-sized 0x90 frame. The
+existing split timer implementation (`82a7b95`) recovers the target
+scaled-step addition and separate fractional stores. It brings the extent
+back to 1978 bytes but raises the normalized diagnostic to 0.889371.
+Keep the 1974-byte color checkpoint as a control for the remaining layout.
+
+The color-reference, tangent addition and saved midpoint trials do not
+improve the retained checkpoint. The drop owner still matches 497/500
+bytes; combining the X expression or naming the X product is neutral,
+and removing its existing volatile distance read loses 42 matching bytes.
+The typed snapshot allocator output regresses its two exact callers from
+216 and 286 bytes to 232 and 298. The scalar assignment-expression control
+produces a 233-byte allocator instead of the target's 235 and is rejected.
+Both long header-dependent builds completed despite tool timeouts; their
+saved audit reports verify the regressions. All trial changes are restored.
+
+The final 186-owner incremental audit retains 171 exact, 11 incomplete
+and four mismatch, with every baseline verdict, extent and matched count
+unchanged. The final gather diagnostic improves at the same complete
+extent; both ECL interpreter diagnostics remain unchanged. Evidence is
+under `.analysis/ecl-boss-focus/dec11-web-round26/`. No new complete exact
+owner or Factory acceptance is claimed.
