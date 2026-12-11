@@ -161,7 +161,16 @@ struct EnemyLife
     i32 starting_value_for_next_attack;
     i32 total_damage_including_ignored;
     // Spell damage accounting and the pending-kill flag share this word.
-    EnemyLifeFlags is_spell;
+    union
+    {
+        EnemyLifeFlags is_spell;
+        struct
+        {
+            u32 active : 1;
+            u32 pending_kill : 1;
+            u32 reserved : 30;
+        } spell_flags;
+    };
 
     i32 receive_damage(i32 damage);
 };

@@ -100,13 +100,6 @@ static __forceinline f32 mirror_angle(f32 angle)
      : g_Globals.difficulty == DIFFICULTY_HARD   ? get_float_arg(EclFloatArgIndex{(first) + 2})                  \
                                                  : get_float_arg(EclFloatArgIndex{(first) + 3}))
 
-// The bitfields of EnemyLife::is_spell that ECL assigns.
-struct EnemyLifeSpellBits
-{
-    u32 active : 1;
-    u32 reserved_1 : 31;
-};
-
 // The bitfields of Spellcard::flags that ECL assigns (xor/and/xor).
 struct SpellcardFlagBits
 {
@@ -2159,7 +2152,7 @@ int EnemyData::ecl_run_over_300()
         break;
     // spellMode(on).
     case ECL_OP_SPELL_MODE:
-        ((EnemyLifeSpellBits *)&life.is_spell)->active = get_int_arg(0);
+        life.spell_flags.active = get_int_arg(0);
         break;
     // spellEnd().
     case ECL_OP_SPELL_END:
