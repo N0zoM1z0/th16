@@ -924,7 +924,7 @@ HARNESS_CALLED i32 Player::compute_damage_to_enemy(Float3 *pos, Float2 *size, f3
             if (source->hit_func != 0)
             {
                 source->hit_enemy_id = enemy_id;
-                damage = g_damage_source_hit_funcs[source->hit_func](source, (i32)pos, (i32)size, rotation, radius);
+                damage = g_damage_source_hit_funcs[source->hit_func](source, pos, size, rotation, radius);
             }
             source->total_damage_dealt += source->damage;
         }

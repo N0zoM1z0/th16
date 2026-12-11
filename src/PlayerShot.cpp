@@ -38,16 +38,16 @@ __declspec(safebuffers) i32 __fastcall sht_on_tick_laser(PlayerBullet *bullet);
 i32 __fastcall sht_on_tick_accelerate(PlayerBullet *bullet);
 __declspec(safebuffers) i32 __fastcall sht_on_tick_sideways(PlayerBullet *bullet);
 i32 __fastcall sht_on_tick_accelerate_slow(PlayerBullet *bullet);
-i32 __fastcall sht_on_hit_spark_back(PlayerBullet *bullet, i32 enemy_pos, i32 enemy_size, f32 rotation, f32 radius);
-i32 __fastcall sht_on_hit_laser(PlayerBullet *bullet, i32 enemy_pos, i32 enemy_size, f32 rotation, f32 radius);
-i32 __fastcall sht_on_hit_burst_rising(PlayerBullet *bullet, i32 enemy_pos, i32 enemy_size, f32 rotation,
+i32 __fastcall sht_on_hit_spark_back(PlayerBullet *bullet, Float3 *enemy_pos, Float2 *enemy_size, f32 rotation, f32 radius);
+i32 __fastcall sht_on_hit_laser(PlayerBullet *bullet, Float3 *enemy_pos, Float2 *enemy_size, f32 rotation, f32 radius);
+i32 __fastcall sht_on_hit_burst_rising(PlayerBullet *bullet, Float3 *enemy_pos, Float2 *enemy_size, f32 rotation,
                                        f32 radius);
-i32 __fastcall sht_on_hit_burst(PlayerBullet *bullet, i32 enemy_pos, i32 enemy_size, f32 rotation, f32 radius);
-i32 __fastcall sht_on_hit_spark(PlayerBullet *bullet, i32 enemy_pos, i32 enemy_size, f32 rotation, f32 radius);
-i32 __fastcall sht_on_hit_spark_grow(PlayerBullet *bullet, i32 enemy_pos, i32 enemy_size, f32 rotation, f32 radius);
-i32 __fastcall damage_source_on_hit_bullet(PlayerDamageSource *source, i32 enemy_pos, i32 enemy_size, f32 rotation,
+i32 __fastcall sht_on_hit_burst(PlayerBullet *bullet, Float3 *enemy_pos, Float2 *enemy_size, f32 rotation, f32 radius);
+i32 __fastcall sht_on_hit_spark(PlayerBullet *bullet, Float3 *enemy_pos, Float2 *enemy_size, f32 rotation, f32 radius);
+i32 __fastcall sht_on_hit_spark_grow(PlayerBullet *bullet, Float3 *enemy_pos, Float2 *enemy_size, f32 rotation, f32 radius);
+i32 __fastcall damage_source_on_hit_bullet(PlayerDamageSource *source, Float3 *enemy_pos, Float2 *enemy_size, f32 rotation,
                                            f32 radius);
-i32 __fastcall damage_source_on_hit_piercing(PlayerDamageSource *source, i32 enemy_pos, i32 enemy_size,
+i32 __fastcall damage_source_on_hit_piercing(PlayerDamageSource *source, Float3 *enemy_pos, Float2 *enemy_size,
                                              f32 rotation, f32 radius);
 
 // ShtShooter::func_on_init, func_on_tick and func_on_hit by index.
@@ -325,7 +325,7 @@ static_assert(offsetof(Player, inner) + offsetof(PlayerInner, bullets) + offseto
 // subsequent hits. The source identifies its owning player bullet.
 // TODO: the player base and byte offset still trade ECX and EDX.
 // FUNCTION: TH16 0x4474a0
-i32 __fastcall damage_source_on_hit_piercing(PlayerDamageSource *source, i32 enemy_pos, i32 enemy_size,
+i32 __fastcall damage_source_on_hit_piercing(PlayerDamageSource *source, Float3 *enemy_pos, Float2 *enemy_size,
                                              f32 rotation, f32 radius)
 {
     i32 bullet_index = source->bullet_index;
@@ -352,7 +352,7 @@ i32 __fastcall sht_on_init_spread(PlayerBullet *bullet)
 // (not into a local) makes the shooter be computed twice from scratch, as
 // in the original.
 // FUNCTION: TH16 0x445d40
-i32 __fastcall damage_source_on_hit_bullet(PlayerDamageSource *source, i32 enemy_pos, i32 enemy_size, f32 rotation,
+i32 __fastcall damage_source_on_hit_bullet(PlayerDamageSource *source, Float3 *enemy_pos, Float2 *enemy_size, f32 rotation,
                                            f32 radius)
 {
     Player *player = g_Player;
@@ -381,7 +381,7 @@ i32 PlayerBullet::hit()
 
 // Bursts into a damage source that grows and drifts upward for 20 frames.
 // FUNCTION: TH16 0x446e20
-i32 __fastcall sht_on_hit_burst_rising(PlayerBullet *bullet, i32 enemy_pos, i32 enemy_size, f32 rotation,
+i32 __fastcall sht_on_hit_burst_rising(PlayerBullet *bullet, Float3 *enemy_pos, Float2 *enemy_size, f32 rotation,
                                        f32 radius)
 {
     i32 damage = g_Player->get_shooter(bullet->shooter_ref)->damage;
@@ -404,7 +404,7 @@ i32 __fastcall sht_on_hit_burst_rising(PlayerBullet *bullet, i32 enemy_pos, i32 
 // A randomly tinted spark (effect.anm script 0x98) pointing back the way
 // the bullet came, give or take 20 degrees.
 // FUNCTION: TH16 0x4460c0
-i32 __fastcall sht_on_hit_spark_back(PlayerBullet *bullet, i32 enemy_pos, i32 enemy_size, f32 rotation, f32 radius)
+i32 __fastcall sht_on_hit_spark_back(PlayerBullet *bullet, Float3 *enemy_pos, Float2 *enemy_size, f32 rotation, f32 radius)
 {
     f32 angle = wrap_angle(bullet->pos.angle.value + g_replay_unsafe_rng.randf_neg_1_to_1() * 0.34906584f);
     angle = wrap_angle(angle + ZUN_PI);
@@ -420,7 +420,7 @@ i32 __fastcall sht_on_hit_spark_back(PlayerBullet *bullet, i32 enemy_pos, i32 en
 // A spark (effect.anm script 0x98) along the bullet, give or take 20
 // degrees.
 // FUNCTION: TH16 0x447270
-i32 __fastcall sht_on_hit_spark(PlayerBullet *bullet, i32 enemy_pos, i32 enemy_size, f32 rotation, f32 radius)
+i32 __fastcall sht_on_hit_spark(PlayerBullet *bullet, Float3 *enemy_pos, Float2 *enemy_size, f32 rotation, f32 radius)
 {
     f32 angle = wrap_angle(bullet->pos.angle.value + g_replay_unsafe_rng.randf_neg_1_to_1() * 0.34906584f);
     g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT]->create_vm(0x98, &bullet->pos.pos, angle, -1, 0);
@@ -432,7 +432,7 @@ i32 __fastcall sht_on_hit_spark(PlayerBullet *bullet, i32 enemy_pos, i32 enemy_s
 // g_Player is named at each use (a Player local is reloaded for
 // create_damage_source) and the lookup goes through get_damage_source.
 // FUNCTION: TH16 0x446f80
-i32 __fastcall sht_on_hit_burst(PlayerBullet *bullet, i32 enemy_pos, i32 enemy_size, f32 rotation, f32 radius)
+i32 __fastcall sht_on_hit_burst(PlayerBullet *bullet, Float3 *enemy_pos, Float2 *enemy_size, f32 rotation, f32 radius)
 {
     i32 damage = g_Player->get_shooter(bullet->shooter_ref)->damage;
     PlayerDamageSource *source =
@@ -450,7 +450,7 @@ i32 __fastcall sht_on_hit_burst(PlayerBullet *bullet, i32 enemy_pos, i32 enemy_s
 
 // A randomly tinted spark that grows threefold over 20 frames.
 // FUNCTION: TH16 0x447320
-i32 __fastcall sht_on_hit_spark_grow(PlayerBullet *bullet, i32 enemy_pos, i32 enemy_size, f32 rotation, f32 radius)
+i32 __fastcall sht_on_hit_spark_grow(PlayerBullet *bullet, Float3 *enemy_pos, Float2 *enemy_size, f32 rotation, f32 radius)
 {
     f32 angle = wrap_angle(bullet->pos.angle.value + g_replay_unsafe_rng.randf_neg_1_to_1() * 0.34906584f);
     AnmId id = g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT]->create_vm(0x98, &bullet->pos.pos, angle, -1, 0);
@@ -617,10 +617,10 @@ i32 __fastcall sht_on_tick_laser(PlayerBullet *bullet)
 // TODO: the original keeps size in ecx and reloads enemy_pos into edx after
 // interrupt_tree; the distance subtractions are scheduled differently.
 // FUNCTION: TH16 0x446870
-i32 __fastcall sht_on_hit_laser(PlayerBullet *bullet, i32 enemy_pos, i32 enemy_size, f32 rotation, f32 radius)
+i32 __fastcall sht_on_hit_laser(PlayerBullet *bullet, Float3 *enemy_pos, Float2 *enemy_size, f32 rotation, f32 radius)
 {
-    Float3 *pos = (Float3 *)enemy_pos;
-    Float2 *size = reinterpret_cast<Float2 *>(enemy_size);
+    Float3 *pos = enemy_pos;
+    Float2 *size = enemy_size;
     bullet->laser_hitting = 1;
     if (bullet->laser_hit_anim == 0)
     {

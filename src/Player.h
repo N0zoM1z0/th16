@@ -384,9 +384,9 @@ struct BoundingBox3
 // enemy's position and size (NULL for a circle of radius) and the
 // rectangle's rotation, and return the damage dealt.
 typedef i32(__fastcall *ShtBulletFunc)(PlayerBullet *bullet);
-typedef i32(__fastcall *ShtHitFunc)(PlayerBullet *bullet, i32 enemy_pos, i32 enemy_size, f32 rotation,
+typedef i32(__fastcall *ShtHitFunc)(PlayerBullet *bullet, Float3 *enemy_pos, Float2 *enemy_size, f32 rotation,
                                     f32 radius);
-typedef i32(__fastcall *DamageSourceHitFunc)(PlayerDamageSource *source, i32 enemy_pos, i32 enemy_size,
+typedef i32(__fastcall *DamageSourceHitFunc)(PlayerDamageSource *source, Float3 *enemy_pos, Float2 *enemy_size,
                                              f32 rotation, f32 radius);
 extern ShtBulletFunc const g_sht_on_init_funcs[7];
 extern ShtBulletFunc const g_sht_on_tick_funcs[8];
