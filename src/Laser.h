@@ -599,22 +599,23 @@ struct LaserManager
     // second argument is the same at every call site; LTCG folded it.
     HARNESS_CALLED LaserDataInf *find_by_id(i32 id, i32 unused);
 
-    // cancel_in_rectangle as Marisa's bomb has it inlined, without the
-    // count.
-    __forceinline void cancel_in_rectangle_inline(Float3 *a, Float3 *b, f32 angle, i32 mode, i32 e)
+    // Shared rectangle cancellation; Marisa's bomb also inlines this traversal.
+    __forceinline i32 cancel_in_rectangle_inline(Float3 *center, Float3 *size, f32 angle, i32 mode, i32 skip_invuln)
     {
+        i32 cancelled = 0;
         LaserDataInf *laser = list_head.next;
-        cancel_pos = *a;
-        cancel_pos_2 = *b;
+        cancel_pos = *center;
+        cancel_pos_2 = *size;
         while (laser != NULL)
         {
             LaserDataInf *next = laser->next;
             if (laser->state != LASER_STATE_CANCELLED && laser->ticked)
             {
-                laser->cancel_as_bomb_rectangle(a, b, angle, mode, e);
+                cancelled += laser->cancel_as_bomb_rectangle(center, size, angle, mode, skip_invuln);
             }
             laser = next;
         }
+        return cancelled;
     }
 
     // cancel_in_radius as the season releases have it inlined, without the

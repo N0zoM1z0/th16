@@ -792,24 +792,10 @@ LaserCurveInf::LaserCurveInf()
 }
 
 // FUNCTION: TH16 0x431950
-HARNESS_CALLED i32 LaserManager::cancel_in_rectangle(Float3 *a, Float3 *b, f32 angle,
+HARNESS_CALLED i32 LaserManager::cancel_in_rectangle(Float3 *center, Float3 *size, f32 angle,
                                                       i32 mode, i32 skip_invuln)
 {
-    LaserManager *mgr = g_LaserManager;
-    i32 cancelled = 0;
-    LaserDataInf *laser = mgr->list_head.next;
-    mgr->cancel_pos = *a;
-    mgr->cancel_pos_2 = *b;
-    while (laser != NULL)
-    {
-        LaserDataInf *next = laser->next;
-        if (laser->state != LASER_STATE_CANCELLED && laser->ticked)
-        {
-            cancelled += laser->cancel_as_bomb_rectangle(a, b, angle, mode, skip_invuln);
-        }
-        laser = next;
-    }
-    return cancelled;
+    return g_LaserManager->cancel_in_rectangle_inline(center, size, angle, mode, skip_invuln);
 }
 
 // FUNCTION: TH16 0x4319e0
