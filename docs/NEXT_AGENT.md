@@ -733,3 +733,42 @@ measurements under `.analysis/ecl-boss-focus/dec11-web-round18b/`, including
 `restored-final-*` and the rejected trial sources. This checkpoint restores
 source types and genuine parameter use; it does not close a new exact owner
 or claim Factory acceptance.
+
+## 2026-12-11 — include records and speed interpolation layout
+
+`EclResourceInf::load_includes` now reads the ANIM/ECLI header through an
+actual magic/count/name record (`f38da53`). The observed +0/+4/+8 layout
+replaces word subscripts; the complete 351-byte owner and all 85 exact
+controls in its 93-owner audit are retained.
+
+The lower rotation uses scalar components read from its planar point
+(`f54ac5a`). The 7046-byte interpreter and all 51 resolved matching
+entries survive, including the original rotation case diagnostic. Opcode
+56 improves from 0.72727 to 0.75758 at its original 147-byte extent;
+no other normalized case ratio or span changes. The diagnostic sum is
+62.22825, up from 62.19794.
+
+`moveSpeedTime` handles the missing-speed sentinel once before selecting
+its mode-dependent fallback (`5f36018`). This is a natural, semantically
+equivalent source checkpoint: the upper owner shrinks from 21440 to 21424
+bytes against 21408, the table and remap move 16 bytes closer to their
+original offsets, and the matching resolved entries rise from 37 to 52
+of 702 without losing a previously matching entry. All 702 remap bytes
+and 148 normalized case sequences remain equal. There is a tradeoff:
+opcode 445 shrinks from 272 to 252 bytes against 283 and its normalized
+ratio falls from 0.93333 to 0.86207; opcode 502 gains four alignment bytes.
+The aggregate score falls from 171.52875 to 171.45749. The 0x4b0 frame
+and Fog EH cleanup still differ. Keep both checkpoints as controls.
+
+The upper animation-ID range-for, lower explicit boolean expressions,
+paired ring endpoints, mode-first speed branch and typed piercing-bullet
+pointer trials are rejected or neutral. The piercing pointer yields 37/39
+bytes rather than the retained 34/39 matched-byte result. Moving the
+surface initialization later and reacquiring the texture at conversion
+produces a 95-byte reload owner against 101 (baseline 99); it is restored.
+The final 180-owner incremental scope reports 159 exact, 17 incomplete
+and four mismatch; all 169 overlapping preceding owner verdicts, extents
+and matched counts are preserved. Both retained case diagnostics reproduce
+on the final build. Trial source, measurements and audit are in
+`.analysis/ecl-boss-focus/dec11-web-round19/`. No new complete exact owner
+or Factory acceptance is claimed.
