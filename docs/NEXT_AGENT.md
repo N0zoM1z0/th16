@@ -918,3 +918,31 @@ only the gather tick extent changes. Both ECL interpreter case reports
 remain unchanged. Sources, build logs, diagnostics and complete scoped
 reports are in `.analysis/ecl-boss-focus/dec11-web-round23/`. No new
 complete exact owner or Factory acceptance is claimed.
+
+## 2026-12-11 — gather endpoint and particle color lifetime
+
+`e263172` reuses the initial position vector for the outbound curve
+start, preserving the 1978-byte extent and target-sized 0x90 frame while
+raising the normalized instruction diagnostic from 0.780435 to 0.784783.
+`4782f9c` keeps a separate complementary color for the fourth particle,
+raising it to 0.798265. `d328b67` names the three observed particle states
+and shares the fixed child array capacity across the update, destruction,
+copy and serialization callbacks without changing the measured outcomes.
+
+The separate direction vector reduces the frame to 0x74 and regresses
+matching. Direct center initialization, a single creation-result object,
+child ID pointer, curve references, alternate complementary-color forms,
+normalization return assignment and tangent multiplication forms are
+neutral or regress; the curve reference experiment reaches 1973 bytes
+but lowers the diagnostic to 0.763043. All those trials are restored.
+The copy callback remains 164/146 bytes and 0.803279. Its reference helper,
+shared/reverse counter, direct array indexing, separate cursor traversal,
+switch dispatch and early return trials do not improve the result.
+The source offset/counter register allocation and stack spill remain open.
+
+Final 146-owner local audit (`state-types-audit.json`): 131 exact, 12
+incomplete and three mismatch. Every baseline verdict, extent and matched
+count is preserved. The ECL upper and lower case reports remain unchanged.
+All trial sources, build logs and diagnostics reside in
+`.analysis/ecl-boss-focus/dec11-web-round24/`. No new complete exact owner
+or Factory acceptance is claimed.
