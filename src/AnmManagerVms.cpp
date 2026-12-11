@@ -162,28 +162,7 @@ HARNESS_CALLED AnmVm *AnmManager::get_vm_with_id(AnmId id)
 // FUNCTION: TH16 0x46f040
 HARNESS_CALLED AnmVm *AnmManager::get_snapshot_vm_with_id(AnmId id)
 {
-    if (id.id == 0)
-    {
-        return NULL;
-    }
-    AnmVm *vm = NULL;
-    i32 fast_id = id.id & 0x1fff;
-    if (fast_id == 0x1fff)
-    {
-        for (ZunList<AnmVm> *node = &snapshot_list_head; node != NULL; node = node->next)
-        {
-            if (node->entry->id.id == id.id)
-            {
-                vm = node->entry;
-                break;
-            }
-        }
-    }
-    else
-    {
-        vm = &snapshot_fast_array[fast_id].vm;
-    }
-    return vm;
+    return get_snapshot_vm_with_id_inline(id);
 }
 
 // FUNCTION: TH16 0x46f0b0

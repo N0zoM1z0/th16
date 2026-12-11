@@ -691,7 +691,7 @@ struct AnmManager
     HARNESS_CALLED i32 draw_ring(f32 x, f32 y, f32 radius, f32 width, f32 angle, i32 count, D3DCOLOR color);
 
     // get_snapshot_vm_with_id as LTCG inlined it into the ANM callbacks.
-    AnmVm *get_snapshot_vm_with_id_inline(AnmId id)
+    __forceinline AnmVm *get_snapshot_vm_with_id_inline(AnmId id)
     {
         if (id.id == 0)
         {

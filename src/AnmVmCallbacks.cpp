@@ -73,7 +73,7 @@ static void __fastcall gather_sincosmul(Float3 *dst, f32 angle, f32 radius)
     ZUN_ASM_SINCOSMUL(dst, angle, radius);
 }
 
-// Gives a new child VM its color and flight time.
+// Sample a planar offset, drawing the angle before the radius.
 static inline void gather_random_offset(Float3 *dst, f32 max_radius)
 {
     f32 angle = g_replay_safe_rng.randf_neg_1_to_1() * ZUN_PI;
@@ -81,6 +81,7 @@ static inline void gather_random_offset(Float3 *dst, f32 max_radius)
     dst->z = 0.0f;
 }
 
+// Gives a new child VM its color and flight time.
 static __forceinline void gather_setup_child(AnmId *id, ZunColor color, AnmVm *vm)
 {
     AnmVm *child = g_AnmManager->get_vm_with_id(*id);
