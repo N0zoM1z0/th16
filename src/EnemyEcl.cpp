@@ -224,8 +224,6 @@ int EnemyData::ecl_run_over_300()
     register f32 movement_goal_y;
     register EnemyInf *full_vm = full;
     register EclRawInstr *instr = full_vm->context.current_context->current_instr();
-    Float3 anm_play_pos;
-    f32 anm_play_rotation;
     EclLaserScratchStorage scratch;
     switch ((i16)instr->opcode)
     {
@@ -365,8 +363,9 @@ int EnemyData::ecl_run_over_300()
         f32 y = full->context.current_context->get_float_arg(EclFloatArgIndex{3});
         f32 x = full->context.current_context->get_float_arg(EclFloatArgIndex{2});
         Float3 offset(x, y, 0.0f);
+        Float3 anm_play_pos;
         D3DXVec3Add(&anm_play_pos, &final_pos.pos, &offset);
-        anm_play_rotation = full->context.current_context->get_float_arg(EclFloatArgIndex{4});
+        f32 anm_play_rotation = full->context.current_context->get_float_arg(EclFloatArgIndex{4});
         i32 script = full->context.current_context->get_int_arg(1);
         AnmLoaded *file = g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)];
         g_EffectManager->track(create_vm_front_at(file, script, &anm_play_pos, anm_play_rotation));
@@ -1002,17 +1001,11 @@ int EnemyData::ecl_run_over_300()
         i32 mode = get_int_arg(1);
         if (mode != INTERP_CONSTANT_VELOCITY)
         {
-            if (!(speed > -999999.0))
-            {
-                speed = pv->speed;
-            }
+            speed = speed > -999999.0 ? speed : pv->speed;
         }
         else
         {
-            if (!(speed > -999999.0))
-            {
-                speed = 0.0f;
-            }
+            speed = speed > -999999.0 ? speed : 0.0f;
         }
         i32 duration = get_int_arg(0);
         speed_i->initial = initial;
