@@ -58,3 +58,17 @@ the ANM boundary applies here. Evidence is
 `.analysis/laser-allocation-input/`: `finish-helper.json`,
 `finish-helper-control.json` and `constructor-helper.json`, with complete
 source/native snapshots and incremental build logs.
+
+## 2026-12-11 — typed allocation selector
+
+The allocation selector is the same signed 32-bit `LaserKind` enumeration
+used in `LaserDataInf::kind`. All four ECL calls pass that enumeration's
+named constants; the dispatcher now accepts the actual type rather than an
+unrestricted integer. The candidate allocation owner remains 248 bytes
+against the independently reviewed 252-byte target. The ECL case report is
+identical to the preceding infinite-origin checkpoint (21440 bytes, 0x4b0
+frame). The constructor and beam-flag controls retain their local exact
+results. The incremental 95-owner Laser/ECL scope reports 77 exact, 16
+incomplete and two mismatches. See `dec11-web-round2/laser-kind-scope-audit.json`
+under the ECL analysis directory. This restores a source interface, not the
+remaining allocation frame.
