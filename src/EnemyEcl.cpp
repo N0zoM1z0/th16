@@ -51,15 +51,21 @@ static __forceinline AnmId finish_locked_front_vm(AnmVm *vm, i32 &inserted)
     return result;
 }
 
-// Positioned front-list VM creation used by ECL's positioned ANM instructions.
-static __forceinline AnmId create_vm_front_at(AnmLoaded *file, i32 script, const Float3 *pos,
-                                            f32 rotation, EclFrontListResult &storage)
+static __forceinline AnmVm *prepare_locked_front_vm(AnmLoaded *file, i32 script)
 {
     ENTER_CS(CS_ANM_MANAGER);
     file->vm_count++;
     AnmVm *vm = g_AnmManager->allocate_vm();
     file->copy_vm(vm, script);
     vm->flags_hi |= ANM_VM_CREATED_BY_GAME;
+    return vm;
+}
+
+// Positioned front-list VM creation used by ECL's positioned ANM instructions.
+static __forceinline AnmId create_vm_front_at(AnmLoaded *file, i32 script, const Float3 *pos,
+                                            f32 rotation, EclFrontListResult &storage)
+{
+    AnmVm *vm = prepare_locked_front_vm(file, script);
     i32 &inserted = *::new (&storage.inserted) i32;
     if (pos != NULL)
     {
@@ -405,7 +411,19 @@ int EnemyData::ecl_run_over_300()
     {
         i32 script = full->context.current_context->get_int_arg(1);
         AnmLoaded *file = g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)];
-        AnmId id = create_vm_front_at(file, script, &final_pos.pos, 0.0f, front_list_id);
+        const Float3 *position = &final_pos.pos;
+        AnmVm *created = prepare_locked_front_vm(file, script);
+        if (position == NULL)
+        {
+            created->entity_pos = Float3(0.0f, 0.0f, 0.0f);
+        }
+        else
+        {
+            created->entity_pos = *position;
+        }
+        // Start unrotated; apply the requested angle after the first run.
+        created->rotation.z = 0.0f;
+        AnmId id = finish_locked_front_vm(created, *::new (&front_list_id.inserted) i32);
         AnmVm *vm = id.find_or_clear();
         if (vm != NULL)
         {
