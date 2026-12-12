@@ -2284,3 +2284,42 @@ but does not move either of those colors. Reapplying both ellipse
 pairs keeps their normalized opcode but moves Fog and the sky. The
 matching EH layout does not imply that the other locals are placed
 correctly.
+
+## 2026-12-12 — positioned play, speed flow and the common return
+
+`5961815` chooses the default or supplied ANM position before the
+common rotation and completion calls. The original 194-byte and
+337-byte sequences of 307 and 338 now match after normalizing stack
+slots and instruction operands. Both branches of 307 enter 338 at
+owner offset `0x41d`, setting the receiver before the Z store. The
+interior stack addresses still differ, and 315 keeps its 332-byte
+sequence but starts two bytes earlier than the target.
+
+`4c569e5` keeps the timed speed goal separate from the decoded argument.
+Mode 7 defaults to zero on a missing speed; other modes fall back to
+the current speed. This recovers the 283-byte 445 sequence and every
+stack operand. Its remaining local encoding differences are the
+equal-valued sentinel's address and external calls or jumps to the
+common return. Selecting a single position for the infinite and curve
+laser parameters recovers their 480- and 394-byte spans. Their XY packs
+and field schedules still differ; the combined source reduces the
+sum of case span errors from 152 to 90 bytes without moving the tables.
+
+`4112032` snapshots the initial movement vectors before writing the
+interpolation modes. In combination this removes the extra alignment
+from 502, recovers the spans and normalized sequences of 503 and 527,
+and produces the target's five-byte near jump in 560. The entire jump
+encoding and common-return offset match. 63 distinct starts and
+559/702 resolved entries agree, up from 59 and 78; most of the weighted
+increase is the common return. The altered 434 span is nine bytes too
+long rather than six too short. The 98-owner replay preserves 88 exact,
+seven incomplete and three mismatch, including the still incomplete
+upper interpreter. See `dispatch-final.json` and
+`dispatch-final-audit.json` under
+`.analysis/ecl-boss-focus/dec12-sol-dispatch-refine/`.
+
+The `angle-vector-latest` control gives `angleToPlayer` a planar input
+and separates the 536 Easy tail, recovering its 189-byte sequence.
+It moves the Fog pointer to `EBP-0x430` and regresses 623, so it is not
+retained. Use that control to study how the angle result is colored,
+not as the next source baseline.

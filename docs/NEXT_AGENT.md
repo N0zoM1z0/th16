@@ -1289,18 +1289,20 @@ changes the short/near branch at 560 and is not retained. Use
 `.analysis/ecl-boss-focus/dec12-sol-current-colors/frame-slots.txt` and
 `.analysis/ecl-boss-focus/dec12-sol-slot-map/final-audit.json` for that checkpoint.
 
-The latest upper-interpreter checkpoint is `9697470`. The real linked
-candidate now passes the [full one-state EH graph review](knowledge/ecl-boss-eh.md#2026-12-12--complete-eh-graph-and-the-dispatch-frontier):
-`0x478` frame, Fog pointer at `EBP-0x420`, exact 58-byte code aggregate
-with resolved bindings and exact 44-byte unwind metadata with its own
-relocations. The strict result for `0x0041DCB0` is now incomplete at
-switch ownership, not EH. Use `final.json`, `final-audit.json` and
-`scope.txt` in `.analysis/ecl-boss-focus/dec12-sol-transform-shape/`.
+The latest upper-interpreter checkpoint is `4112032`. The real linked
+candidate still passes the [one-state EH graph review](knowledge/ecl-boss-eh.md#2026-12-12--complete-eh-graph-and-the-dispatch-frontier)
+from `9697470`: `0x478` frame, Fog pointer at `EBP-0x420`, matching
+58-byte code aggregate and 44-byte unwind metadata, including their
+bindings and relocations. The strict result for `0x0041DCB0` remains
+incomplete at switch ownership. Use `dispatch-final.json`,
+`dispatch-final-audit.json` and `scope.txt` in
+`.analysis/ecl-boss-focus/dec12-sol-dispatch-refine/`.
 
-The 21,408-byte owner keeps both table offsets and all remap bytes.
-Recover the dispatch offsets by matching the case bodies. Start with
-307's reversed position arms, the shortened 536 Easy path and the
-laser creation arms (702, 703, 713, 711). Preserve the EH graph, the
-normalized 332-byte sequence of 315, and both jumps from 307 into 338.
-Only 62 distinct case starts and 81 of 702 resolved opcode entries
-agree. These counts diagnose table layout, not exactness.
+The [dispatch checkpoint](knowledge/ecl-boss-eh.md#2026-12-12--positioned-play-speed-flow-and-the-common-return)
+recovers both jumps from 307 to 338's receiver setup, the timed speed
+flow in 445, the spans of 703 and 711, and 560's near jump. The 21,408-byte
+extent, table locations and remap are unchanged. 63 distinct starts
+and 559 of 702 resolved entries agree, including the common return.
+Continue with the shortened 536 Easy path, the extra load in 434 and
+remaining laser instructions rather than treating the remap count as
+an exactness score.
