@@ -16,7 +16,6 @@ i32 LaserInfiniteInf::on_destroy()
 }
 
 // Runs the laser's pending et_ex transforms.
-// TODO: the original keeps ex in eax and its type in edx (ours the other way round; a type local, an index local, (u32) and the case order do not change it).
 // FUNCTION: TH16 0x436fd0
 void LaserInfiniteInf::run_ex()
 {
@@ -31,10 +30,11 @@ void LaserInfiniteInf::run_ex()
         {
             return;
         }
+        const i32 &argument = ex.a;
         switch (ex.type)
         {
         case BULLET_EX_INVULN:
-            ex_invuln_remaining_frames = ex.a;
+            ex_invuln_remaining_frames = argument;
             break;
         case BULLET_EX_DELETE:
             state = LASER_STATE_WARNING;
@@ -44,7 +44,7 @@ void LaserInfiniteInf::run_ex()
             // Through a VM pointer: the original then increments ex_index
             // in memory (inc, reload) in this case.
             AnmVm *vm = &vm_950;
-            if (ex.a != 0)
+            if (argument != 0)
             {
                 vm->flags_lo = vm->flags_lo & ~ANM_VM_BLEND_MODE_MASK | (1 << ANM_VM_BLEND_MODE_SHIFT);
             }
