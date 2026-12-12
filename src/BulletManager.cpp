@@ -642,8 +642,8 @@ i32 BulletManager::shoot_one(EnemyBulletShooter *props, i32 i, i32 layer, f32 an
         bullet->pos.y += offset.y;
     }
     bullet->pos.z = 0.1f;
-    bullet->flags |= BULLET_FLAG_ALIVE;
     bullet->state = BULLET_STATE_ACTIVE;
+    bullet->flags |= BULLET_FLAG_ALIVE;
     bullet->state_time.reset();
     bullet->time_alive.reset();
     bullet->ex_invuln_remaining_frames = 0;
