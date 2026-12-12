@@ -146,3 +146,33 @@ call site lets the RNG value stay on the x87 stack through the multiply
 and add. Reference parameters preserve the retained SSE sequence but do
 not change its operand schedule. See the case reports and build logs in
 `.analysis/ecl-boss-focus/dec12-sol-lower-cases/`.
+
+## 2026-12-12 — reuse the floating result word
+
+`49d6491` reuses the decoded left operand's word for ADDF, SUBF and
+NEGF. Keeping the raw integer value separate from the reusable word
+lets C2 keep the byte cursor in EAX and the operand in ECX; the word
+lands at the original `ESP+0xc`. ADDF and SUBF now share their own
+172/130-byte pair, distinct from the 172/130-byte MULF/DIVF pair. The
+first 167 bytes of ADDF (`0x4726f1`) and all 130 bytes from SUBF to the
+next case (`0x47279d`) agree raw. The ADDF tail still enters the zero
+stack-reference check instead of jumping directly to instruction advance.
+NEGF recovers its own 114-byte body without absorbing SINE's 119-byte
+case; two base/index encodings still differ. Naming the remaining
+stack-reference count also recovers a raw 64-byte rotation window
+starting at `0x47365c`.
+
+The retained owner is 7,042 bytes against 7,046. The 94 remap bytes still
+agree; 22 resolved entries agree instead of 51. The old SUBF contained
+an extra 42 bytes, shifting later entries toward their original offsets
+until the missing 35-byte EQ push caught up. The next layout task is to
+move the integer push tails from MUL to ADD and from NEG to EQ.
+Restructuring the ring scale in place reaches 7,046 again but substitutes
+x87 for the original SSE multiply and changes the ring span from 157 to
+165 bytes (target 161); that control is not retained.
+
+The 102-owner replay keeps the other 101 results, extents and binding
+identities; `ecl_run` still stops at the independent owner check. The
+upper interpreter's case report is unchanged. See `retained-audit.json`,
+`retained-lower.json` and `retained-upper.json` in
+`.analysis/lower-ecl-push-owners/`.

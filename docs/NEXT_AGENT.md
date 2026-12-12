@@ -1,7 +1,7 @@
 # TH16 next-agent handoff
 
 Updated 2026-12-12. Start with [AGENTS.md](../AGENTS.md). The latest
-retained game-source checkpoint is `2d23123`. Keep
+retained game-source checkpoint is `49d6491`. Keep
 `build/reference-candidate/` for incremental work.
 
 ## Verified baseline
@@ -14,11 +14,12 @@ Player, upper ECL, lower ECL and title scope rows reproduce their results,
 extents, byte differences and binding identities. The build took 32.72 s
 (297,580 KiB peak RSS); the audit took 18.27 s (326,120 KiB).
 
-After staging the three laser parameter tails, the 98-owner upper ECL
-replay in `.analysis/ecl-upper-origin-next/laser-pair-retained-audit.json`
-preserves the earlier 89 exact, six incomplete and three mismatch results.
-The build took 32.16 s (297,176 KiB peak RSS); the focused audit took
-7.84 s (150,996 KiB). The 347-owner packet is the earlier baseline.
+After recovering the floating stack words, the 102-owner replay in
+`.analysis/lower-ecl-push-owners/retained-audit.json` preserves **92 exact,
+seven incomplete and three mismatch** results. Only the lower interpreter's
+extent and rejection reason changed; its upper-interpreter guard report is
+unchanged. The build took 27.26 s (297,460 KiB peak RSS); the audit took
+17.11 s (150,304 KiB).
 
 `exact` here means the complete local linked-owner replay passed. The README
 chart is a separate, older full audit of annotated candidates; neither is a
@@ -32,7 +33,7 @@ is separate; its receipts are under `.analysis/th16-pilot-*/`.
 | --- | --- | --- |
 | [`Player::on_tick_body`](knowledge/player-tick-geometry.md), `0x442560` (`src/Player.cpp`) | Mismatch, 2,980/4,540 bytes; five reviewed state entries, 122 linked fields | Keep the 445-byte geometry span at `+0x8f5` and the 257-byte state-tail/stage/shot span (target `+0xf00`, candidate `+0xf01`). Change the state scaled-result register lifetime, not the spelling of the store; see the C2 merge at RVA `0xe22ff`. Then address the first scaled hurtbox loads and focused-box scheduling. The unscaled maximum's X operand at `+0xc5c` is the hurtbox. |
 | [`EnemyData::ecl_run_over_300`](knowledge/ecl-boss-eh.md#2026-12-12--line-laser-writeback-and-movement-controls), `0x41dcb0` (`src/EnemyEcl.cpp`) | Incomplete at switch ownership. Both extents are 21,408; the `0x478` frame, Fog `EBP-0x420` and EH graph still match. All 702 remap bytes and 559 resolved entries agree. Opcodes 702, 703 and 711 match 94-, 53- and 70-byte parameter spans. | Keep those spans, the EH graph and 560's near return. The motion-target packet reaches 434's original XY copy entry but adds an eight-byte Y load before the join; a pointer-to-member selector merges the zero-duration exits. 623 still needs its own floating writeback. See `.analysis/ecl-upper-origin-next/`. |
-| [`EclRunContext::ecl_run`](knowledge/remapped-owner-scopes.md#2026-12-12--lower-ecl-result-tails), `0x472030` (`src/EclRunContext.cpp`) | Incomplete at switch ownership. Both extents are 7,046; all 94 remap bytes agree, but only 51/94 resolved entries do. | Recover the distinct integer/comparison push owners and separate ADD/SUB and MUL/DIV float tails. Explicit result-word trials merged the two float tails. See `lower-ecl.json` in the handoff packet. |
+| [`EclRunContext::ecl_run`](knowledge/remapped-owner-scopes.md#2026-12-12--reuse-the-floating-result-word), `0x472030` (`src/EclRunContext.cpp`) | Incomplete: 7,042/7,046 bytes. All 94 remap bytes agree. ADDF/SUBF and MULF/DIVF have separate tails at their original 172/130-byte spans. NEGF and SINE also write back separately. | Move the integer push tails from MUL to ADD and from NEG to EQ. Keep the floating result word at `ESP+0xc` and replace ADDF's extra cleanup check with the direct advance. See `.analysis/lower-ecl-push-owners/`. |
 | [`TitleInf::do_title_screen`](knowledge/title-menu-compiler-context.md#2026-12-12--confirmation-order-and-root-return-storage), `0x44b5f0` (`src/MainMenu.cpp`) | Mismatch, 3,960/3,964 bytes. All three dispatches and 227 linked fields agree. | Swap the return-slot assignments without disturbing VM spills: candidate `0x18` → target `0x1c` at `+0xa8`, `+0xe8`, `+0x121`; `0x10` → `0x0c` at `+0x16b`. The shared-background trial colors its slot before the spills and regresses. |
 
 Retain the exact related owners, especially `BulletManager::shoot_one`
