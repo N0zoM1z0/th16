@@ -193,6 +193,8 @@ int EnemyData::ecl_run_over_300()
     register EnemyInf *full_vm = full;
     register EclRawInstr *instr = full_vm->context.current_context->current_instr();
     EclLaserScratchStorage scratch;
+    // etOffsetRad and hitboxRect use the same planar scratch slot.
+    Float2 planar;
     switch ((i16)instr->opcode)
     {
     // enmCreateF and its variants: only without a boss.
@@ -1660,10 +1662,9 @@ int EnemyData::ecl_run_over_300()
     {
         i32 slot = get_int_arg(0);
         f32 angle = get_float_arg(EclFloatArgIndex{1});
-        Float2 offset;
-        enemy_ecl_sincosmul(&offset, angle, get_float_arg(EclFloatArgIndex{2}));
-        bullet_mgr_offsets[slot].x = offset.x;
-        bullet_mgr_offsets[slot].y = offset.y;
+        enemy_ecl_sincosmul(&planar, angle, get_float_arg(EclFloatArgIndex{2}));
+        bullet_mgr_offsets[slot].x = planar.x;
+        bullet_mgr_offsets[slot].y = planar.y;
         break;
     }
     // etDist(slot, dist)
@@ -2392,11 +2393,10 @@ int EnemyData::ecl_run_over_300()
     // main animation.
     case ECL_OP_HITBOX_RECT:
     {
-        Float2 size;
-        size.x = get_float_arg(EclFloatArgIndex{0});
-        size.y = get_float_arg(EclFloatArgIndex{1});
+        planar.x = get_float_arg(EclFloatArgIndex{0});
+        planar.y = get_float_arg(EclFloatArgIndex{1});
         AnmVm *main_vm = anm_ids[0].find_or_clear();
-        g_BulletManager->cancel_rectangle_as_bomb(&final_pos.pos, &size,
+        g_BulletManager->cancel_rectangle_as_bomb(&final_pos.pos, &planar,
                                                   main_vm->rotation.z, 1);
         break;
     }
