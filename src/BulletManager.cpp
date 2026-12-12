@@ -636,10 +636,11 @@ i32 BulletManager::shoot_one(EnemyBulletShooter *props, i32 i, i32 layer, f32 an
     bullet->pos = props->pos;
     if (props->distance != 0.0f)
     {
-        D3DXVECTOR3 offset;
+        Float3 offset;
         bullet_sincosmul(&offset, bullet->angle, props->distance);
+        f32 &y = bullet->pos.y;
         bullet->pos.x += offset.x;
-        bullet->pos.y += offset.y;
+        y += offset.y;
     }
     bullet->pos.z = 0.1f;
     bullet->state = BULLET_STATE_ACTIVE;
