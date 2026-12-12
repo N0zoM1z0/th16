@@ -1590,6 +1590,34 @@ static __forceinline void stop_sound_inline(i32 id)
     g_SoundManager.queued_counts[i] = -1;
 }
 
+// The state and stage clocks update the fraction in each branch and
+// publish the integer frame at the join.
+static __forceinline void tick_player_clock(ZunTimer &timer)
+{
+    f32 *speed = timer.speed();
+    i32 frame = timer.current;
+    timer.previous = frame;
+    if (speed != NULL)
+    {
+        if (*speed > 0.99f && *speed < 1.01f)
+        {
+            frame++;
+            timer.current_f += 1.0f;
+        }
+        else
+        {
+            timer.current_f = *speed + timer.current_f;
+            frame = (i32)timer.current_f;
+        }
+    }
+    else
+    {
+        frame++;
+        timer.current_f += 1.0f;
+    }
+    timer.current = frame;
+}
+
 // Runs the player for one frame: the state machine (normal, hit with its
 // deathbomb window, dead, state 3), the damage sources, the invincibility
 // flash and boost afterimages, the scaled hurtbox and item boxes, the timers,
@@ -1874,9 +1902,8 @@ i32 Player::on_tick_body()
         item_attract_box_unfocused.min_pos = inner.pos - item_attract_box_unfocused_halfsize;
         item_attract_box_unfocused.max_pos = inner.pos + item_attract_box_unfocused_halfsize;
     }
-    // The stage ticks are tick_nested: the original keeps 1.0f in a register.
-    inner.time_in_state.tick_goto();
-    inner.time_in_stage.tick_nested();
+    tick_player_clock(inner.time_in_state);
+    tick_player_clock(inner.time_in_stage);
     inner.shot_time_in_stage.tick_nested();
     // Shooting: not during dialogue or before the stage's enemies run.
     if (g_Gui->msg == NULL && g_EnemyManager != NULL && g_EnemyManager->enemy_count_real != 0 &&
