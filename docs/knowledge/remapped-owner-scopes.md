@@ -234,3 +234,20 @@ preserves the first pair, but gives the second pair the same 127/189 split
 (`float-families-distinct-advance.json`). Neither 7,058-byte control is
 retained. A direct advance alone does not preserve the leading arm's
 writeback.
+
+### Generic stack transfers are a source control, not a replacement
+
+TH11's `SecondaryScript.cpp` and TH20's `EclRuntimeTick.cpp` both model
+arithmetic as two tagged copies into operand objects, followed by an update
+and push of the left object. TH20's generic calls stay out of line; TH16
+inlines the copies and conversions.
+
+Applying that shape with TH16's four-byte payload and one-byte tag keeps
+ADD, SUB and MUL's writes separate. The integer-only transfer control is
+7,138 bytes, 96 larger than the retained candidate. It also puts MULF/DIVF's
+memory operands in the original base/index order, but keeps their wrong
+`ESP+0x14` operand word. The full expression control is 7,634 bytes.
+Neither is retained. Applying the transfer only to SET and SETF reaches 7,046 bytes
+but grows the SET arm and changes rotation and the table destinations. See
+`.analysis/lower-ecl-generic-stack/` for all three complete bodies and local
+offsets.
