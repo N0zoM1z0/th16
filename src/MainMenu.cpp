@@ -1248,8 +1248,15 @@ static __forceinline void title_highlight_inline(TitleInf *menu)
     }
 }
 
+static __forceinline void title_dismiss_animations(AnmId &background, const AnmId &comment)
+{
+    AnmManager::interrupt_tree(background, 1);
+    background.id = 0;
+    AnmManager::interrupt_tree(comment, 1);
+}
+
 // The first "no clear" greying inlines search_children, the second calls it.
-// TODO: 98%; remaining differences are stack spills and argument-load scheduling.
+// TODO: remaining differences are in the stack slots.
 // FUNCTION: TH16 0x44b5f0
 i32 TitleInf::do_title_screen()
 {
@@ -1394,58 +1401,42 @@ i32 TitleInf::do_title_screen()
             {
             case TITLE_ITEM_START:
                 g_SoundManager.play_sound_centered(SE_OK00, 0);
-                AnmManager::interrupt_tree(anm_ids[0x65], 1);
-                anm_ids[0x65].id = 0;
-                AnmManager::interrupt_tree(comment_line_ids[8], 1);
+                title_dismiss_animations(anm_ids[0x65], comment_line_ids[8]);
                 set_substate(4);
                 return 1;
             case TITLE_ITEM_EXTRA_START:
                 g_SoundManager.play_sound_centered(SE_OK00, 0);
-                AnmManager::interrupt_tree(anm_ids[0x65], 1);
-                anm_ids[0x65].id = 0;
-                AnmManager::interrupt_tree(comment_line_ids[8], 1);
+                title_dismiss_animations(anm_ids[0x65], comment_line_ids[8]);
                 set_substate(4);
                 return 1;
             case TITLE_ITEM_PRACTICE_START:
                 g_SoundManager.play_sound_centered(SE_OK00, 0);
-                AnmManager::interrupt_tree(anm_ids[0x65], 1);
-                anm_ids[0x65].id = 0;
-                AnmManager::interrupt_tree(comment_line_ids[8], 1);
+                title_dismiss_animations(anm_ids[0x65], comment_line_ids[8]);
                 set_substate(4);
                 return 1;
             case TITLE_ITEM_SPELL_PRACTICE:
                 g_SoundManager.play_sound_centered(SE_OK00, 0);
-                AnmManager::interrupt_tree(anm_ids[0x65], 1);
-                anm_ids[0x65].id = 0;
-                AnmManager::interrupt_tree(comment_line_ids[8], 1);
+                title_dismiss_animations(anm_ids[0x65], comment_line_ids[8]);
                 set_substate(4);
                 return 1;
             case TITLE_ITEM_REPLAY:
                 g_SoundManager.play_sound_centered(SE_OK00, 0);
-                AnmManager::interrupt_tree(anm_ids[0x65], 1);
-                anm_ids[0x65].id = 0;
-                AnmManager::interrupt_tree(comment_line_ids[8], 1);
+                title_dismiss_animations(anm_ids[0x65], comment_line_ids[8]);
                 set_substate(4);
                 return 1;
             case TITLE_ITEM_PLAYER_DATA:
                 g_SoundManager.play_sound_centered(SE_OK00, 0);
-                AnmManager::interrupt_tree(anm_ids[0x65], 1);
-                anm_ids[0x65].id = 0;
-                AnmManager::interrupt_tree(comment_line_ids[8], 1);
+                title_dismiss_animations(anm_ids[0x65], comment_line_ids[8]);
                 set_substate(4);
                 return 1;
             case TITLE_ITEM_MUSIC_ROOM:
                 g_SoundManager.play_sound_centered(SE_OK00, 0);
-                AnmManager::interrupt_tree(anm_ids[0x65], 1);
-                anm_ids[0x65].id = 0;
-                AnmManager::interrupt_tree(comment_line_ids[8], 1);
+                title_dismiss_animations(anm_ids[0x65], comment_line_ids[8]);
                 set_substate(4);
                 return 1;
             case TITLE_ITEM_MANUAL:
                 g_SoundManager.play_sound_centered(SE_OK00, 0);
-                AnmManager::interrupt_tree(anm_ids[0x65], 1);
-                anm_ids[0x65].id = 0;
-                AnmManager::interrupt_tree(comment_line_ids[8], 1);
+                title_dismiss_animations(anm_ids[0x65], comment_line_ids[8]);
                 set_substate(4);
                 return 1;
             case TITLE_ITEM_OPTION:
