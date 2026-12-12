@@ -111,3 +111,10 @@ The final restored report is `.analysis/snapshot-pack-final.json`: 41 exact
 and two mismatching owners, including `load_from` at 650/647. The build input
 identity, full native `.text` and relocations equal the saved baseline. No new
 owner closes in these controls.
+
+The later `.analysis/ecl-boss-focus/dec12-sol-snapshot-reader/` comparisons
+repeat the same tradeoff on the current link. Returning the count from an
+inline helper recovers `read` at `EBP+8` but moves the callback-field pointer
+and timer. Binding the callback index or naming the allocated payload
+preserves the 650/647 result. The union cursor control shrinks to 643 bytes
+and is not retained. The 286-byte `load_vm_tree` caller remains exact.

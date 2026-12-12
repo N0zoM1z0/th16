@@ -860,3 +860,20 @@ The polar helper is a source-local static and receives no /INCLUDE root
 from the annotation keepalive pass. The build script explicitly skips such
 statics, and the actual link response confirms this. An artificial private
 keepalive therefore does not explain the extra return move in that control.
+
+## 2026-12-12 — read-only command argument and loop controls
+
+`cd81409` closes the related `LaserInfiniteInf::run_ex` owner. A reference to
+`ex.a` shared by INVULN and BLEND gives the command base EAX and the opcode
+EDX. This restores three longer compare encodings and the near exit branch.
+All 195 linked bytes match; see
+`.analysis/ecl-boss-focus/dec12-sol-infinite-follow/command-final-audit.json`.
+
+The same argument-reference control is neutral for the line interpreter.
+Binding the WAIT timer or moving the source latch into SPEEDUP does not move
+the native latch: the return remains at owner offset `0x5d1`, not `0xda`.
+Factoring WAIT into a separate guard removes the compact dispatch entirely.
+The rejected sources and current normalized disassemblies are in
+`.analysis/ecl-boss-focus/dec12-sol-line-ex/`. Keep the existing 1,592-byte
+source as the baseline and look for a change to the actual continuation
+graph, not another lexical placement of the latch.

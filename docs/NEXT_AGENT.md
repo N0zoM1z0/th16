@@ -1317,3 +1317,12 @@ are unchanged. Use `.analysis/ecl-boss-focus/dec12-sol-shoot-one/exact-audit.jso
 and `exact-upper.json` for the current linked checkpoint. Preserve the
 exact volley and bullet-transform owners while continuing the upper
 interpreter and its remaining laser helpers.
+
+`cd81409` closes `LaserInfiniteInf::run_ex` at `0x436FD0`: binding the
+current transform's `a` argument before dispatch gives the target's
+cursor and opcode registers and passes all 195 bytes. The other 101
+rows in `.analysis/ecl-boss-focus/dec12-sol-infinite-follow/command-final-audit.json`
+stay unchanged, including `shoot_one`, the curve interpreter and the
+upper ECL verdict. `LaserInfiniteInf::on_tick` is still 792/800 bytes:
+its inlined lookup bypasses the target's shared null check on an empty
+list and omits the nine-byte loop alignment.
