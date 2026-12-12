@@ -577,7 +577,7 @@ HARNESS_CALLED i32 AnmManager::draw_sprite_fog(AnmVm *vm)
             f32 t = (g_Supervisor.current_camera->sky.begin_distance - distance) / fog_range;
             if (t >= 1.0f)
             {
-                diffuse->d3d = *(D3DCOLOR *)g_Supervisor.current_camera->sky.color;
+                diffuse->d3d = g_Supervisor.current_camera->sky.color;
                 diffuse->a = color.a;
             }
             else

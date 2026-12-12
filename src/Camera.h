@@ -13,8 +13,13 @@ struct CameraSky
 {
     f32 begin_distance;
     f32 end_distance;
-    f32 color_components[4];
-    u8 color[4];
+    D3DXVECTOR4 color_components;
+    D3DCOLOR color;
+
+    u8 &color_channel(u32 index)
+    {
+        return reinterpret_cast<u8 *>(&color)[index];
+    }
 
     CameraSky() = default;
     // 0x40d400
@@ -34,7 +39,7 @@ struct CameraSky
         result.color_components[3] = color_components[3] + other.color_components[3];
         for (i32 i = 0; i < 4; i++)
         {
-            result.color[i] = color_components[i] + other.color_components[i];
+            result.color_channel(i) = color_components[i] + other.color_components[i];
         }
         return result;
     }
@@ -52,7 +57,7 @@ struct CameraSky
         result.color_components[3] = color_components[3] - other.color_components[3];
         for (i32 i = 0; i < 4; i++)
         {
-            result.color[i] = color_components[i] - other.color_components[i];
+            result.color_channel(i) = color_components[i] - other.color_components[i];
         }
         return result;
     }
@@ -68,7 +73,7 @@ struct CameraSky
         result.color_components[3] = color_components[3] * s;
         for (i32 i = 0; i < 4; i++)
         {
-            result.color[i] = color_components[i] * s;
+            result.color_channel(i) = color_components[i] * s;
         }
         return result;
     }

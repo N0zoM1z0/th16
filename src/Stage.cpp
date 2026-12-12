@@ -333,7 +333,7 @@ i32 Stage::on_draw_03()
         use_camera();
         g_Supervisor.enable_zwrite_inline();
         stage_set_render_state(D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
-        stage_set_render_state(D3DRS_FOGCOLOR, *(D3DCOLOR *)inner.camera.sky.color);
+        stage_set_render_state(D3DRS_FOGCOLOR, inner.camera.sky.color);
         stage_set_render_state(D3DRS_FOGSTART, *(DWORD *)&inner.camera.sky.begin_distance);
         stage_set_render_state(D3DRS_FOGEND, *(DWORD *)&inner.camera.sky.end_distance);
         if ((stage_flags & STAGE_ENTERING) && frame_count < 34)
@@ -342,7 +342,7 @@ i32 Stage::on_draw_03()
         }
         else
         {
-            stage_clear_viewport(*(D3DCOLOR *)inner.camera.sky.color);
+            stage_clear_viewport(inner.camera.sky.color);
         }
     }
     if (stage_flags & STAGE_ENTERING)
@@ -406,7 +406,7 @@ i32 Stage::on_draw_06()
         stage_set_render_state(D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
         g_AnmManager->render_layer(0x21);
         stage_set_render_state(D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
-        stage_set_render_state(D3DRS_FOGCOLOR, *(D3DCOLOR *)inner.camera.sky.color);
+        stage_set_render_state(D3DRS_FOGCOLOR, inner.camera.sky.color);
         stage_set_render_state(D3DRS_FOGSTART, *(DWORD *)&inner.camera.sky.begin_distance);
         stage_set_render_state(D3DRS_FOGEND, *(DWORD *)&inner.camera.sky.end_distance);
     }
@@ -957,7 +957,7 @@ static __declspec(safebuffers) __forceinline void sky_step_other(InterpCameraSky
     delta.end_distance = s->goal.end_distance - s->initial.end_distance;
     for (i32 i = 0; i < 4; i++)
     {
-        delta.color[i] = s->goal.color_components[i] - s->initial.color_components[i];
+        delta.color_channel(i) = s->goal.color_components[i] - s->initial.color_components[i];
     }
     delta.color_components[0] = s->goal.color_components[0] - s->initial.color_components[0];
     delta.color_components[1] = s->goal.color_components[1] - s->initial.color_components[1];
@@ -967,16 +967,16 @@ static __declspec(safebuffers) __forceinline void sky_step_other(InterpCameraSky
     scaled.begin_distance = delta.begin_distance * x;
     scaled.end_distance = delta.end_distance * x;
     f32 component0 = delta.color_components[0] * x;
-    scaled.color[0] = component0;
+    scaled.color_channel(0) = component0;
     scaled.color_components[0] = component0;
     f32 component1 = delta.color_components[1] * x;
-    scaled.color[1] = component1;
+    scaled.color_channel(1) = component1;
     scaled.color_components[1] = component1;
     f32 component2 = delta.color_components[2] * x;
-    scaled.color[2] = component2;
+    scaled.color_channel(2) = component2;
     scaled.color_components[2] = component2;
     f32 component3 = delta.color_components[3] * x;
-    scaled.color[3] = component3;
+    scaled.color_channel(3) = component3;
     scaled.color_components[3] = component3;
     s->current = scaled + s->initial;
 }
@@ -1041,7 +1041,7 @@ HARNESS_CALLED CameraSky CameraSky::operator+(const CameraSky &other) const
     result.color_components[3] = color_components[3] + other.color_components[3];
     for (i32 i = 0; i < 4; i++)
     {
-        result.color[i] = result.color_components[i];
+        result.color_channel(i) = result.color_components[i];
     }
     return result;
 }
@@ -1057,7 +1057,7 @@ HARNESS_CALLED CameraSky::CameraSky(f32 begin_distance, f32 end_distance, f32 c0
     color_components[3] = c3;
     for (i32 i = 0; i < 4; i++)
     {
-        color[i] = color_components[i];
+        color_channel(i) = color_components[i];
     }
 }
 
@@ -1161,11 +1161,11 @@ i32 StageInner::run_std()
             camera.field_of_view = ins->args[0].f;
             break;
         case STD_FOG:
-            memcpy(camera.sky.color, ins->args[0].bytes, sizeof(camera.sky.color));
-            camera.sky.color_components[0] = camera.sky.color[0];
-            camera.sky.color_components[1] = camera.sky.color[1];
-            camera.sky.color_components[2] = camera.sky.color[2];
-            camera.sky.color_components[3] = camera.sky.color[3];
+            memcpy(&camera.sky.color, ins->args[0].bytes, sizeof(camera.sky.color));
+            camera.sky.color_components[0] = camera.sky.color_channel(0);
+            camera.sky.color_components[1] = camera.sky.color_channel(1);
+            camera.sky.color_components[2] = camera.sky.color_channel(2);
+            camera.sky.color_components[3] = camera.sky.color_channel(3);
             camera.sky.begin_distance = ins->args[1].f;
             camera.sky.end_distance = ins->args[2].f;
             break;
@@ -1181,7 +1181,7 @@ i32 StageInner::run_std()
             goal.color_components[3] = ins->args[2].bytes[3];
             for (i32 i = 0; i < 4; i++)
             {
-                goal.color[i] = goal.color_components[i];
+                goal.color_channel(i) = goal.color_components[i];
             }
             set_sky_interp(ins->args[0].i, static_cast<InterpMode>(ins->args[1].i), goal);
             break;
