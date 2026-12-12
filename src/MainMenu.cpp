@@ -1,3 +1,4 @@
+#include <new>
 #include <process.h>
 #include <stddef.h>
 #include <stdlib.h>
@@ -1255,8 +1256,21 @@ static __forceinline void title_dismiss_animations(AnmId &background, const AnmI
     AnmManager::interrupt_tree(comment, 1);
 }
 
+union TitleCreationResult
+{
+    AnmId created;
+
+    TitleCreationResult() {}
+};
+
+// Give the root creation call its own return storage.
+inline void *operator new(size_t, TitleCreationResult *slot) noexcept
+{
+    return &slot->created;
+}
+
 // The first "no clear" greying inlines search_children, the second calls it.
-// TODO: remaining differences are in the stack slots.
+// TODO: four animation creation calls still use different return slots.
 // FUNCTION: TH16 0x44b5f0
 i32 TitleInf::do_title_screen()
 {
@@ -1307,7 +1321,8 @@ i32 TitleInf::do_title_screen()
     case 1:
         if (time_in_state.current == 120)
         {
-            anm_ids[0] = title_anm->create_effect(0, -1, NULL);
+            TitleCreationResult root;
+            anm_ids[0] = *::new (&root) AnmId(title_anm->create_effect(0, -1, NULL));
             if (get_vm_or_clear(comment_line_ids[8]) == NULL)
             {
                 comment_line_ids[8] = title_v_anm->create_effect(0, -1, NULL);
