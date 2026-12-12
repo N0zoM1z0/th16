@@ -2373,3 +2373,24 @@ arms separates their copies: 434 grows to 397 bytes in both controls.
 These variants retain the EH frame but are not improvements. See
 `.analysis/ecl-boss-focus/dec12-sol-movement-join/` for source trials and
 linked case reports.
+
+### Laser creator input and writeback schedule
+
+In the original 702, 703 and 711, the origin comparison precedes the
+transform copy. After `rep movsd`, the code reads the Y offset once and
+branches. The two arms write Z separately and meet at the packed XY store.
+The retained 703/711 source compares after the transform copy instead.
+Using indexed offsets in place of the named `Float3` reference restores
+most of the pre-copy schedule but increases each arm by 12 bytes. Giving
+both arms a copy in the source also produces one native `rep movsd` after
+the comparison, now reloading `this` at the original `EBP-0x42c`. It does
+not restore the pre-branch Y load or either position writeback path.
+
+The `infinite-timed-fields` control recovers much of 703's parameter-store
+schedule without changing its 480-byte span, but shifts earlier blocks
+and shortens 560's exit jump. Combining it with the post-mode 401/434
+snapshot restores the owner extent and tables, not the near exit. Explicit
+planar byte copies emit two scalar transfers, while reconstructing a
+`Float3` rejoins the Z paths that the original keeps separate. None of
+these variants replaces the retained checkpoint. See
+`.analysis/ecl-boss-focus/dec12-sol-laser-origin-pack/`.

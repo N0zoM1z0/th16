@@ -87,3 +87,10 @@ assignment in the individual arms grows to 264; a reference to the
 manager and separate per-arm returns keep 248. None is retained.
 See `alloc-*-audit.json` under `.analysis/ecl-boss-focus/dec12-sol-diff-tail/`.
 All four constructors stayed exact in the six-owner comparison.
+
+An inline typed constructor that writes through a `LaserDataInf *&`
+expands the dispatcher to 512 bytes. Separating the raw allocation from
+placement construction expands it to 548. Neither recovers the unused
+slot; the four constructors still pass and the upper ECL extent is
+unchanged. The focused reports are in
+`.analysis/ecl-boss-focus/dec12-sol-allocation-lifetime/`.

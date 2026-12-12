@@ -82,6 +82,15 @@ all three source snapshots/build logs, complete Boss packets, the static
 outlined-query excerpt and final focused refusal. These helpers are rejected
 source hypotheses, not partial exact results.
 
+On the 2,195-byte checkpoint, selecting scaled damage in explicit
+bomb and non-bomb arms reproduces the same disassembly. Returning the life
+record from an inlined damage update restores separate address calculations on
+the accepted and ignored branches. They use EBX instead of ESI; the
+candidate grows to 2,211 bytes. Using that same reference for the season
+counter loop changes it to 2,194 bytes without repairing the registers.
+The controls were restored. See their disassembly and sources in
+`.analysis/ecl-boss-focus/dec12-sol-damage-lifetimes/`.
+
 ## Read-only Float2 inspection
 
 `.analysis/float2-time-result-work/` contains a baseline and complete static

@@ -1337,3 +1337,12 @@ not another equivalent store spelling or lexical label move.
 The rebuilt checkpoint is `restored-audit.json` in
 `.analysis/ecl-boss-focus/dec12-sol-lower-cases/`; all 102 verdicts and byte
 counts reproduce the previous audit.
+
+The [laser creator trials](knowledge/ecl-boss-eh.md#laser-creator-input-and-writeback-schedule)
+separate 703's pre-copy comparison, common Y read, and XY/Z writeback
+from its later parameter stores. Restored evidence is in
+`.analysis/ecl-boss-focus/dec12-sol-laser-origin-pack/`: the upper case
+report is unchanged, all 106 overlapping audit rows agree, and both
+additional constructors pass. Direct boss walks in
+`dec12-sol-boss-layout/` shorten `LaserInfiniteInf::on_tick` to 788 bytes
+by losing the post-walk null test itself, not just the empty-list edge.
