@@ -1184,3 +1184,42 @@ ECL case reports remain unchanged (upper 21424/21408 and 52 matching
 dispatch entries; lower 7046/7046 and 51). The complete local reports and
 trial sources reside in `.analysis/ecl-boss-focus/dec12-web-round31/`.
 No Factory acceptance is claimed or full cold replay submitted.
+
+## 2026-12-12 — infinite laser tick scaling, lookup and displacement
+
+`e769676` separates the infinite laser VM's width and height conversion into
+inline per-axis operations, recovering the target's separate sprite reads
+and retained laser/VM receivers. The complete tick moves from 780 to 788
+bytes against 800, with the normalized linear diagnostic improving from
+0.798054 to 0.910843. `05b2ff0` restores a pointer-returning boss lookup
+before the second get_boss call, giving 796 bytes and 0.9375. The direct
+loop control does not recover the same result lifetime.
+
+`7bd39ca` uses the existing EnemyRef::get interface for that lookup and
+constructs the actual scaled velocity vector in one expression. This
+removes the duplicate lookup helper from the intermediate checkpoint.
+The final ordinary owner at 0x4352f0 is 792/800 bytes, with a whole-extent
+normalized linear diagnostic of 0.963855. Through the final code return,
+200 candidate instructions against 202 target instructions give 0.995025
+normalized similarity. The remaining normalized code differences are the
+null initialization and loop alignment in the boss lookup; internal branch
+and dispatch-table positions still differ. The 796-byte checkpoint remains
+available if pursuing the closer extent. This is not an exact owner.
+
+The coordinate-order, explicit vector addition and step-helper controls
+are inferior or neutral; several alternate boss-loop forms shorten the
+owner without improving its normalized stream. All are restored. The
+Player option cursor, percent capture and preferred-position reference
+controls do not improve the 485-byte owner. The world/UI effect creator
+trials using a callback-return helper, AnmId member lookup and table
+references do not close either owner; the original implementations are
+restored, retaining the world creator's 161/171 matched bytes and the UI
+creator's 175/180-byte extent.
+
+Final incremental 507-owner audit: 452 exact, 43 incomplete, 12 mismatch.
+All 453 overlapping previous verdicts and matched counts survive; only the
+infinite tick's extent changes from 780 to 792. The previously restored
+279-byte shoot_bullets and 1548-byte curve run_ex passes remain exact in the
+local audit. Both ECL case reports are unchanged. Complete trial sources,
+build logs and reports are in `.analysis/ecl-boss-focus/dec12-web-round32/`.
+No new complete exact owner or Factory acceptance is claimed.
