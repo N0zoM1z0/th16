@@ -2323,3 +2323,33 @@ and separates the 536 Easy tail, recovering its 189-byte sequence.
 It moves the Fog pointer to `EBP-0x430` and regresses 623, so it is not
 retained. Use that control to study how the angle result is colored,
 not as the next source baseline.
+
+## 2026-12-12 — velocity goals and writeback ownership
+
+`7f0d53a` separates the requested speed from the interpolator goal in
+`moveVelTime` (405). The constant-velocity arm now emits the original
+sentinel comparison, conditional stores and shared continuation. The
+normalized sequence improves from 0.906 to 0.959, but the arm is still
+777 bytes against 773; the nonconstant angle path and stack operands
+differ. The earlier matches for 307/338 and 445 survive. Case 503 loses
+two bytes; the near return and 559 resolved entries still agree. The
+98-owner replay preserves all verdicts, extents and matched counts.
+
+Making the three nonconstant angle sources explicit achieves the
+773-byte span. In the `velocity-move3d-y-ordinary` control the only
+normalized 405 difference is the XMM register used to copy the fallback
+speed. The control still has stack differences, changes 502/503
+padding, and returns to a short jump in 560. Do not count that local
+sequence as an exact owner. The 401/434 controls that take the initial
+position after the mode store merge the pointer reload and remain six
+bytes short in 434, rather than recovering the original shared tail.
+
+`angle-direct-return` recovers the 189-byte span of 536 **by moving the
+shared writeback to 536**: 623 ends with a backward jump to its Easy
+arm. The spatial-input 623 control actually breaks the sharing and
+preserves the Fog slot, but reorders destination lookup and the angle
+calculation. Neither control is retained. The goal is to recover the
+separate paths, not move the shared block to the other case.
+
+All controls, and `speed-final.json` and `speed-final-audit.json`, are in
+`.analysis/ecl-boss-focus/dec12-sol-diff-tail/`.

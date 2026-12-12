@@ -1289,20 +1289,23 @@ changes the short/near branch at 560 and is not retained. Use
 `.analysis/ecl-boss-focus/dec12-sol-current-colors/frame-slots.txt` and
 `.analysis/ecl-boss-focus/dec12-sol-slot-map/final-audit.json` for that checkpoint.
 
-The latest upper-interpreter checkpoint is `4112032`. The real linked
+The latest upper-interpreter checkpoint is `7f0d53a`. The real linked
 candidate still passes the [one-state EH graph review](knowledge/ecl-boss-eh.md#2026-12-12--complete-eh-graph-and-the-dispatch-frontier)
 from `9697470`: `0x478` frame, Fog pointer at `EBP-0x420`, matching
 58-byte code aggregate and 44-byte unwind metadata, including their
 bindings and relocations. The strict result for `0x0041DCB0` remains
-incomplete at switch ownership. Use `dispatch-final.json`,
-`dispatch-final-audit.json` and `scope.txt` in
-`.analysis/ecl-boss-focus/dec12-sol-dispatch-refine/`.
+incomplete at switch ownership. Use `speed-final.json`,
+`speed-final-audit.json` and `scope.txt` in
+`.analysis/ecl-boss-focus/dec12-sol-diff-tail/`.
 
 The [dispatch checkpoint](knowledge/ecl-boss-eh.md#2026-12-12--positioned-play-speed-flow-and-the-common-return)
 recovers both jumps from 307 to 338's receiver setup, the timed speed
 flow in 445, the spans of 703 and 711, and 560's near jump. The 21,408-byte
 extent, table locations and remap are unchanged. 63 distinct starts
 and 559 of 702 resolved entries agree, including the common return.
-Continue with the shortened 536 Easy path, the extra load in 434 and
-remaining laser instructions rather than treating the remap count as
-an exactness score.
+`7f0d53a` also recovers the speed branches in 405; the unretained
+explicit-angle control matches its 773-byte span but loses the near
+return. A direct `return 0` in 623 reverses the direction of the shared
+writeback with 536 instead of separating it. See the
+[velocity and tail controls](knowledge/ecl-boss-eh.md#2026-12-12--velocity-goals-and-writeback-ownership)
+before changing those arms or the allocator again.

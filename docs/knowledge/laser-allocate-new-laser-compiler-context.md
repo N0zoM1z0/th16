@@ -72,3 +72,18 @@ results. The incremental 95-owner Laser/ECL scope reports 77 exact, 16
 incomplete and two mismatches. See `dec11-web-round2/laser-kind-scope-audit.json`
 under the ECL analysis directory. This restores a source interface, not the
 remaining allocation frame.
+
+## 2026-12-12 — the unused frame slot
+
+A fresh linked disassembly confirms that, apart from address operands,
+the 248-byte candidate already has the target constructor arms and
+common initialization tail. The target adds a `push ecx` and resets
+`esp` from `ebp` on both returns; no instruction addresses the extra
+slot. The candidate instead has a one-byte alignment NOP before its
+switch table. Explicit null initialization and a common null guard
+reach 252 bytes by changing the dispatch and tail, not by recovering
+that frame. The strict switch check rejects that control. Keeping ID
+assignment in the individual arms grows to 264; a reference to the
+manager and separate per-arm returns keep 248. None is retained.
+See `alloc-*-audit.json` under `.analysis/ecl-boss-focus/dec12-sol-diff-tail/`.
+All four constructors stayed exact in the six-owner comparison.
