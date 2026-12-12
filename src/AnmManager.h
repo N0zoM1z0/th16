@@ -656,7 +656,7 @@ struct AnmManager
     // so LTCG replaced this with a load of the global (and kept its stack
     // slot). They hand out the VM's new id.
     HARNESS_CALLED AnmId insert_in_world_list_back(AnmVm *vm);
-    HARNESS_CALLED AnmId insert_in_world_list_front(AnmVm *vm);
+    HARNESS_CALLED i32 *insert_in_world_list_front(i32 *result, AnmVm *vm);
     HARNESS_CALLED AnmId insert_in_ui_list_back(AnmVm *vm);
     HARNESS_CALLED AnmId insert_in_ui_list_front(AnmVm *vm);
     // get_vm_with_id for snapshots.
@@ -891,7 +891,8 @@ __forceinline AnmId AnmLoaded::create_vm_front_inline(i32 script, Float3 *pos, f
     vm->run();
     vm->mode_of_create_child = ANM_CREATE_FRONT;
     AnmId id;
-    id = g_AnmManager->insert_in_world_list_front(vm);
+    i32 inserted;
+    id.id = *g_AnmManager->insert_in_world_list_front(&inserted, vm);
     LEAVE_CS(CS_ANM_MANAGER);
     return id;
 }

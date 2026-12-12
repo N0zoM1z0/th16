@@ -61,7 +61,7 @@ HARNESS_CALLED void PosVel::set_ellipse_angle(f32 angle)
     ellipse_angle.value = wrap_angle(wrap_angle(angle));
 }
 
-static __forceinline AnmId create_vm_front_impl(AnmLoaded *anm, i32 script, i32 layer)
+static __forceinline AnmId create_vm_front_impl(AnmLoaded *anm, i32 &script, i32 layer)
 {
     ENTER_CS(CS_ANM_MANAGER);
     anm->vm_count++;
@@ -82,7 +82,7 @@ static __forceinline AnmId create_vm_front_impl(AnmLoaded *anm, i32 script, i32 
     vm->run();
     vm->mode_of_create_child = ANM_CREATE_FRONT;
     AnmId id;
-    id = g_AnmManager->insert_in_world_list_front(vm);
+    id.id = *g_AnmManager->insert_in_world_list_front(&script, vm);
     LEAVE_CS(CS_ANM_MANAGER);
     return id;
 }

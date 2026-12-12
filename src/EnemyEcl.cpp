@@ -36,7 +36,8 @@ static __forceinline AnmId finish_locked_front_vm(AnmVm *vm)
 {
     vm->run();
     vm->mode_of_create_child = ANM_CREATE_FRONT;
-    i32 inserted_id = g_AnmManager->insert_in_world_list_front(vm).id;
+    i32 inserted;
+    i32 inserted_id = *g_AnmManager->insert_in_world_list_front(&inserted, vm);
     LEAVE_CS(CS_ANM_MANAGER);
     AnmId result;
     result.id = inserted_id;

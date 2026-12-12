@@ -45,7 +45,7 @@ HARNESS_CALLED AnmId AnmManager::insert_in_world_list_back(AnmVm *vm)
 }
 
 // FUNCTION: TH16 0x46e890
-HARNESS_CALLED AnmId AnmManager::insert_in_world_list_front(AnmVm *vm)
+HARNESS_CALLED i32 *AnmManager::insert_in_world_list_front(i32 *result, AnmVm *vm)
 {
     vm->node_in_global_list.init(vm);
     if (world_list_head == NULL)
@@ -66,7 +66,8 @@ HARNESS_CALLED AnmId AnmManager::insert_in_world_list_front(AnmVm *vm)
     u32 fast_id = vm->fast_id;
     u32 discriminator = last_discriminator;
     vm->id.id = (fast_id & 0x1fff) | (discriminator << 13);
-    return vm->id;
+    *result = vm->id.id;
+    return result;
 }
 
 // FUNCTION: TH16 0x46e940
@@ -682,7 +683,8 @@ AnmId AnmLoaded::create_managed_child(i32 script, AnmVm *parent, i32 mode)
     }
     else if (mode & ANM_CREATE_FRONT)
     {
-        id = g_AnmManager->insert_in_world_list_front(vm);
+        i32 inserted;
+        id.id = *g_AnmManager->insert_in_world_list_front(&inserted, vm);
     }
     else
     {
@@ -1044,7 +1046,8 @@ AnmId AnmManager::restore_snapshot_vm(AnmVm *snapshot, AnmVm *parent)
     }
     else if (mode & ANM_CREATE_FRONT)
     {
-        id = g_AnmManager->insert_in_world_list_front(vm);
+        i32 inserted;
+        id.id = *g_AnmManager->insert_in_world_list_front(&inserted, vm);
     }
     else
     {
