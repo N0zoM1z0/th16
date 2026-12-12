@@ -454,6 +454,35 @@ adds no newly exact owner. The roadmap next checks the title tick caller and
 practice-stage selector's alignment context before returning to this packing
 question.
 
+### 2026-12-12 — confirmation order and root return storage
+
+`b6137b1` binds the two confirmation handles through a reference helper.
+The title ID is cleared before the comment argument is loaded, restoring
+12 bytes. `01e73a5` gives the state-1 root creation its own return object
+without altering `AnmLoaded::create_effect` or its by-value ABI. This
+recovers all loop-counter and VM-pointer operands and the first 0x61
+creation's slot. The complete title owner now matches **3,960/3,964**
+bytes. All three dispatches and 227 linked fields agree; the other 84
+scoped owners are unchanged.
+
+The four residual bytes are the return-slot operands at `+0xa8`, `+0xe8`,
+`+0x121` and `+0x16b`. The three title-file creation temporaries use
+`ESP+0xc` instead of `ESP+0x10` after accounting for their pushes. The
+state-1 root uses `ESP+0x10` instead of `ESP+0xc`. Combining the two
+return families in an eight-byte record grows the frame instead of
+swapping their use of the existing slots.
+
+The read-only relink in `.analysis/title-sol-dec12/trace/` reproduces the
+complete retained native title body and its 87 relocation sites. It
+observes 27 StackPacking elements and four colors. The root return
+object interferes with two inlined VM receiver spills, the first banner
+return, and the comment return; the three displaced ordinary return
+objects have no such interference with the VM spills at coloring.
+Shrinking the root object's scope loses the corrected spill placement.
+Continue with the return lifetimes and their interference, not another
+change to the confirmation switch. See `retained-root-audit.json` and
+the focused controls under `.analysis/title-sol-dec12/`.
+
 ## The tick caller changes alignment throughout the menu chain
 
 The `menu-alignment-stages.jsonl` observation completes all ten global-stage

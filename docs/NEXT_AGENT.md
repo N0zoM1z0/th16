@@ -1346,3 +1346,12 @@ report is unchanged, all 106 overlapping audit rows agree, and both
 additional constructors pass. Direct boss walks in
 `dec12-sol-boss-layout/` shorten `LaserInfiniteInf::on_tick` to 788 bytes
 by losing the post-walk null test itself, not just the empty-list edge.
+
+`b6137b1` and `01e73a5` advance the 3,964-byte title-screen dispatcher
+(`0x44b5f0`) from 3,899 to 3,960 matching bytes. The confirmation order,
+loop-counter spills and VM receiver spills now agree. The only remaining
+bytes are four swapped return-slot displacements; the reviewed switch
+mappings and all linked fields agree. See the [title storage checkpoint](knowledge/title-menu-compiler-context.md#2026-12-12--confirmation-order-and-root-return-storage)
+and `.analysis/title-sol-dec12/retained-root-audit.json`. The other 84
+scoped owners, including both ECL interpreters and `shoot_one`, are
+unchanged.
