@@ -366,8 +366,6 @@ struct EclRunContext
     EclRawInstr *current_instr();
     // 0x4747d0. current_instr, out of line (ExpHP: get_subroutine_ptr).
     HARNESS_CALLED EclRawInstr *get_subroutine_ptr();
-    // get_float_arg_ptr for the instruction identified by a saved location.
-    f32 *float_arg_ptr_at(SptInf *vm, const EclLocation &location, int index);
 };
 static_assert(offsetof(EclRunContext, async_flags) == 0x11e4,
               "ECL async flags stay at the final context word");
