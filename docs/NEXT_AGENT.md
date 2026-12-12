@@ -1358,3 +1358,12 @@ unchanged. The follow-up trace shows why the shared background result
 fails: C2 colors it before the VM spills. Its source controls are restored;
 `.analysis/title-sol-dec12-return/restored-audit.json` reproduces all 196
 scoped owner results, including the 1,425/1,428-byte sound-thread caller.
+
+`a45b923` and `1967488` advance the 4,540-byte
+[`Player::on_tick_body`](knowledge/player-tick-geometry.md) at `0x442560`.
+All five state-entry offsets agree. The non-invincible afterimage clear
+emits the target memory operation, and the scaled hurtbox maximum matches
+its complete 99-byte span. The 4,520-byte owner still fails extent review;
+continue with the scaled minimum, focused/collect boxes and clock stores.
+See `.analysis/sol-large-owners-dec12/final-restored-audit.json`; the other
+63 scoped owners are unchanged.
