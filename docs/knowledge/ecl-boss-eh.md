@@ -2082,3 +2082,12 @@ those source variants are not retained. The allocator's default
 initialization, typed case-local objects and explicit default return
 left its owner at 248 bytes versus 252. Scalar and planar laser-position
 controls did not reproduce the shared packed stores.
+
+With the packed sky in place, constructing the five main/reset/alternate
+ANM results in one initially inactive union member lowers the frame to
+`0x498` and keeps the 21,408-byte extent. It loses eight resolved entries,
+changes four ANM spans and moves the Fog cleanup four bytes away from its
+target. Sharing the insert and absolute-play results as well reaches
+`0x490`, but shrinks the owner to 21,360 bytes. Neither control is retained.
+The variants and verified restoration are in
+`.analysis/ecl-boss-focus/dec12-sol-packed-returns/`.
