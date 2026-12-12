@@ -1013,9 +1013,14 @@ int EnemyData::ecl_run_over_300()
             break;
         }
         InterpMode mode = static_cast<InterpMode>(get_int_arg(1));
-        if (!(speed > -999999.0))
+        f32 goal = speed;
+        if (mode != INTERP_CONSTANT_VELOCITY)
         {
-            speed = mode == INTERP_CONSTANT_VELOCITY ? 0.0f : pv->speed;
+            goal = speed > -999999.0 ? speed : pv->speed;
+        }
+        else if (!(speed > -999999.0))
+        {
+            goal = 0.0f;
         }
         i32 duration = get_int_arg(0);
         speed_i->initial = initial;
@@ -1023,7 +1028,7 @@ int EnemyData::ecl_run_over_300()
         speed_i->method = mode;
         speed_i->bezier_1 = 0.0f;
         speed_i->bezier_2 = 0.0f;
-        speed_i->goal = speed;
+        speed_i->goal = goal;
         speed_i->reset();
         pv->flags &= ~0xf;
         break;
@@ -2253,15 +2258,16 @@ int EnemyData::ecl_run_over_300()
         const EnemyBulletShooter &shooter = bullet_props[slot];
         f32 origin_enabled = bullet_mgr_origins[slot].enabled;
         memcpy(params.ex, shooter.ex, sizeof(params.ex));
+        const Float3 &offset = bullet_mgr_offsets[slot];
         Float3 position;
         if (origin_enabled > 0.9f)
         {
-            position = Float3(bullet_mgr_offsets[slot].x + bullet_mgr_origins[slot].xy.x,
-                              bullet_mgr_offsets[slot].y + bullet_mgr_origins[slot].xy.y, 0.0f);
+            position = Float3(bullet_mgr_origins[slot].xy.x + offset.x,
+                              offset.y + bullet_mgr_origins[slot].xy.y, 0.0f);
         }
         else
         {
-            position = bullet_mgr_offsets[slot] + final_pos.pos;
+            position = offset + final_pos.pos;
         }
         params.start_pos = position;
         i32 type = shooter.type;
@@ -2315,16 +2321,18 @@ int EnemyData::ecl_run_over_300()
         const EnemyBulletShooter &shooter = bullet_props[slot];
         f32 origin_enabled = bullet_mgr_origins[slot].enabled;
         memcpy(params.ex, shooter.ex, sizeof(params.ex));
+        const Float3 &offset = bullet_mgr_offsets[slot];
+        Float3 position;
         if (origin_enabled > 0.9f)
         {
-            Float3 origin(bullet_mgr_origins[slot].xy.x, bullet_mgr_origins[slot].xy.y, 0.0f);
-            params.start_pos = origin + bullet_mgr_offsets[slot];
-            params.start_pos.z = 0.0f;
+            position = Float3(bullet_mgr_origins[slot].xy.x + offset.x,
+                              offset.y + bullet_mgr_origins[slot].xy.y, 0.0f);
         }
         else
         {
-            params.start_pos = bullet_mgr_offsets[slot] + final_pos.pos;
+            position = offset + final_pos.pos;
         }
+        params.start_pos = position;
         i32 type = shooter.type;
         f32 ang_aim = shooter.ang_aim;
         params.type = type;
