@@ -2467,3 +2467,16 @@ the selected mode. It recovers the original order of the Z load and store
 in 401, but 434 joins six bytes too early, at 401's member-offset reload.
 The original loads the offset in each arm before writing its mode and
 joins at the first XY load.
+
+Grouping the selected interpolator and movement member as a
+`PlanarMotionTarget` reaches that first XY load from 434. Both the
+by-reference and by-value `motion-packet` controls reload the member
+before the Y-mode store. They also load the requested Y float there,
+which the original leaves in 401 after the join. That extra load adds
+eight bytes to 434; its interpolator selector also substitutes two LEAs
+for the two immediate offsets and the shared add. Making the selector
+an explicit pointer-to-member restores the offset-and-add sequence, but
+C2 then merges the zero-duration exits and moves the shared join back
+to the member reload. No control keeps 560's near exit. See
+`packet-and-timing.log`, `packet-refinement.log` and the
+`motion-packet-*-with-sfx.json` case reports.
