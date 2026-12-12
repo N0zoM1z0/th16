@@ -2445,3 +2445,25 @@ in place really separates the stores, but moves the destination lookup
 before `atan2` and changes the Fog slot. The word copy isolates the
 remaining question: keep the spill inside the destination call setup
 while retaining the subsequent floating load and store.
+
+## 2026-12-12 — line-laser writeback and movement controls
+
+`607c3c1` reads each sound ID before publishing the preceding vector
+component in opcode 702. This recovers 94 consecutive bytes from
+`0x421a63` through the last distance store, before the allocator call.
+The earlier origin calculation and flags store still differ. The
+following opcode starts, common near return and EH graph are unchanged.
+The 98-owner ordinary audit preserves the previous results, extents,
+byte-difference reports and linkage identities. See `retained-audit.json`
+and `retained-upper.json` in `.analysis/ecl-upper-origin-next/`.
+
+The `velocity-update-speed` control updates the decoded speed only on
+fallback before selecting the interpolation goal. With separate decoded
+and goal angles, opcode 405 has the original 773-byte span and matches
+all normalized instructions, including the fallback load into XMM0.
+The stack slots and entry still differ, and 560's near exit shortens.
+The `motion-helper-with-mode` control shares position setup after writing
+the selected mode. It recovers the original order of the Z load and store
+in 401, but 434 joins six bytes too early, at 401's member-offset reload.
+The original loads the offset in each arm before writing its mode and
+joins at the first XY load.
