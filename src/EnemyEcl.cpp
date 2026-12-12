@@ -78,6 +78,22 @@ static __forceinline AnmId create_vm_front_at(AnmLoaded *file, i32 script, const
     return finish_locked_front_vm(vm, inserted);
 }
 
+struct FrontVmPose
+{
+    Float3 position;
+    f32 rotation;
+};
+
+static __forceinline AnmId create_vm_front_pose(AnmLoaded *file, i32 script, const FrontVmPose &pose,
+                                               EclFrontListResult &storage)
+{
+    AnmVm *vm = prepare_locked_front_vm(file, script);
+    i32 &inserted = *::new (&storage.inserted) i32;
+    vm->entity_pos = pose.position;
+    vm->rotation.z = pose.rotation;
+    return finish_locked_front_vm(vm, inserted);
+}
+
 static_assert(offsetof(EnemyData, anm_ids) == 0x124, "ECL ANM id array offset");
 static_assert(sizeof(BulletEx) == 0x2c, "ECL transform stride");
 static_assert(sizeof(EnemyBulletShooter) == 0x380, "ECL shooter stride");
@@ -356,12 +372,12 @@ int EnemyData::ecl_run_over_300()
         f32 y = full->context.current_context->get_float_arg(EclFloatArgIndex{3});
         f32 x = full->context.current_context->get_float_arg(EclFloatArgIndex{2});
         Float3 offset(x, y, 0.0f);
-        Float3 anm_play_pos;
-        D3DXVec3Add(&anm_play_pos, &final_pos.pos, &offset);
-        f32 anm_play_rotation = full->context.current_context->get_float_arg(EclFloatArgIndex{4});
+        FrontVmPose pose;
+        D3DXVec3Add(&pose.position, &final_pos.pos, &offset);
+        pose.rotation = full->context.current_context->get_float_arg(EclFloatArgIndex{4});
         i32 script = full->context.current_context->get_int_arg(1);
         AnmLoaded *file = g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)];
-        g_EffectManager->track(create_vm_front_at(file, script, &anm_play_pos, anm_play_rotation, front_list_id));
+        g_EffectManager->track(create_vm_front_pose(file, script, pose, front_list_id));
         break;
     }
     // anmPlay(file, script)
@@ -1074,8 +1090,14 @@ int EnemyData::ecl_run_over_300()
         }
         f32 initial_radius = pv->radial.distance;
         f32 initial_radial_speed = pv->radial.speed;
-        D3DXVECTOR2 goal_radial(goal_radius, radial_speed);
-        D3DXVECTOR2 initial_radial(initial_radius, initial_radial_speed);
+        struct
+        {
+            Float2 goal;
+            Float2 initial;
+        } radial = {
+            Float2(goal_radius, radial_speed),
+            Float2(initial_radius, initial_radial_speed),
+        };
 
         i32 time = get_int_arg(0);
         InterpMode mode = static_cast<InterpMode>(get_int_arg(1));
@@ -1090,8 +1112,8 @@ int EnemyData::ecl_run_over_300()
         radial_i->bezier_1 = g_zero_vec2;
         radial_i->bezier_2 = g_zero_vec2;
         radial_i->method = mode;
-        radial_i->initial = initial_radial;
-        radial_i->goal = goal_radial;
+        radial_i->initial = radial.initial;
+        radial_i->goal = radial.goal;
         radial_i->reset_timer();
         pv->flags = pv->flags & ~0xf | POSVEL_MODE_CIRCLE;
         pv->step_from_center();
