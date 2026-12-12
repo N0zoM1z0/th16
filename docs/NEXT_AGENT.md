@@ -1309,3 +1309,11 @@ return. A direct `return 0` in 623 reverses the direction of the shared
 writeback with 536 instead of separating it. See the
 [velocity and tail controls](knowledge/ecl-boss-eh.md#2026-12-12--velocity-goals-and-writeback-ownership)
 before changing those arms or the allocator again.
+
+`3dd1a93` closes [the 2,984-byte `BulletManager::shoot_one` owner](knowledge/compound-owner-scopes.md#2026-12-12--complete-shoot_one-replay)
+in the ECL firing chain. Both dispatches, all 78 linked fields and every
+normalized byte pass the strict linked replay. The other 97 scoped rows
+are unchanged. Use `.analysis/ecl-boss-focus/dec12-sol-shoot-one/exact-audit.json`
+and `exact-upper.json` for the current linked checkpoint. Preserve the
+exact volley and bullet-transform owners while continuing the upper
+interpreter and its remaining laser helpers.

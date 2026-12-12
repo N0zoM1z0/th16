@@ -14,6 +14,29 @@ previous comparison units remain identical. Two new units give 866 total;
 every other audit result is unchanged. This is local code-comparison evidence.
 Source-origin review remains open and Factory acceptance remains unsubmitted.
 
+## 2026-12-12 — complete `shoot_one` replay
+
+`3dd1a93` passes the strict linked-owner replay for all 2,984 bytes of
+`BulletManager::shoot_one`. The two bounded tables match at offsets 2,888
+and 2,940, including all 24 entries and their relocations. The audit
+resolves 78 linked fields, including the private `bullet_sincosmul` call.
+The original scope and comparison rules are unchanged.
+
+The two `ZunAngle` values in `7b35b7a` restore the angle register and the
+shared layer rotation in the ring modes, shrinking the owner from 3,020
+to 2,984 bytes. The alive-bit and state writes in `e5f6f71` recover the
+one-byte code shift, including the second dispatch. The remaining ten
+bytes were in the Y displacement load and add. Binding the Y destination
+before updating X makes C2 load the destination first, as in the target;
+it does not move either write or add padding.
+
+The 98-owner incremental replay in
+`.analysis/ecl-boss-focus/dec12-sol-shoot-one/exact-audit.json` reports
+89 exact, six incomplete and three mismatch. The other 97 verdicts,
+extents and matched-byte counts agree with the starting scope. The
+upper ECL interpreter remains incomplete at switch ownership, with its
+21,408-byte extent and verified EH graph intact.
+
 ## Independent original derivation
 
 `.analysis/review-compound-owner-scopes.py` reads the canonical original and
