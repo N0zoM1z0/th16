@@ -79,12 +79,11 @@ struct InterpFloat
 
     // Starts an interpolation from initial to goal over end_time frames
     // (ECL's move*Time instructions).
-    __forceinline void start(i32 end_time, i32 method, f32 initial, f32 goal)
+    __forceinline void start(i32 end_time, InterpMode method, f32 initial, f32 goal)
     {
         this->initial = initial;
-        // ECL writes the mode before the duration; keep the field stores ordered.
-        *(volatile i32 *)&this->method = method;
-        *(volatile i32 *)&this->end_time = end_time;
+        this->method = method;
+        this->end_time = end_time;
         bezier_1 = 0.0f;
         bezier_2 = 0.0f;
         this->goal = goal;
