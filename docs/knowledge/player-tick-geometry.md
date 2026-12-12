@@ -2,9 +2,10 @@
 
 `Player::on_tick_body` (`0x00442560`) owns 4,540 target bytes, including
 its five-entry state table. `aacf5a3` advances the candidate from 4,520 to
-4,536 bytes without changing the five case-entry offsets or dispatch
-position. The table begins at `+0x11a4` instead of `+0x11a8`, so the complete
-owner still fails extent review.
+4,536 bytes; `de7aa4c` restores the 4,540-byte extent and the table at
+`+0x11a8`. All five case-entry offsets and the dispatch position agree.
+The complete linked comparison now reports a byte mismatch, rather than
+an extent refusal.
 
 ## Recovered code
 
@@ -48,6 +49,16 @@ stage clock's ordinary-speed arm matches all **27 raw bytes** at target
 in either span. C2 still merges the scaled fractional stores with the
 ordinary-speed stores.
 
+`de7aa4c` uses ordinary `tick()` for the shot clock. It shares the
+1.0f register with the preceding clock, restores the XMM3 speed and XMM0
+upper-bound registers, and keeps the accumulator store at the join. Its
+**120-byte** span at target `+0xf89..+0x1000` matches candidate
+`+0xf83..+0xffa` after replaying the speed-table, 1.01 and GUI fields.
+The six-byte position difference starts before this clock. `tick_mixed`
+produces the same body here; `tick_goto` also reaches the full extent but
+puts the fractional store in the scaled arm, as needed by the first two
+clocks instead.
+
 Incremental reports and linked instruction diagnostics are in
 `.analysis/sol-large-owners-dec12/`, starting with `player-base-audit.json`
 and ending at `final-restored-audit.json`. The original-table and alignment
@@ -79,7 +90,12 @@ RSS. `.analysis/player-dec12-clocks/retained-audit.json` verifies all 64
 scoped owners: the other 63 keep their verdicts, extents, binding identities
 and byte differences after the 16-byte link shift. All 39 compound-switch
 controls pass. `retained-checks.txt` records the two byte-matched spans and
-the literal reads and candidate relocations.
+the literal reads and candidate relocations. The subsequent 34.74-second,
+287,300 KiB shot-clock build is in `.analysis/player-dec12-flow/`. Its
+`shot-retained-audit.json` compares all 4,540 bytes with 122 linked fields,
+and the other 63 rows are unchanged. `shot-checks.txt` verifies the five
+switch entries, the dispatch and table relocations, and the shot-clock
+span alongside the prior 99-byte and 27-byte spans.
 
 Preserve the five state entries and scaled hurtbox maximum. Check the
 unscaled X operand with the preceding collect geometry in place, and
