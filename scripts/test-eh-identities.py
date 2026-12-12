@@ -264,17 +264,27 @@ class EHIdentityControls(unittest.TestCase):
         from eh_ecl_boss import review_ecl_boss
 
         record = next(r for r in self.records if r.get("profile") == "ecl-boss-cleanup-v1")
-        proof = review_ecl_boss(self.context, record, self.statics, self.pdb)
+        prefix = "__unwindfunclet$" + record["parent_symbol"] + "$"
+        address, = (r["address"] for r in self.statics if r["symbol"].startswith(prefix))
+        target = self.context.target
+        # Test the auxiliary graph on the linked owner without requiring the
+        # still-incomplete parent to compile with the original frame first.
+        changes = {address + offset + i: byte for offset in (4, 27, 40)
+                   for i, byte in enumerate(target.read_address(record["code_target"] + offset,
+                                                                1 if offset == 40 else 4))}
+        fixture = copy.copy(self.context)
+        fixture.image = Overlay(self.context.image, changes)
+        proof = review_ecl_boss(fixture, record, self.statics, self.pdb)
         self.assertEqual((proof["code_owner"]["size"], proof["descriptor"]["size"]), (58, 44))
-        address = proof["code_owner"]["address"]
-        mutations = ((1, b"\x20"), (4, struct.pack("<i", -0x40c)),
-                     (27, struct.pack("<i", -0x460)), (40, b"\xfb"),
-                     (10, bytes([self.context.image.read_address(address + 10, 1)[0] ^ 1])))
+        mutations = ((1, b"\x20"), (4, struct.pack("<i", -0x424)),
+                     (27, struct.pack("<i", -0x47c)), (40, b"\xfb"),
+                     (10, bytes([fixture.image.read_address(address + 10, 1)[0] ^ 1])))
         for offset, payload in mutations:
+            changed = copy.copy(fixture)
+            changed.image = Overlay(fixture.image, {address + offset + i: byte for i, byte in enumerate(payload)})
             with self.subTest(offset=offset), self.assertRaisesRegex(
                     EHEvidenceError, "ECL candidate Fog cleanup or double-cookie handler differs"):
-                review_ecl_boss(self.mutate("image", address + offset, payload), record,
-                                self.statics, self.pdb)
+                review_ecl_boss(changed, record, self.statics, self.pdb)
 
     def test_review_inputs_are_in_the_oracle_identity(self):
         for path in ("config/eh-handlers.toml", "scripts/eh_identity.py"):

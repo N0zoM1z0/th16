@@ -53,15 +53,14 @@ def _complete_parent(context, source: str, symbol: str, target: int, size: int, 
     return owner, candidate
 
 
-def _aggregate(image, code: int, info: int, delete: int, cookie: int, frame: int,
-               saved_offset: int, node_offset: int, state_offset: int) -> bytes:
-    """Build the complete 18-byte sized-delete action and 40-byte EH3 handler."""
-    action = (bytes.fromhex("6a1c8b85") + struct.pack("<i", saved_offset) + b"\x50\xe8"
+def _aggregate(code: int, info: int, delete: int, cookie: int, frame: int) -> bytes:
+    """Encode the original EH graph with only its linked addresses substituted."""
+    action = (bytes.fromhex("6a1c8b85") + struct.pack("<i", -0x420) + b"\x50\xe8"
               + _rel(delete, code + 14) + bytes.fromhex("83c408c3"))
     handler = code + _ACTION_SIZE
-    tail = (bytes.fromhex("8b5424088d420c8b8a") + struct.pack("<i", node_offset)
+    tail = (bytes.fromhex("8b5424088d420c8b8a") + struct.pack("<i", -0x484)
             + bytes.fromhex("33c8e8") + _rel(cookie, handler + 20)
-            + bytes.fromhex("8b4a") + struct.pack("<b", state_offset)
+            + bytes.fromhex("8b4afc")
             + bytes.fromhex("33c8e8") + _rel(cookie, handler + 30)
             + b"\xb8" + struct.pack("<I", info) + b"\xe9"
             + _rel(frame, handler + _HANDLER_SIZE))
@@ -135,16 +134,11 @@ def review_ecl_boss(context, record, statics, pdb):
         require(binding.get("kind") == "runtime-function" and len(publics) == 1,
                 "ECL EH runtime lacks its independent complete binding")
         runtime[name] = (binding["target"], publics[0]["address"])
-    target_code = _aggregate(context.target, code, info, runtime[_DELETE][0],
-                             runtime[_COOKIE][0], runtime[_FRAME][0],
-                             -0x420, -0x484, -4)
+    target_code = _aggregate(code, info, runtime[_DELETE][0],
+                             runtime[_COOKIE][0], runtime[_FRAME][0])
     candidate_info = candidate_data + 8
-    # Current typed-union/case-local build places the Fog construction
-    # temporary at EBP-0x424 and the double-cookie node at EDX-0x47c.
-    # Both operands come from the actual unwind funclet and EH handler.
-    candidate_expected = _aggregate(context.image, candidate_code, candidate_info,
-                                    runtime[_DELETE][1], runtime[_COOKIE][1], runtime[_FRAME][1],
-                                    -0x424, -0x47c, -4)
+    candidate_expected = _aggregate(candidate_code, candidate_info, runtime[_DELETE][1],
+                                    runtime[_COOKIE][1], runtime[_FRAME][1])
     require(context.target.read_address(code, record["size"]) == target_code,
             "ECL original Fog cleanup or double-cookie handler differs")
     require(context.image.read_address(candidate_code, record["size"]) == candidate_expected,
