@@ -1282,4 +1282,9 @@ is `0x49c` versus `0x478`; the Fog cleanup reads `EBP-0x440` instead of
 Use `.analysis/ecl-boss-focus/dec12-sol-insert-out/restored-audit.json`
 and `scope.txt` in that directory. Continue recovering the remaining
 ANM lifetimes and the Fog slot; neither the outer-output nor placement
-controls justified retention.
+controls justified retention. The [current coloring trace](knowledge/ecl-boss-eh.md#2026-12-12--color-map-after-recovering-the-positioned-tail)
+identifies five separate result slots at `EBP-0x47c` through `-0x48c`.
+The rotate-order control matches the normalized 315 sequence but
+changes the short/near branch at 560 and is not retained. Use
+`.analysis/ecl-boss-focus/dec12-sol-current-colors/frame-slots.txt` and
+`.analysis/ecl-boss-focus/dec12-sol-slot-map/final-audit.json`.

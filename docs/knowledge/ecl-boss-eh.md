@@ -2135,3 +2135,37 @@ placement control for the five set/reset/alternate results reached
 and lost most of the recovered dispatch positions. Neither was retained.
 Use the shared tail as the new baseline and resolve the remaining return
 and Fog lifetimes without discarding the exact leaves.
+
+## 2026-12-12 — color map after recovering the positioned tail
+
+The current C2 trace reproduces the ordinary link's 21,408 owner bytes
+and 373 relocation positions. It has 199 paired coloring observations,
+two fewer than the packed-sky baseline. The shared insertion word is at
+`EBP-0x438` (target `-0x420`). Five distinct four-byte return temporaries
+remain at `-0x47c` through `-0x48c`; they still interfere with each other
+and the sky. The `-0x440` color used by Fog is already shared by six
+four-byte temporaries, including the negative branch of 316. Reducing
+large or late colors alone need not move this earlier color. The
+color trace is under `.analysis/ecl-boss-focus/dec12-sol-current-colors/`;
+`dec12-sol-slot-map/stack-uses.txt` maps stack operands in aligned
+instruction sequences to their target counterparts.
+
+The rotate case (315) has a separate target order: copy the position,
+clear the initial rotation, then run and insert the VM. Expressing that
+order matches the normalized sequence and its 332-byte span, and
+keeps both 307 branches entering 338. It grows the frame by four bytes
+and shifts other cases. In particular, case 560 emits a short jump where
+the original uses a near jump. The final four targets move three bytes
+earlier, including the common return used by most unimplemented opcodes.
+That accounts for most of the drop from 562 to 81 matching remap
+entries. Swapping the null arm or adding an explicit return to 560 or
+340 does not recover the better layout. Keep the original source
+checkpoint while tracing the remaining five return objects.
+
+Fog placement allocation and a scoped deleter both introduce different
+cleanup bodies. The scalar union with stage-fog or radial operands and
+the tested line/beam XY prefix copies do not improve the full owner.
+The rejected sources and their case reports are in
+`.analysis/ecl-boss-focus/dec12-sol-slot-map/`. The retained read-only
+instruction and position types (`4dae473`) reproduce all owner bytes
+and relocations, and `final-audit.json` retains the 98 scoped results.

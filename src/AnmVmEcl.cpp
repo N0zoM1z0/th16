@@ -82,6 +82,7 @@ static __forceinline AnmId create_vm_front_impl(AnmLoaded *anm, i32 &script, i32
     vm->run();
     vm->mode_of_create_child = ANM_CREATE_FRONT;
     AnmId id;
+    // copy_vm has consumed the script. Reuse that word for the inserted ID.
     id.id = *g_AnmManager->insert_in_world_list_front(&script, vm);
     LEAVE_CS(CS_ANM_MANAGER);
     return id;
