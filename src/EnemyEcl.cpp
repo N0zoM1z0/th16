@@ -1394,7 +1394,7 @@ int EnemyData::ecl_run_over_300()
     // flagSet(flags)
     case ECL_OP_FLAG_SET:
         flags_low |= get_int_arg(0);
-        if (flags_low & ENEMY_FLAG_INTANGIBLE)
+        if (flag_bits.intangible)
         {
             for (i32 i = 0; i < 16; i++)
             {
@@ -2119,7 +2119,7 @@ int EnemyData::ecl_run_over_300()
     // spellEnd().
     case ECL_OP_SPELL_END:
         g_Spellcard->end();
-        life.is_spell = static_cast<EnemyLifeFlags>(life.is_spell & ~ENEMY_LIFE_SPELL);
+        life.spell_flags.active = 0;
         break;
     // spellTimeout(): no bonus decay.
     case ECL_OP_SPELL_TIMEOUT:
