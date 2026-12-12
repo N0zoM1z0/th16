@@ -176,3 +176,27 @@ identities; `ecl_run` still stops at the independent owner check. The
 upper interpreter's case report is unchanged. See `retained-audit.json`,
 `retained-lower.json` and `retained-upper.json` in
 `.analysis/lower-ecl-push-owners/`.
+
+## 2026-12-12 — trace the integer tail placement
+
+The single-threaded C2 observer reproduces the ordinary 7,042-byte
+candidate body and all 77 base-relocation offsets. Moving the common
+labels inside the ADD and EQ arm scopes also reproduces those bytes and
+relocations. In the ordinary candidate, `dop2_GetInitialTuples` still
+returns the EQ writeback next to EQ. By the return from
+`dop2_InitialOptsAndSetup` it follows NEG. The arithmetic writeback
+already follows MUL in the initial tuples for the retained source. Both
+placements survive `GoptSsaBasedTailMerge`, `Lower` and
+`FgSwitchTailDup`. Investigate early flow construction and inlining
+rather than changing label scope or the late merge again.
+
+Explicit per-arm integer writes duplicate the arithmetic tail and grow
+this owner by 96 bytes. An inline opcode specialization gives ADD the
+original 134-byte span but changes its cursor schedule and leaves SUB
+and MUL with their own writes. The random-ring scalar SSE control
+reaches the original **owner** extent but grows opcode 93 to 163 bytes
+(original 161) and changes rotation. None of these controls is retained.
+
+The ordinary restore reproduces all 102 focused rows apart from the
+fresh link's image hash and PDB age. The read-only snapshots, source
+variants and replay are under `.analysis/lower-ecl-integer-tail/`.
