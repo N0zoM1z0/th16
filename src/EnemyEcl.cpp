@@ -67,13 +67,14 @@ static __forceinline AnmId create_vm_front_at(AnmLoaded *file, i32 script, const
 {
     AnmVm *vm = prepare_locked_front_vm(file, script);
     i32 &inserted = *::new (&storage.inserted) i32;
-    if (pos != NULL)
+    if (pos == NULL)
+    {
+        vm->entity_pos = Float3(0.0f, 0.0f, 0.0f);
+    }
+    else
     {
         vm->entity_pos = *pos;
-        vm->rotation.z = rotation;
-        return finish_locked_front_vm(vm, inserted);
     }
-    vm->entity_pos = Float3(0.0f, 0.0f, 0.0f);
     vm->rotation.z = rotation;
     return finish_locked_front_vm(vm, inserted);
 }
