@@ -2091,3 +2091,47 @@ target. Sharing the insert and absolute-play results as well reaches
 `0x490`, but shrinks the owner to 21,360 bytes. Neither control is retained.
 The variants and verified restoration are in
 `.analysis/ecl-boss-focus/dec12-sol-packed-returns/`.
+
+## 2026-12-12 — explicit insert result and shared positioned ANM tail
+
+A C2 link of the packed-sky baseline reproduced all 21,408 owner bytes
+and 373 owner relocation offsets. It recorded 201 paired stack-color
+observations. Nine four-byte result objects occupy distinct slots from
+`EBP-0x478` through `EBP-0x498`, immediately above the 28-byte sky. All
+nine interfere with one another in the coloring graph. See
+`.analysis/ecl-boss-focus/dec12-sol-packed-trace/frame-slots.txt`.
+
+`87b204e` exposes the ID output word of `insert_in_world_list_front`.
+The leaf still matches all 172 bytes. A default-constructed `AnmId`
+output temporary added a zero store in its callers; a plain `i32`
+receives the ID without preinitialization. In `create_vm_front`, the
+script argument is no longer needed after `copy_vm`, and its incoming
+slot at `EBP+0xc` holds the insertion ID. Using a separate local instead
+changes three bytes in the otherwise matching 224-byte wrapper.
+`create_managed_child` and `restore_snapshot_vm` also retain their full
+local matches.
+
+With that output contract, `c3832cb` shares one insertion slot across
+307, 315 and 338. Both position arms in 307 now jump into the Z store
+in 338 at owner offset `0x41f`, the same position as the target
+`0x0041E0CF`. The full 21,408-byte extent and both table offsets still
+agree, with **562/702** resolved entries instead of 83. The frame drops
+from `0x4a8` to `0x49c`, still 36 bytes too large. The sky moves to
+`EBP-0x4a8`, also 36 bytes from its target slot. The saved Fog
+pointer is still wrong (`EBP-0x440` versus `EBP-0x420`), and the two
+position arms in 307 are emitted in the reverse order.
+
+The 98-owner comparison retains 88 exact, seven incomplete and three
+mismatch. The full upper interpreter still fails the EH parent check.
+See `retained.json`, `scope.txt`, `retained-audit.json` and the restored
+recheck in `.analysis/ecl-boss-focus/dec12-sol-insert-out/`.
+
+Exposing the *outer* `create_vm_front` output coalesced more slots and
+reached frame `0x48c`, but moved its lock check past the output copy,
+changed the insertion call schedule, and lost that leaf's strict match.
+See `dec12-sol-create-out/` under the same analysis root. The union
+placement control for the five set/reset/alternate results reached
+`0x488` without changing the leaf; it grew the interpreter by 16 bytes
+and lost most of the recovered dispatch positions. Neither was retained.
+Use the shared tail as the new baseline and resolve the remaining return
+and Fog lifetimes without discarding the exact leaves.

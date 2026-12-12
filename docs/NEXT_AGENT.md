@@ -1246,17 +1246,17 @@ That comparison is retained in
 `.analysis/ecl-boss-focus/dec12-sol-eh-layout/restored-audit.json`.
 
 The [front-list VM checkpoint](knowledge/ecl-boss-eh.md#2026-12-12--front-list-vm-completion-and-dispatcher-layout)
-at `0c7369f` is the current source. It restores the 21408-byte
+at `0c7369f` restored the 21408-byte
 PDB extent and both table offsets. The frame and Fog cleanup still
 differ, and 75/702 resolved entries now agree. The 24-owner comparison
-in `.analysis/ecl-boss-focus/dec12-sol-laservectors/final-audit.json`
-is the latest baseline. Keep the focus on this owner; recover the
+is in `.analysis/ecl-boss-focus/dec12-sol-laservectors/final-audit.json`.
+Keep the focus on this owner; recover the
 shared ANM tail and real stack lifetimes rather than counting the
 equal extent as exact.
 
 The [planar scratch checkpoint](knowledge/ecl-boss-eh.md#2026-12-12--planar-scratch-recovered-from-the-c2-frame)
-at `6cf26b3` is the current source. The shared 2D rectangle and radial
-offset reduce the frame to `0x4a8` while preserving the 21408-byte
+at `6cf26b3` introduced the shared 2D rectangle and radial slot. It
+reduces the frame to `0x4a8` while preserving the 21408-byte
 extent, both table offsets and 75 resolved matches. The Fog slot is
 `-0x458` against `-0x420`. The 35-owner baseline is in
 `.analysis/ecl-boss-focus/dec12-sol-stacktrace/final-audit.json`.
@@ -1272,3 +1272,14 @@ above the sky without losing the exact ANM leaf or the matching laser and
 spell bases. The focused comparison is
 `.analysis/ecl-boss-focus/dec12-sol-front-out/sky-typed-final-audit.json`,
 with `sky-scope.txt` beside it. The interpreter remains incomplete.
+
+The [shared positioned ANM tail](knowledge/ecl-boss-eh.md#2026-12-12--explicit-insert-result-and-shared-positioned-anm-tail)
+at `c3832cb` is the current baseline. Both arms of 307 now enter the
+same Z store in 338 as the target. The exact 21,408-byte extent and table
+positions survive, and 562/702 resolved entries now agree. The frame
+is `0x49c` versus `0x478`; the Fog cleanup reads `EBP-0x440` instead of
+`EBP-0x420`. The ID output API preserves all affected exact ANM owners.
+Use `.analysis/ecl-boss-focus/dec12-sol-insert-out/restored-audit.json`
+and `scope.txt` in that directory. Continue recovering the remaining
+ANM lifetimes and the Fog slot; neither the outer-output nor placement
+controls justified retention.
