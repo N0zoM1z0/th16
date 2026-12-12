@@ -2480,3 +2480,20 @@ C2 then merges the zero-duration exits and moves the shared join back
 to the member reload. No control keeps 560's near exit. See
 `packet-and-timing.log`, `packet-refinement.log` and the
 `motion-packet-*-with-sfx.json` case reports.
+
+Staging just the final sound and geometry fields in 703 or 711 restores
+part of each parameter tail without changing that arm's length. In both
+controls, 527 changes its boss-bar address calculation and 502/503 gain
+alignment bytes. The whole owner grows by 16 bytes and the near exit
+shortens. See the `*-sfx-only-with-sfx.json` reports and `split-and-sfx.log`.
+
+`2d23123` stages the two laser tails together, names the boss-bar receiver
+and index, and snapshots the X and Z shot offsets in the relative arm of
+601. The linked 703 and 711 tails now agree for 53 bytes at `0x421c58`
+and 70 bytes at `0x421f49`, respectively, before the next call. The 94
+matching bytes in 702, all case start offsets, the EH graph and the raw
+near jump in 560 are unchanged. The relative vector arithmetic in 601
+still needs its original register schedule; its X addition uses the other
+operand order in this build. The complete 98-owner comparison reproduces
+all previous results and binding identities. See `laser-pair-retained-*`
+in `.analysis/ecl-upper-origin-next/`.
