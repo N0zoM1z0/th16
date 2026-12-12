@@ -251,3 +251,32 @@ Neither is retained. Applying the transfer only to SET and SETF reaches 7,046 by
 but grows the SET arm and changes rotation and the table destinations. See
 `.analysis/lower-ecl-generic-stack/` for all three complete bodies and local
 offsets.
+
+### Recover the ring interpolation schedule
+
+The baseline ring observer reproduces all 7,042 bytes and 77 base-relocation
+offsets. Its multiplication already takes the range subtraction as the
+first operand at `PreLowerGlobalOpts` entry. `Lower` leaves the RNG draw
+as a memory operand in `MULSS`. Grouping only the draws does not change
+that choice. Sharing the radius input between CIRCLE_POS and RAND_RING_POS
+instead exposes the sampled scale as a register operand. Keep each
+opcode's output path separate: the single-output control shortens CIRCLE_POS
+to 43 bytes, while separate outputs preserve its 101-byte case.
+
+The retained ring parameter record, shared range and paired rotation basis
+recover the 161-byte RAND_RING_POS arm. Its multiply is `mulss xmm0, xmm1`
+and its scalar load, subtraction and add follow the target order. The first
+171 bytes of the 175-byte rotation case are unchanged; only the final
+jump displacement changes. LEQ's two base/index encodings now match. The
+ring's minimum, maximum and scale still occupy `ESP+0x14`, `+0x18` and
+`+0x10` instead of `+0x10`, `+0x14` and `+0x18`; the angle remains at `+0xc`.
+
+The candidate is now 7,046 bytes and both dispatch data regions begin at
+the original offsets. The code is still one byte short: the compiler emits
+`66 90` at `+0x1a1a` instead of the original single-byte NOP at `+0x1a1b`.
+The reviewed code boundary cuts that NOP, so the strict replay stops at
+`switch code is not completely decoded`. All 94 selectors and the same 22
+resolved entries agree. The 126-owner replay preserves the previous 122
+results and binding identities outside this owner's extent and rejection
+reason, and the four added math/RNG checks pass. The upper ECL case report
+reproduces unchanged. See `.analysis/lower-ecl-generic-stack/retained-*`.
