@@ -30,6 +30,14 @@
 extern "C" const void *laser_infinite_vtable[];
 #pragma comment(linker, "/alternatename:_laser_infinite_vtable=??_7LaserInfiniteInf@@6B@")
 
+union EclFrontListResult
+{
+    i32 inserted;
+    AnmId created;
+
+    EclFrontListResult() {}
+};
+
 // Finish setup while the ANM manager is locked; carry the inserted ID
 // across the unlock before returning the handle to the caller.
 static __forceinline AnmId finish_locked_front_vm(AnmVm *vm, i32 &inserted)
@@ -45,13 +53,14 @@ static __forceinline AnmId finish_locked_front_vm(AnmVm *vm, i32 &inserted)
 
 // Positioned front-list VM creation used by ECL's positioned ANM instructions.
 static __forceinline AnmId create_vm_front_at(AnmLoaded *file, i32 script, const Float3 *pos,
-                                            f32 rotation, i32 &inserted)
+                                            f32 rotation, EclFrontListResult &storage)
 {
     ENTER_CS(CS_ANM_MANAGER);
     file->vm_count++;
     AnmVm *vm = g_AnmManager->allocate_vm();
     file->copy_vm(vm, script);
     vm->flags_hi |= ANM_VM_CREATED_BY_GAME;
+    i32 &inserted = *::new (&storage.inserted) i32;
     if (pos != NULL)
     {
         vm->entity_pos = *pos;
@@ -186,6 +195,13 @@ static __forceinline void copy_ex_and_get_shot_origin(
     out->x = x;
     out->y = y;
 }
+
+// Construct a returned handle in the caller's slot without allocating.
+inline void *operator new(size_t, AnmId *slot) noexcept
+{
+    return slot;
+}
+
 // FUNCTION: TH16 0x41dcb0
 int EnemyData::ecl_run_over_300()
 {
@@ -194,8 +210,8 @@ int EnemyData::ecl_run_over_300()
     EclLaserScratchStorage scratch;
     // etOffsetRad and hitboxRect use the same planar scratch slot.
     Float2 planar;
-    // The positioned play opcodes reuse one insertion result.
-    i32 front_list_id;
+    // Positioned play and front-list replacement share one result word.
+    EclFrontListResult front_list_id;
     switch ((i16)instr->opcode)
     {
     // enmCreateF and its variants: only without a boss.
@@ -419,7 +435,7 @@ int EnemyData::ecl_run_over_300()
         selected_vm.id = 0;
 
         AnmLoaded *file = g_EnemyManager->anim_statement_anms[selected_anm_index];
-        selected_vm = file->create_vm_front(script, anm_layers + 7, file);
+        selected_vm = *::new (&front_list_id.created) AnmId(file->create_vm_front(script, anm_layers + 7, file));
         AnmVm *vm = selected_vm.find_or_clear();
 
         if (slot == 0)
@@ -449,7 +465,7 @@ int EnemyData::ecl_run_over_300()
         anm_ids[0].id = 0;
 
         AnmLoaded *file = g_EnemyManager->anim_statement_anms[selected_anm_index];
-        anm_ids[0] = file->create_vm_front(anm_set_main, anm_layers + 7, file);
+        anm_ids[0] = *::new (&front_list_id.created) AnmId(file->create_vm_front(anm_set_main, anm_layers + 7, file));
 
         flags_low &= ~ENEMY_FLAG_DIRECTIONAL_ANM;
         anm_slot_0_script = anm_set_main;
@@ -467,7 +483,7 @@ int EnemyData::ecl_run_over_300()
         selected_vm.id = 0;
 
         AnmLoaded *file = g_EnemyManager->anim_statement_anms[selected_anm_index];
-        selected_vm = file->create_vm_front(anm_set_main + 5, anm_layers + 7, file);
+        selected_vm = *::new (&front_list_id.created) AnmId(file->create_vm_front(anm_set_main + 5, anm_layers + 7, file));
         AnmVm *vm = selected_vm.find_or_clear();
         if (slot == 0)
         {
@@ -493,11 +509,11 @@ int EnemyData::ecl_run_over_300()
         i32 layer = anm_layers + 7;
         if (n >= 0)
         {
-            id = anm->create_vm_front(anm_set_main + 5 + n, layer, anm);
+            id = *::new (&front_list_id.created) AnmId(anm->create_vm_front(anm_set_main + 5 + n, layer, anm));
         }
         else
         {
-            id = anm->create_vm_front(anm_set_main, layer, anm);
+            id = *::new (&front_list_id.created) AnmId(anm->create_vm_front(anm_set_main, layer, anm));
         }
         AnmVm *vm = id.find_or_clear();
         if (slot == 0)
