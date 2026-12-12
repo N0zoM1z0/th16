@@ -280,3 +280,30 @@ resolved entries agree. The 126-owner replay preserves the previous 122
 results and binding identities outside this owner's extent and rejection
 reason, and the four added math/RNG checks pass. The upper ECL case report
 reproduces unchanged. See `.analysis/lower-ecl-generic-stack/retained-*`.
+
+### Recover the multiply and divide operand words
+
+MULF and DIVF keep both decoded words local to their cases and overwrite
+the left word with the result. Saving the stack cursor before testing the
+tag restores the `ESP+0xc` payload and several base/index encodings. The
+retained change replaces 13 bytes with their target values: six in MULF,
+four in DIVF, two in LESS and one in MUL. All other owner bytes and 77
+relocation offsets reproduce the ring checkpoint. The 126-owner local replay
+preserves every result and binding identity, and the upper ECL report is
+unchanged. See `.analysis/lower-ecl-ring-colors/retained-*`.
+
+The read-only stack-packing trace reproduces the preceding 7,046-byte body.
+Removing the `maximum` field in favor of an equivalent local or reordering
+the ring fields gives the same three wrong homes. Sharing the ring and
+rotation inputs instead shortens rotation by two bytes without correcting
+those homes. The allocator must see different live values, not merely a
+reordered record.
+
+Counting down with a cursor at each saved instruction-offset member gives
+all 178 bytes of the interpolation epilogue apart from the linked `step`
+call displacement when aligned at its first `lea`. The loop still begins
+one byte early in the owner, and the same edit changes rotation's SSE
+allocation, so it is not retained. The next comparison control should
+account for NOT's jump to EQ's `sete` at `0x4729b3`; the other comparison
+branches enter the push at `0x4729b6`. Trying to share only the push misses
+the three-byte suffix shared by NOT.
