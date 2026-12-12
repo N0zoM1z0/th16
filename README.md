@@ -51,12 +51,12 @@ above is composited from the game's own textures for identification only.
 
 ## Current status
 
-The chart shows the latest published local audit of all annotated candidates.
-The shared Factory snapshot is inventory-only; historical pilot receipts
-remain separate.
+The chart is a published local audit snapshot of the annotated candidates,
+not a current-tree or whole-game result. The shared Factory snapshot is
+inventory-only; historical pilot receipts remain separate.
 
-For later focused results and open work, read [AGENTS.md](AGENTS.md) and the
-[current handoff](docs/NEXT_AGENT.md). The [roadmap](docs/ROADMAP.md) covers
+For the current focused build, open owners and replay commands, see the
+[handoff](docs/NEXT_AGENT.md). The [roadmap](docs/ROADMAP.md) covers
 other subsystems, and the [artifact notes](docs/ARTIFACTS.md) explain how to
 recover archived diagnostics without rebuilding.
 

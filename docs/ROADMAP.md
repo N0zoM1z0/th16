@@ -1,11 +1,9 @@
 # Reconstruction roadmap
 
-Updated 2026-12-03. [NEXT_AGENT.md](NEXT_AGENT.md) distinguishes the latest full
-audit from subsequent focused results and records the current worktree state.
-The [knowledge index](knowledge/README.md) links source controls and ownership
-evidence. The [detailed handoff](HANDOFF_20261202.md) preserves earlier
-candidate leads; their historical byte counts are not a ranking of remaining
-effort.
+Updated 2026-12-12. The [handoff](NEXT_AGENT.md) identifies the current build,
+verified scope and active large-owner leads. The [knowledge index](knowledge/README.md)
+links source controls and ownership evidence. Dated handoff files preserve
+older leads; their byte counts do not rank remaining effort.
 
 Choose an owner with a concrete source or ownership question. A small byte
 delta alone does not make a productive next target. Read the existing failed
@@ -19,20 +17,18 @@ controls before repeating pointer, declaration-order or helper variants.
 | ANM rendering and text | Frame/alignment and scalar operand lifetimes; font-index/height allocation | [Device context](knowledge/anm-device-context.md), [text formatting](knowledge/anm-text-format-inputs.md) |
 | Replay save | Remaining snapshot schedule, output addressing and header writes; compressed-size versus CloseHandle allocation | [Save inputs](knowledge/replay-save-inputs.md) |
 | Text pixels | Blur induction placement and width lifetimes; bleed-color channel/cursor storage | [Pixel inputs](knowledge/text-alpha-inputs.md) |
-| Bullet, player and collision | Movement dataflow, caller alignment and complete collision owners | [Bullet context](knowledge/bullet-compiler-context.md), [bullet ages](knowledge/player-bullet-age-compiler.md), [collision inputs](knowledge/collision-predicate-endpoints.md) |
-| Laser and player shots | Movement/offscreen inputs, EX cursor lifetimes, cancellation and piercing load overlap | [Line tick](knowledge/line-tick-inputs.md), [EX trace](knowledge/line-run-ex-compiler-trace.md), [piercing](knowledge/table-entry-scopes.md#compiler-input-lifetimes) |
-| Menus, pause and ending | Title-screen copy scheduling, frame selection and ending storage | [Title context](knowledge/title-menu-compiler-context.md), [pause context](knowledge/pause-menu-compiler-context.md), [ending context](knowledge/ending-initialize-compiler-context.md) |
-| GUI | Dialogue X scaling still takes reviewed switch padding; notice dispatch and score/gauge frame context remain open | [Dialogue coordinates](knowledge/dialogue-position-array-exact.md), [GUI context](knowledge/gui-compiler-context.md) |
-| Large ECL dispatch | Recover the reviewed case mapping at the now-matching extent; preserve branch-local opcode-601 vectors and EH context | [ECL boss](knowledge/ecl-boss-eh.md) |
+| Bullet, player and collision | State-clock register lifetime, box scheduling, movement dataflow and complete collision owners | [Player tick](knowledge/player-tick-geometry.md), [bullet context](knowledge/bullet-compiler-context.md), [collision inputs](knowledge/collision-predicate-endpoints.md) |
+| Laser and player shots | Line EX continuation, movement/offscreen inputs, cancellation and piercing load overlap | [Line tick](knowledge/line-tick-inputs.md), [EX trace](knowledge/line-run-ex-compiler-trace.md), [piercing](knowledge/table-entry-scopes.md#compiler-input-lifetimes) |
+| Menus, pause and ending | Four title return-slot displacements, frame selection and ending storage | [Title context](knowledge/title-menu-compiler-context.md), [pause context](knowledge/pause-menu-compiler-context.md), [ending context](knowledge/ending-initialize-compiler-context.md) |
+| GUI | Notice dispatch and score/gauge frame context; dialogue is locally exact | [Dialogue closure](knowledge/dialogue-position-array-exact.md#closed-scale-the-existing-xy-view-in-place), [GUI context](knowledge/gui-compiler-context.md) |
+| Large ECL dispatch | Recover both reviewed case mappings at the matching extents; preserve upper EH and lower arithmetic continuations | [Upper ECL](knowledge/ecl-boss-eh.md), [lower ECL](knowledge/remapped-owner-scopes.md#2026-12-12--lower-ecl-result-tails) |
 | Startup and audio | WinMain loop/status and import lifetimes; sound queue induction and copy addressing | [Startup trials](knowledge/winmain-loop-inputs.md), [sound queue](knowledge/audio-scalar-and-sound-data.md) |
 | Status and snapshots | Lock-import register availability and coupled read/pointer stack homes | [Status inputs](knowledge/status-and-replay-lock-inputs.md), [snapshot inputs](knowledge/anm-snapshot-read-inputs.md) |
 | Runtime and inventory | Remaining original owners outside the candidate set, source-origin review and whole-image validation | [Reference evaluation](REFERENCE_IMPORT.md), [math identities](knowledge/math-runtime-identities.md) |
 
-The ANM interpreter, Bullet EX interpreter, player-data key reduction and
-pause-menu open handler all pass their complete local owners. See the
-[handoff](NEXT_AGENT.md) for evidence and the active Gui lead. Historical
-progress charts and `config/reference-functions.csv` do not track the
-current tree.
+The [handoff](NEXT_AGENT.md) lists verified local owners to keep as guards.
+The published chart and `config/reference-functions.csv` are snapshots, not
+a current-tree or Factory acceptance ledger.
 
 ## Shared dependencies
 

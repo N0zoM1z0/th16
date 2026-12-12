@@ -1,5 +1,11 @@
 # ECL boss exception-cleanup graph
 
+Start with the [current handoff](../NEXT_AGENT.md) and the
+[complete EH replay](#2026-12-12--complete-eh-graph-and-the-dispatch-frontier).
+The retained source matches the 21,408-byte extent and EH graph. The upper
+interpreter remains incomplete at switch ownership. Earlier measurements
+below describe their dated checkpoints, not the present build.
+
 ## 2026-12-07: typed scratch union and near-frame checkpoint
 
 The retained `src/EnemyEcl.cpp` shape now models the four mutually exclusive
@@ -2394,3 +2400,29 @@ planar byte copies emit two scalar transfers, while reconstructing a
 `Float3` rejoins the Z paths that the original keeps separate. None of
 these variants replaces the retained checkpoint. See
 `.analysis/ecl-boss-focus/dec12-sol-laser-origin-pack/`.
+
+## 2026-12-12 — writeback and origin follow-up
+
+Changing 623's destination to a reference, passing an output reference to
+its calculation helper, or evaluating the result in the destination index
+did not split its writeback from 536. Two forms (planar member result and
+direct result) recover 536's normalized 189-byte span, but shift 623 and the
+tables and leave only 39 of 702 resolved entries at their original offsets.
+Binding the Easy destination or naming the Easy/Normal pair in 536 also
+leaves the shared tail. Test a real difference in how the two opcodes own
+the result before trying more types for the same destination.
+
+Referencing both 401 and 434's snapshots shortens 434 from 389 to 374 bytes
+(target 380), and the equal total extent hides a lost near jump at 560. In
+441, preserving a separate goal scalar does remove several stack reloads,
+but produces a 502-byte arm against 531 and grows the frame to `0x47c`.
+The 703 controls with an explicit common Y read and shared copy produce
+486–518 bytes (target 480); the retained 480-byte arm still has the wrong
+ordering described above. None of these trials replaces the baseline.
+
+Trial source, logs and the baseline are in
+`.analysis/ecl-boss-focus/dec12-sol-writeback-types/`; large rejected reports
+are in the [evidence archive](../ARTIFACTS.md). After normal incremental
+rebuild, `.analysis/handoff-ready-20261212/upper-ecl.json` reproduces the
+pre-trial diagnostic byte for byte. The scoped strict audit still stops at
+the reviewed switch mapping.

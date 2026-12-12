@@ -1,7 +1,7 @@
 # Local artifacts and storage
 
-Updated 2026-12-03. Keep the incremental build and private inputs in place.
-Bulk compiler diagnostics can be retrieved from the verified archives below.
+Updated 2026-12-12. Keep the incremental build and private inputs in place.
+Bulk trial diagnostics can be restored from the verified local archives below.
 Do not commit any of these private inputs or outputs.
 
 ## Keep in place
@@ -12,18 +12,18 @@ Do not commit any of these private inputs or outputs.
 | `build/reference-candidate/` | Current PE/MAP/PDB, receipt, objects and incremental dependencies |
 | `.tools/`, `.venv/`, `ghidra-project/` | Game-owned Wine prefix, tool selections, Python and analyzer projects |
 | `_reference/johnthreekay-th16/` | Unmodified pinned reference checkout |
-| `.analysis/handoff-ready-20261203/` | Current 198-owner strict report, scope, build log and resource measurements |
-| `.analysis/current-scan.json` | Historical full local strict audit; later closures are recorded in the handoff |
+| `.analysis/handoff-ready-20261212/` | Current scoped strict audit, switch diagnostics, build and audit logs, and comparisons with prior scopes |
+| `.analysis/current-scan.json`, `.analysis/handoff-ready-20261203/` | Historical full local audit and December 3 scoped handoff; not current-tree evidence |
 | `.analysis/reference-audit.json`, `.analysis/handoff-current-20261203/` | Earlier reference and handoff comparison inputs still used by diagnostic controls |
 | `.analysis/step-back-compiler/`, `.analysis/claude-tools/` | Pinned C2 PDB, compiler symbol index and scripts; `p/stub.obj` is a diagnostic input |
 | `.analysis/factory-*`, `.analysis/ghidra/` | Local Factory registration, analyzer state and cached context |
 | `.analysis/th16-pilot-*`, `.analysis/th16-follow-up-state/` | Isolated historical pilot receipts |
 
-Focused closure reports named in [NEXT_AGENT.md](NEXT_AGENT.md) remain
-uncompressed, as do the restored Gui and Bullet reports, source snapshots,
-scopes, scripts, response files and disassembly. For older controls some
-native images, PDBs, traces and large JSON reports are archived at their
-original relative paths.
+The current handoff report, baseline and retained comparison reports stay
+in place, along with diagnostic source snapshots, scopes, scripts and
+response files. Bulky rejected trial reports, private relinks and some raw
+traces are archived under their original relative paths. Debug relinks are
+observer inputs, not substitutes for the live build.
 
 ## Evidence archives
 
@@ -32,6 +32,8 @@ members, byte counts and checksums verified before unlinking the originals.
 
 | Archive | Contents | Manifest |
 | --- | --- | --- |
+| `handoff-native-20261212.tar.zst` | ECL, Player and title observer artifacts: trial PE/MAP/PDBs and large raw traces | `cleanup-native-20261212.json` |
+| `handoff-reports-20261212.tar.zst` | Superseded ECL, Player and title trial reports and case diagnostics | `cleanup-reports-20261212.json` |
 | `handoff-roi-native-20261203.tar.zst` | Recent Pause, Title, Bullet, Gui and related compiler packets: trial images, symbols, maps and large traces | `cleanup-roi-native-20261203.json` |
 | `handoff-roi-reports-20261203.tar.zst` | Superseded reports from those trials, including native link controls' ordinary comparison inputs | `cleanup-roi-reports-20261203.json` |
 | `handoff-evidence-20261203-later.tar.zst` | Earlier December 3 native artifacts and traces, including later line-laser controls | `cleanup-20261203-later.json` |
@@ -39,11 +41,12 @@ members, byte counts and checksums verified before unlinking the originals.
 | `handoff-evidence-20261203.tar.xz` | Status, snapshot, sound, player, blur and startup compiler packets | `cleanup-20261203-handoff.json` |
 | `handoff-evidence-20261202.tar.xz` | December 2 replay, blur, piercing, ANM loader and other packets | `cleanup-20261202-handoff.json` |
 
-The latest cleanup archived 650 files totaling about 1,091 MiB into two
-bundles totaling about 22.4 MiB. It verified every member and preserved the
-live build graph, target and current reports. Allocated `.analysis/` storage
-fell from about 1,573 MiB to 505 MiB. No target, tool, project, reference or
-user source was removed.
+The December 12 cleanup archived 1,921 files (1,281 MiB) into two bundles
+(133 MiB combined) and removed regenerable Python bytecode. It verified
+sizes and SHA-256 hashes against every decompressed member before unlinking
+the loose copies. Allocated `.analysis/` storage fell from about 2.42 GiB
+to 1.31 GiB. The target and live build graph were checked byte for byte;
+tools, projects, reference checkouts and source snapshots were left in place.
 
 ## Restore on demand
 
@@ -53,7 +56,13 @@ native inputs and an archived ordinary comparison report. Restore both before
 running `control.py`. For example:
 
 ```sh
-# Latest Bullet allocation observer: native images and ordinary comparison.
+# Player state-clock observer: only its archived native relink artifacts.
+tar --zstd -xf .analysis/handoff-native-20261212.tar.zst --wildcards '.analysis/player-dec12-writeback/late-narrow/x.*'
+
+# One rejected upper-ECL case report.
+tar --zstd -xf .analysis/handoff-reports-20261212.tar.zst .analysis/ecl-boss-focus/dec12-sol-writeback-types/angle-direct-result.json
+
+# December 3 Bullet allocation observer: native images and ordinary comparison.
 tar --zstd -xf .analysis/handoff-roi-native-20261203.tar.zst --wildcards '.analysis/bullet-ex-afinl/*'
 tar --zstd -xf .analysis/handoff-roi-reports-20261203.tar.zst .analysis/bullet-ex-afinl/ordinary.json
 
