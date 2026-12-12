@@ -519,7 +519,6 @@ HARNESS_CALLED void gen_items_from_cancel(D3DXVECTOR3 *pos, i32 mode)
 // GLOBAL: TH16 0x490ec0
 extern const i32 g_bullet_cancel_scripts[8] = {4, 8, 12, 16, 20, 24, 28, 34};
 
-// TODO: register allocation of the angle math differs (the original adds into angle's register and wraps the angle in xmm0), and case 5 does not share case 3's tail.
 // FUNCTION: TH16 0x412cb0
 i32 BulletManager::shoot_one(EnemyBulletShooter *props, i32 i, i32 layer, f32 angle_to_player)
 {
@@ -631,7 +630,9 @@ i32 BulletManager::shoot_one(EnemyBulletShooter *props, i32 i, i32 layer, f32 an
         break;
     }
     bullet->speed = speed;
-    bullet->angle = wrap_angle(wrap_angle(angle + 0.0f));
+    ZunAngle initial_angle = zun_angle_inline(angle + 0.0f);
+    ZunAngle normalized = zun_angle_inline(initial_angle.value);
+    bullet->angle_ref() = normalized;
     bullet->pos = props->pos;
     if (props->distance != 0.0f)
     {
