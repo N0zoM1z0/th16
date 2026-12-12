@@ -44,7 +44,8 @@ static __forceinline AnmId finish_locked_front_vm(AnmVm *vm, i32 &inserted)
 }
 
 // Positioned front-list VM creation used by ECL's positioned ANM instructions.
-static __forceinline AnmId create_vm_front_at(AnmLoaded *file, i32 script, Float3 *pos, f32 rotation, i32 &inserted)
+static __forceinline AnmId create_vm_front_at(AnmLoaded *file, i32 script, const Float3 *pos,
+                                            f32 rotation, i32 &inserted)
 {
     ENTER_CS(CS_ANM_MANAGER);
     file->vm_count++;
@@ -188,8 +189,8 @@ static __forceinline void copy_ex_and_get_shot_origin(
 // FUNCTION: TH16 0x41dcb0
 int EnemyData::ecl_run_over_300()
 {
-    register EnemyInf *full_vm = full;
-    register EclRawInstr *instr = full_vm->context.current_context->current_instr();
+    EnemyInf *const full_vm = full;
+    const EclRawInstr *const instr = full_vm->context.current_context->current_instr();
     EclLaserScratchStorage scratch;
     // etOffsetRad and hitboxRect use the same planar scratch slot.
     Float2 planar;
