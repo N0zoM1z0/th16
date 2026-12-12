@@ -67,8 +67,10 @@ scripts/repo-python scripts/progress.py --report .analysis/progress-audit.json -
 The chart uses the full audit of the annotated candidates, not a focused
 `--address` report. It checks that the report belongs to the current build
 and covers all annotations. No `--write-units`, ledger refresh or Factory
-submission is needed. Both bars count functions, so an incomplete owner with
-no candidate size still counts toward the total.
+submission is needed. The exact bar uses original target spans for
+annotated functions, so a missing candidate size does not change the
+denominator. The review bar counts candidates with both a classified origin
+and a completed boundary comparison.
 
 ## Independent Oracle
 

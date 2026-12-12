@@ -10,11 +10,12 @@ Agent workflow: follow the highest-priority requirements in [AGENTS.md](AGENTS.m
 </p>
 
 <p align="center">
-  <img src="resources/progress.svg" alt="TH16 local strict-audit progress for annotated candidates">
+  <img src="resources/progress.svg" alt="TH16 reconstruction progress">
 </p>
 
-The chart covers annotated candidates only, not the entire target inventory
-or Factory acceptance. See [how to refresh it](docs/REFERENCE_IMPORT.md#refreshing-the-progress-chart).
+Exact bytes are measured against the known target extents of annotated
+functions. The review bar covers the full candidate inventory.
+See [how to refresh the chart](docs/REFERENCE_IMPORT.md#refreshing-the-progress-chart).
 
 This project reconstructs C++ source for the original Japanese TH16 version
 1.00a executable. The source is built with the historical MSVC 2017 (v141_xp)

@@ -2,6 +2,7 @@
 """Summarize a full local strict audit of the current build and optionally draw its chart."""
 import argparse
 from collections import Counter
+import csv
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -20,21 +21,28 @@ def bar(y: int, title: str, ratio: float, value: str, detail: str) -> str:
             f'  <text x="24" y="{y + 37}" fill="#c8cad2" font-family="sans-serif" font-size="12">{detail}</text>\n')
 
 
-def svg(counts: Counter, build_date: str) -> str:
-    total = sum(counts.values())
-    exact = counts["exact"]
-    compared = exact + counts["mismatch"]
-    label = (f"TH16 local strict audit, build {build_date} UTC: "
-             f"{exact:,} of {total:,} annotated functions match exactly, "
-             f"{compared:,} compared over their complete extent")
+def svg(rows: list[dict], boundaries: dict) -> str:
+    exact = [row for row in rows if row["result"] == "exact"]
+    sizes = {address: int(row["size"], 0) for address, row in boundaries.items()}
+    exact_bytes = sum(sizes[row["target_address"]] for row in exact)
+    total_bytes = sum(sizes.get(row["target_address"], 0) for row in rows)
+    byte_ratio = exact_bytes / total_bytes if total_bytes else 0.0
+
+    with (ROOT / "config/function-origins.csv").open(newline="") as stream:
+        classified = {int(row["address"], 0) for row in csv.DictReader(stream)
+                      if row["disposition"] in {"authored", "exclude", "indeterminate"}}
+    compared = {row["target_address"] for row in rows if row["result"] in {"exact", "mismatch"}}
+    reviewed = len(compared & classified)
+    review_ratio = reviewed / len(boundaries) if boundaries else 0.0
+    label = (f"TH16 reconstruction progress: annotated bytes {byte_ratio:.2%} exact, provisional inventory, "
+             f"origin and boundary review {review_ratio:.2%}")
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="560" height="176" role="img" aria-label="{label}">\n'
             '  <rect width="560" height="176" rx="8" fill="#1f2335"/>\n'
-            '  <text x="24" y="28" fill="#f4f4f5" font-family="sans-serif" font-size="16" font-weight="600">TH16 local strict audit</text>\n'
-            f'  <text x="536" y="28" fill="#c8cad2" text-anchor="end" font-family="sans-serif" font-size="12">Build: {build_date} UTC</text>\n'
-            + bar(52, "Exact annotated functions", exact / total, f"{exact / total:.2%}",
-                  f"{exact:,} / {total:,} annotated candidates")
-            + bar(116, "Complete extents compared", compared / total, f"{compared / total:.2%}",
-                  f"{counts['exact']:,} exact · {counts['mismatch']:,} mismatch · {counts['incomplete']:,} incomplete")
+            '  <text x="24" y="28" fill="#f4f4f5" font-family="sans-serif" font-size="16" font-weight="600">TH16 reconstruction progress</text>\n'
+            + bar(52, "Exact bytes", byte_ratio, f"{byte_ratio:.2%} · provisional",
+                  f"{len(exact):,} / {len(rows):,} functions · {exact_bytes:,} / {total_bytes:,} bytes")
+            + bar(116, "Origin/boundary reviewed", review_ratio, f"{review_ratio:.2%}",
+                  f"{reviewed:,} / {len(boundaries):,} candidates · {len(boundaries) - reviewed:,} pending")
             + "</svg>\n")
 
 
@@ -67,7 +75,7 @@ def main() -> None:
     if args.svg:
         path = ROOT / args.svg
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(svg(counts, build_date))
+        path.write_text(svg(rows, context.boundaries))
     print(json.dumps({"local_strict_results": dict(counts), "annotated_candidates": len(rows),
                       "build_date_utc": build_date, "factory_acceptance": "not-submitted",
                       "source_origin_review": "open"}, indent=2))
