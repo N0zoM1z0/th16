@@ -1972,3 +1972,35 @@ sections and upper case report. The 19-owner local comparison reports
 15 exact and four incomplete, including the unchanged upper interpreter
 and laser allocator. See `.analysis/ecl-boss-focus/dec12-sol-eh-layout/`
 for the verified build and the rejected source and branch comparisons.
+
+## 2026-12-12 — front-list VM completion and dispatcher layout
+
+Commit `0c7369f` splits front-list VM completion from position setup.
+The target's ordinary ANM play case (307) writes rotation in each
+position arm before it jumps into the positioned play case (338) at
+`0x0041E0CD`, where the Z store and first VM run begin. Keeping the
+rotation write with each position arm and inlining the common locked
+completion reduces the linked owner from 21424 to the target's 21408
+bytes. Both table offsets now agree (19976 and 20672). The remap is
+unchanged and 75 of 702 resolved entries agree, up from 52; 15 distinct
+entries previously at the right offsets move away from them.
+
+The two ANM entry offsets are unchanged. The ordinary case shrinks
+from 203 to 195 bytes against 194; it still duplicates the first VM
+run, and its normalized score regresses. The positioned case keeps its
+337-byte span and prior sequence. The rotate case shrinks by ten bytes,
+and the prewarm loop gains eight. The retained frame remains `0x4b0`
+and the saved Fog pointer remains `-0x454`. The strict comparison
+still stops at EH; the correct extent and table positions are not an
+exact match.
+
+An explicit shared Z write with a typed XY copy also reached 21408
+and reduced the frame to `0x4a0`, but C2 moved the shared tail into
+307, after 338, whereas the original tail lives inside 338. Swapping the
+case order moved both entry blocks. Calling the completion helper with a
+separate Z scalar grew the owner again, and the line/infinite laser SDK
+add and planar-origin trials lost instruction matches. Retain the tested
+source in `0c7369f`, not those controls. The final 24-owner audit
+preserves every prior verdict, extent and matched count (20 exact, four
+incomplete). The current build, case reports and rejected sources are
+under `.analysis/ecl-boss-focus/dec12-sol-laservectors/`.

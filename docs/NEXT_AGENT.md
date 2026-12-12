@@ -1242,5 +1242,14 @@ Fog/ANM lifetimes, not small unrelated owners.
 The [EH comparison now uses the original displacements](knowledge/ecl-boss-eh.md#2026-12-12--stack-slots-and-the-original-eh-comparison).
 Shared ANM placement served as a frame experiment, not retained source.
 The current incremental build reproduces the prior raw code and relocations.
-Use `.analysis/ecl-boss-focus/dec12-sol-eh-layout/restored-audit.json`
-for the latest focused baseline.
+That comparison is retained in
+`.analysis/ecl-boss-focus/dec12-sol-eh-layout/restored-audit.json`.
+
+The [front-list VM checkpoint](knowledge/ecl-boss-eh.md#2026-12-12--front-list-vm-completion-and-dispatcher-layout)
+at `0c7369f` is the current source. It restores the 21408-byte
+PDB extent and both table offsets. The frame and Fog cleanup still
+differ, and 75/702 resolved entries now agree. The 24-owner comparison
+in `.analysis/ecl-boss-focus/dec12-sol-laservectors/final-audit.json`
+is the latest baseline. Keep the focus on this owner; recover the
+shared ANM tail and real stack lifetimes rather than counting the
+equal extent as exact.
