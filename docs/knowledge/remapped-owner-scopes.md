@@ -225,3 +225,12 @@ positions. The next source control must align the allocated result and
 cursor lifetimes before the late matcher, not just emit similar stores.
 Both traces and the independent source are in
 `.analysis/lower-ecl-integer-tail/`.
+
+In the same directory, `addsub-advance-at-writeback.json` tests advancing the
+cursor in each ADDF/SUBF arm instead of using `break`. The common block moves
+from ADDF to SUBF, giving 127/189-byte arms instead of 172/130. Giving that
+advance to MULF/DIVF and sending ADDF/SUBF straight to the normal advance
+preserves the first pair, but gives the second pair the same 127/189 split
+(`float-families-distinct-advance.json`). Neither 7,058-byte control is
+retained. A direct advance alone does not preserve the leading arm's
+writeback.
