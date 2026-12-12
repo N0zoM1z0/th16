@@ -1363,11 +1363,12 @@ scoped owner results, including the 1,425/1,428-byte sound-thread caller.
 [`Player::on_tick_body`](knowledge/player-tick-geometry.md) at `0x442560`.
 All five state-entry offsets agree. The non-invincible afterimage clear
 emits the target memory operation, and the scaled hurtbox maximum matches
-its complete 99-byte span. `aacf5a3` recovers the first two clock threshold
-reloads and the stage clock's 27-byte ordinary-speed arm. `de7aa4c` matches
-the 120-byte shot clock at a six-byte earlier offset, with its three linked
-fields, and restores the full extent and reviewed switch table. The full
-comparison now reports mismatch with all 122 fields bound. Continue with
-scaled geometry and the first two clocks' scaled fractional stores. In
-`.analysis/player-dec12-flow/shot-retained-audit.json`, the other 63 scoped
-rows are unchanged.
+its complete 99-byte span. `aacf5a3` and `de7aa4c` recover the stage clock's
+27-byte ordinary-speed arm and the 120-byte shot clock, restoring the
+full extent and reviewed switch. `9ba6812` recovers the scaled collect box
+and both adjacent boundaries, giving a 445-byte linked span at `+0x8f5`.
+The full comparison matches 2,935/4,540 bytes with 122 linked fields; the
+other 63 scoped rows are unchanged in
+`.analysis/player-dec12-flow/collect-retained-audit.json`. Continue with
+the initial hurtbox loads, focused box and the scaled fractional stores
+of the first two clocks.

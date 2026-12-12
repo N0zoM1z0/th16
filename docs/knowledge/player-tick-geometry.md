@@ -4,8 +4,8 @@
 its five-entry state table. `aacf5a3` advances the candidate from 4,520 to
 4,536 bytes; `de7aa4c` restores the 4,540-byte extent and the table at
 `+0x11a8`. All five case-entry offsets and the dispatch position agree.
-The complete linked comparison now reports a byte mismatch, rather than
-an extent refusal.
+The current `9ba6812` comparison replays all 4,540 bytes with 122 linked
+fields and matches 2,935 bytes.
 
 ## Recovered code
 
@@ -21,21 +21,17 @@ color-mode setters instead does not recover their instruction order.
 minimum offset. The minimum's X multiply now copies the scale register
 and multiplies by the halfsize in memory. The resulting maximum side
 matches all **99 raw bytes** at `+0x932..+0x994`, with no linked fields in
-that span. This is a local region inside the still-incomplete owner.
-Both checkpoints preserve the other 63 scoped owner rows.
+that span.
 
-## Remaining order differences
+`9ba6812` applies the player scale as the right operand of both scaled
+collect-box expressions, after halving the vector. This keeps both
+multiplies and recovers the entire collect box plus the adjacent
+hurtbox minimum tail and focused minimum head. `+0x8f5..+0xab1` now
+matches all **445 bytes** after binding its 0.5 literal; the final 384
+bytes have no relocations. The minimum's first loads and the focused
+box's later writes still differ.
 
-The minimum still loads the center's X before the halfsize's Y, and its
-Y/Z calculation and packed store order differ. The collect box needs
-both the half-size and player-scale multiplies. The unscaled X memory
-operand at target `+0xc5c` belongs to the **hurtbox** maximum, not the
-focused box. Reversing scalar multiplication in the minimum vector
-expressions leaves the decoded body unchanged. Using the SDK scale and
-arithmetic functions for both sides of all three scaled boxes expands the
-owner to 4,572 bytes. Separate minimum-axis results or an SDK subtract
-into a local shrink it to 4,508 without recovering the load schedule.
-These controls are restored.
+## Clock writebacks
 
 The original clocks hold 0.99 in XMM2 and reload 1.01 into XMM0 at each
 upper bound. The first two write the fractional accumulator before
@@ -54,10 +50,13 @@ ordinary-speed stores.
 upper-bound registers, and keeps the accumulator store at the join. Its
 **120-byte** span at target `+0xf89..+0x1000` matches candidate
 `+0xf83..+0xffa` after replaying the speed-table, 1.01 and GUI fields.
-The six-byte position difference starts before this clock. `tick_mixed`
+`9ba6812` moves that same matching span three bytes later. `tick_mixed`
 produces the same body here; `tick_goto` also reaches the full extent but
 puts the fractional store in the scaled arm, as needed by the first two
-clocks instead.
+clocks instead. Using `tick_goto` for either of those earlier clocks
+keeps the upper threshold cached for later clocks and still joins the
+scaled store. Reusing a named rate reproduces the retained shot-clock
+checkpoint byte for byte.
 
 Incremental reports and linked instruction diagnostics are in
 `.analysis/sol-large-owners-dec12/`, starting with `player-base-audit.json`
@@ -68,14 +67,13 @@ and 15 errors before and after the Player changes; see
 
 ## Geometry and clock controls
 
-The three unscaled hurtbox maximum coordinates compile together: swapping
-vector operands fixes X but reverses the otherwise-correct Y and Z memory
-operands. Writing the three additions in the desired order lets C2 reuse
-values from the minimum, so it still loads the wrong X operand. The
-scaled collect maximum's explicit components advance the Y halfsize
-load, but also pull a Z load into the preceding minimum and move the
-unscaled geometry. Separate focused X references recover some memory
-multiplies but change register allocation and shorten the owner.
+The unscaled X memory operand at target `+0xc5c` belongs to the hurtbox
+maximum. Swapping vector operands fixes X but reverses the correct Y and
+Z memory operands. Separate coordinate additions let C2 reuse values
+from the minimum and still load the wrong X operand. Binding the
+unscaled vectors to references leaves the extent unchanged but loses the
+scaled hurtbox maximum match in the preceding branch. Separate focused
+X references recover some memory multiplies but shorten the owner.
 
 Using `tick_nested` for all three clocks reloads 1.01 at each comparison,
 with 0.99 held across clocks. This isolates the threshold allocation from
@@ -97,10 +95,18 @@ and the other 63 rows are unchanged. `shot-checks.txt` verifies the five
 switch entries, the dispatch and table relocations, and the shot-clock
 span alongside the prior 99-byte and 27-byte spans.
 
-Preserve the five state entries and scaled hurtbox maximum. Check the
-unscaled X operand with the preceding collect geometry in place, and
-separate the first two clocks' scaled fractional stores from the third
-clock's joined store.
+The current `collect-retained-audit.json` and `collect-checks.txt` in the
+same directory verify the 445-byte span, the 27-byte ordinary stage
+arm and the relocated shot clock. The other 63 rows are unchanged.
+The incremental build took 30.22 seconds and peaked at 303,924 KiB RSS.
+
+Continue with the initial hurtbox loads, the rest of the focused box and
+the first two clocks' scaled fractional stores. Preserve the reviewed
+switch and the recovered spans. The read-only `trace/` relink of the
+shot-clock checkpoint captured both prelower and Lower tuple walks, but
+timed out while writing output. The Player body at the ordinary address
+agrees; the whole text and PDB control did not complete. A follow-up
+should capture only the relevant clock blocks, not four whole graphs.
 
 The related `Player::move` (`0x441cf0`) remains 1,648/1,676 bytes.
 The target saves the new horizontal velocity at
