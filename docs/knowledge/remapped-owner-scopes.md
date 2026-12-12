@@ -205,3 +205,23 @@ fresh link's image hash and PDB age. The read-only snapshots, source
 variants and replay are under `.analysis/lower-ecl-integer-tail/`.
 `dfo-observer/` brackets the reorder call at `c2.dll+0x14c2bc` and
 reproduces all candidate bytes and relocation offsets.
+
+### Independent writes reach the late matcher but do not coalesce
+
+With separate integer writes in each arithmetic and expression arm, all
+27 integer tag stores survive DFO. Final flow removes four, but retains
+those in ADD, SUB, MUL, EQ, NEQ and NEG. This control retains the order of
+the switch arms but grows to 7,538 bytes. The ordinary and read-only
+linked controls agree on all 7,538 bytes and 78 relocation offsets.
+
+The broader trace reaches `FgDoCommonTailMerge` for SUB/ADD and MUL/ADD:
+C2 accepts the last two comparable tuples, then rejects the next move.
+For MUL/SUB the last three tuples match, but one arithmetic tuple still
+separates a pair of stack writes and prevents merging. EQ/NEQ similarly
+matches the final update, then stops at unlike condition-result tuples.
+The broad logging timed out later; `merge-focused/` completes the before/
+after replay without the broad logging and retains the same tag-store
+positions. The next source control must align the allocated result and
+cursor lifetimes before the late matcher, not just emit similar stores.
+Both traces and the independent source are in
+`.analysis/lower-ecl-integer-tail/`.
