@@ -1367,8 +1367,9 @@ its complete 99-byte span. `aacf5a3` and `de7aa4c` recover the stage clock's
 27-byte ordinary-speed arm and the 120-byte shot clock, restoring the
 full extent and reviewed switch. `9ba6812` recovers the scaled collect box
 and both adjacent boundaries, giving a 445-byte linked span at `+0x8f5`.
-The full comparison matches 2,935/4,540 bytes with 122 linked fields; the
-other 63 scoped rows are unchanged in
-`.analysis/player-dec12-flow/collect-retained-audit.json`. Continue with
-the initial hurtbox loads, focused box and the scaled fractional stores
-of the first two clocks.
+`340d936` recovers the stage clock's scaled writeback. Both the stage
+and shot clocks now match all 239 bytes at a one-byte offset, with five
+independent bindings. The full comparison matches 2,980/4,540 bytes with
+122 linked fields. The other 63 scoped rows are unchanged in
+`.analysis/player-dec12-focused/clock-retained-audit.json`. Continue with
+the initial hurtbox loads, focused box and state clock's scaled store.

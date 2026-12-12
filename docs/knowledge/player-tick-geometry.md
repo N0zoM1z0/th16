@@ -4,8 +4,8 @@
 its five-entry state table. `aacf5a3` advances the candidate from 4,520 to
 4,536 bytes; `de7aa4c` restores the 4,540-byte extent and the table at
 `+0x11a8`. All five case-entry offsets and the dispatch position agree.
-The current `9ba6812` comparison replays all 4,540 bytes with 122 linked
-fields and matches 2,935 bytes.
+The current `340d936` comparison replays all 4,540 bytes with 122 linked
+fields and matches 2,980 bytes.
 
 ## Recovered code
 
@@ -42,8 +42,8 @@ The linked result now loads 0.99 into XMM2 and reloads 1.01 at all three
 upper bounds, into XMM0 for the first two and XMM2 for the third. The
 stage clock's ordinary-speed arm matches all **27 raw bytes** at target
 `+0xf6e..+0xf88` (candidate `+0xf68..+0xf82`), with no base relocations
-in either span. C2 still merges the scaled fractional stores with the
-ordinary-speed stores.
+in either span. At this checkpoint C2 still merged both scaled
+fractional stores with the ordinary-speed stores.
 
 `de7aa4c` uses ordinary `tick()` for the shot clock. It shares the
 1.0f register with the preceding clock, restores the XMM3 speed and XMM0
@@ -57,6 +57,19 @@ clocks instead. Using `tick_goto` for either of those earlier clocks
 keeps the upper threshold cached for later clocks and still joins the
 scaled store. Reusing a named rate reproduces the retained shot-clock
 checkpoint byte for byte.
+
+`340d936` splits the fractional write and integer conversion into an
+inline helper with a reference to the accumulator. In the stage clock,
+C2 now adds through the accumulator memory operand, stores the scaled
+fraction, then converts it. The entire stage and shot clocks match at
+candidate `+0xf13..+0x1001`, one byte after target `+0xf12..+0x1000`.
+That span is 239 bytes with five independent bindings. The preceding
+18-byte state-clock tail also matches at the same shift. The state
+clock still merges the scaled fractional store, and schedules its
+ordinary-speed 1.0 load differently. Changing the helper to take speed
+by reference or first reproduces the preceding candidate without the
+stage recovery. Naming the converted result or chaining the assignment
+preserves the new body but does not fix the state clock.
 
 Incremental reports and linked instruction diagnostics are in
 `.analysis/sol-large-owners-dec12/`, starting with `player-base-audit.json`
@@ -74,6 +87,11 @@ from the minimum and still load the wrong X operand. Binding the
 unscaled vectors to references leaves the extent unchanged but loses the
 scaled hurtbox maximum match in the preceding branch. Separate focused
 X references recover some memory multiplies but shorten the owner.
+With the collect interval in place, swapping only the addition in the
+focused maximum brings its X memory add and most of the preceding minimum
+tail into order. It loses the next unfocused minimum's X multiply, so it
+is not retained. Mixed per-axis maximum expressions shorten the owner
+to 4,524 bytes.
 
 Using `tick_nested` for all three clocks reloads 1.01 at each comparison,
 with 0.99 held across clocks. This isolates the threshold allocation from
@@ -95,18 +113,29 @@ and the other 63 rows are unchanged. `shot-checks.txt` verifies the five
 switch entries, the dispatch and table relocations, and the shot-clock
 span alongside the prior 99-byte and 27-byte spans.
 
-The current `collect-retained-audit.json` and `collect-checks.txt` in the
-same directory verify the 445-byte span, the 27-byte ordinary stage
-arm and the relocated shot clock. The other 63 rows are unchanged.
-The incremental build took 30.22 seconds and peaked at 303,924 KiB RSS.
+`collect-retained-audit.json` and `collect-checks.txt` in the same
+directory verify the 445-byte span, the 27-byte ordinary stage arm and
+the relocated shot clock. The current
+`.analysis/player-dec12-focused/clock-retained-audit.json` and
+`clock-checks.txt` also verify the complete stage clock and state tail;
+the other 63 rows are unchanged. The retained incremental build took 31.88
+seconds and peaked at 299,096 KiB RSS.
 
 Continue with the initial hurtbox loads, the rest of the focused box and
-the first two clocks' scaled fractional stores. Preserve the reviewed
-switch and the recovered spans. The read-only `trace/` relink of the
-shot-clock checkpoint captured both prelower and Lower tuple walks, but
-timed out while writing output. The Player body at the ordinary address
-agrees; the whole text and PDB control did not complete. A follow-up
-should capture only the relevant clock blocks, not four whole graphs.
+the state clock's scaled fractional store. Preserve the reviewed switch
+and the recovered spans.
+
+The targeted `late-trace/` relink of the stage-clock checkpoint completes
+and reproduces the Player contribution and its relocations; it does not
+reproduce the whole image's text or relocation table. The float-store
+walks retain all three writes of each of the first two clocks through
+Lower, Peeps and pre-register Late Global. After Clean, the state clock
+has only the joined write, while the stage's scaled and ordinary writes
+are both present. The asymmetry therefore arises after the sampled
+pre-register pass, not when the helper's statements first lower.
+`stores.jsonl` records the state IDs `0x2d6`/`0x2da` and stage IDs
+`0x2db`/`0x2df`. Use this narrower trace rather than the earlier whole-graph
+relink, which timed out after its walks.
 
 The related `Player::move` (`0x441cf0`) remains 1,648/1,676 bytes.
 The target saves the new horizontal velocity at
