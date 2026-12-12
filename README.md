@@ -10,11 +10,11 @@ Agent workflow: follow the highest-priority requirements in [AGENTS.md](AGENTS.m
 </p>
 
 <p align="center">
-  <img src="resources/progress.svg" alt="TH16 historical local strict-audit progress snapshot">
+  <img src="resources/progress.svg" alt="TH16 local strict-audit progress for annotated candidates">
 </p>
 
-The chart is a historical full-audit snapshot. See the current handoff below
-for later focused results; the chart does not describe the current whole tree.
+The chart covers annotated candidates only, not the entire target inventory
+or Factory acceptance. See [how to refresh it](docs/REFERENCE_IMPORT.md#refreshing-the-progress-chart).
 
 This project reconstructs C++ source for the original Japanese TH16 version
 1.00a executable. The source is built with the historical MSVC 2017 (v141_xp)
@@ -48,19 +48,16 @@ Original executables, game data, Ghidra projects, decompiler output, build
 outputs and downloaded tools are private and never committed. The title image
 above is composited from the game's own textures for identification only.
 
-## Current status (2026-12-03)
+## Current status
 
-The latest focused replay verifies complete local matches for
-`AnmVm::run`, `Bullet::run_ex`, `TitleInf::do_player_data` and
-`PauseMenu::tick_open`. It does not cover the entire 1,912-row target
-inventory. No new full audit was run. The shared Factory accepted snapshot
-is inventory-only; historical pilot receipts are separate evidence.
+The chart shows the latest published local audit of all annotated candidates.
+The shared Factory snapshot is inventory-only; historical pilot receipts
+remain separate.
 
-For the next agent, read [AGENTS.md](AGENTS.md), then the
-[current handoff](docs/NEXT_AGENT.md) for the verified scope and the open
-`GuiMsgVm::run` lead. The [roadmap](docs/ROADMAP.md) covers other subsystems;
-[artifact and recovery notes](docs/ARTIFACTS.md) explain how to recover
-archived diagnostics without rebuilding the workspace.
+For later focused results and open work, read [AGENTS.md](AGENTS.md) and the
+[current handoff](docs/NEXT_AGENT.md). The [roadmap](docs/ROADMAP.md) covers
+other subsystems, and the [artifact notes](docs/ARTIFACTS.md) explain how to
+recover archived diagnostics without rebuilding.
 
 ## Project map
 

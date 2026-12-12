@@ -36,11 +36,12 @@ verdicts in those scopes still hold. In particular:
 | `PauseMenu::tick_open`, `0x43f980` | 4,676 | 306 | [Name-copy addressing](knowledge/pause-menu-compiler-context.md#close-the-two-name-copy-addresses-together); `.analysis/pause-roi/final.json` |
 | `AnmVm::run`, `0x45f980` | 14,177 | 583 | [Shared writeback and advance](knowledge/interpreter-and-laser-complete-owner-trials.md#share-the-scalar-writeback-and-advance); `.analysis/anm-large-owner/run-exact.json` |
 
-The last full local audit (`.analysis/current-scan.json`) is historical;
-it predates these focused closures and does not cover the full original
-inventory. So are the README chart, `.analysis/reference-audit.json` and
-`config/reference-functions.csv`. The shared Factory accepted snapshot is
-inventory-only; these are local strict results, not Factory acceptance.
+The [README chart](../resources/progress.svg) summarizes a full local audit
+of the annotated candidates, not the full target inventory.
+`.analysis/current-scan.json`, `.analysis/reference-audit.json` and
+`config/reference-functions.csv` are older snapshots.
+[Refreshing the chart](REFERENCE_IMPORT.md#refreshing-the-progress-chart)
+does not update those files. The shared Factory snapshot is inventory-only.
 
 ## Next large-owner lead
 

@@ -54,6 +54,22 @@ separately saved full audit. For a focused report, also pass the frontier
 addresses to check. The checker verifies coverage and input freshness before
 applying the ratchet.
 
+## Refreshing the progress chart
+
+Reuse the current incremental build. If the source has changed, run
+`scripts/repo-python scripts/build.py` first.
+
+```sh
+scripts/repo-python scripts/audit-reference.py --json .analysis/progress-audit.json
+scripts/repo-python scripts/progress.py --report .analysis/progress-audit.json --svg resources/progress.svg
+```
+
+The chart uses the full audit of the annotated candidates, not a focused
+`--address` report. It checks that the report belongs to the current build
+and covers all annotations. No `--write-units`, ledger refresh or Factory
+submission is needed. Both bars count functions, so an incomplete owner with
+no candidate size still counts toward the total.
+
 ## Independent Oracle
 
 The Oracle reuses PE/MAP/PDB readers, complete decode coverage and linkage-field
