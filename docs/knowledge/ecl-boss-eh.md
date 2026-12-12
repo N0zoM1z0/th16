@@ -2004,3 +2004,38 @@ source in `0c7369f`, not those controls. The final 24-owner audit
 preserves every prior verdict, extent and matched count (20 exact, four
 incomplete). The current build, case reports and rejected sources are
 under `.analysis/ecl-boss-focus/dec12-sol-laservectors/`.
+
+## 2026-12-12 — planar scratch recovered from the C2 frame
+
+An owner-gated trace of `0c7369f` reproduces the ordinary build's complete
+21408-byte owner and all 373 owner PE relocations. It captured 202 paired
+color events. The post-liveness graph places the 12-byte hitbox size
+and radial offset in the same interference clique as the sky, spell
+name, laser scratch and the anonymous ANM result temporaries. The two planar
+inputs are distinct candidates at `-0x450` and `-0x498`; both target
+cases address `EBP-0x448`.
+
+The hitbox arm now supplies a real `Float2` (`4e34aba`). The bullet
+consumer reads the same two float subobjects from either 2D storage or
+the 3D buffer that the bomb callers also pass to LaserManager. The
+laser manager really copies all 12 bytes, so its interface is unchanged.
+The separate `memcpy` control spills the widths and expands the
+283-byte bullet consumer to 297; addressing its two original float
+subobjects preserves the complete comparison. The radial offset also
+uses `Float2` (`30e896a`); its private helper's exact 32-byte body only
+writes X and Y. The source-derived private symbol changes, not the
+target witness or byte checks.
+
+Sharing the planar object across these mutually exclusive cases
+(`6cf26b3`) removes eight frame bytes: `0x4b0` becomes `0x4a8`,
+still above the original `0x478`. Both calls use the new common slot
+`-0x47c`, and the Fog cleanup pointer moves away from its original
+`-0x420`, to `-0x458`. The 21408-byte extent, both table offsets
+and 75 matching resolved entries survive. Including the laser
+position and trajectory temporaries in a larger union regresses their
+case sequences and grows the frame; keep their independent 3D values
+for now. Reordering the scratch declarations or negating the Fog
+guard is neutral. The 35-owner final comparison preserves 28 exact,
+six incomplete and one mismatch. The upper owner remains incomplete.
+The trace, rejected sources, and `final-audit.json` are in
+`.analysis/ecl-boss-focus/dec12-sol-stacktrace/`.

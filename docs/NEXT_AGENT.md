@@ -1253,3 +1253,12 @@ in `.analysis/ecl-boss-focus/dec12-sol-laservectors/final-audit.json`
 is the latest baseline. Keep the focus on this owner; recover the
 shared ANM tail and real stack lifetimes rather than counting the
 equal extent as exact.
+
+The [planar scratch checkpoint](knowledge/ecl-boss-eh.md#2026-12-12--planar-scratch-recovered-from-the-c2-frame)
+at `6cf26b3` is the current source. The shared 2D rectangle and radial
+offset reduce the frame to `0x4a8` while preserving the 21408-byte
+extent, both table offsets and 75 resolved matches. The Fog slot is
+`-0x458` against `-0x420`. The 35-owner baseline is in
+`.analysis/ecl-boss-focus/dec12-sol-stacktrace/final-audit.json`.
+Use the C2 trace there to pursue the remaining ANM return and sky
+lifetimes. The tested larger vector union is not retained.
