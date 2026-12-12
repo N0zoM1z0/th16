@@ -2039,3 +2039,46 @@ guard is neutral. The 35-owner final comparison preserves 28 exact,
 six incomplete and one mismatch. The upper owner remains incomplete.
 The trace, rejected sources, and `final-audit.json` are in
 `.analysis/ecl-boss-focus/dec12-sol-stacktrace/`.
+
+## 2026-12-12 — packed sky moves below the ANM temporaries
+
+The last explicit argument of `create_vm_front` is unused. In `anmPlayAbs`
+and `anmPlayPrewarm` we no longer pass the unrelated context or receiver
+pointers (`6182c66`). The two `push 0` instructions are not the original
+`push ecx`, but the 21,408-byte extent and both table offsets survive, and
+83 of 702 resolved entries agree instead of 75. The other callers retain
+their existing values. The 37-owner audit retains 29 exact, seven
+incomplete and one mismatch.
+
+`CameraSky` now stores its interpolation channels as a `D3DXVECTOR4`
+and its render color as `D3DCOLOR` (`64901c1`). The constructor and the
+addition operator still narrow the individual channels into consecutive
+bytes; the renderers consume the same packed color directly. Neither
+representation change alone moved the ECL sky object. Together they
+move it from `EBP-0x424` to `EBP-0x4b4`, below the ANM result objects,
+as in the target. The Fog cleanup moves from `EBP-0x458` to `EBP-0x43c`
+(target `EBP-0x420`), while the ANM return objects move up by `0x1c`.
+The overall frame is still `0x4a8`. The sky is now `0x30` bytes below its
+target address `EBP-0x484`, the same excess as the frame. Keep the laser
+and spell bases, and reduce the distinct ANM result lifetimes above the
+sky rather than moving the sky back to the front of the scalar region.
+
+The 129-owner incremental audit covers the ECL scope and represented
+Stage, Supervisor, ANM draw and popup consumers. Every verdict, owner
+extent and matched-byte count is unchanged (108 exact, 19 incomplete,
+two mismatch). The complete ECL extent, remap, dispatch diagnostics and
+case instruction sequences are unchanged by the sky type change apart
+from stack and linked addresses. The exact 522-byte `draw_sprite_fog`
+requires reading the typed color directly; retaining its old pointer
+cast dereferences the color as an address. The strict interpreter result
+is still incomplete because its Fog cleanup and cookie operands differ.
+
+Evidence is in `.analysis/ecl-boss-focus/dec12-sol-front-out/`, with
+`sky-scope.txt`, `sky-base-full-audit.json`, `sky-typed-final-audit.json`
+and `sky-typed-final.json`. The no-alias sky-control did not alter the
+interpreter. Explicit integer-pointer results reduced the old frame to
+`0x494`, but lost the exact `create_vm_front` leaf and the target extent;
+those source variants are not retained. The allocator's default
+initialization, typed case-local objects and explicit default return
+left its owner at 248 bytes versus 252. Scalar and planar laser-position
+controls did not reproduce the shared packed stores.

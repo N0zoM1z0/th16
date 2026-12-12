@@ -1260,5 +1260,15 @@ offset reduce the frame to `0x4a8` while preserving the 21408-byte
 extent, both table offsets and 75 resolved matches. The Fog slot is
 `-0x458` against `-0x420`. The 35-owner baseline is in
 `.analysis/ecl-boss-focus/dec12-sol-stacktrace/final-audit.json`.
-Use the C2 trace there to pursue the remaining ANM return and sky
-lifetimes. The tested larger vector union is not retained.
+The tested larger vector union is not retained.
+
+The [packed sky checkpoint](knowledge/ecl-boss-eh.md#2026-12-12--packed-sky-moves-below-the-anm-temporaries)
+at `64901c1` supersedes the two baselines above. The 21,408-byte owner
+still has a `0x4a8` frame and matching table offsets, with 83/702
+resolved entries. The packed sky now lies below the ANM temporaries at
+`EBP-0x4b4` (target `-0x484`), and the Fog cleanup has moved to `-0x43c`
+(target `-0x420`). The next test is to reduce the ANM result interference
+above the sky without losing the exact ANM leaf or the matching laser and
+spell bases. The focused comparison is
+`.analysis/ecl-boss-focus/dec12-sol-front-out/sky-typed-final-audit.json`,
+with `sky-scope.txt` beside it. The interpreter remains incomplete.
