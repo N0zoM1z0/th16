@@ -30,9 +30,20 @@
 extern "C" const void *laser_infinite_vtable[];
 #pragma comment(linker, "/alternatename:_laser_infinite_vtable=??_7LaserInfiniteInf@@6B@")
 
+// Finish setup while the ANM manager is locked; carry the inserted ID
+// across the unlock before returning the handle to the caller.
+static __forceinline AnmId finish_locked_front_vm(AnmVm *vm)
+{
+    vm->run();
+    vm->mode_of_create_child = ANM_CREATE_FRONT;
+    i32 inserted_id = g_AnmManager->insert_in_world_list_front(vm).id;
+    LEAVE_CS(CS_ANM_MANAGER);
+    AnmId result;
+    result.id = inserted_id;
+    return result;
+}
+
 // Positioned front-list VM creation used by ECL's positioned ANM instructions.
-// Keep the shared rotation store after the position branch, as in the inlined
-// target setup sequence.
 static __forceinline AnmId create_vm_front_at(AnmLoaded *file, i32 script, Float3 *pos, f32 rotation)
 {
     ENTER_CS(CS_ANM_MANAGER);
@@ -43,19 +54,14 @@ static __forceinline AnmId create_vm_front_at(AnmLoaded *file, i32 script, Float
     if (pos == NULL)
     {
         vm->entity_pos = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
+        vm->rotation.z = rotation;
     }
     else
     {
         vm->entity_pos = *pos;
+        vm->rotation.z = rotation;
     }
-    vm->rotation.z = rotation;
-    vm->run();
-    vm->mode_of_create_child = ANM_CREATE_FRONT;
-    i32 inserted_id = g_AnmManager->insert_in_world_list_front(vm).id;
-    LEAVE_CS(CS_ANM_MANAGER);
-    AnmId result;
-    result.id = inserted_id;
-    return result;
+    return finish_locked_front_vm(vm);
 }
 
 static_assert(offsetof(EnemyData, anm_ids) == 0x124, "ECL ANM id array offset");
