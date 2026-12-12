@@ -1877,8 +1877,8 @@ i32 Player::on_tick_body()
                             hurtbox_halfsize.z * player_scale);
         hurtbox.min_pos = inner.pos - extent;
         hurtbox.max_pos = inner.pos + hurtbox_halfsize * player_scale;
-        item_collect_box.min_pos = inner.pos - player_scale * (item_attract_box_unfocused_halfsize * 0.5f);
-        item_collect_box.max_pos = inner.pos + player_scale * (item_attract_box_unfocused_halfsize * 0.5f);
+        item_collect_box.min_pos = inner.pos - (item_attract_box_unfocused_halfsize * 0.5f) * player_scale;
+        item_collect_box.max_pos = inner.pos + (item_attract_box_unfocused_halfsize * 0.5f) * player_scale;
         item_attract_box_focused.min_pos = inner.pos - item_attract_box_focused_halfsize * player_scale;
         item_attract_box_focused.max_pos = inner.pos + item_attract_box_focused_halfsize * player_scale;
         item_attract_box_unfocused.min_pos = inner.pos - item_attract_box_unfocused_halfsize * player_scale;
