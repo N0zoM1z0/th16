@@ -714,6 +714,18 @@ static __forceinline f32 pop_float_word(EclStack &stack, EclStackItem &word)
     return word.f;
 }
 
+// MULF and DIVF keep separate operand words and write the result over the left one.
+static __forceinline f32 pop_float_operand(EclStack &stack, EclStackItem &word)
+{
+    stack.stack_offset -= sizeof(word);
+    const i32 raw = stack.word_at(stack.stack_offset)->i;
+    const i32 cursor = stack.stack_offset - sizeof(word);
+    stack.stack_offset = cursor;
+    word.i = raw;
+    const EclStackValueKind tag = stack.entry_at(cursor)->type;
+    return tag == ECL_STACK_FLOAT || tag != ECL_STACK_INTEGER ? word.f : static_cast<f32>(raw);
+}
+
 struct EclRingParameters
 {
     f32 angle;
@@ -972,9 +984,10 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
             }
             case ECL_OP_MULF:
             {
-                f32 b = stack.pop_float();
-                f32 a = stack.pop_float();
+                EclStackItem right;
+                const f32 b = pop_float_operand(stack, right);
                 EclStackItem result;
+                const f32 a = pop_float_operand(stack, result);
                 result.f = a * b;
                 stack.entry_at(stack.stack_offset)->type = ECL_STACK_FLOAT;
                 stack.stack_offset += sizeof(EclStackItem);
@@ -985,9 +998,10 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
             }
             case ECL_OP_DIVF:
             {
-                f32 b = stack.pop_float();
-                f32 a = stack.pop_float();
+                EclStackItem right;
+                const f32 b = pop_float_operand(stack, right);
                 EclStackItem result;
+                const f32 a = pop_float_operand(stack, result);
                 result.f = a / b;
                 stack.entry_at(stack.stack_offset)->type = ECL_STACK_FLOAT;
                 stack.stack_offset += sizeof(EclStackItem);
