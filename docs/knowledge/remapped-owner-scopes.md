@@ -182,13 +182,16 @@ upper interpreter's case report is unchanged. See `retained-audit.json`,
 The single-threaded C2 observer reproduces the ordinary 7,042-byte
 candidate body and all 77 base-relocation offsets. Moving the common
 labels inside the ADD and EQ arm scopes also reproduces those bytes and
-relocations. In the ordinary candidate, `dop2_GetInitialTuples` still
-returns the EQ writeback next to EQ. By the return from
-`dop2_InitialOptsAndSetup` it follows NEG. The arithmetic writeback
-already follows MUL in the initial tuples for the retained source. Both
-placements survive `GoptSsaBasedTailMerge`, `Lower` and
-`FgSwitchTailDup`. Investigate early flow construction and inlining
-rather than changing label scope or the late merge again.
+relocations. In the ordinary candidate, the EQ writeback stays beside
+EQ through `Inline`, `MscFixGotoLinenumber` and `FgBuildFlowGraph`.
+`FgDFOReorderLoopRecogEx` moves that same block behind NEG: the EQ tag
+store changes from tuple 1692 (NEG 3275) to tuple 3148 (NEG 3099).
+The arithmetic writeback already follows MUL in the initial tuples for
+the retained source. Both placements survive `GoptSsaBasedTailMerge`,
+`Lower` and `FgSwitchTailDup`. To test how the original got backward
+branches to ADD and EQ, compare the early and late graphs of separate
+source writes; moving a single shared label does not preserve the
+source-order placement through DFO.
 
 Explicit per-arm integer writes duplicate the arithmetic tail and grow
 this owner by 96 bytes. An inline opcode specialization gives ADD the
@@ -200,3 +203,5 @@ reaches the original **owner** extent but grows opcode 93 to 163 bytes
 The ordinary restore reproduces all 102 focused rows apart from the
 fresh link's image hash and PDB age. The read-only snapshots, source
 variants and replay are under `.analysis/lower-ecl-integer-tail/`.
+`dfo-observer/` brackets the reorder call at `c2.dll+0x14c2bc` and
+reproduces all candidate bytes and relocation offsets.
