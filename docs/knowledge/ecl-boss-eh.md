@@ -2169,3 +2169,49 @@ The rejected sources and their case reports are in
 `.analysis/ecl-boss-focus/dec12-sol-slot-map/`. The retained read-only
 instruction and position types (`4dae473`) reproduce all owner bytes
 and relocations, and `final-audit.json` retains the 98 scoped results.
+
+## 2026-12-12 — typed interpolation and the matching Fog cleanup
+
+`9948994` passes `InterpMode` to `InterpFloat::start` and writes the
+actual interpolation fields instead of using volatile integer casts.
+Opcodes 409 and 421 retain the target's mode-before-duration stores. The
+frame drops from `0x49c` to `0x48c` without changing the owner extent or
+resolved table entries. The before/after C2 traces each have 199 elements.
+The ANM returns, sky and spell buffer lose 13 interference edges each,
+including the six radial/ellipse pairs. C2 reuses earlier colors without
+eliminating any of those objects. The same six temporaries that shared
+Fog's slot move from `EBP-0x440` to `EBP-0x42c`. See
+`.analysis/ecl-boss-focus/dec12-sol-interp-colors/`.
+
+`b18fa3a` gives the front-list replacement and positioned play cases
+one typed result slot. Reading the newly constructed `AnmId` through the
+placement expression's returned pointer preserves `[eax]` at the copies;
+reading the named member directly adds four bytes at several sites.
+Standard placement adds five inert delete states in this compiler. The
+retained nonallocating overload for the handle slot leaves the original
+one-state cleanup graph and both branches of 307 still enter 338.
+
+The retained 21,408-byte owner has a `0x480` frame and its Fog cleanup
+reads the original `EBP-0x420`. The complete 18-byte action agrees,
+including the independent sized-delete binding. The 58-byte action and
+handler group has one remaining byte difference: the handler cookie is
+at `EDX-0x48c` instead of `EDX-0x484`. The owner remains incomplete.
+Four fewer distinct dispatch starts match (62 instead of 66); the raw
+remap-weighted count drops from 562 to 81 chiefly because the common
+return moves three bytes when 560 takes a short jump. The extent and
+both table offsets remain correct. The 98-owner restore preserves 88
+exact, seven incomplete and three mismatch. See
+`.analysis/ecl-boss-focus/dec12-sol-last-frame/restored-audit.json` and
+`restored-eh.txt`; the reproduced 194-element color trace is in
+`dec12-sol-fog-exact-colors/`.
+
+The ellipse-time arm is a lead on the last eight frame bytes. Grouping
+each initial/goal `Float2` pair restores all eight original components
+at `EBP-0x45c` through `-0x438` in opcode 421 and preserves its 780-byte
+normalized sequence, but over-corrects the frame to `0x470`. It moves
+Fog to `-0x418` and co-colors the sky earlier than the ANM position.
+Grouping both pairs into one record instead gives a `0x47c` frame but
+misplaces the pairs and keeps Fog at `-0x418`. Neither is retained.
+See `both-pairs.json` and `pairs-one-record.json` under
+`.analysis/ecl-boss-focus/dec12-sol-last-frame/`. Preserve the Fog action
+and recover the remaining positions through real local lifetimes.

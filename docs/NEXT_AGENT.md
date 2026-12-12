@@ -1287,4 +1287,15 @@ identifies five separate result slots at `EBP-0x47c` through `-0x48c`.
 The rotate-order control matches the normalized 315 sequence but
 changes the short/near branch at 560 and is not retained. Use
 `.analysis/ecl-boss-focus/dec12-sol-current-colors/frame-slots.txt` and
-`.analysis/ecl-boss-focus/dec12-sol-slot-map/final-audit.json`.
+`.analysis/ecl-boss-focus/dec12-sol-slot-map/final-audit.json` for that checkpoint.
+
+The [matching Fog cleanup](knowledge/ecl-boss-eh.md#2026-12-12--typed-interpolation-and-the-matching-fog-cleanup)
+at `b18fa3a` is the current baseline. The 21,408-byte owner keeps both
+jump-table offsets, and the Fog action matches at `EBP-0x420`. The
+frame is now `0x480` versus `0x478`; the single remaining EH-byte
+mismatch is the first cookie displacement. Use the 98-owner replay
+in `.analysis/ecl-boss-focus/dec12-sol-last-frame/restored-audit.json`
+and the 194-element trace in `dec12-sol-fog-exact-colors/`. The
+ellipse-pair experiment reproduces opcode 421's pair slots but moves
+Fog and the sky. Keep the current one-state cleanup and reduce the
+last eight bytes through genuine object lifetimes.
