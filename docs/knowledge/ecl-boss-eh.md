@@ -2246,5 +2246,29 @@ bytes from the frame and does not recover its stack address. The
 retained source keeps the pointer form. The new traces identify which
 objects move; grouping the Béziers, restating the dispatch receiver or
 splitting the spell cipher state did not recover `0x478` with the real
-Fog action. Keep the verified source and use the split-planar trace
-as a diagnostic, not a source template.
+Fog action. The split-planar trace is a diagnostic, not a source template.
+
+## 2026-12-12 — complete EH graph and the dispatch frontier
+
+`9697470` holds the positioned animation's translation and rotation in
+one `FrontVmPose` and the circle-time opcode's radial goal and initial
+value in one pair. Together these recover the `0x478` frame without
+moving the Fog pointer from `EBP-0x420`. The unmodified linked image
+passes the parent-scoped check of the 58-byte cleanup/handler, 44-byte
+unwind metadata, external bindings and relocation sites. The strict
+upper-interpreter comparison now reaches switch ownership and rejects
+the case mapping. The other 97 rows in the focused replay are unchanged.
+See `.analysis/ecl-boss-focus/dec12-sol-transform-shape/final-audit.json`.
+
+The owner is still 21,408 bytes with table offsets 19,976 and 20,672.
+The remap agrees; 62 distinct starts and 81 of 702 remapped entries
+agree. The parent body has further differences: for example, the ANM
+position is at `EBP-0x448`, not target `-0x468`, even though both cookie
+operands and the sky position match. Inverting 307's position arms
+puts the null branch first, but the compiler reuses the tested null
+register for the zero stores. That shrinks the arm to 184 bytes instead
+of the original 194. Grouping the `diffF` operands into pairs does not
+separate the Easy writeback from `angleToPlayer`. Neither change is
+retained. Use `final.json` to compare start and span differences
+independently: 445 and 536 are too short, the four laser creators too
+long, and the short 560 jump moves the common return three bytes.

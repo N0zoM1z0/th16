@@ -1289,22 +1289,18 @@ changes the short/near branch at 560 and is not retained. Use
 `.analysis/ecl-boss-focus/dec12-sol-current-colors/frame-slots.txt` and
 `.analysis/ecl-boss-focus/dec12-sol-slot-map/final-audit.json` for that checkpoint.
 
-The [matching Fog cleanup](knowledge/ecl-boss-eh.md#2026-12-12--typed-interpolation-and-the-matching-fog-cleanup)
-at `b18fa3a` is the current baseline. The 21,408-byte owner keeps both
-jump-table offsets, and the Fog action matches at `EBP-0x420`. The
-frame is now `0x480` versus `0x478`; the single remaining EH-byte
-mismatch is the first cookie displacement. Use the 98-owner replay
-in `.analysis/ecl-boss-focus/dec12-sol-last-frame/restored-audit.json`
-and the 194-element trace in `dec12-sol-fog-exact-colors/`. The
-ellipse-pair experiment reproduces opcode 421's pair slots but moves
-Fog and the sky. Keep the current one-state cleanup and reduce the
-last eight bytes through genuine object lifetimes.
+The latest upper-interpreter checkpoint is `9697470`. The real linked
+candidate now passes the [full one-state EH graph review](knowledge/ecl-boss-eh.md#2026-12-12--complete-eh-graph-and-the-dispatch-frontier):
+`0x478` frame, Fog pointer at `EBP-0x420`, exact 58-byte code aggregate
+with resolved bindings and exact 44-byte unwind metadata with its own
+relocations. The strict result for `0x0041DCB0` is now incomplete at
+switch ownership, not EH. Use `final.json`, `final-audit.json` and
+`scope.txt` in `.analysis/ecl-boss-focus/dec12-sol-transform-shape/`.
 
-`9409d84` also restores the normalized 332-byte rotate-ANM sequence
-while preserving that EH result. The current focused report is
-`.analysis/ecl-boss-focus/dec12-sol-frame-reconcile/restored-audit.json`.
-The [four-byte controls](knowledge/ecl-boss-eh.md#2026-12-12--rotate-initialization-and-four-byte-frame-controls)
-reach `0x474` and `0x47c` with the correct Fog action, but move the sky,
-position or planar objects. In the `0x47c` trace, the sky and positioned
-ANM local are both four bytes too low; the two planar locals still
-conflict. Neither control is retained.
+The 21,408-byte owner keeps both table offsets and all remap bytes.
+Recover the dispatch offsets by matching the case bodies. Start with
+307's reversed position arms, the shortened 536 Easy path and the
+laser creation arms (702, 703, 713, 711). Preserve the EH graph, the
+normalized 332-byte sequence of 315, and both jumps from 307 into 338.
+Only 62 distinct case starts and 81 of 702 resolved opcode entries
+agree. These counts diagnose table layout, not exactness.
