@@ -438,9 +438,15 @@ HARNESS_CALLED i32 BulletManager::cancel_radius_as_bomb(D3DXVECTOR3 *pos, f32 ra
     return 0;
 }
 
+static_assert(offsetof(Float2, x) == offsetof(Float3, x) && offsetof(Float2, y) == offsetof(Float3, y),
+              "rectangle sizes have the same X and Y subobjects");
+
 // FUNCTION: TH16 0x416e20
-HARNESS_CALLED i32 BulletManager::cancel_rectangle_as_bomb(D3DXVECTOR3 *pos, D3DXVECTOR3 *size, f32 angle, i32 mode)
+HARNESS_CALLED i32 BulletManager::cancel_rectangle_as_bomb(D3DXVECTOR3 *pos, const void *size, f32 angle, i32 mode)
 {
+    const u8 *dimensions = static_cast<const u8 *>(size);
+    const f32 &width = *reinterpret_cast<const f32 *>(dimensions + offsetof(Float2, x));
+    const f32 &height = *reinterpret_cast<const f32 *>(dimensions + offsetof(Float2, y));
     Bullet *bullet = bullets;
     for (i32 i = 0; i < BULLET_COUNT; i++, bullet++)
     {
@@ -448,7 +454,7 @@ HARNESS_CALLED i32 BulletManager::cancel_rectangle_as_bomb(D3DXVECTOR3 *pos, D3D
             bullet->ex_invuln_remaining_frames == 0)
         {
             f32 radius = bullet->scale * bullet->hitbox_diameter;
-            if (collision_test_circle_rect(pos->x, pos->y, size->x, size->y, angle, bullet->pos.x, bullet->pos.y,
+            if (collision_test_circle_rect(pos->x, pos->y, width, height, angle, bullet->pos.x, bullet->pos.y,
                                            radius) &&
                 collision_test_circle_rect(0.0f, 224.0f, 384.0f, 448.0f, 0.0f, bullet->pos.x, bullet->pos.y, radius))
             {

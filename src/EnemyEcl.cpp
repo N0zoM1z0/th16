@@ -2392,8 +2392,7 @@ int EnemyData::ecl_run_over_300()
     // main animation.
     case ECL_OP_HITBOX_RECT:
     {
-        // The rectangle consumer reads only the X and Y dimensions.
-        Float3 size;
+        Float2 size;
         size.x = get_float_arg(EclFloatArgIndex{0});
         size.y = get_float_arg(EclFloatArgIndex{1});
         AnmVm *main_vm = anm_ids[0].find_or_clear();

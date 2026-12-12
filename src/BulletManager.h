@@ -381,7 +381,8 @@ struct BulletManager
     HARNESS_CALLED i32 cancel_radius_as_bomb(D3DXVECTOR3 *pos, f32 radius, i32 mode);
     // 0x416e20. The same for a rectangle of the given size, rotated by
     // angle (xmm3).
-    HARNESS_CALLED i32 cancel_rectangle_as_bomb(D3DXVECTOR3 *pos, D3DXVECTOR3 *size, f32 angle, i32 mode);
+    // Size supplies two planar dimensions; the bombs share a 3D buffer with LaserManager.
+    HARNESS_CALLED i32 cancel_rectangle_as_bomb(D3DXVECTOR3 *pos, const void *size, f32 angle, i32 mode);
     // 0x414da0. Fires every bullet of a shot (layers x count), aimed from
     // the angle to the player. Only called through g_BulletManager.
     HARNESS_CALLED i32 shoot_bullets(struct EnemyBulletShooter *props);
