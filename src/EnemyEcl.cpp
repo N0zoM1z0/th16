@@ -1387,7 +1387,9 @@ int EnemyData::ecl_run_over_300()
         i32 color = get_int_arg(2);
         f32 ratio = get_float_arg(EclFloatArgIndex{1}) / maximum;
         i32 marker_life = get_int_arg(0);
-        g_Gui->set_boss_life_marker(own_boss_id, marker_life, ratio, color);
+        const i32 boss_id = own_boss_id;
+        Gui &gui = *g_Gui;
+        gui.set_boss_life_marker(boss_id, marker_life, ratio, color);
         break;
     }
     // funcSet(index): a per-frame hook (g_ecl_func_sets).
@@ -1699,7 +1701,11 @@ int EnemyData::ecl_run_over_300()
         }
         else
         {
-            bullet_props[slot].pos = bullet_mgr_offsets[slot] + final_pos.pos;
+            const Float3 &offset = bullet_mgr_offsets[slot];
+            const f32 x = offset.x;
+            const f32 z = offset.z;
+            bullet_props[slot].pos = Float3(x + final_pos.pos.x, offset.y + final_pos.pos.y,
+                                           z + final_pos.pos.z);
         }
         BulletManager *manager = g_BulletManager;
         manager->et_protect_range = et_protect_range;
@@ -2292,10 +2298,14 @@ int EnemyData::ecl_run_over_300()
         params.shrink_time = shooter.laser_timing.shrink_time;
         params.flags = shooter.flags | 2;
         params.laser_new_arg_2 = shooter.pos.y;
-        params.laser_new_arg_4 = shooter.laser_new_arg_4;
-        params.shot_sfx = shooter.shot_sfx;
-        params.distance = shooter.distance;
-        params.shot_transform_sfx = shooter.shot_transform_sfx;
+        const f32 arg_4 = shooter.laser_new_arg_4;
+        const i32 shot_sfx = shooter.shot_sfx;
+        params.laser_new_arg_4 = arg_4;
+        const f32 distance = shooter.distance;
+        params.shot_sfx = shot_sfx;
+        const i32 transform_sfx = shooter.shot_transform_sfx;
+        params.shot_transform_sfx = transform_sfx;
+        params.distance = distance;
         params.laser_st_on_arg_1 = get_int_arg(1);
         g_LaserManager->allocate_new_laser(LASER_INFINITE, &params);
         break;
@@ -2349,10 +2359,14 @@ int EnemyData::ecl_run_over_300()
         params.ang_aim = normalize_angle(ang_aim);
         params.segment_count = shooter.laser_timing.start_time;
         params.creation_flags |= LASER_CURVE_CREATED_BY_ECL;
-        params.shot_sfx = shooter.shot_sfx;
-        params.speed = shooter.spd1;
-        params.shot_transform_sfx = shooter.shot_transform_sfx;
-        params.laser_new_arg_4 = shooter.laser_new_arg_4;
+        const i32 shot_sfx = shooter.shot_sfx;
+        const f32 speed = shooter.spd1;
+        params.shot_sfx = shot_sfx;
+        const i32 transform_sfx = shooter.shot_transform_sfx;
+        params.speed = speed;
+        const f32 arg_4 = shooter.laser_new_arg_4;
+        params.shot_transform_sfx = transform_sfx;
+        params.laser_new_arg_4 = arg_4;
         params.distance = shooter.distance;
         g_LaserManager->allocate_new_laser(LASER_CURVE, &params);
         break;
