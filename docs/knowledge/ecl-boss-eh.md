@@ -2426,3 +2426,22 @@ are in the [evidence archive](../ARTIFACTS.md). After normal incremental
 rebuild, `.analysis/handoff-ready-20261212/upper-ecl.json` reproduces the
 pre-trial diagnostic byte for byte. The scoped strict audit still stops at
 the reviewed switch mapping.
+
+## 2026-12-12 — separating the angle writeback
+
+The `angle-copy` control in `.analysis/ecl-upper-origin-next/` copies the
+computed angle's four bytes to the decoded destination. C2 places the
+angle spill between setting up `get_float_arg_ptr(0)` and calling it,
+matching the original order and `EBP-0x420` slot. The original stores a
+float after the call; the control loads and stores the word through ECX.
+Easy no longer enters 623, so 536 recovers its 189-byte span and keeps
+its own four destination writes. Its Normal and Hard spill slots still
+differ. This is a result-type control, not the source fix: the 623 tail
+is four bytes short, and the full owner grows to 21,436 bytes.
+
+An explicit `return 0` in 623 also recovers the 189-byte 536 span, but
+only by moving the shared writeback to 536. Updating the input deltas
+in place really separates the stores, but moves the destination lookup
+before `atan2` and changes the Fog slot. The word copy isolates the
+remaining question: keep the spill inside the destination call setup
+while retaining the subsequent floating load and store.
