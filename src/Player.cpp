@@ -1904,7 +1904,7 @@ i32 Player::on_tick_body()
     }
     tick_player_clock(inner.time_in_state);
     tick_player_clock(inner.time_in_stage);
-    inner.shot_time_in_stage.tick_nested();
+    inner.shot_time_in_stage.tick();
     // Shooting: not during dialogue or before the stage's enemies run.
     if (g_Gui->msg == NULL && g_EnemyManager != NULL && g_EnemyManager->enemy_count_real != 0 &&
         !(*(u32 *)&g_GameThread->flags & GAME_THREAD_GAME_CLEARED) && inner.shot_time_in_stage.current >= 20 &&
