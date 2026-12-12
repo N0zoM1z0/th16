@@ -689,8 +689,9 @@ int EnemyData::ecl_run_over_300()
         position_interp->bezier_2 = g_zero_vec;
         InterpMode mode = static_cast<InterpMode>(full->context.current_context->get_int_arg(1));
         position_interp->axis_flags &= ~INTERP_STRANGE_PER_AXIS;
+        Float3 initial = pos_vel->pos;
         position_interp->method_for_3d = mode;
-        position_interp->initial = pos_vel->pos;
+        position_interp->initial = initial;
         f32 final_goal_y = goal_y > -999999.0 ? goal_y : pos_vel->pos.y;
         f32 final_goal_x = goal_x > -999999.0 ? goal_x : pos_vel->pos.x;
         position_interp->goal = Float3(final_goal_x, final_goal_y, 0.0f);
@@ -739,8 +740,9 @@ int EnemyData::ecl_run_over_300()
         interp->method_for_1d = mode_x;
         InterpMode mode_y = static_cast<InterpMode>(full->context.current_context->get_int_arg(2));
         interp->axis_flags |= INTERP_STRANGE_PER_AXIS;
+        Float3 initial = pos_vel->pos;
         interp->method_for_1d_y = mode_y;
-        interp->initial = pos_vel->pos;
+        interp->initial = initial;
         f32 goal_y = y > -999999.0 ? y : pos_vel->pos.y;
         f32 goal_x = x > -999999.0 ? x : pos_vel->pos.x;
         interp->goal = Float3(goal_x, goal_y, 0.0f);
