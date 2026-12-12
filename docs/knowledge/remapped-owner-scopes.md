@@ -119,3 +119,30 @@ Evidence includes `.analysis/remapped-owner-{focused,complete-focused}.json`,
 `.analysis/remapped-owner-{switch,static,oracle,linkage,focused,constructor-eh,empty-eh}-controls.log`.
 Source-origin review remains open; Factory acceptance remains unsubmitted.
 Nothing is published.
+
+## 2026-12-12 — lower ECL result tails
+
+At `0x00472030`, the retained 7,046-byte interpreter has the original
+94-byte remap, but only 51 resolved entries agree. The original integer
+arithmetic push is in ADD (50); SUB and MUL jump back to it. The
+candidate places that push in MUL and shortens SUB's forward jump. The
+integer comparison push similarly lives in EQ (59) in the original and
+NEG (83) in the candidate. This moves 35 bytes from 59 to 83, independent
+of the operand encodings.
+
+The original float operations use two separate push tails, ADD/SUB and
+MUL/DIV. Giving ADD/SUB explicit result words recovers their normalized
+172/130-byte sequences, but makes all four operations use one tail.
+Changing the write to an integer member, a byte-stream address or `memcpy`
+produces the same result. The left operand and result still use `ESP+0x14`
+instead of `ESP+0xc`. A separate result word for NEGF (84) restores the
+114-byte span but also changes rotation and stack coloring. None is
+retained. Keep the two float tail families distinct before trying to
+recover their stack homes.
+
+The random-ring arm also needs an SSE multiply with the RNG result as
+the register destination. Inlining the interpolation expression at the
+call site lets the RNG value stay on the x87 stack through the multiply
+and add. Reference parameters preserve the retained SSE sequence but do
+not change its operand schedule. See the case reports and build logs in
+`.analysis/ecl-boss-focus/dec12-sol-lower-cases/`.

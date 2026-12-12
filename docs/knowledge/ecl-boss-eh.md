@@ -2353,3 +2353,23 @@ separate paths, not move the shared block to the other case.
 
 All controls, and `speed-final.json` and `speed-final-audit.json`, are in
 `.analysis/ecl-boss-focus/dec12-sol-diff-tail/`.
+
+### Position and curve continuation
+
+In the original, 434 loads the member displacement into EDX before
+writing the Y mode and jumping to 401. The shared block starts with the
+XY load of `initial` through `[edx+edi]`. The retained candidate jumps
+past that load: 434 loads both XY and Z itself, leaving its arm nine
+bytes too long. The earlier post-mode control jumps to 401's EDX reload
+instead, leaving 434 six bytes too short. The missing distinction is where
+the address calculation ends and the shared copy starts.
+
+Sharing just the two scalar goal declarations across 401/434 does not
+change either arm. A shared `Float2` changes both arms without moving the
+continuation to the required point. An explicit common source label after
+401 instead moves the native tail to 434, with either goal representation.
+Moving the position snapshot after the mode store in just one of the
+arms separates their copies: 434 grows to 397 bytes in both controls.
+These variants retain the EH frame but are not improvements. See
+`.analysis/ecl-boss-focus/dec12-sol-movement-join/` for source trials and
+linked case reports.

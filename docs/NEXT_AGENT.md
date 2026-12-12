@@ -1326,3 +1326,14 @@ stay unchanged, including `shoot_one`, the curve interpreter and the
 upper ECL verdict. `LaserInfiniteInf::on_tick` is still 792/800 bytes:
 its inlined lookup bypasses the target's shared null check on an empty
 list and omits the nine-byte loop alignment.
+
+The latest two-interpreter experiments were restored. For upper 434, the
+remaining [continuation difference](knowledge/ecl-boss-eh.md#position-and-curve-continuation)
+is the boundary between the member-offset reload and the shared position
+copy. In lower ECL, [separate float result words](knowledge/remapped-owner-scopes.md#2026-12-12--lower-ecl-result-tails)
+recover the ADD/SUB instruction sequence apart from stack operands and
+linkage, but merge it with MUL/DIV. Continue with distinct result lifetimes,
+not another equivalent store spelling or lexical label move.
+The rebuilt checkpoint is `restored-audit.json` in
+`.analysis/ecl-boss-focus/dec12-sol-lower-cases/`; all 102 verdicts and byte
+counts reproduce the previous audit.
