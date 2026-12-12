@@ -2272,3 +2272,15 @@ separate the Easy writeback from `angleToPlayer`. Neither change is
 retained. Use `final.json` to compare start and span differences
 independently: 445 and 536 are too short, the four laser creators too
 long, and the short 560 jump moves the common return three bytes.
+
+`.analysis/ecl-boss-focus/dec12-sol-verified-frame-trace/frame-slots.txt`
+records the new coloring. The debug link reproduces all 21,408 parent
+bytes and 373 relocation positions of `9697470`, with 193 observed
+color entries and returns. `_pose` and the circle-time `_radial` are
+both 16-byte locals and coalesce at `EBP-0x448`. `_planar` sits at
+`-0x458` and `_front_list_id` at `-0x44c`; the target uses `-0x448` and
+`-0x420` for those roles. Reversing the pose members keeps the frame
+but does not move either of those colors. Reapplying both ellipse
+pairs keeps their normalized opcode but moves Fog and the sky. The
+matching EH layout does not imply that the other locals are placed
+correctly.
