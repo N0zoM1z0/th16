@@ -1299,3 +1299,12 @@ and the 194-element trace in `dec12-sol-fog-exact-colors/`. The
 ellipse-pair experiment reproduces opcode 421's pair slots but moves
 Fog and the sky. Keep the current one-state cleanup and reduce the
 last eight bytes through genuine object lifetimes.
+
+`9409d84` also restores the normalized 332-byte rotate-ANM sequence
+while preserving that EH result. The current focused report is
+`.analysis/ecl-boss-focus/dec12-sol-frame-reconcile/restored-audit.json`.
+The [four-byte controls](knowledge/ecl-boss-eh.md#2026-12-12--rotate-initialization-and-four-byte-frame-controls)
+reach `0x474` and `0x47c` with the correct Fog action, but move the sky,
+position or planar objects. In the `0x47c` trace, the sky and positioned
+ANM local are both four bytes too low; the two planar locals still
+conflict. Neither control is retained.

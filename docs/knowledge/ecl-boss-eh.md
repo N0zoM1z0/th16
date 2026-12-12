@@ -2215,3 +2215,36 @@ misplaces the pairs and keeps Fog at `-0x418`. Neither is retained.
 See `both-pairs.json` and `pairs-one-record.json` under
 `.analysis/ecl-boss-focus/dec12-sol-last-frame/`. Preserve the Fog action
 and recover the remaining positions through real local lifetimes.
+
+## 2026-12-12 — rotate initialization and four-byte frame controls
+
+`9409d84` separates VM preparation from the initial position and rotation
+writes in `anmPlayRotate`. Opcode 315 now matches the target's normalized
+332-byte instruction sequence. Both branches of 307 still share the Z
+store in 338. The 21,408-byte owner, the frame (`0x480`), the Fog action
+(`EBP-0x420`) and both table offsets survive. The 98-owner restore in
+`.analysis/ecl-boss-focus/dec12-sol-frame-reconcile/restored-audit.json`
+retains every earlier verdict, extent and matched-byte count. The one
+remaining byte difference in the EH group is the first cookie operand.
+The full interpreter has additional differences and is not exact.
+
+Grouping the 409 circle-time goals into one pair preserves its 507-byte
+sequence and exact Fog action, but produces a `0x474` frame. It places
+the sky too early and the ANM position too late. Giving the two planar
+opcodes independent `Float2` objects in that control changes the frame
+to `0x47c`; both the ANM position (`EBP-0x46c`) and sky (`-0x488`) are
+then four bytes too low, but the two planar objects do not coalesce as
+in the original. The owner-gated trace in `dec12-sol-four-byte-trace/`
+reproduces all 21,408 bytes and 373 relocation positions of this trial.
+Its frame map places the two planars at `EBP-0x440` and `EBP-0x458`,
+not their common target `-0x448`. The copied `this`, front-list result
+and name key step also occupy different earlier colors than the target.
+
+Passing the definitely present position in 338 by value or reference
+moves the actual position local into an earlier color, but cuts twelve
+bytes from the frame and does not recover its stack address. The
+retained source keeps the pointer form. The new traces identify which
+objects move; grouping the Béziers, restating the dispatch receiver or
+splitting the spell cipher state did not recover `0x478` with the real
+Fog action. Keep the verified source and use the split-planar trace
+as a diagnostic, not a source template.
