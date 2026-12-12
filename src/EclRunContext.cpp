@@ -520,12 +520,6 @@ HARNESS_CALLED void ecl_log(const char *fmt, ...)
 {
 }
 
-// From a to b as t goes from zero to one.
-static inline f32 ecl_lerp(f32 a, f32 b, f32 t)
-{
-    return t * (b - a) + a;
-}
-
 // This file's copy of sincosmul (ZunAsm.h).
 // FUNCTION: TH16 0x474510
 static void __fastcall ecl_sincosmul(Float3 *dst, f32 angle, f32 radius)
@@ -720,6 +714,14 @@ static __forceinline f32 pop_float_word(EclStack &stack, EclStackItem &word)
     return word.f;
 }
 
+struct EclRingParameters
+{
+    f32 angle;
+    f32 minimum;
+    f32 maximum;
+    f32 scale;
+};
+
 // FUNCTION: TH16 0x472030
 HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
 {
@@ -736,6 +738,10 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
             register i32 true_value = 1;
             i32 stack_result;
             EclStackItem float_word;
+            f32 circle_angle;
+            f32 polar_range;
+            EclRingParameters ring;
+            bool polar_is_ring;
             switch ((i16)ins->opcode)
             {
             case ECL_OP_NOP:
@@ -1179,12 +1185,10 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
             // x, y = radius at angle
             case ECL_OP_MATH_CIRCLE_POS:
             {
-                f32 angle = normalize_angle(get_float_arg(EclFloatArgIndex{2}));
-                Float3 pos;
-                ecl_sincosmul(&pos, angle, get_float_arg(EclFloatArgIndex{3}));
-                *get_float_arg_ptr(0) = pos.x;
-                *get_float_arg_ptr(1) = pos.y;
-                break;
+                circle_angle = normalize_angle(get_float_arg(EclFloatArgIndex{2}));
+                polar_range = get_float_arg(EclFloatArgIndex{3});
+                polar_is_ring = false;
+                goto write_polar;
             }
             // Squared length, length.
             case ECL_OP_NORM_SQ:
@@ -1245,13 +1249,14 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
                 point.x = get_float_arg(EclFloatArgIndex{2});
                 point.y = get_float_arg(EclFloatArgIndex{3});
                 f32 angle = normalize_angle(get_float_arg(EclFloatArgIndex{4}));
-                f32 s = zun_sinf(angle);
-                f32 c = zun_cosf(angle);
+                Float2 basis;
+                basis.y = zun_sinf(angle);
+                basis.x = zun_cosf(angle);
                 f32 x = point.x;
                 f32 y = point.y;
                 Float2 rotated;
-                rotated.y = y * c + x * s;
-                rotated.x = x * c - y * s;
+                rotated.y = y * basis.x + x * basis.y;
+                rotated.x = x * basis.x - y * basis.y;
                 *get_float_arg_ptr(0) = rotated.x;
                 *get_float_arg_ptr(1) = rotated.y;
                 break;
@@ -1298,16 +1303,30 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
             // Random point in a ring.
             case ECL_OP_RAND_RING_POS:
             {
-                f32 r1 = get_float_arg(EclFloatArgIndex{2});
-                f32 r2 = get_float_arg(EclFloatArgIndex{3});
-                f32 angle = g_replay_safe_rng.randf_neg_to(ZUN_PI);
-                f32 radius = ecl_lerp(r1, r2, g_replay_safe_rng.randf_neg_1_to_1());
-                Float3 pos;
-                ecl_sincosmul(&pos, angle, radius);
-                *get_float_arg_ptr(0) = pos.x;
-                *get_float_arg_ptr(1) = pos.y;
-                break;
+                ring.minimum = get_float_arg(EclFloatArgIndex{2});
+                ring.maximum = get_float_arg(EclFloatArgIndex{3});
+                ring.angle = g_replay_safe_rng.randf_neg_to(ZUN_PI);
+                ring.scale = g_replay_safe_rng.randf_neg_1_to_1();
+                polar_range = ring.maximum - ring.minimum;
+                polar_is_ring = true;
             }
+            write_polar:
+                if (polar_is_ring)
+                {
+                    Float3 pos;
+                    const f32 radius = ring.scale * polar_range + ring.minimum;
+                    ecl_sincosmul(&pos, ring.angle, radius);
+                    *get_float_arg_ptr(0) = pos.x;
+                    *get_float_arg_ptr(1) = pos.y;
+                }
+                else
+                {
+                    Float3 pos;
+                    ecl_sincosmul(&pos, circle_angle, polar_range);
+                    *get_float_arg_ptr(0) = pos.x;
+                    *get_float_arg_ptr(1) = pos.y;
+                }
+                break;
             // Debug instructions, empty in release builds.
             case ECL_OP_DEBUG_22:
             case ECL_OP_DEBUG_30:
