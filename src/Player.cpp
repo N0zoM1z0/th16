@@ -1844,7 +1844,10 @@ i32 Player::on_tick_body()
         // TODO: the hurtbox, focused and unfocused boxes are scheduled
         // differently, and the original folds pos.x and halfsize.x into
         // addss/mulss in places where ours loads them.
-        hurtbox.min_pos = inner.pos - hurtbox_halfsize * player_scale;
+        const f32 &half_x = hurtbox_halfsize.x;
+        const Float3 extent(player_scale * half_x, hurtbox_halfsize.y * player_scale,
+                            hurtbox_halfsize.z * player_scale);
+        hurtbox.min_pos = inner.pos - extent;
         hurtbox.max_pos = inner.pos + hurtbox_halfsize * player_scale;
         item_collect_box.min_pos = inner.pos - player_scale * (item_attract_box_unfocused_halfsize * 0.5f);
         item_collect_box.max_pos = inner.pos + player_scale * (item_attract_box_unfocused_halfsize * 0.5f);
