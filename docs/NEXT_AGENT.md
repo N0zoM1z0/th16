@@ -1354,4 +1354,7 @@ bytes are four swapped return-slot displacements; the reviewed switch
 mappings and all linked fields agree. See the [title storage checkpoint](knowledge/title-menu-compiler-context.md#2026-12-12--confirmation-order-and-root-return-storage)
 and `.analysis/title-sol-dec12/retained-root-audit.json`. The other 84
 scoped owners, including both ECL interpreters and `shoot_one`, are
-unchanged.
+unchanged. The follow-up trace shows why the shared background result
+fails: C2 colors it before the VM spills. Its source controls are restored;
+`.analysis/title-sol-dec12-return/restored-audit.json` reproduces all 196
+scoped owner results, including the 1,425/1,428-byte sound-thread caller.

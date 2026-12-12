@@ -483,6 +483,27 @@ Continue with the return lifetimes and their interference, not another
 change to the confirmation switch. See `retained-root-audit.json` and
 the focused controls under `.analysis/title-sol-dec12/`.
 
+Putting the three background returns in one caller-owned buffer, with an
+ordinary state-1 root return, leaves 3,930 matching bytes. The read-only
+relink in `.analysis/title-sol-dec12-return/background-graph/` reproduces
+that candidate's full title body and 87 relocation sites. In its 25-element
+graph, the background buffer is colored at vertex 5, before the VM spills.
+It conflicts with both loop and VM storage, so it takes `ESP+0xc` and moves
+the VM spills to `ESP+0x10`, the reverse of the target. In the retained
+27-element graph the explicit root is colored at vertex 25, after the VM
+spills. Merely extending a background buffer's lifetime adds conflicts
+without giving them the required allocation order. Restricting trivial
+return storage to the startup states produces the same 3,930-byte match;
+moving the source initialization case after the waiting case makes the
+spill layout worse despite preserving the reviewed switch mapping.
+
+Keeping a creation result in the full expression of its interrupt,
+copying its scalar ID, and reusing a named child pointer in the startup
+loop do not improve the four-byte residual. Writing the actual child
+pointer through the root result's storage changes the complete extent to
+3,948 bytes. These controls are restored; their reports are in
+`.analysis/title-sol-dec12-return/`.
+
 ## The tick caller changes alignment throughout the menu chain
 
 The `menu-alignment-stages.jsonl` observation completes all ten global-stage

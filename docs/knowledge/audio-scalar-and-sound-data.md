@@ -449,3 +449,9 @@ and reported first differences. The source snapshots use the same prefixes.
 Both trials are restored; the final handoff comparison is
 `.analysis/handoff-restored-20261203.json`. Continue from the queue induction
 inputs above rather than repeating these name-selection forms.
+
+The 2026-12-12 array-reference name selection retains all three original
+residuals. Putting playback before stop in the source preserves the
+1,428-byte extent but moves the native playback block, dropping the strict
+comparison to 1,294 matching bytes. Both controls are restored. The focused
+reports are in `.analysis/title-sol-dec12-sound/`.
