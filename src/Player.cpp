@@ -1590,6 +1590,12 @@ static __forceinline void stop_sound_inline(i32 id)
     g_SoundManager.queued_counts[i] = -1;
 }
 
+static __forceinline i32 advance_player_fraction(f32 &fraction, f32 speed)
+{
+    fraction = speed + fraction;
+    return (i32)fraction;
+}
+
 // The state and stage clocks update the fraction in each branch and
 // publish the integer frame at the join.
 static __forceinline void tick_player_clock(ZunTimer &timer)
@@ -1606,8 +1612,7 @@ static __forceinline void tick_player_clock(ZunTimer &timer)
         }
         else
         {
-            timer.current_f = *speed + timer.current_f;
-            frame = (i32)timer.current_f;
+            frame = advance_player_fraction(timer.current_f, *speed);
         }
     }
     else
