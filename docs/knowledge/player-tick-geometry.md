@@ -71,6 +71,14 @@ by reference or first reproduces the preceding candidate without the
 stage recovery. Naming the converted result or chaining the assignment
 preserves the new body but does not fix the state clock.
 
+The follow-up state-only controls also preserve the candidate byte for
+byte when they bind the fraction, reverse the ordinary addition, return
+the updated fraction before converting it, or pass the integer frame
+as a reference output. Early-return and shared-label clocks instead
+cache the upper bound again and drop to 4,524 bytes. A whole-frame
+helper for both clocks loses the scaled stage write, as does passing
+the whole timer instead of the accumulator to the state-only helper.
+
 Incremental reports and linked instruction diagnostics are in
 `.analysis/sol-large-owners-dec12/`, starting with `player-base-audit.json`
 and ending at `final-restored-audit.json`. The original-table and alignment
@@ -91,7 +99,9 @@ With the collect interval in place, swapping only the addition in the
 focused maximum brings its X memory add and most of the preceding minimum
 tail into order. It loses the next unfocused minimum's X multiply, so it
 is not retained. Mixed per-axis maximum expressions shorten the owner
-to 4,524 bytes.
+to 4,524 bytes. A shared center reference in the scaled branch folds
+several separate center loads into arithmetic and shortens the owner to
+4,460 bytes; it loses the 445-byte matching interval.
 
 Using `tick_nested` for all three clocks reloads 1.01 at each comparison,
 with 0.99 held across clocks. This isolates the threshold allocation from
@@ -134,8 +144,25 @@ has only the joined write, while the stage's scaled and ordinary writes
 are both present. The asymmetry therefore arises after the sampled
 pre-register pass, not when the helper's statements first lower.
 `stores.jsonl` records the state IDs `0x2d6`/`0x2da` and stage IDs
-`0x2db`/`0x2df`. Use this narrower trace rather than the earlier whole-graph
-relink, which timed out after its walks.
+`0x2db`/`0x2df`.
+
+The follow-up in `.analysis/player-dec12-writeback/late-bracket/` finds
+that all six stores survive register assignment and both final lowering
+steps. `late-narrow/stores.jsonl` brackets the change at C2 RVA `0xe22ff`,
+after `MdmClearStackLevels` and before Clean. It reduces the three
+state stores to one but keeps two stage stores. On entry the state
+stores share one source register descriptor; the stage's ordinary and
+scaled stores have different descriptors. This matches the emitted
+register distinction: the state result uses XMM0 on both paths, while
+the stage's scaled result uses XMM3. The next state-clock experiment
+should change that register lifetime, not add another source store.
+
+Both diagnostic relinks completed and reproduced the full Player owner
+and its relocations, not the whole image. All new source controls were
+restored. `.analysis/player-dec12-writeback/replayed-audit.json` and
+`replayed.json` reproduce all 64 focused rows and the retained owner.
+The restoring incremental build took 25.28 seconds and peaked at
+291,764 KiB RSS.
 
 The related `Player::move` (`0x441cf0`) remains 1,648/1,676 bytes.
 The target saves the new horizontal velocity at

@@ -1371,5 +1371,9 @@ and both adjacent boundaries, giving a 445-byte linked span at `+0x8f5`.
 and shot clocks now match all 239 bytes at a one-byte offset, with five
 independent bindings. The full comparison matches 2,980/4,540 bytes with
 122 linked fields. The other 63 scoped rows are unchanged in
-`.analysis/player-dec12-focused/clock-retained-audit.json`. Continue with
-the initial hurtbox loads, focused box and state clock's scaled store.
+`.analysis/player-dec12-writeback/replayed-audit.json`. The follow-up
+isolates the state store merge at C2 RVA `0xe22ff`, after register
+assignment and final lowering: the state stores share a source register,
+but the stage's scaled store uses a different one. The new source
+controls are restored. Continue with the initial hurtbox loads, focused
+box and the state clock's scaled register lifetime.
