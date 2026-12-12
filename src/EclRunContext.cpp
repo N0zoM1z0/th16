@@ -705,6 +705,21 @@ static __forceinline EclRawInstr *advance_instruction(EclRawInstr *instruction, 
     return reinterpret_cast<EclRawInstr *>(reinterpret_cast<u8 *>(instruction) + displacement);
 }
 
+// Preserve the popped word for the floating-point result's writeback.
+static __forceinline f32 pop_float_word(EclStack &stack, EclStackItem &word)
+{
+    stack.stack_offset -= sizeof(word);
+    const i32 value = stack.word_at(stack.stack_offset)->i;
+    stack.stack_offset -= sizeof(word);
+    word.i = value;
+    const EclStackValueKind tag = stack.entry_at(stack.stack_offset)->type;
+    if (tag != ECL_STACK_FLOAT && tag == ECL_STACK_INTEGER)
+    {
+        return static_cast<f32>(value);
+    }
+    return word.f;
+}
+
 // FUNCTION: TH16 0x472030
 HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
 {
@@ -720,6 +735,7 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
         {
             register i32 true_value = 1;
             i32 stack_result;
+            EclStackItem float_word;
             switch ((i16)ins->opcode)
             {
             case ECL_OP_NOP:
@@ -929,18 +945,24 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
             case ECL_OP_ADDF:
             {
                 f32 b = stack.pop_float();
-                f32 a = stack.pop_float();
-                stack.push_float(a + b);
+                float_word.f = pop_float_word(stack, float_word) + b;
+                stack.entry_at(stack.stack_offset)->type = ECL_STACK_FLOAT;
+                stack.stack_offset += sizeof(EclStackItem);
+                *stack.word_at(stack.stack_offset) = float_word;
+                stack.stack_offset += sizeof(EclStackItem);
                 ins->num_stack_refs = 0;
-                goto next_instr;
+                break;
             }
             case ECL_OP_SUBF:
             {
                 f32 b = stack.pop_float();
-                f32 a = stack.pop_float();
-                stack.push_float(a - b);
+                float_word.f = pop_float_word(stack, float_word) - b;
+                stack.entry_at(stack.stack_offset)->type = ECL_STACK_FLOAT;
+                stack.stack_offset += sizeof(EclStackItem);
+                *stack.word_at(stack.stack_offset) = float_word;
+                stack.stack_offset += sizeof(EclStackItem);
                 ins->num_stack_refs = 0;
-                goto next_instr;
+                break;
             }
             case ECL_OP_MULF:
             {
@@ -1119,8 +1141,14 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
                 goto push_expression_result;
             }
             case ECL_OP_NEGF:
-                stack.push_float(-stack.pop_float());
+            {
+                float_word.f = -pop_float_word(stack, float_word);
+                stack.entry_at(stack.stack_offset)->type = ECL_STACK_FLOAT;
+                stack.stack_offset += sizeof(EclStackItem);
+                *stack.word_at(stack.stack_offset) = float_word;
+                stack.stack_offset += sizeof(EclStackItem);
                 goto next_instr;
+            }
             // Decrement a variable, pushing its old value.
             case ECL_OP_DEC:
             {
@@ -1303,9 +1331,10 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
                 break;
             }
             }
-            if (ins->num_stack_refs)
+            const u8 remaining_refs = ins->num_stack_refs;
+            if (remaining_refs)
             {
-                stack.stack_offset -= ins->num_stack_refs;
+                stack.stack_offset -= remaining_refs;
             }
         }
     next_instr:
