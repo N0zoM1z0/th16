@@ -1224,3 +1224,17 @@ infinite tick's extent changes from 780 to 792. The previously restored
 local audit. Both ECL case reports are unchanged. Complete trial sources,
 build logs and reports are in `.analysis/ecl-boss-focus/dec12-web-round32/`.
 No new complete exact owner or Factory acceptance is claimed.
+
+## 2026-12-12 — upper ECL dispatch and lifetime follow-up
+
+Focus on `EnemyData::ecl_run_over_300` (`0x0041DCB0`).
+[The new tail comparison](knowledge/ecl-boss-eh.md#2026-12-12--shared-tail-across-upper-ecl-opcodes)
+traces the short `diffF` arm to a writeback block shared with
+`angleToPlayer`; the target keeps these blocks separate. The call-site
+ECX after the integer getter is not the run context. Reuse the retained
+[ECL baseline evidence](ARTIFACTS.md) before trying another receiver or
+return-object form. The typed flag change `483b974` keeps the preceding
+21424-byte owner, frame, Fog slot and dispatch diagnostics. The 13-owner
+audit in `.analysis/ecl-boss-focus/dec12-sol-upper/` preserves ten exact
+and three incomplete results. Continue with the shared tails and the
+Fog/ANM lifetimes, not small unrelated owners.

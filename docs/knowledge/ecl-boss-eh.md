@@ -1895,3 +1895,45 @@ are unchanged. The 27-owner incremental audit remains 23 exact and four
 incomplete (`dec11-web-round4/word-retained-audit.json`). The separate
 rotation, resource-loader, and upper laser XY controls are archived in
 that directory; none justified retention.
+
+## 2026-12-12 — shared tail across upper ECL opcodes
+
+`diffF` (536) is not missing its Easy assignment. Its nested table's
+Easy entry points into the candidate `angleToPlayer` (623) tail, at the
+`push 0` before `get_float_arg_ptr`. The target's Easy entry is
+`0x004207F3`, inside 536; the corresponding writeback in 623 starts at
+`0x00422638`. Both target paths use `EBP-0x420`, so a matching stack slot
+alone does not explain the candidate's shared tail. It accounts for the
+missing 26 bytes in 536's contiguous span (163 versus 189); those bytes
+still execute from the shared block. Changing the Easy arm to `return 0`
+was neutral. Reusing the Y delta for the angle or binding the output to a
+reference did not separate the tail. A four-operand record changed branch
+alignment (65 rather than 52 matching main-table entries), but kept the
+shared tail and regressed several normalized cases, including 338 and 601.
+Track the live result across the destination getter instead of changing
+which difficulties select a given operand.
+
+In the original 308 and 339, `push ecx` after `get_int_arg(1)` does not
+prove that the third front-creation argument is a context pointer. The
+172-byte exact getter `0x00473C90` overwrites ECX: the immediate and
+nonnegative-local paths leave the operand index there, the stack path
+uses it for the decoded value, and the global path tail-calls with a
+new receiver. The 224-byte creation owner `0x00426160` does not read its
+third explicit argument and returns with `ret 0x10`. Capturing a real
+context pointer for 339 instead made the candidate hold it in ESI and
+grew the arm from 148 to 164 bytes. Neither that change nor the 308
+receiver/copy forms was retained.
+
+The line-laser XY controls preserve the real position calculation, but
+neither member stores nor the paired copy reproduce the original shared
+pack after the Z store. The ordinary beam condition and both line trials
+also change neighboring case schedules. Keep the retained laser source.
+The compared source variants, full case diagnostics and build logs are in
+`.analysis/ecl-boss-focus/dec12-sol-upper/`.
+
+Commit `483b974` uses the existing intangible and active-spell bitfields
+in `flagSet` and `spellEnd`. It preserves the case diagnostics: owner
+21424/21408, frame 0x4b0/0x478, saved Fog slot -0x454/-0x420, all 702
+remap bytes and 52 matching resolved entries. The 13-owner incremental
+audit (`typed-visibility-audit.json`) retains ten exact and three
+incomplete results. The upper owner remains incomplete at EH validation.
