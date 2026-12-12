@@ -301,9 +301,38 @@ reordered record.
 
 Counting down with a cursor at each saved instruction-offset member gives
 all 178 bytes of the interpolation epilogue apart from the linked `step`
-call displacement when aligned at its first `lea`. The loop still begins
-one byte early in the owner, and the same edit changes rotation's SSE
-allocation, so it is not retained. The next comparison control should
+call displacement when aligned at its first `lea`. Applied alone, the loop
+still begins one byte early in the owner, and the edit changes rotation's
+SSE allocation. The next comparison control should
 account for NOT's jump to EQ's `sete` at `0x4729b3`; the other comparison
 branches enter the push at `0x4729b6`. Trying to share only the push misses
 the three-byte suffix shared by NOT.
+
+### Keep the NOTF boolean out of the OR/AND exits
+
+In the retained source, NOTF branches to OR's zero result, and OR branches
+back to NOTF's one result. The original NOTF uses `cmovnp`; OR instead
+branches forward to AND's one result. Giving NOTF an explicit result word
+and its own source write restores the 78-byte arm and that OR/AND routing:
+late merging still shares the comparison push. The owner loses two code
+bytes and the table starts four bytes earlier after alignment. Combining
+this change with the saved instruction-offset cursor restores the previous
+ring and rotation schedules and keeps the target interpolation loop.
+The loop and NOTF match their original instruction order; the complete
+owner is still 7,042 bytes and the code ends three bytes short. Restoring
+SUB and BIT_AND's near branches adds three bytes each, and sharing the
+NOT suffix with EQ removes three. These lengths account for the remaining
+code boundary once the owning pushes are in place.
+
+Separate EQ and NOT writes make EQ 145 bytes as in the target, but NOT
+keeps its own 91-byte arm. C2 schedules the comparison among the tag and
+payload stores in each arm, rather than producing a common suffix starting
+at `sete`. Sharing the equality inputs emits a shared comparison instead
+of the target's separate `cmp` and `test`.
+
+The 127-owner replay in `.analysis/lower-ecl-compare-owner/retained-audit.json`
+adds the 473-byte `InterpFloat::step` owner, which passes. The call in the
+epilogue resolves to that exact owner; only its displacement differs in the
+178-byte loop. The previous rows and 2,929 bindings reproduce apart from
+the lower interpreter's extent and rejection reason. The upper ECL case
+report is unchanged.
