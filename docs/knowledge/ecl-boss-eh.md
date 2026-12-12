@@ -1937,3 +1937,38 @@ in `flagSet` and `spellEnd`. It preserves the case diagnostics: owner
 remap bytes and 52 matching resolved entries. The 13-owner incremental
 audit (`typed-visibility-audit.json`) retains ten exact and three
 incomplete results. The upper owner remains incomplete at EH validation.
+
+## 2026-12-12 — stack slots and the original EH comparison
+
+The EH review now requires the original Fog allocation and cookie
+displacements on both sides (`d0abff4`). The old candidate-only values
+`-0x424/-0x47c` described a December 7 experiment; they would reject
+a correctly rebuilt `-0x420/-0x484` handler. The focused mutation test
+accepts the original displacements in a linked test fixture and rejects
+the old values and malformed state, size and call operands. The ordinary
+source still emits the wrong displacements; the overlay is test-only.
+
+In 306, 313, 316 and 318, the stack-return convention can reuse one
+real `AnmId` slot. Explicit placement construction in the same slot
+replaces five distinct call-result sites with `EBP-0x448` and shrinks
+the frame from `0x4b0` to `0x4a0`, but adds five placement cleanup
+states. Assigning into a shared local instead leaves the hidden return
+temporaries separate. A typed placement control with no matching
+placement delete keeps one EH state, but still misplaces the Fog and
+stage-sky locals and grows the body. Extending it to the three play
+arms reaches `0x49c`, not the target `0x478`. None of the placement
+source is retained. Trace how the real result lifetimes reach C2's
+interference graph; do not turn these controls into a new allocation API.
+
+The original `etOn` call leaves protection-range bits in ECX on entry
+to `shoot_bullets`. Both laser callers also omit the receiver, but the
+exact `Bullet::run_ex` caller explicitly loads ECX from the global
+manager. Keep the current member signature until the call-site-specific
+LTCG difference is understood. Repeating the global access in `etOn`
+did not recover the original register schedule.
+
+The restored build reproduces the retained raw `.text` and `.reloc`
+sections and upper case report. The 19-owner local comparison reports
+15 exact and four incomplete, including the unchanged upper interpreter
+and laser allocator. See `.analysis/ecl-boss-focus/dec12-sol-eh-layout/`
+for the verified build and the rejected source and branch comparisons.

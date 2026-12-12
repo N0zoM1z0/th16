@@ -1238,3 +1238,9 @@ return-object form. The typed flag change `483b974` keeps the preceding
 audit in `.analysis/ecl-boss-focus/dec12-sol-upper/` preserves ten exact
 and three incomplete results. Continue with the shared tails and the
 Fog/ANM lifetimes, not small unrelated owners.
+
+The [EH comparison now uses the original displacements](knowledge/ecl-boss-eh.md#2026-12-12--stack-slots-and-the-original-eh-comparison).
+Shared ANM placement served as a frame experiment, not retained source.
+The current incremental build reproduces the prior raw code and relocations.
+Use `.analysis/ecl-boss-focus/dec12-sol-eh-layout/restored-audit.json`
+for the latest focused baseline.
