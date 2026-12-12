@@ -32,11 +32,10 @@ extern "C" const void *laser_infinite_vtable[];
 
 // Finish setup while the ANM manager is locked; carry the inserted ID
 // across the unlock before returning the handle to the caller.
-static __forceinline AnmId finish_locked_front_vm(AnmVm *vm)
+static __forceinline AnmId finish_locked_front_vm(AnmVm *vm, i32 &inserted)
 {
     vm->run();
     vm->mode_of_create_child = ANM_CREATE_FRONT;
-    i32 inserted;
     i32 inserted_id = *g_AnmManager->insert_in_world_list_front(&inserted, vm);
     LEAVE_CS(CS_ANM_MANAGER);
     AnmId result;
@@ -45,24 +44,22 @@ static __forceinline AnmId finish_locked_front_vm(AnmVm *vm)
 }
 
 // Positioned front-list VM creation used by ECL's positioned ANM instructions.
-static __forceinline AnmId create_vm_front_at(AnmLoaded *file, i32 script, Float3 *pos, f32 rotation)
+static __forceinline AnmId create_vm_front_at(AnmLoaded *file, i32 script, Float3 *pos, f32 rotation, i32 &inserted)
 {
     ENTER_CS(CS_ANM_MANAGER);
     file->vm_count++;
     AnmVm *vm = g_AnmManager->allocate_vm();
     file->copy_vm(vm, script);
     vm->flags_hi |= ANM_VM_CREATED_BY_GAME;
-    if (pos == NULL)
-    {
-        vm->entity_pos = D3DXVECTOR3(0.0f, 0.0f, 0.0f);
-        vm->rotation.z = rotation;
-    }
-    else
+    if (pos != NULL)
     {
         vm->entity_pos = *pos;
         vm->rotation.z = rotation;
+        return finish_locked_front_vm(vm, inserted);
     }
-    return finish_locked_front_vm(vm);
+    vm->entity_pos = Float3(0.0f, 0.0f, 0.0f);
+    vm->rotation.z = rotation;
+    return finish_locked_front_vm(vm, inserted);
 }
 
 static_assert(offsetof(EnemyData, anm_ids) == 0x124, "ECL ANM id array offset");
@@ -196,6 +193,8 @@ int EnemyData::ecl_run_over_300()
     EclLaserScratchStorage scratch;
     // etOffsetRad and hitboxRect use the same planar scratch slot.
     Float2 planar;
+    // The positioned play opcodes reuse one insertion result.
+    i32 front_list_id;
     switch ((i16)instr->opcode)
     {
     // enmCreateF and its variants: only without a boss.
@@ -339,7 +338,7 @@ int EnemyData::ecl_run_over_300()
         f32 anm_play_rotation = full->context.current_context->get_float_arg(EclFloatArgIndex{4});
         i32 script = full->context.current_context->get_int_arg(1);
         AnmLoaded *file = g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)];
-        g_EffectManager->track(create_vm_front_at(file, script, &anm_play_pos, anm_play_rotation));
+        g_EffectManager->track(create_vm_front_at(file, script, &anm_play_pos, anm_play_rotation, front_list_id));
         break;
     }
     // anmPlay(file, script)
@@ -347,7 +346,7 @@ int EnemyData::ecl_run_over_300()
     {
         i32 script = full->context.current_context->get_int_arg(1);
         AnmLoaded *file = g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)];
-        g_EffectManager->track(create_vm_front_at(file, script, &final_pos.pos, 0.0f));
+        g_EffectManager->track(create_vm_front_at(file, script, &final_pos.pos, 0.0f, front_list_id));
         break;
     }
     // anmPlayHigh(file, script): creates a VM at the enemy's current position.
@@ -389,7 +388,7 @@ int EnemyData::ecl_run_over_300()
     {
         i32 script = full->context.current_context->get_int_arg(1);
         AnmLoaded *file = g_EnemyManager->anim_statement_anms[full->context.current_context->get_int_arg(0)];
-        AnmId id = create_vm_front_at(file, script, &final_pos.pos, 0.0f);
+        AnmId id = create_vm_front_at(file, script, &final_pos.pos, 0.0f, front_list_id);
         AnmVm *vm = id.find_or_clear();
         if (vm != NULL)
         {
