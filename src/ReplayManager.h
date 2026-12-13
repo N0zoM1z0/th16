@@ -8,7 +8,7 @@
 #include "ZunList.h"
 #include "types.h"
 
-// .rpy files: an RpyFileHeader, then the encrypted, LZSS-compressed replay
+// .rpy files: an RpyHeader, then the encrypted, LZSS-compressed replay
 // (RpyInfo, then per stage an RpyGamestate followed by its frames of input
 // and its frame rate samples), then two USER sections (the info text and a
 // comment) that the game writes but never reads.
@@ -115,17 +115,30 @@ struct RpyInfo
 };
 #pragma pack(pop)
 
-// The start of a .rpy file as the replay manager allocates it (ExpHP:
-// zRpyRawFile); RpyFileHeader has its fields.
+// The fixed header at the start of a .rpy file (ExpHP: zRpyRawFile).
 struct RpyHeader
 {
-    u8 data[0x24];
+    // RPY_MAGIC and RPY_VERSION.
+    u32 magic;
+    u16 version;
+    u8 unk_6[0xc - 0x6];
+    // Where the USER sections start: the header plus the compressed data.
+    u32 user_offset;
+    // 0x100 in every file the game writes.
+    u32 unk_10;
+    u8 unk_14[0x1c - 0x14];
+    // Of the encrypted, compressed data after the header.
+    u32 compressed_size;
+    u32 size;
 
     RpyHeader()
     {
         memset(this, 0, sizeof(RpyHeader));
     }
 };
+static_assert(sizeof(RpyHeader) == 0x24, "replay file header extent");
+static_assert(offsetof(RpyHeader, user_offset) == 0xc, "replay USER offset field");
+static_assert(offsetof(RpyHeader, compressed_size) == 0x1c, "replay compressed size field");
 
 // One USER block follows the compressed replay payload. Its text begins
 // after the 12-byte header; section 0 is the replay description and 1 is the
@@ -144,23 +157,6 @@ struct RpyUserSectionHeader
 };
 static_assert(sizeof(RpyUserSectionHeader) == 0xc, "replay USER section header size");
 static_assert(offsetof(RpyUserSectionHeader, kind) == 8, "replay USER section kind offset");
-
-// RpyHeader's fields.
-struct RpyFileHeader
-{
-    // RPY_MAGIC and RPY_VERSION.
-    u32 magic;
-    u16 version;
-    u8 unk_6[0xc - 0x6];
-    // Where the USER sections start: the header plus the compressed data.
-    u32 user_offset;
-    // 0x100 in every file the game writes.
-    u32 unk_10;
-    u8 unk_14[0x1c - 0x14];
-    // Of the encrypted, compressed data after the header.
-    u32 compressed_size;
-    u32 size;
-};
 
 // A block of recorded input, 900 frames long, with a frame rate sample for
 // every 30 frames. ExpHP: zRpyChunk.
@@ -216,14 +212,14 @@ struct ReplayManager
     // Set to 1 when playback reaches stage 3; never read.
     i32 unk_10;
     // The file header (an RpyHeader).
-    void *rpy_file;
+    RpyHeader *rpy_file;
     union
     {
         i32 flags_18;
         RpyInfo *info;
     };
     // While recording: each stage's RpyGamestate.
-    void *stage_gamestate_snapshots[8];
+    RpyGamestate *stage_gamestate_snapshots[8];
     ZunList<RpyChunk> recorded_chunks_by_stage[8];
     ZunList<RpyChunk> *currently_recording_chunk;
     i32 num_chunks_recorded;

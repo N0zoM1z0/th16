@@ -405,7 +405,7 @@ HARNESS_CALLED void Spellcard::measure_real_time()
     sc->time_code = ((seconds + 22 + hundredths) * 1000 + (seconds + 66) % 1000) * 100 + (hundredths + 33) % 100;
     if (g_GameThread->replay_mode == 0)
     {
-        ((RpyGamestate *)g_ReplayManager->stage_gamestate_snapshots[g_Globals.stage_num])
+        (g_ReplayManager->stage_gamestate_snapshots[g_Globals.stage_num])
             ->spell_time_codes[sc->cards_in_stage] = sc->time_code;
     }
     else

@@ -318,34 +318,34 @@ int ReplayManager::read_replay_file(const char *filename)
         {
             goto fail;
         }
-        rpy_file = file_read(sizeof(RpyHeader));
-        if (((RpyFileHeader *)rpy_file)->magic != RPY_MAGIC)
+        rpy_file = reinterpret_cast<RpyHeader *>(file_read(sizeof(RpyHeader)));
+        if (rpy_file->magic != RPY_MAGIC)
         {
             file_close();
         fail:
             _chdir(g_GameWindow.exe_dir);
             return -1;
         }
-        if (((RpyFileHeader *)rpy_file)->version != RPY_VERSION)
+        if (rpy_file->version != RPY_VERSION)
         {
             file_close();
             goto fail;
         }
-        data = file_read(((RpyFileHeader *)rpy_file)->compressed_size);
+        data = file_read(rpy_file->compressed_size);
         file_close();
     }
     else
     {
-        rpy_file = file_read_all(filename, &size, 0);
+        rpy_file = reinterpret_cast<RpyHeader *>(file_read_all(filename, &size, 0));
         data = (u8 *)rpy_file + sizeof(RpyHeader);
     }
-    replay_data = malloc(((RpyFileHeader *)rpy_file)->size);
-    zun_decrypt(data, ((RpyFileHeader *)rpy_file)->compressed_size, 0x5c, 0xe1, 0x400,
-                ((RpyFileHeader *)rpy_file)->compressed_size);
-    zun_decrypt(data, ((RpyFileHeader *)rpy_file)->compressed_size, 0x7d, 0x3a, 0x100,
-                ((RpyFileHeader *)rpy_file)->compressed_size);
-    lzss_decompress(data, ((RpyFileHeader *)rpy_file)->compressed_size, (u8 *)replay_data,
-                    ((RpyFileHeader *)rpy_file)->size);
+    replay_data = malloc(rpy_file->size);
+    zun_decrypt(data, rpy_file->compressed_size, 0x5c, 0xe1, 0x400,
+                rpy_file->compressed_size);
+    zun_decrypt(data, rpy_file->compressed_size, 0x7d, 0x3a, 0x100,
+                rpy_file->compressed_size);
+    lzss_decompress(data, rpy_file->compressed_size, (u8 *)replay_data,
+                    rpy_file->size);
     info = (RpyInfo *)replay_data;
     RpyGamestate *gamestate = reinterpret_cast<RpyGamestate *>(info + 1);
     for (i32 i = 0; i < (info->num_stages >= 8 ? 6 : info->num_stages); i++)
@@ -382,7 +382,7 @@ HARNESS_CALLED void ReplayManager::start_stage()
     if (mode == REPLAY_RECORDING)
     {
         stage_gamestate_snapshots[g_Globals.stage_num] = new RpyGamestate;
-        RpyGamestate *gamestate = (RpyGamestate *)stage_gamestate_snapshots[g_Globals.stage_num];
+        RpyGamestate *gamestate = stage_gamestate_snapshots[g_Globals.stage_num];
         gamestate->rng_state = g_replay_safe_rng.seed;
         g_replay_unsafe_rng.seed = gamestate->rng_state;
         g_replay_safe_rng.generation_count = 0;
@@ -421,7 +421,7 @@ HARNESS_CALLED void ReplayManager::begin_stage()
     clear_input_state();
     if (mode == REPLAY_RECORDING)
     {
-        RpyGamestate *gamestate = (RpyGamestate *)stage_gamestate_snapshots[g_Globals.stage_num];
+        RpyGamestate *gamestate = stage_gamestate_snapshots[g_Globals.stage_num];
         free_chunks(g_Globals.stage_num);
         currently_recording_chunk = new_chunk(g_Globals.stage_num);
         if (g_Supervisor.new_game_started == 0)
@@ -432,7 +432,7 @@ HARNESS_CALLED void ReplayManager::begin_stage()
         gamestate->player_pos_subpixel[1] = g_Player->inner.pos_subpixel.y;
         stage_num = g_Globals.stage_num;
         current_tick_num_in_stage = 0;
-        ((RpyGamestate *)stage_gamestate_snapshots[stage_num])->player_is_focused = g_Player->inner.is_focused;
+        (stage_gamestate_snapshots[stage_num])->player_is_focused = g_Player->inner.is_focused;
     }
     else if (mode == REPLAY_PLAYBACK)
     {
@@ -474,7 +474,7 @@ void clear_input_state()
 // FUNCTION: TH16 0x447c80
 ReplayManager::~ReplayManager()
 {
-    delete (RpyHeader *)rpy_file;
+    delete rpy_file;
     for (i32 i = 0; i < 8; i++)
     {
         free_chunks(i);
@@ -483,7 +483,7 @@ ReplayManager::~ReplayManager()
     info = NULL;
     for (i32 i = 0; i < 8; i++)
     {
-        delete (RpyGamestate *)stage_gamestate_snapshots[i];
+        delete stage_gamestate_snapshots[i];
         stage_gamestate_snapshots[i] = NULL;
     }
     if (on_tick_func != NULL)
@@ -554,14 +554,14 @@ int ReplayManager::initialize(i32 mode, const char *filename)
         g_ReplayManager = this;
         free_chunks(g_Globals.stage_num);
         currently_recording_chunk = new_chunk(g_Globals.stage_num);
-        RpyFileHeader *header = (RpyFileHeader *)new RpyHeader;
+        RpyHeader *header = new RpyHeader;
         header->magic = RPY_MAGIC;
         header->version = RPY_VERSION;
         header->unk_10 = 0x100;
         rpy_file = header;
         info = new RpyInfo;
         stage_gamestate_snapshots[g_Globals.stage_num] = new RpyGamestate;
-        RpyGamestate *gamestate = (RpyGamestate *)stage_gamestate_snapshots[g_Globals.stage_num];
+        RpyGamestate *gamestate = stage_gamestate_snapshots[g_Globals.stage_num];
         info->character = g_Globals.character;
         info->subshot = g_Globals.subshot;
         info->subseason = g_Globals.subseason;
@@ -713,7 +713,7 @@ HARNESS_CALLED i32 ReplayManager::save(const char *path, const char *name, i32 u
     i32 size = sizeof(RpyInfo);
     for (i32 i = 0; i < 8; i++)
     {
-        RpyGamestate *gamestate = (RpyGamestate *)replay->stage_gamestate_snapshots[i];
+        RpyGamestate *gamestate = replay->stage_gamestate_snapshots[i];
         if (gamestate == NULL)
         {
             continue;
@@ -735,11 +735,11 @@ HARNESS_CALLED i32 ReplayManager::save(const char *path, const char *name, i32 u
                     chunk->fps_counts;
             if (!(replay->save_flags & 1))
             {
-                gamestate = (RpyGamestate *)replay->stage_gamestate_snapshots[i];
+                gamestate = replay->stage_gamestate_snapshots[i];
                 gamestate->data_size +=
                     ((u8 *)node->entry->next_input_write_pos - (u8 *)node->entry) / 6 * 6 +
                     node->entry->next_fps_count_write_pos - node->entry->fps_counts;
-                gamestate = (RpyGamestate *)replay->stage_gamestate_snapshots[i];
+                gamestate = replay->stage_gamestate_snapshots[i];
                 gamestate->num_frames += ((u8 *)node->entry->next_input_write_pos - (u8 *)node->entry) / 6;
             }
         }
@@ -753,7 +753,7 @@ HARNESS_CALLED i32 ReplayManager::save(const char *path, const char *name, i32 u
     i32 offset = sizeof(RpyInfo);
     for (i32 i = 0; i < 8; i++)
     {
-        RpyGamestate *gamestate = (RpyGamestate *)replay->stage_gamestate_snapshots[i];
+        RpyGamestate *gamestate = replay->stage_gamestate_snapshots[i];
         if (gamestate == NULL)
         {
             continue;
@@ -779,7 +779,7 @@ HARNESS_CALLED i32 ReplayManager::save(const char *path, const char *name, i32 u
     free(data);
     zun_encrypt(compressed, compressed_size, 0x7d, 0x3a, 0x100, compressed_size);
     zun_encrypt(compressed, compressed_size, 0x5c, 0xe1, 0x400, compressed_size);
-    RpyFileHeader *header = (RpyFileHeader *)replay->rpy_file;
+    RpyHeader *header = replay->rpy_file;
     header->size = offset;
     header->compressed_size = compressed_size;
     header->user_offset = header->compressed_size + sizeof(RpyHeader);
