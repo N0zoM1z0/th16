@@ -1785,12 +1785,15 @@ HARNESS_CALLED i32 Bullet::check_player_collision(i32 graze_only)
                     vm->set_pos_time(30, 6, &g_zero_vec, &goal);
                 }
             }
+        done:
+            return result;
         }
-        else if (result == 2 && !(flags & BULLET_FLAG_GRAZED))
+        if (result != 2 || (flags & BULLET_FLAG_GRAZED))
         {
-            g_Player->do_graze(p);
-            flags |= BULLET_FLAG_GRAZED;
+            goto done;
         }
+        g_Player->do_graze(p);
+        flags |= BULLET_FLAG_GRAZED;
         return result;
     }
     return 0;

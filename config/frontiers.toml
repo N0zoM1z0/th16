@@ -253,15 +253,6 @@ target_sha256 = "051ed27398e6c59940b649b3a14a5ad58176686e3a918d113d841b8619401f7
 result = "incomplete"
 candidate_size = 1572
 
-[frontier."0x004124b0"]
-symbol = "?check_player_collision@Bullet@@QAEHH@Z"
-source = "src/BulletManager.cpp"
-size = 448
-target_sha256 = "82a30e53c0af877d01f8c102b4f8dcc3ff0704083c1e5e042cfc56bce77d8926"
-result = "mismatch"
-candidate_size = 448
-residual = ["C4", "FC", "199", "19F"]
-
 [frontier."0x00412860"]
 symbol = "?on_tick_body@BulletManager@@QAEHXZ"
 source = "src/BulletManager.cpp"
