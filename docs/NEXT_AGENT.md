@@ -1,23 +1,40 @@
 # TH16 reconstruction handoff
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first. The latest
-retained game-source change is `af43a00` (title return slots). The later
-beam work through `e048b20` is diagnostic; no beam source trial was
-retained. There is no unfinished worktree edit to recover.
+retained game-source changes are `cbab09e` (ANM flag words) and `0788814`
+(game-thread flags). The preceding `bb7be19` reduces the gather snapshot
+copy from 164 to 151 bytes against 146, and `620ab2f` recovers the dialogue
+flags and color array. There is no unfinished worktree edit to recover.
 
 ## Resume from the live build
 
-Keep `build/reference-candidate/`. The handoff build restored `src/Player.cpp`
-after the final geometry trials, then relinked incrementally. The report
-`.analysis/handoff-ready-20261213/strict.json` covers **130 selected owners**:
-**115 exact, nine incomplete, six mismatch**. Its `scope.txt` combines the
-129-owner ECL/Player guard scope with the title owner. `replay.log` records
-source and artifact identity, 2,929 unchanged linkage bindings, the two
-complete linked ECL bodies, and the Player and title guards. This is a local
-scoped result, not a full inventory audit or Factory acceptance. The shared
-Factory snapshot is inventory-only; historical pilot receipts are separate.
-The broader 347-owner report under `.analysis/handoff-ready-20261212/` is
-historical, as is the published chart.
+Keep `build/reference-candidate/`. The final incremental replay in
+`.analysis/gpt-web-20261213-r2/final.json` covers **331 selected owners**:
+**291 exact, 33 incomplete, seven mismatch**. `final-scope.txt` combines
+the affected ANM and game-thread scopes. Their complete normalized owner
+reports and the entire `.text`, `.data` and `.reloc` sections reproduce
+the retained checkpoints. The full ANM script interpreter (`0x45f980`,
+14,177 bytes) remains locally exact. The preceding 111-owner report in
+`.analysis/gpt-web-20261213/final.json` includes the exact 4,780-byte
+dialogue interpreter and its 1,223-byte constructor. These are scoped local
+results, not whole-inventory totals or Factory acceptance.
+
+The current session's rejected source controls are retained under
+`.analysis/gpt-web-20261213-r2/`. Sharing the first-show banner's return
+slot with recreation reduces the title match to 3,930 bytes. The focus
+vector scale makes Player move 1,716 bytes. The screen-copy manager
+receiver gives 118 bytes but loses the target's register roles and frame.
+The line-laser origin-X snapshot with the acceleration result local
+produces 1,477 bytes. The shared vertex locals retain 2,097 bytes; the
+Player options cursor/direct-copy and D3DVECTOR controls produce 495 and
+485 bytes respectively. The shared arithmetic word with per-arm writes
+produces a 7,126-byte lower interpreter: ADD reaches 135 bytes (target 134),
+but SUB/MUL duplicate the tail. None of these trials is retained. Follow
+the existing native lifetime and control-flow evidence before repeating
+these source forms.
+
+The older handoff reports and published chart are historical; some earlier
+private diagnostic directories are not mounted in the current environment.
 
 ```sh
 git status --short --branch
