@@ -2274,14 +2274,14 @@ int EnemyData::ecl_run_over_300()
         LaserInfiniteInner &params = scratch.infinite;
         i32 slot = get_int_arg(0);
         const EnemyBulletShooter &shooter = bullet_props[slot];
-        f32 origin_enabled = bullet_mgr_origins[slot].enabled;
-        memcpy(params.ex, shooter.ex, sizeof(params.ex));
+        const BulletOrigin &origin = bullet_mgr_origins[slot];
         const Float3 &offset = bullet_mgr_offsets[slot];
+        f32 origin_enabled = origin.enabled;
+        memcpy(params.ex, shooter.ex, sizeof(params.ex));
         Float3 position;
         if (origin_enabled > 0.9f)
         {
-            position = Float3(bullet_mgr_origins[slot].xy.x + offset.x,
-                              offset.y + bullet_mgr_origins[slot].xy.y, 0.0f);
+            position = Float3(origin.xy.x + offset.x, offset.y + origin.xy.y, 0.0f);
         }
         else
         {
