@@ -234,10 +234,10 @@ i32 AnmManager::draw_vertex_strip(AnmVm *vm, RenderVertex144 *vertices, i32 vert
     {
         flush_sprites();
     }
-    i32 texture = g_AnmManager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id].image_file_num_in_all;
-    if (last_texture_id != texture)
+    i32 texture = g_AnmManager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id].image_file_num_in_all.value;
+    if (last_texture_id.value != texture)
     {
-        last_texture_id = texture;
+        last_texture_id.value = texture;
         supervisor_d3d_device()->SetTexture(0, loaded_anms[texture >> 8]->d3d[texture & 0xff].texture);
     }
     if (last_vertex_setup != ANM_VERTEX_SETUP_SCREEN_TEXTURED)
@@ -274,10 +274,10 @@ i32 AnmManager::draw_vertex_fan(AnmVm *vm, RenderVertex144 *vertices, i32 vertex
         last_vertex_setup = ANM_VERTEX_SETUP_SCREEN_TEXTURED;
     }
     setup_render_state_for_vm(vm);
-    i32 texture = g_AnmManager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id].image_file_num_in_all;
-    if (last_texture_id != texture)
+    i32 texture = g_AnmManager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id].image_file_num_in_all.value;
+    if (last_texture_id.value != texture)
     {
-        last_texture_id = texture;
+        last_texture_id.value = texture;
         g_Supervisor.d3d_device->SetTexture(0, loaded_anms[texture >> 8]->d3d[texture & 0xff].texture);
     }
     g_Supervisor.disable_zwrite();
@@ -730,7 +730,7 @@ AnmManager::AnmManager()
     g_sprite_temp_buffer[3].uv.x = 1.0f;
     g_sprite_temp_buffer[3].uv.y = 1.0f;
     vertex_buffer = NULL;
-    last_texture_id = -1;
+    last_texture_id.value = -1;
     last_blend_mode = 0;
     render_cache_184fbb5 = 0;
     last_texture_factor = 1;

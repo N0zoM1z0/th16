@@ -38,6 +38,23 @@ enum AnmSlot
     ANM_SLOT_COUNT = 0x1f,
 };
 
+// A texture number identifies an entry in one of the loaded ANM files.
+// The render cache also uses -1 to indicate that no texture is bound.
+struct AnmTextureId
+{
+    i32 value;
+
+    i32 slot() const { return value >> 8; }
+    i32 entry() const { return value & 0xff; }
+    u8 entry_byte() const { return static_cast<u8>(value); }
+
+    void set(i32 slot_num, i32 entry_num)
+    {
+        value = slot_num << 8 | entry_num;
+    }
+};
+static_assert(sizeof(AnmTextureId) == sizeof(i32), "packed texture ID size");
+
 // A sprite of a loaded .anm file (ExpHP: zAnmLoadedSprite).
 struct AnmLoadedSprite
 {
@@ -45,7 +62,7 @@ struct AnmLoadedSprite
     i32 anm_slot;
     // The entry (texture) it is on, in its file and as slot * 256 + entry.
     i32 image_file_num_in_anm;
-    i32 image_file_num_in_all;
+    AnmTextureId image_file_num_in_all;
     // Its rectangle in texture pixels.
     Float2 start_pixel_inclusive;
     Float2 end_pixel_exclusive;
@@ -464,7 +481,7 @@ struct AnmManager
     // sprite sets everything.
     // The texture as AnmLoadedSprite::image_file_num_in_all: the
     // loaded_anms slot times 256 plus the entry. -1 for none.
-    i32 last_texture_id;
+    AnmTextureId last_texture_id;
     // AnmBlendMode.
     u8 last_blend_mode;
     // Reset with the others but never read: leftovers of TH06's color op,

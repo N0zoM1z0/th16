@@ -32,7 +32,7 @@ void AnmManager::draw_text(AnmVm *vm, D3DCOLOR color, i32 shadow_color, i32 font
     {
         (&rect.left)[i] = (&sprite->start_pixel_inclusive.x)[i];
     }
-    i32 texture_id = sprite->image_file_num_in_all;
+    i32 texture_id = sprite->image_file_num_in_all.value;
     IDirect3DTexture9 *texture = loaded_anms[texture_id >> 8]->d3d[texture_id & 0xff].texture;
     spacing *= 2;
     x *= 2;
@@ -73,7 +73,7 @@ void AnmManager::draw_text_right(AnmVm *vm, D3DCOLOR color, D3DCOLOR shadow_colo
         (&rect.left)[i] = (&sprite->start_pixel_inclusive.x)[i];
     }
     size_t len = strlen(buf);
-    i32 texture_id = sprite->image_file_num_in_all;
+    i32 texture_id = sprite->image_file_num_in_all.value;
     IDirect3DTexture9 *texture = loaded_anms[texture_id >> 8]->d3d[texture_id & 0xff].texture;
     spacing *= 2;
     i32 x = sprite->sprite_width - (f32)((height * 2 - 1) * len / 2);
@@ -114,7 +114,7 @@ void AnmManager::draw_text_centered(AnmVm *vm, D3DCOLOR color, D3DCOLOR shadow_c
         (&rect.left)[i] = (&sprite->start_pixel_inclusive.x)[i];
     }
     size_t len = strlen(buf);
-    i32 texture_id = sprite->image_file_num_in_all;
+    i32 texture_id = sprite->image_file_num_in_all.value;
     IDirect3DTexture9 *texture = loaded_anms[texture_id >> 8]->d3d[texture_id & 0xff].texture;
     spacing *= 2;
     i32 x = (i32)sprite->sprite_width / 2 - (height * 2 - 1) * len / 4;

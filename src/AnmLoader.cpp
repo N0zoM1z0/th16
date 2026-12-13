@@ -424,7 +424,7 @@ HARNESS_CALLED i32 AnmManager::setup_entry(AnmLoaded *anm, i32 index, i32 first_
     {
         AnmRawSprite *raw = (AnmRawSprite *)((u8 *)entry + *offsets);
         sprite.anm_slot = anm->slot_num;
-        sprite.image_file_num_in_all = anm->slot_num << 8 | index;
+        sprite.image_file_num_in_all.set(anm->slot_num, index);
         sprite.image_file_num_in_anm = index;
         sprite.pixel_scale.x = (f32)desc.Width / entry->width;
         sprite.pixel_scale.y = (f32)desc.Height / entry->height;

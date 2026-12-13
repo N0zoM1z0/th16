@@ -427,7 +427,7 @@ void Supervisor::reset_render_state()
         g_AnmManager->last_blend_mode = ANM_BLEND_FORCE_RESET;
         g_AnmManager->render_cache_184fbb5 = 0xff;
         g_AnmManager->last_vertex_setup = ANM_VERTEX_SETUP_NONE;
-        g_AnmManager->last_texture_id = -1;
+        g_AnmManager->last_texture_id.value = -1;
         g_AnmManager->render_cache_184fbb8 = 0xff;
     }
 }

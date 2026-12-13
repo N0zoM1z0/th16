@@ -109,13 +109,13 @@ i32 AnmManager::render_sprite_2d(AnmVm *vm, i32 flags)
     {
         return 0;
     }
-    i32 texture = g_AnmManager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id].image_file_num_in_all;
-    if (last_texture_id != texture)
+    AnmTextureId texture = g_AnmManager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id].image_file_num_in_all;
+    if (last_texture_id.value != texture.value)
     {
         last_texture_id = texture;
         flush_sprites();
         g_Supervisor.d3d_device->SetTexture(
-            0, loaded_anms[last_texture_id >> 8]->d3d[(u8)last_texture_id].texture);
+            0, loaded_anms[last_texture_id.slot()]->d3d[last_texture_id.entry_byte()].texture);
     }
     if (last_vertex_setup != ANM_VERTEX_SETUP_DIFFUSE)
     {
@@ -613,12 +613,12 @@ HARNESS_CALLED i32 AnmManager::draw_sprite_fog(AnmVm *vm)
 static __forceinline AnmLoadedSprite *set_texture_of_vm(AnmManager *mgr, AnmVm *vm)
 {
     AnmLoadedSprite *sprite = &g_AnmManager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id];
-    if (mgr->last_texture_id != sprite->image_file_num_in_all)
+    if (mgr->last_texture_id.value != sprite->image_file_num_in_all.value)
     {
         mgr->last_texture_id = sprite->image_file_num_in_all;
         mgr->flush_sprites();
         g_Supervisor.d3d_device->SetTexture(
-            0, mgr->loaded_anms[mgr->last_texture_id >> 8]->d3d[(u8)mgr->last_texture_id].texture);
+            0, mgr->loaded_anms[mgr->last_texture_id.slot()]->d3d[mgr->last_texture_id.entry_byte()].texture);
     }
     return sprite;
 }
@@ -907,10 +907,10 @@ HARNESS_CALLED i32 AnmManager::draw_3d_vertex_strip(AnmVm *vm, RenderVertexXyzDi
     setup_render_state_for_vm(vm);
     // The batch was flushed on entry, so a texture change needs no flush.
     AnmLoadedSprite *sprite = &g_AnmManager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id];
-    if (last_texture_id != sprite->image_file_num_in_all)
+    if (last_texture_id.value != sprite->image_file_num_in_all.value)
     {
         last_texture_id = sprite->image_file_num_in_all;
-        g_Supervisor.d3d_device->SetTexture(0, loaded_anms[last_texture_id >> 8]->d3d[(u8)last_texture_id].texture);
+        g_Supervisor.d3d_device->SetTexture(0, loaded_anms[last_texture_id.slot()]->d3d[last_texture_id.entry_byte()].texture);
     }
     set_texture_transform_of_vm(this, vm, sprite);
     if (last_vertex_setup != ANM_VERTEX_SETUP_3D_STRIP)
