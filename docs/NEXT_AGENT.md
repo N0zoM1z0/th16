@@ -2,6 +2,40 @@
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first.
 
+The r23 checkpoints `457ad50` and `c7a302f` recover two real object
+layouts without changing linked code. RenderVertex044 uses the existing
+XYZ/RHW position type (stride 0x14, diffuse at +0x10); the untextured
+primitive polar-offset calls no longer need pointer casts. Reimu's orb
+contains PosVel directly at +4, with the orbit translation in velocity
+at +0x38 and total stride 0xd8. The former start_pos overlay is not an
+independent field. The orb's start, finish, finish_all and cancellation
+owners retain their local exact results (263, 205, 351 and 155 bytes).
+The large orb update and bomb tick remain at 959/1148 and 937/1145.
+
+Rejected r23 controls: swapping just the circle X operands in PosVel
+leaves 696/700; SDK addition into pos grows to 732, and the reversed
+vector expression reduces matches to 671/700. Piercing's offset/reference
+form shrinks to 37/39. The title first-show slot reuse falls from 3963
+to 3930/3964. LaserLineInf's origin/acceleration variants grow to 1476
+or 1477 against 1473; the extra-drop X ordering leaves 497/500 unchanged.
+Bullet::on_tick spawning SDK addition grows from 1568 to 1668 against
+1592, and explicit half-step continuations produce 1580 and 1572 but
+reduce normalized alignment from 312/347 to 295 and 297. The renderer's
+wide channel locals regress from 328/420 to 301 and shrink to 1892;
+the orb's temporary movement pointer shrinks its owner to 1136 without
+improving normalized alignment. All these controls are restored. The
+primitive angle local also produces no gain. Do not repeat them merely
+to change the candidate extent.
+
+The affected replay `.analysis/gpt-web-20261213-r23/orb-retained.json`
+reports 458 owners: 407 exact, 38 incomplete, 13 mismatch. The primitive
+checkpoint's 190-owner report is preserved in `primitive-retained.json`;
+all overlapping results agree. Linked text, data, relocations and address
+map reproduce the original r23 baseline; rdata varies. No additional
+strictly matching bytes, new local exact owner or Factory acceptance is
+claimed. Seven incremental trial batches, source copies and linked
+images are saved under the r23 directory.
+
 The r22 checkpoints `35712d2` and `cc4f34c` recover two independent
 source inputs. ReplayManager::on_tick_record (0x447fd0) captures the held,
 rising and falling words in a frame record before publishing them, and
