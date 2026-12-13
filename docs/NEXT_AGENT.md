@@ -2,6 +2,48 @@
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first.
 
+The r29 checkpoints `20ef0d7` and `9fc4e90` recover ItemList's
+initialization and insertion operations and the attraction speed input
+before changing the item state. ItemManager::on_tick_body (0x42f4e0)
+shrinks from 3116 to 3112 bytes against the 3100-byte target. With the
+64-byte dispatch suffix excluded, the normalized alignment improves
+from 571 to 573 and then 574 of 614 instructions. The latter is the
+original speed calculation before the ITEM_STATE_ATTRACTED store.
+Keep the original item animation table's array type and symbol: a
+named record changes its identity and makes Item::init_anm match
+109/125 instead of the existing full 125-byte pass. That control is
+restored. The 259-byte destroy_all, 44-byte release, 665-byte
+collect_power and 125-byte init_anm owners retain their local passes.
+
+`58096fc` recovers the popup's unsigned byte glyph indices and a
+read-only digit cursor. Its 240-byte generate_small_score_popup and
+342-byte tick remain exact locally. PopupManager::on_draw remains
+1087 bytes against 1086. Named player and digit count inputs give
+1098 bytes and 138/241 aligned instructions; the spacing lifetime
+control is neutral. Explicit fade thresholds give 1098 and 142,
+whereas the player-cache/UV control gives 1087 and 133, and the
+width/time control gives 1098 and 138. All those controls are restored.
+
+The 800-byte infinite-laser tick remains 792 bytes with 198/199
+normalized code-prefix instructions aligned: the empty-list path
+still bypasses the original's shared null check and loop alignment.
+A direct boss traversal gives 788 bytes and 187 aligned instructions;
+changing the shared EnemyRef::get return to break instead produces
+a 50-byte owner versus the existing 52-byte exact one. A local
+pointer rebind across get_boss is neutral. Do not repeat these forms
+or remove the already reviewed callee visibility. The two named
+item animation VM receiver controls leave spawn_item at 805/812.
+
+The final scoped audit `.analysis/gpt-web-20261213-r29/final.json`
+covers 413 owners: 364 exact, 36 incomplete, 13 mismatch. All 411
+overlapping retained results agree. The final image reproduces the
+retained trial's text, data, relocations and function map; rdata
+varies. Relative to the r29 starting image, all changed text bytes
+outside common relocation fields are in ItemManager::on_tick_body.
+Seven numbered trial batches and the two item type/list builds
+are archived in the r29 directory. No new strict owner or Factory
+acceptance is claimed.
+
 The r28 checkpoint `4a8ba05` recovers the separate byte-channel results
 of billboard fog's solid-color tint. Capture the untinted alpha before
 the remaining RGB channels. The code-prefix diagnostic advances from
