@@ -783,7 +783,7 @@ HARNESS_CALLED i32 Scorefile::all_cleared(i32 difficulty)
 // FUNCTION: TH16 0x44a930
 HARNESS_CALLED void Scorefile::unlock_all()
 {
-    memset(endings_seen, 0x11, 16);
+    memset(status.ending_flags, 0x11, sizeof(status.ending_flags));
     for (i32 i = 0; i < 0x77; i++)
     {
         ScorefileSpell *spell = &characters[4].spells[i];
@@ -1033,7 +1033,7 @@ i32 TitleInf::on_tick()
                 g_SoundManager.modify_bgm(BGM_RELEASE, 0, "dummy");
             }
             g_SoundManager.modify_bgm(BGM_PLAY, 0, "dummy");
-            g_Scorefile->bgm_unlocked[0] = 1;
+            g_Scorefile->status.bgm_unlocked[0] = 1;
             menu_flags &= ~TITLE_START_BGM;
             bgm_start_delay = 0;
         }

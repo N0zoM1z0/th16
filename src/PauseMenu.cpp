@@ -322,7 +322,7 @@ void PauseMenu::draw_high_scores()
     {
         g_AsciiManager->color.d3d = i == selection ? 0xffffff00 : 0xff808080;
         ScorefileScore *entry =
-            &((ScorefileData *)g_Scorefile)->charas[g_Globals.subshot + g_Globals.character].scores[g_Globals.difficulty][i];
+            &g_Scorefile->characters[g_Globals.subshot + g_Globals.character].scores[g_Globals.difficulty][i];
         if (entry->date != 0)
         {
             tm *time = _localtime64(&entry->date);
@@ -553,7 +553,7 @@ void PauseMenu::begin_score_entry()
             {
                 g_Globals.stage_num = 9;
             }
-            i32 rank = ((ScorefileData *)g_Scorefile)->charas[g_Globals.subshot + g_Globals.character].insert_score();
+            i32 rank = g_Scorefile->characters[g_Globals.subshot + g_Globals.character].insert_score();
             if (g_Globals.stage_num == 9 && stage_finished != 0)
             {
                 g_Globals.stage_num = 7;
@@ -566,7 +566,7 @@ void PauseMenu::begin_score_entry()
                 name_entry_menu.set_cursor(0);
                 name_entry_menu.num_choices = NAME_ENTRY_CHOICES;
                 name_entry_menu.wraps = 1;
-                strcpy(name, ((ScorefileData *)g_Scorefile)->status.name);
+                strcpy(name, g_Scorefile->status.name);
                 name_cursor = 0;
                 if (strcmp(name, "        ") != 0)
                 {
@@ -646,7 +646,7 @@ void open_game_over_menu()
             g_SoundManager.modify_bgm(BGM_RELEASE, 0, "dummy");
         }
         g_SoundManager.modify_bgm(BGM_PLAY, 0, "dummy");
-        g_Scorefile->bgm_unlocked[0] = 1;
+        g_Scorefile->status.bgm_unlocked[0] = 1;
     }
     menu->stage_finished = 0;
     menu->saved_game_speed = g_game_speed;
@@ -1148,7 +1148,7 @@ void PauseMenu::tick_open()
                     const i32 replay_slot = item_menu.next_selection;
                     replays[replay_slot] = ReplayManager::create_from_file(path);
                     set_substate(PAUSE_SUB_REPLAY_SLOT_SELECT);
-                    strcpy(g_Scorefile->last_replay_name, name_owner->name);
+                    strcpy(g_Scorefile->status.name, name_owner->name);
                 }
                 else
                 {
@@ -1299,16 +1299,16 @@ void PauseMenu::tick_open()
 
     // Complete the name copies before resuming the menu transitions.
     save_score_name:
-        strcpy(((ScorefileData *)g_Scorefile)
-                   ->charas[g_Globals.subshot + g_Globals.character]
+        strcpy(g_Scorefile
+                   ->characters[g_Globals.subshot + g_Globals.character]
                    .scores[g_Globals.difficulty][item_menu.next_selection]
                    .name,
                name_owner->name);
-        strcpy(g_Scorefile->last_replay_name, name_owner->name);
+        strcpy(g_Scorefile->status.name, name_owner->name);
         goto score_entered;
 
     load_replay_name:
-        strcpy(name, g_Scorefile->last_replay_name);
+        strcpy(name, g_Scorefile->status.name);
         goto replay_name_loaded;
     case PAUSE_SUB_MANUAL:
         // The manual.

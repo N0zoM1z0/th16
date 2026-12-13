@@ -195,30 +195,30 @@ i32 Ending::initialize()
     // bit 0 alone), and entry 8 for having seen any.
     ending_index = g_Globals.subshot + g_Globals.character;
     ending_index = g_Globals.continues_used != 0 ? ending_index * 2 + 1 : ending_index * 2;
-    if (g_Scorefile->endings_seen[ending_index] == 0)
+    if (g_Scorefile->status.endings_seen[ending_index] == 0)
     {
         flags |= ENDING_NEW;
     }
-    if (g_Scorefile->endings_seen[8] == 0)
+    if (g_Scorefile->status.endings_seen[8] == 0)
     {
         flags |= ENDING_FIRST_EVER;
     }
-    g_Scorefile->endings_seen[ending_index] |= 1;
+    g_Scorefile->status.endings_seen[ending_index] |= 1;
     if (g_Globals.difficulty == DIFFICULTY_NORMAL)
     {
-        g_Scorefile->endings_seen[ending_index] |= 2;
+        g_Scorefile->status.endings_seen[ending_index] |= 2;
     }
     else if (g_Globals.difficulty == DIFFICULTY_HARD)
     {
-        g_Scorefile->endings_seen[ending_index] |= 4;
+        g_Scorefile->status.endings_seen[ending_index] |= 4;
     }
     else if (g_Globals.difficulty == DIFFICULTY_LUNATIC)
     {
-        g_Scorefile->endings_seen[ending_index] |= 8;
+        g_Scorefile->status.endings_seen[ending_index] |= 8;
     }
     if (ending_index < 8)
     {
-        g_Scorefile->endings_seen[8] = 1;
+        g_Scorefile->status.endings_seen[8] = 1;
     }
 
     // The file name is looked up first: the original clears the path after

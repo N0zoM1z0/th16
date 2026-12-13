@@ -782,7 +782,7 @@ void GameThread::update_play_time()
         // The total's address is taken before the conversion: the original
         // loads g_Scorefile before the __dtoul3 call and keeps it in edi.
         Scorefile *scorefile = g_Scorefile;
-        unsigned __int64 *total = &scorefile->play_time;
+        unsigned __int64 *total = &scorefile->status.play_time;
         __int64 time = (unsigned __int64)(elapsed * 100.0);
         *total += time;
         scorefile->characters[g_Globals.subshot + g_Globals.character].play_time += time;
@@ -959,7 +959,7 @@ i32 GameThread::finish_stage_transition()
             g_SoundManager.modify_bgm(BGM_RELEASE, 0, "dummy");
         }
         g_SoundManager.modify_bgm(BGM_PLAY, 0, "dummy");
-        g_Scorefile->bgm_unlocked[music] = 1;
+        g_Scorefile->status.bgm_unlocked[music] = 1;
         g_AsciiManager->hide_now_loading_inline();
         time_in_stage.reset();
     }

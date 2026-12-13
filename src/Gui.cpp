@@ -1622,7 +1622,7 @@ void Gui::start_dialogue(i32 script)
             g_SoundManager.modify_bgm(BGM_RELEASE, 0, "dummy");
         }
         g_SoundManager.modify_bgm(BGM_PLAY, boss, "dummy");
-        g_Scorefile->bgm_unlocked[track] = 1;
+        g_Scorefile->status.bgm_unlocked[track] = 1;
         create_effect_via_pointer(g_Gui->stage_logo_anm, boss + LOGO_ANM_STAGE_THEME, -1, NULL);
     }
     else if (script == -2)

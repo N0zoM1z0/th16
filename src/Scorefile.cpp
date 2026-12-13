@@ -69,13 +69,13 @@ Scorefile::Scorefile()
 {
     i32 size;
 
-    ScorefileData *sf = (ScorefileData *)this;
+    Scorefile *sf = this;
     memset(sf, 0, sizeof(Scorefile));
     _chdir(g_GameWindow.save_dir);
     sf->file = (ScorefileHeader *)file_read_all("scoreth16.dat", &size, 1);
     _chdir(g_GameWindow.exe_dir);
     sf->status.init();
-    for (ScorefileChara *chara = sf->charas; (u32)(chara - sf->charas) < 5; chara++)
+    for (ScorefileChara *chara = sf->characters; (u32)(chara - sf->characters) < 5; chara++)
     {
         chara->init();
     }
@@ -85,7 +85,7 @@ Scorefile::Scorefile()
 // FUNCTION: TH16 0x449880
 i32 Scorefile::load_sections()
 {
-    ScorefileData *sf = (ScorefileData *)this;
+    Scorefile *sf = this;
     if (sf->file != NULL)
     {
         if (sf->file->magic == SCOREFILE_MAGIC && sf->file->version == SCOREFILE_VERSION)
@@ -105,7 +105,7 @@ i32 Scorefile::load_sections()
                         section->compute_checksum(sizeof(ScorefileChara)) == section->checksum &&
                         section->size == sizeof(ScorefileChara))
                     {
-                        memcpy(&sf->charas[((ScorefileChara *)section)->character], section, sizeof(ScorefileChara));
+                        memcpy(&sf->characters[((ScorefileChara *)section)->character], section, sizeof(ScorefileChara));
                     }
                 }
                 else if (section->magic == SCOREFILE_SECTION_STATUS)
@@ -163,7 +163,7 @@ static inline void scorefile_write_chunk(const void *data, DWORD size)
 // FUNCTION: TH16 0x449a00
 i32 scorefile_save()
 {
-    ScorefileData *sf = (ScorefileData *)g_Scorefile;
+    Scorefile *sf = g_Scorefile;
     if (sf->file == NULL)
     {
         return -1;
@@ -174,7 +174,7 @@ i32 scorefile_save()
     size += sizeof(ScorefileHeader);
     for (u32 i = 0; i < 5; i++)
     {
-        ScorefileChara *chara = &sf->charas[i];
+        ScorefileChara *chara = &sf->characters[i];
         if (chara->header.magic == SCOREFILE_SECTION_CHARA)
         {
             chara->character = i;

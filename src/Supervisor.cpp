@@ -1362,7 +1362,7 @@ HARNESS_CALLED i32 Supervisor::play_bgm(i32 slot, i32 track)
         g_SoundManager.modify_bgm(BGM_RELEASE, 0, "dummy");
     }
     g_SoundManager.modify_bgm(BGM_PLAY, slot, "dummy");
-    g_Scorefile->bgm_unlocked[track] = 1;
+    g_Scorefile->status.bgm_unlocked[track] = 1;
     return 0;
 }
 

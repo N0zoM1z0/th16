@@ -181,7 +181,7 @@ i32 TitleInf::do_replay_save()
             name_entry_menu.num_choices = NAME_ENTRY_CHOICES;
             name_entry_menu.wraps = 1;
             g_ReplayManager->set_end_stage(1);
-            strcpy(replay_name, g_Scorefile->last_replay_name);
+            strcpy(replay_name, g_Scorefile->status.name);
             replay_name_cursor = 0;
             if (strcmp(replay_name, "        ") != 0)
             {
@@ -292,7 +292,7 @@ i32 TitleInf::do_replay_save()
                 // across it, which leaves edi for this.
                 i32 slot = menu.next_selection;
                 replays[slot] = ReplayManager::create_from_file(path);
-                strcpy(g_Scorefile->last_replay_name, replay_name);
+                strcpy(g_Scorefile->status.name, replay_name);
                 set_substate(2);
             }
             g_SoundManager.play_sound_centered(SE_OK00, 0);
@@ -1975,7 +1975,7 @@ i32 TitleInf::do_score_name_entry()
             AnmManager::interrupt_tree_and_run(anm_ids[0x61], 3);
         }
         g_Globals.stage_num = 8;
-        i32 rank = ((ScorefileData *)g_Scorefile)->charas[g_Globals.subshot + g_Globals.character].insert_score();
+        i32 rank = g_Scorefile->characters[g_Globals.subshot + g_Globals.character].insert_score();
         g_stage_data = &g_stage_table[0];
         g_Globals.stage_num = 0;
         g_Globals.weird_stage_num = 0;
@@ -1987,7 +1987,7 @@ i32 TitleInf::do_score_name_entry()
             name_entry_menu.set_cursor(0);
             name_entry_menu.num_choices = NAME_ENTRY_CHOICES;
             name_entry_menu.wraps = 1;
-            strcpy(replay_name, g_Scorefile->last_replay_name);
+            strcpy(replay_name, g_Scorefile->status.name);
             if (strcmp(replay_name, "        ") != 0)
             {
                 name_entry_menu.move_cursor(-1);
@@ -2101,8 +2101,8 @@ i32 TitleInf::do_score_name_entry()
                 }
                 else if (choice == NAME_ENTRY_END)
                 {
-                    strcpy(((ScorefileData *)g_Scorefile)
-                               ->charas[g_Globals.subshot + g_Globals.character]
+                    strcpy(g_Scorefile
+                               ->characters[g_Globals.subshot + g_Globals.character]
                                .scores[g_Globals.difficulty][menu.next_selection]
                                .name,
                            replay_name);
@@ -2444,7 +2444,7 @@ static __forceinline void music_room_comment_step(TitleInf *menu)
     if (!(menu->time_in_state.current & 1) && menu->music_comment_line < 8)
     {
         AnmVm *vm = menu->comment_line_ids[menu->music_comment_line].find_or_clear();
-        if (!g_Scorefile->bgm_unlocked[menu->music_comment_track] && menu->music_warning != 0)
+        if (!g_Scorefile->status.bgm_unlocked[menu->music_comment_track] && menu->music_warning != 0)
         {
             g_AnmManager->draw_text(vm, 0x8080ff, 0, 0, 0, 0, g_music_room_warning[menu->music_comment_line]);
         }
@@ -2536,7 +2536,7 @@ i32 TitleInf::do_music_room()
                 }
                 text_row_ids[0x10 + i] = title_anm->create_vm_inline(i + 0xbc, NULL, 0.0f, -1);
                 AnmVm *vm = get_vm_or_clear(text_row_ids[0x10 + i]);
-                if (g_Scorefile->bgm_unlocked[i])
+                if (g_Scorefile->status.bgm_unlocked[i])
                 {
                     g_AnmManager->draw_text(vm, 0xffffff, 0, 0, 0, 0, music_titles[i]);
                 }
@@ -2652,7 +2652,7 @@ i32 TitleInf::do_music_room()
             music_comment_track = menu.next_selection;
             music_comment_line = 0;
             time_in_state.reset();
-            if (!g_Scorefile->bgm_unlocked[music_comment_track] && music_warning == 0)
+            if (!g_Scorefile->status.bgm_unlocked[music_comment_track] && music_warning == 0)
             {
                 if (g_Supervisor.config.flags & CONFIG_BGM_IN_MEMORY)
                 {
@@ -2671,7 +2671,7 @@ i32 TitleInf::do_music_room()
                 g_SoundManager.modify_bgm(BGM_RELEASE, 0, "dummy");
             }
             g_SoundManager.modify_bgm(BGM_PLAY, 0, "dummy");
-            g_Scorefile->bgm_unlocked[0] = 1;
+            g_Scorefile->status.bgm_unlocked[0] = 1;
             music_warning = 0;
             return 0;
         }
