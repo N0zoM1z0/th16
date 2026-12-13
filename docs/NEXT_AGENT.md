@@ -49,9 +49,9 @@ checking shifted addresses. The subsequent 129-owner replay in
 `.analysis/ecl-beam-inputs/` recovers 713's beam timing writeback and
 preserves the upper layout, lower body and both Player guards. The
 [beam flow trace](knowledge/ecl-boss-eh.md#where-the-beams-planar-additions-merge)
-places the XY factoring late in `GlobalOptimize`, not in the native tail
-merge. The branch-local packed control regresses 556 and 703 and is not
-retained. The title return checkpoint in `.analysis/title-return-lifetimes/`
+observes `ExtractBinaryFromPhi` factor the X and Y result PHIs during
+`SSAOptimizer::Execute`, before native tail merging. The branch-local packed
+control regresses 556 and 703 and is not retained. The title return checkpoint in `.analysis/title-return-lifetimes/`
 changes three stack operands, preserves the other 86 scoped rows and all
 2,929 bindings, and reproduces both linked interpreter bodies.
 

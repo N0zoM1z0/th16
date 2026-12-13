@@ -2659,6 +2659,16 @@ common label. The depth sum still belongs to the relative path.
 reproduces all 21,408 owner bytes and 373 relocation offsets; the broader
 probe timed out before relinking. See `.analysis/ecl-beam-flow/observer/`.
 
+The extraction trace narrows the change to `SSAOptimizer::Execute` at
+`+0x12051d`. `ExtractBinaryFromPhi` receives the two branch adds for X and
+then the two for Y, through the return site at `+0xc2f2c`. It returns the
+new operand reads consumed by the two syntheses at the join. All five
+original adds still appear when `Execute` returns at `+0x120522`; the old
+planar adds are gone by `GlobalOptimize`'s return. This is factoring of the
+result PHIs, not motion of an entire tail. The replay resolves every moved
+field in both ECL bodies and both Player guards. See `extract-calls.jsonl`,
+`extraction.jsonl` and `extraction.observe.log` in the same directory.
+
 Using scalar arithmetic for relative Y and lane operations elsewhere
 keeps both X/Y pairs in their branches and produces the original packed
 `movq` at `0x421d82`. Its beam extent and timing writeback agree with the
