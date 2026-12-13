@@ -2548,3 +2548,29 @@ exit. The retained source keeps the 777-byte arm. Its focused replay in
 `.analysis/ecl-upper-front-results/retained-audit.json` preserves all
 127 results and 2,929 binding identities; the lower interpreter's
 complete bytes and relocation offsets also reproduce.
+
+### Floating writeback merge and laser scheduling
+
+In the baseline C2 relink, the Easy writeback in 536 and the angle
+writeback in 623 have distinct destination calls and stores through
+`GoptSsaBasedTailMerge` and stack packing. The packed tuple lists still
+contain both sequences; in the linked code the Easy entry instead points
+at 623's destination call setup. Focus on the later flow and register
+passes, not on expressing a different high-level difficulty switch.
+The observer relink reproduces the full 21,408 bytes and 373 relocation
+sites. See `.analysis/ecl-upper-float-join/observer/initial-phases.jsonl`.
+
+Publishing a `ZunAngle::value` emits the same complete body. Re-reading a
+word copy as a float also leaves Easy shared. Performing the copy after
+resolving the destination, or reusing the planar delta's Y field for the
+angle result, separates the writes but produces a 21,436-byte owner, with
+only 39 original dispatch destinations and a short exit in 560.
+
+Naming the line laser's offset reference also gives a misleading size
+match: the arm reaches 441 bytes by losing both six-byte slot spill and
+reload instructions that the original has. Splitting 703's flag load,
+mask and store preserves dispatch offsets and restores the operand order
+of 702's relative X addition, but reverses that addition in 703 and 711
+and moves the 703 receiver setup. Neither control supersedes the previous
+source. The case and raw-byte reports are in
+`.analysis/ecl-upper-float-join/`.
