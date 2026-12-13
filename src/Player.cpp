@@ -3,6 +3,7 @@
 // callbacks and PlayerBullet are in PlayerShot.cpp.
 #include <stdlib.h>
 #include <stddef.h>
+#include <new>
 #include <math.h>
 #include <string.h>
 
@@ -1202,14 +1203,25 @@ i32 Player::initialize()
 // GLOBAL: TH16 0x492c20
 extern const Int2 g_player_directions[9] = {{0, 0}, {0, -1}, {0, 1}, {-1, 0}, {1, 0}, {-1, -1}, {1, -1}, {-1, 1}, {1, 1}};
 
-// The turn scripts are written out: their run calls are move's own, which
-// makes it realign its frame for run like the original.
-// TODO: the original keeps the new x velocity on the stack, and its frame
-// is 4 bytes smaller. The turn scripts cross-jump like the original's
-// (three copy_vm/run sequences).
+// Construct a returned animation handle directly in the caller's word.
+inline void *operator new(size_t, AnmId *slot) noexcept
+{
+    return slot;
+}
+
+// The inlined turn scripts' run calls require the original aligned frame.
+// TODO: match the focus scale writes and the turn calls' shared tails.
 // FUNCTION: TH16 0x441cf0
 i32 Player::move()
 {
+    // Focus creation uses the horizontal word before the step is computed.
+    // The vertical word holds the input then the step until timed-effect setup.
+    union MoveWord
+    {
+        AnmId effect;
+        i32 value;
+        MoveWord() {}
+    } horizontal, vertical;
     u32 input = g_InputState.input;
     if ((input & (INPUT_UP | INPUT_LEFT)) == (INPUT_UP | INPUT_LEFT))
     {
@@ -1258,7 +1270,7 @@ i32 Player::move()
         inner.percent_moved_by_options = 30;
     }
     i32 dx = g_player_directions[attempted_direction].x;
-    i32 dy = g_player_directions[attempted_direction].y;
+    vertical.value = g_player_directions[attempted_direction].y;
     i32 speed_x;
     i32 speed_y;
     if (inner.is_focused)
@@ -1266,7 +1278,8 @@ i32 Player::move()
         if (inner.anm_id_focused_hitbox.id == 0)
         {
             // effect.anm's focused hitbox.
-            inner.anm_id_focused_hitbox = g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT]->create_effect(0x1a, 0xe, NULL);
+            inner.anm_id_focused_hitbox = *::new (&horizontal.effect) AnmId(
+                g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT]->create_effect(0x1a, 0xe, NULL));
         }
         AnmVm *vm = get_vm_or_clear(inner.anm_id_focused_hitbox);
         if (vm != NULL)
@@ -1302,9 +1315,9 @@ i32 Player::move()
                                                             : inner.speeds_subpixel[PLAYER_SPEED_UNFOCUSED];
     }
     // A change of horizontal direction starts the turning animations.
-    i32 vx = (f32)(speed_x * dx - (i32)(inner.push_velocity.x * -128.0f)) * inner.speed_multiplier;
-    i32 vy = (f32)(speed_y * dy - (i32)(inner.push_velocity.y * -128.0f)) * inner.speed_multiplier;
-    if (vx < 0 && attempted_velocity.x >= 0)
+    horizontal.value = (f32)(speed_x * dx - (i32)(inner.push_velocity.x * -128.0f)) * inner.speed_multiplier;
+    vertical.value = (f32)(speed_y * vertical.value - (i32)(inner.push_velocity.y * -128.0f)) * inner.speed_multiplier;
+    if (horizontal.value < 0 && attempted_velocity.x >= 0)
     {
         AnmVm *vm = &this->vm;
         anm_file->copy_vm(vm, PLAYER_SCRIPT_TURN_LEFT);
@@ -1312,7 +1325,7 @@ i32 Player::move()
         vm->root_vm = NULL;
         vm->run();
     }
-    if (vx > 0 && attempted_velocity.x <= 0)
+    if (horizontal.value > 0 && attempted_velocity.x <= 0)
     {
         AnmVm *vm = &this->vm;
         anm_file->copy_vm(vm, PLAYER_SCRIPT_TURN_RIGHT);
@@ -1320,7 +1333,7 @@ i32 Player::move()
         vm->root_vm = NULL;
         vm->run();
     }
-    else if (vx == 0 && attempted_velocity.x < 0)
+    else if (horizontal.value == 0 && attempted_velocity.x < 0)
     {
         AnmVm *vm = &this->vm;
         anm_file->copy_vm(vm, PLAYER_SCRIPT_LEFT_TO_IDLE);
@@ -1328,7 +1341,7 @@ i32 Player::move()
         vm->root_vm = NULL;
         vm->run();
     }
-    if (vx == 0 && attempted_velocity.x > 0)
+    if (horizontal.value == 0 && attempted_velocity.x > 0)
     {
         AnmVm *vm = &this->vm;
         anm_file->copy_vm(vm, PLAYER_SCRIPT_RIGHT_TO_IDLE);
@@ -1336,18 +1349,20 @@ i32 Player::move()
         vm->root_vm = NULL;
         vm->run();
     }
-    attempted_velocity.x = vx;
-    attempted_velocity.y = vy;
-    inner.attempted_delta_pos_subpixel.x = vx * g_game_speed;
-    inner.attempted_delta_pos_subpixel.y = vy * g_game_speed;
+    attempted_velocity.x = horizontal.value;
+    attempted_velocity.y = vertical.value;
+    inner.attempted_delta_pos_subpixel.x = horizontal.value * g_game_speed;
+    inner.attempted_delta_pos_subpixel.y = vertical.value * g_game_speed;
     if (attempted_direction != 0)
     {
         inner.last_nonzero_delta_pos_subpixel = inner.attempted_delta_pos_subpixel;
     }
-    inner.velocity_subpixel.y = (i32)inner.attempted_delta_pos_subpixel.y;
-    inner.velocity_subpixel.x = (i32)inner.attempted_delta_pos_subpixel.x;
-    inner.pos_subpixel.x += inner.velocity_subpixel.x;
-    inner.pos_subpixel.y += inner.velocity_subpixel.y;
+    Int2 &velocity = inner.velocity_subpixel;
+    Int2 &position = inner.pos_subpixel;
+    velocity.y = (i32)inner.attempted_delta_pos_subpixel.y;
+    velocity.x = (i32)inner.attempted_delta_pos_subpixel.x;
+    position.x += velocity.x;
+    position.y += velocity.y;
     if (inner.pos_subpixel.x < PLAYER_MIN_X * 128)
     {
         inner.pos_subpixel.x = PLAYER_MIN_X * 128;
@@ -1389,7 +1404,8 @@ i32 Player::move()
     {
         if (get_vm_or_clear(inner.timed_effect_anm_id) == NULL)
         {
-            inner.timed_effect_anm_id = g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT]->create_effect(0x1b, 0xe, NULL);
+            inner.timed_effect_anm_id = *::new (&vertical.effect) AnmId(
+                g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT]->create_effect(0x1b, 0xe, NULL));
         }
         AnmVm *vm = g_AnmManager->get_vm_with_id(inner.timed_effect_anm_id);
         if (vm != NULL)

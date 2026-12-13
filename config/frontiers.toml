@@ -761,8 +761,9 @@ symbol = "?move@Player@@QAEHXZ"
 source = "src/Player.cpp"
 size = 1676
 target_sha256 = "2c1237a8776270233b7927558c18194878dc09f520e5fa594a993082d819d140"
-result = "incomplete"
-candidate_size = 1648
+result = "mismatch"
+candidate_size = 1676
+residual = ["10D", "126", "132-142", "144", "146-1AB", "1AD-1EF", "1F1-20A", "217-28C", "28E-2C9", "2CC-2D3", "2D5-313", "317-31D", "31F-334", "337-346", "349-356", "358-3AB", "3AD", "3B1-3B9", "3BB", "3BF-3C7", "3C9", "3D0", "3D7", "3DB-3DF", "3E1-3E5", "535-54D"]
 
 [frontier."0x00442380"]
 symbol = "?update_options@Player@@QAEHPAUPlayerOption@@H@Z"
