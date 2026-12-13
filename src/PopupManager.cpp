@@ -285,8 +285,8 @@ int PopupManager::on_draw()
                     v->flags_lo |= ANM_VM_SCALE_CHANGED;
                     v->sprite_size.x = anm->loaded_anms[v->anm_loaded_index]->sprites[v->sprite_id].sprite_width;
                     AnmVm::write_sprite_corners__without_rot(
-                        v, (Float3 *)&g_sprite_temp_buffer[0].pos, (Float3 *)&g_sprite_temp_buffer[1].pos,
-                        (Float3 *)&g_sprite_temp_buffer[2].pos, (Float3 *)&g_sprite_temp_buffer[3].pos);
+                        v, &g_sprite_temp_buffer[0].position.xyz, &g_sprite_temp_buffer[1].position.xyz,
+                        &g_sprite_temp_buffer[2].position.xyz, &g_sprite_temp_buffer[3].position.xyz);
                     anm->render_sprite_2d(v, 1);
                 }
             next:
