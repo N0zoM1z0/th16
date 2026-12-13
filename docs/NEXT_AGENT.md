@@ -2,6 +2,46 @@
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first.
 
+The r35 checkpoint `319d269` restores the indexed first season-level
+scan in Gui::on_draw_2_body (0x428e70), with position initialization
+before the color palette. Keep the second scan's existing pointer
+traversal, as the target does. Use the boss timer's actual display
+position for its two adjacent labels; the compiler still saves the
+coordinates across the formatting call. The candidate moves from
+3198 to 3184 bytes against 3187 and normalized instruction alignment
+from 444 to 447 of 593. The index-only control gives 3196 bytes and
+439 aligned instructions; branch-local coordinates on top of the
+retained combination are neutral. Keep the simpler shared position.
+The original position home at ESP+0x34 and candidate at ESP+0x54
+remain different. All 412 other outcomes in the 413-owner
+baseline/retained audit are unchanged.
+
+The camera fog checkpoint declares the float/DWORD distance views
+and packed color byte view at their actual offsets. The CameraSky
+extent stays 0x1c; the stage rendering paths and STD fog-color copy
+no longer need reinterpretation through raw pointers. The 137-byte
+CameraSky addition, 88-byte constructor and 907-byte stage draw
+owner retain their complete local comparisons. The linked text,
+data, relocations and function map reproduce the HUD checkpoint;
+rdata varies. The final scoped report
+`.analysis/gpt-web-20261213-r35/sky-typed.json` compares 524 owners:
+471 exact, 38 incomplete, 15 mismatch. All 413 overlapping outcomes
+agree. No new strict exact owner or Factory acceptance is claimed.
+
+Other controls are restored: the notice digit cursor/result is
+neutral; extracting its digit-display helper produces 896 bytes
+but reduces code alignment from 229 to 186 of 256. The title demo
+stage cursor and ordinary delete are neutral at 1460 bytes; the
+fallback runtime compound arithmetic retains 330/332. The existing
+named ScreenEffect constructor is neutral at Stage::on_draw_03
+1147/1144, and the complete effect constructor gives 1158 bytes.
+The fog disc copy/subtract control remains 2172 bytes but reduces
+alignment from 482 to 386 of 516. No constructor or frame workaround
+is retained. The eight numbered trial sources and focused reports
+are under r35; a premature audit after source restoration and an
+audit with unannotated addresses were refused, and the valid
+incremental reports supersede those attempts.
+
 The r34 checkpoint `d3b0741` restores the independent punctuation
 branches of the horizontal center/end alignment loops in
 AsciiInf::draw_string (0x408650), captures scale Y before the scale
