@@ -425,7 +425,7 @@ static inline PosVel *orb_motion(BombReimuAOrb *orb)
 // The timer ticks with tick_mixed (the unscaled path's own xmm0).
 // TODO: this is in esi where the original has edi (both save esi and edi and
 // leave the other unused, so ours pops edi early in the tick), and the
-// radial_dist update is scheduled into the start_pos copy.
+// radial distance update is scheduled into the orbit center copy.
 // FUNCTION: TH16 0x410550
 void BombReimuAOrb::update()
 {
@@ -434,18 +434,18 @@ void BombReimuAOrb::update()
         i32 time = timer.current;
         if (time < 90)
         {
-            start_pos = g_Player->inner.pos;
+            motion.velocity = g_Player->inner.pos;
             motion.radial.distance += 1.5f;
             motion.angle.value = wrap_angle(motion.angle.value + ZUN_PI / 30);
         }
         else if (time < (index + 9) * 10)
         {
-            start_pos = g_Player->inner.pos;
+            motion.velocity = g_Player->inner.pos;
             motion.angle.value = wrap_angle(motion.angle.value + ZUN_PI / 30);
         }
         else if (time == (index + 9) * 10)
         {
-            motion.flags &= ~0xf;
+            motion.flags &= ~POSVEL_MODE_MASK;
             motion.set_angle(atan2(move.y, move.x));
             motion.speed = sqrtf(move.x * move.x + move.y * move.y);
         }
@@ -453,15 +453,15 @@ void BombReimuAOrb::update()
         {
             if (g_EnemyManager != NULL)
             {
-                target = g_EnemyManager->find_closest(&pos, 512.0f);
+                target = g_EnemyManager->find_closest(&motion.pos, 512.0f);
             }
             if (target.id != 0)
             {
                 target_enemy = target.get();
                 if (!(target_enemy->enemy.flags_low & ENEMY_FLAGS_UNTARGETABLE))
                 {
-                    f32 goal = atan2(target_enemy->enemy.final_pos.pos.y - pos.y,
-                                     target_enemy->enemy.final_pos.pos.x - pos.x);
+                    f32 goal = atan2(target_enemy->enemy.final_pos.pos.y - motion.pos.y,
+                                     target_enemy->enemy.final_pos.pos.x - motion.pos.x);
                     f32 angle = motion.angle.value;
                     f32 delta;
                     if (goal - angle > ZUN_PI)
@@ -490,21 +490,21 @@ void BombReimuAOrb::update()
                     motion.speed = speed;
                 }
             }
-            else if (pos.x < -160.0f || pos.x > 160.0f || pos.y < 32.0f || pos.y > 416.0f)
+            else if (motion.pos.x < -160.0f || motion.pos.x > 160.0f || motion.pos.y < 32.0f || motion.pos.y > 416.0f)
             {
                 motion.speed *= 0.9f;
             }
         }
     }
-    D3DXVECTOR3 old_pos = pos;
+    D3DXVECTOR3 old_pos = motion.pos;
     motion.update_secondary_fields();
     motion.step();
     AnmVm *vm = get_vm(anm_id);
     if (vm != NULL)
     {
-        vm->entity_pos = pos;
+        vm->entity_pos = motion.pos;
     }
-    move = pos - old_pos;
+    move = motion.pos - old_pos;
     timer.tick_mixed();
 }
 
@@ -593,12 +593,12 @@ orb_alive:
             if (g_Player->get_damage_source(orb->damage_source)->total_damage_dealt >= 300)
             {
                 orb->finish();
-                g_SoundManager.play_sound_at_position(SE_TAN00_3, orb->pos.x);
+                g_SoundManager.play_sound_at_position(SE_TAN00_3, orb->motion.pos.x);
                 ScreenEffect::create_inline(SCREEN_EFFECT_SHAKE, 8, 6, 6, 0, 0);
             }
             else
             {
-                g_Player->get_damage_source(orb->damage_source)->pos.pos = orb->pos;
+                g_Player->get_damage_source(orb->damage_source)->pos.pos = orb->motion.pos;
             }
         }
         orb++;
@@ -617,8 +617,8 @@ i32 BombReimuAInf::cancel_bullets()
     {
         if (orb->active && timer.current % 8 == i)
         {
-            g_BulletManager->cancel_radius_as_bomb(&orb->pos, 64.0f, 5);
-            g_LaserManager->cancel_in_radius_inline(&orb->pos, 64.0f, 5, 1);
+            g_BulletManager->cancel_radius_as_bomb(&orb->motion.pos, 64.0f, 5);
+            g_LaserManager->cancel_in_radius_inline(&orb->motion.pos, 64.0f, 5, 1);
         }
     }
     return 0;
@@ -627,13 +627,13 @@ i32 BombReimuAInf::cancel_bullets()
 // FUNCTION: TH16 0x4109d0
 void BombReimuAOrb::start(i32 index, D3DXVECTOR3 *pos)
 {
-    start_pos = *pos;
+    motion.velocity = *pos;
     AnmLoaded *anm = g_Player->anm_file;
-    anm_id = anm->create_vm(REIMU_BOMB_ORB_SCRIPT, &this->pos, 0.0f, -1, 0);
+    anm_id = anm->create_vm(REIMU_BOMB_ORB_SCRIPT, &motion.pos, 0.0f, -1, 0);
     active = 1;
     timer.reset();
     this->index = index;
-    damage_source = g_Player->create_damage_source(&this->pos, 56.0f, 0.0f, 9999, 0xf);
+    damage_source = g_Player->create_damage_source(&motion.pos, 56.0f, 0.0f, 9999, 0xf);
     PlayerDamageSource *source = g_Player->get_damage_source(damage_source);
     source->flag_bits.bomb = 1;
     source->hit_interval = 3;
@@ -648,10 +648,10 @@ void BombReimuAOrb::finish()
     {
         if (active)
         {
-            g_SoundManager.play_sound_at_position(SE_TAN00_3, pos.x);
-            g_BulletManager->cancel_radius_as_bomb(&pos, 128.0f, 1);
-            g_LaserManager->cancel_in_radius(&pos, 128.0f, 1, 1);
-            g_Player->get_damage_source(g_Player->create_damage_source(&pos, 64.0f, 8.0f, 0xb, 100))->flag_bits.bomb = 1;
+            g_SoundManager.play_sound_at_position(SE_TAN00_3, motion.pos.x);
+            g_BulletManager->cancel_radius_as_bomb(&motion.pos, 128.0f, 1);
+            g_LaserManager->cancel_in_radius(&motion.pos, 128.0f, 1, 1);
+            g_Player->get_damage_source(g_Player->create_damage_source(&motion.pos, 64.0f, 8.0f, 0xb, 100))->flag_bits.bomb = 1;
         }
         AnmManager::interrupt_tree(anm_id, 1);
         active = 0;
@@ -676,7 +676,7 @@ void BombReimuAOrbs::finish_all()
         {
             if (orb->active)
             {
-                D3DXVECTOR3 *pos = &orb->pos;
+                D3DXVECTOR3 *pos = &orb->motion.pos;
                 g_SoundManager.play_sound_at_position(SE_TAN00_3, pos->x);
                 g_BulletManager->cancel_radius_as_bomb(pos, 128.0f, 1);
                 g_LaserManager->cancel_in_radius_inline(pos, 128.0f, 1, 1);

@@ -135,19 +135,8 @@ class BombInf : public TaskInf
 struct BombReimuAOrb
 {
     AnmId anm_id;
-    union
-    {
-        struct
-        {
-            D3DXVECTOR3 pos;
-            u8 unk_10[0x38 - 0x10];
-            // Where the orb was launched from.
-            D3DXVECTOR3 start_pos;
-            u8 unk_44[0x48 - 0x44];
-        };
-        // The orb's motion: pos is its first field.
-        PosVel motion;
-    };
+    // During the circular phase, velocity holds the orbit center.
+    PosVel motion;
     u8 unk_48[0xa0 - 0x48];
     i32 active;
     ZunTimer timer;
@@ -171,6 +160,11 @@ struct BombReimuAOrb
     // closest enemy.
     void update();
 };
+
+static_assert(offsetof(BombReimuAOrb, motion) == 4, "Reimu orb movement offset");
+static_assert(offsetof(BombReimuAOrb, motion) + offsetof(PosVel, velocity) == 0x38,
+              "Reimu orb center during circular motion");
+static_assert(sizeof(BombReimuAOrb) == 0xd8, "Reimu orb stride");
 
 struct BombReimuAOrbs
 {
