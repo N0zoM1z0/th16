@@ -471,15 +471,6 @@ enum AnmCreateMode : i32
 };
 static_assert(sizeof(AnmCreateMode) == sizeof(i32), "ANM creation mode occupies a 32-bit field");
 
-// The bitfields of AnmVm::flags_lo that code assigns (ECL's anmBlendMode);
-// the assignment compiles to xor/and/xor.
-struct AnmVmFlagsLoBits
-{
-    u32 unk_0 : 5;
-    u32 blend_mode : 4;
-    u32 unk_9 : 23;
-};
-
 // Every bitfield of AnmVm::flags_lo that ANM instructions assign
 // (AnmVm::run); the bit numbers are those of AnmVmFlagsLo.
 struct AnmVmFlagsLoFields
@@ -545,6 +536,9 @@ struct AnmVmFlagsHiFields
     u32 is_snapshot : 1;
     u32 unk_27 : 5;
 };
+
+static_assert(sizeof(AnmVmFlagsLoFields) == sizeof(u32), "ANM low flag word");
+static_assert(sizeof(AnmVmFlagsHiFields) == sizeof(u32), "ANM high flag word");
 
 // One ANM instruction (ExpHP: zAnmRawInstr). Bit n of var_mask: argument n
 // names a script variable (AnmVar) rather than being a constant.
@@ -762,9 +756,18 @@ struct AnmVm
     // Glyph width and height for text drawn into the sprite.
     u8 font_dims[2];
     u8 unk_52e[2];
-    // AnmVmFlagsLo, AnmVmFlagsHi.
-    u32 flags_lo;
-    u32 flags_hi;
+    // Script instructions assign individual bits; rendering and updates also
+    // test and combine whole-word masks.
+    union
+    {
+        u32 flags_lo;
+        AnmVmFlagsLoFields flag_bits_lo;
+    };
+    union
+    {
+        u32 flags_hi;
+        AnmVmFlagsHiFields flag_bits_hi;
+    };
     // Suffix (ExpHP: zAnmVmSuffix).
     AnmId id;
     // Index in AnmManager's pool, 0x1fff for VMs allocated outside it.

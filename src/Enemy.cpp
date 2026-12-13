@@ -2261,7 +2261,7 @@ void EnemyData::ecl_anm_vm_instr()
     case ECL_OP_ANM_BLEND_MODE:
     {
         u8 mode = full->get_int_arg(1);
-        ((AnmVmFlagsLoBits *)&vm->flags_lo)->blend_mode = mode;
+        vm->flag_bits_lo.blend_mode = mode;
         break;
     }
     }

@@ -1831,7 +1831,7 @@ i32 Player::on_tick_body()
     }
     else
     {
-        AnmVmFlagsLoFields *color_flags = reinterpret_cast<AnmVmFlagsLoFields *>(&vm.flags_lo);
+        AnmVmFlagsLoFields *color_flags = &vm.flag_bits_lo;
         color_flags->color_mode = 0;
         if (inner.flags & PLAYER_FLAG_DAMAGE_BOOSTED)
         {

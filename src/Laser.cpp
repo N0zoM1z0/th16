@@ -2295,7 +2295,7 @@ i32 LaserInfiniteInf::initialize(void *params)
     vm->interrupt(2);
     vm->run();
     vm->flags_lo = vm->flags_lo & ~ANM_VM_BLEND_MODE_MASK | (1 << ANM_VM_BLEND_MODE_SHIFT);
-    AnmVmFlagsLoFields *fields = (AnmVmFlagsLoFields *)&vm_950.flags_lo;
+    AnmVmFlagsLoFields *fields = &vm_950.flag_bits_lo;
     fields->anchor_x = 0;
     fields->anchor_y = 2;
     fields->render_mode = 1;
@@ -2308,7 +2308,7 @@ i32 LaserInfiniteInf::initialize(void *params)
     vm->interrupt(2);
     vm->run();
     vm->flags_lo = vm->flags_lo & ~ANM_VM_BLEND_MODE_MASK | (1 << ANM_VM_BLEND_MODE_SHIFT);
-    ((AnmVmFlagsLoFields *)&vm_f4c.flags_lo)->render_mode = 1;
+    vm_f4c.flag_bits_lo.render_mode = 1;
     vm_f4c.flags_hi = vm_f4c.flags_hi & ~0x80000 | 0x40000;
     if (inner.shot_sfx >= 0)
     {
@@ -2385,7 +2385,7 @@ i32 LaserCurveInf::initialize(void *params)
     vm->interrupt(2);
     vm->run();
     vm->flags_lo = vm->flags_lo & ~ANM_VM_BLEND_MODE_MASK | (1 << ANM_VM_BLEND_MODE_SHIFT);
-    AnmVmFlagsLoFields *fields = (AnmVmFlagsLoFields *)&vm_92c.flags_lo;
+    AnmVmFlagsLoFields *fields = &vm_92c.flag_bits_lo;
     fields->anchor_x = 0;
     fields->anchor_y = 2;
     fields->render_mode = 1;
@@ -2398,7 +2398,7 @@ i32 LaserCurveInf::initialize(void *params)
     vm->interrupt(2);
     vm->run();
     vm->flags_lo = vm->flags_lo & ~ANM_VM_BLEND_MODE_MASK | (1 << ANM_VM_BLEND_MODE_SHIFT);
-    ((AnmVmFlagsLoFields *)&vm_f28.flags_lo)->render_mode = 1;
+    vm_f28.flag_bits_lo.render_mode = 1;
     vm_f28.flags_hi = vm_f28.flags_hi & ~0x80000 | 0x40000;
     static_assert(2 * sizeof(RenderVertex144) == 0x38, "curve vertex-pair allocation size");
     vertices = (RenderVertex144 *)malloc(inner.segment_count * 2 * sizeof(RenderVertex144));
@@ -3414,7 +3414,7 @@ DECOMP_NOINLINE void LaserLineInf::run_ex()
             continue;
         case BULLET_EX_BLEND:
         {
-            AnmVmFlagsLoFields *blend_flags = (AnmVmFlagsLoFields *)&vm_92c.flags_lo;
+            AnmVmFlagsLoFields *blend_flags = &vm_92c.flag_bits_lo;
             if (ex->a != 0)
             {
                 blend_flags->blend_mode = 1;
@@ -3453,7 +3453,7 @@ i32 LaserLineInf::initialize(void *params)
     vm->interrupt(2);
     vm->run();
     vm->flags_lo = vm->flags_lo & ~ANM_VM_BLEND_MODE_MASK | (1 << ANM_VM_BLEND_MODE_SHIFT);
-    AnmVmFlagsLoFields *fields = (AnmVmFlagsLoFields *)&vm_92c.flags_lo;
+    AnmVmFlagsLoFields *fields = &vm_92c.flag_bits_lo;
     fields->anchor_x = 0;
     fields->anchor_y = 2;
     fields->render_mode = 1;
@@ -3466,7 +3466,7 @@ i32 LaserLineInf::initialize(void *params)
     vm->interrupt(2);
     vm->run();
     vm->flags_lo = vm->flags_lo & ~ANM_VM_BLEND_MODE_MASK | (1 << ANM_VM_BLEND_MODE_SHIFT);
-    ((AnmVmFlagsLoFields *)&vm_f28.flags_lo)->render_mode = 1;
+    vm_f28.flag_bits_lo.render_mode = 1;
     vm_f28.flags_hi = vm_f28.flags_hi & ~0x80000 | 0x40000;
     if (bullet_type > 0x11 && bullet_type != 0x26)
     {

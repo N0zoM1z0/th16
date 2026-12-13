@@ -11,6 +11,8 @@
 #include "Supervisor.h"
 #include "ZunAsm.h"
 
+static_assert(offsetof(AnmVm, flags_lo) == 0x530, "ANM low flags offset");
+static_assert(offsetof(AnmVm, flags_hi) == 0x534, "ANM high flags offset");
 static_assert(offsetof(AnmVm, entity_pos) == 0x5e0, "AnmVm entity position layout");
 static_assert(offsetof(Camera, position_delta) == 0x104, "Camera follow offset layout");
 static_assert(offsetof(AnmVm, total_rotation) == 0x5f0, "AnmVm layout");
@@ -430,9 +432,6 @@ void AnmVm::update_special_vertices()
 #define ANM_FLOAT(n) (ANM_IS_VAR(n) ? get_float_var(ins->args[n].f) : ins->args[n].f)
 #define ANM_INT_PTR(n) (ANM_IS_VAR(n) ? get_int_var_ptr(&ins->args[n].i) : &ins->args[n].i)
 #define ANM_FLOAT_PTR(n) (ANM_IS_VAR(n) ? get_float_var_ptr(&ins->args[n].f) : &ins->args[n].f)
-
-#define ANM_FLAGS_LO ((AnmVmFlagsLoFields *)&flags_lo)
-#define ANM_FLAGS_HI ((AnmVmFlagsHiFields *)&flags_hi)
 
 // Bytes of extra data per segment of the special render modes: an outer and
 // an inner vertex, in screen space (texCircle, texArc) or in 3D
@@ -953,7 +952,7 @@ i32 AnmVm::run()
             break;
         }
         case ANM_OP_IGNORE_GAME_SPEED:
-            ANM_FLAGS_HI->ignore_game_speed = ANM_INT(0);
+            flag_bits_hi.ignore_game_speed = ANM_INT(0);
             break;
         case ANM_OP_SCRIPT_NEW:
             g_AnmManager->loaded_anms[anm_loaded_index]->create_managed_child(ANM_INT(0), this, ANM_CREATE_WORLD_BACK);
@@ -1062,7 +1061,7 @@ i32 AnmVm::run()
             flags_lo |= ANM_VM_SCALE_CHANGED;
             break;
         case ANM_OP_COLORIZE_CHILDREN:
-            ANM_FLAGS_HI->colorize_children = (u8)ins->args[0].i;
+            flag_bits_hi.colorize_children = (u8)ins->args[0].i;
             break;
         case ANM_OP_SHOW:
             flags_lo |= ANM_VM_SHOWN;
@@ -1086,7 +1085,7 @@ i32 AnmVm::run()
             set_alpha1_time(ANM_INT(1), INTERP_LINEAR, color_1.a, (u8)ins->args[0].i);
             break;
         case ANM_OP_BLEND_MODE:
-            ANM_FLAGS_LO->blend_mode = ins->args[0].i;
+            flag_bits_lo.blend_mode = ins->args[0].i;
             break;
         case ANM_OP_POS:
             if (!(flags_lo & ANM_VM_POS_I_TO_POS_2))
@@ -1103,14 +1102,14 @@ i32 AnmVm::run()
             anchor_offset.y = ANM_FLOAT(1);
             break;
         case ANM_OP_ROTATION_MODE:
-            ANM_FLAGS_HI->rotation_mode = ANM_INT(0);
+            flag_bits_hi.rotation_mode = ANM_INT(0);
             break;
         case ANM_OP_VISIBLE:
-            ANM_FLAGS_LO->visible = ins->args[0].i;
+            flag_bits_lo.visible = ins->args[0].i;
             break;
         case ANM_OP_ANCHOR:
-            ANM_FLAGS_LO->anchor_x = ((u16 *)ins->args)[0];
-            ANM_FLAGS_LO->anchor_y = ((u16 *)ins->args)[1];
+            flag_bits_lo.anchor_x = ((u16 *)ins->args)[0];
+            flag_bits_lo.anchor_y = ((u16 *)ins->args)[1];
             break;
         case ANM_OP_SCROLL_X:
             uv_scroll_vel.x = ANM_FLOAT(0);
@@ -1121,13 +1120,13 @@ i32 AnmVm::run()
             flags_hi |= ANM_VM_HAS_VELOCITY;
             break;
         case ANM_OP_Z_WRITE_DISABLE:
-            ANM_FLAGS_LO->z_write_disable = ins->args[0].i;
+            flag_bits_lo.z_write_disable = ins->args[0].i;
             break;
         case ANM_OP_FOLLOW_CAMERA:
-            ANM_FLAGS_LO->follow_camera = ins->args[0].i;
+            flag_bits_lo.follow_camera = ins->args[0].i;
             break;
         case ANM_OP_RESAMPLE_MODE:
-            ANM_FLAGS_HI->filter_point = ins->args[0].i;
+            flag_bits_hi.filter_point = ins->args[0].i;
             break;
         case ANM_OP_POS_TIME:
             pos_i.end_time = ANM_INT(0);
@@ -1291,8 +1290,8 @@ i32 AnmVm::run()
             break;
         }
         case ANM_OP_TYPE:
-            ANM_FLAGS_LO->render_mode = ins->args[0].i;
-            if (ANM_FLAGS_LO->render_mode == ANM_RENDER_FAN)
+            flag_bits_lo.render_mode = ins->args[0].i;
+            if (flag_bits_lo.render_mode == ANM_RENDER_FAN)
             {
                 anm_fan_init(this);
             }
@@ -1304,23 +1303,23 @@ i32 AnmVm::run()
             entity_pos.z = 0.0f;
             break;
         case ANM_OP_TEX_CIRCLE:
-            ANM_FLAGS_LO->render_mode = ANM_RENDER_TEX_CIRCLE;
+            flag_bits_lo.render_mode = ANM_RENDER_TEX_CIRCLE;
             alloc_extra_data(ANM_INT(0) * ANM_SCREEN_SEGMENT_SIZE);
             break;
         case ANM_OP_TEX_ARC_EVEN:
-            ANM_FLAGS_LO->render_mode = ANM_RENDER_TEX_ARC_EVEN;
+            flag_bits_lo.render_mode = ANM_RENDER_TEX_ARC_EVEN;
             alloc_extra_data(ANM_INT(0) * ANM_SCREEN_SEGMENT_SIZE);
             break;
         case ANM_OP_TEX_ARC:
-            ANM_FLAGS_LO->render_mode = ANM_RENDER_TEX_ARC;
+            flag_bits_lo.render_mode = ANM_RENDER_TEX_ARC;
             alloc_extra_data(ANM_INT(0) * ANM_SCREEN_SEGMENT_SIZE);
             break;
         case ANM_OP_TEX_CYLINDER_3D:
-            ANM_FLAGS_LO->render_mode = ANM_RENDER_TEX_CYLINDER_3D;
+            flag_bits_lo.render_mode = ANM_RENDER_TEX_CYLINDER_3D;
             alloc_extra_data(ANM_INT(0) * ANM_3D_SEGMENT_SIZE);
             break;
         case ANM_OP_TEX_RING_3D:
-            ANM_FLAGS_LO->render_mode = ANM_RENDER_TEX_RING_3D;
+            flag_bits_lo.render_mode = ANM_RENDER_TEX_RING_3D;
             alloc_extra_data(ANM_INT(0) * ANM_3D_SEGMENT_SIZE);
             break;
         case ANM_OP_UV_FROM_CORNERS:
@@ -1333,88 +1332,88 @@ i32 AnmVm::run()
             break;
         }
         case ANM_OP_UV_FROM_CORNERS_ALWAYS:
-            ANM_FLAGS_HI->uv_quad_from_corners = ANM_INT(0);
+            flag_bits_hi.uv_quad_from_corners = ANM_INT(0);
             break;
         case ANM_OP_DRAW_RECT:
-            ANM_FLAGS_LO->render_mode = ANM_RENDER_RECT;
+            flag_bits_lo.render_mode = ANM_RENDER_RECT;
             sprite_size.x = ANM_FLOAT(0);
             sprite_size.y = ANM_FLOAT(1);
             break;
         case ANM_OP_DRAW_RECT_GRAD:
-            ANM_FLAGS_LO->render_mode = ANM_RENDER_RECT_GRAD;
+            flag_bits_lo.render_mode = ANM_RENDER_RECT_GRAD;
             sprite_size.x = ANM_FLOAT(0);
             sprite_size.y = ANM_FLOAT(1);
             break;
         case ANM_OP_DRAW_RECT_ROT:
-            ANM_FLAGS_LO->render_mode = ANM_RENDER_RECT_ROT;
+            flag_bits_lo.render_mode = ANM_RENDER_RECT_ROT;
             sprite_size.x = ANM_FLOAT(0);
             sprite_size.y = ANM_FLOAT(1);
             break;
         case ANM_OP_DRAW_RECT_ROT_GRAD:
-            ANM_FLAGS_LO->render_mode = ANM_RENDER_RECT_ROT_GRAD;
+            flag_bits_lo.render_mode = ANM_RENDER_RECT_ROT_GRAD;
             sprite_size.x = ANM_FLOAT(0);
             sprite_size.y = ANM_FLOAT(1);
             break;
         case ANM_OP_DRAW_LINE:
-            ANM_FLAGS_LO->render_mode = ANM_RENDER_LINE;
+            flag_bits_lo.render_mode = ANM_RENDER_LINE;
             sprite_size.x = ANM_FLOAT(0);
             sprite_size.y = ANM_FLOAT(1);
             break;
         case ANM_OP_DRAW_RECT_BORDER:
-            ANM_FLAGS_LO->render_mode = ANM_RENDER_RECT_BORDER;
+            flag_bits_lo.render_mode = ANM_RENDER_RECT_BORDER;
             sprite_size.x = ANM_FLOAT(0);
             sprite_size.y = ANM_FLOAT(1);
             break;
         case ANM_OP_DRAW_POLY:
-            ANM_FLAGS_LO->render_mode = ANM_RENDER_POLY;
+            flag_bits_lo.render_mode = ANM_RENDER_POLY;
             sprite_size.x = ANM_FLOAT(0);
             int_vars[0] = ANM_INT(1);
             break;
         case ANM_OP_DRAW_POLY_BORDER:
-            ANM_FLAGS_LO->render_mode = ANM_RENDER_POLY_BORDER;
+            flag_bits_lo.render_mode = ANM_RENDER_POLY_BORDER;
             sprite_size.x = ANM_FLOAT(0);
             int_vars[0] = ANM_INT(1);
             break;
         case ANM_OP_DRAW_RING:
-            ANM_FLAGS_LO->render_mode = ANM_RENDER_RING;
+            flag_bits_lo.render_mode = ANM_RENDER_RING;
             sprite_size.x = ANM_FLOAT(0);
             sprite_size.y = ANM_FLOAT(1);
             int_vars[0] = ANM_INT(2);
             break;
         case ANM_OP_NO_PARENT_POS:
-            ANM_FLAGS_HI->no_parent_pos = ANM_INT(0);
+            flag_bits_hi.no_parent_pos = ANM_INT(0);
             break;
         case ANM_OP_SCROLL_MODE:
         {
-            AnmVmFlagsHiFields &hi = *ANM_FLAGS_HI;
-            AnmVmFlagsLoFields &lo = *ANM_FLAGS_LO;
+            AnmVmFlagsHiFields &hi = flag_bits_hi;
+            AnmVmFlagsLoFields &lo = flag_bits_lo;
             hi.address_u = ANM_INT(0);
             lo.address_v = ANM_INT(1);
             break;
         }
         case ANM_OP_RESOLUTION_MODE:
-            ANM_FLAGS_HI->resolution_mode = ANM_INT(0);
+            flag_bits_hi.resolution_mode = ANM_INT(0);
             break;
         case ANM_OP_ROTATE_WITH_PARENT:
-            ANM_FLAGS_HI->rotate_with_parent = ANM_INT(0);
+            flag_bits_hi.rotate_with_parent = ANM_INT(0);
             break;
         case ANM_OP_ORIGIN_MODE:
-            ANM_FLAGS_HI->origin_mode = (u8)ins->args[0].i;
+            flag_bits_hi.origin_mode = (u8)ins->args[0].i;
             break;
         case ANM_OP_431:
-            ANM_FLAGS_HI->ins_431_flag = (u8)ins->args[0].i;
+            flag_bits_hi.ins_431_flag = (u8)ins->args[0].i;
             break;
         case ANM_OP_LAYER:
             set_layer((u8)ins->args[0].i);
             break;
         case ANM_OP_COLOR_MODE:
-            ANM_FLAGS_LO->color_mode = (u8)ins->args[0].i;
+            flag_bits_lo.color_mode = (u8)ins->args[0].i;
             break;
         case ANM_OP_ROTATE_AUTO:
-            ANM_FLAGS_HI->auto_rotate = (u8)ins->args[0].i;
+            flag_bits_hi.auto_rotate = (u8)ins->args[0].i;
             break;
         case ANM_OP_RAND_MODE:
-            ANM_FLAGS_HI->rand_mode = (u8)ins->args[0].i;
+            flag_bits_hi.rand_mode = (u8)ins->args[0].i;
             break;
         // stopHide is stop that also hides the VM.
         case ANM_OP_STOP_HIDE:

@@ -328,7 +328,7 @@ static_assert(offsetof(BulletManager, cancel_count) == 0x1403b14, "BulletManager
 
 static inline void bullet_set_blend_mode(AnmVm *vm, u32 mode)
 {
-    ((AnmVmFlagsLoBits *)&vm->flags_lo)->blend_mode = mode;
+    vm->flag_bits_lo.blend_mode = mode;
 }
 
 // ZunAngle's constructor as LTCG inlined it into run_ex's VELTIME.
