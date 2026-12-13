@@ -2,6 +2,45 @@
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first.
 
+The r28 checkpoint `4a8ba05` recovers the separate byte-channel results
+of billboard fog's solid-color tint. Capture the untinted alpha before
+the remaining RGB channels. The code-prefix diagnostic advances from
+382/427 to 399/427 normalized instructions, excluding the candidate's
+16-byte switch table. The candidate extent changes from 1736 to 1740
+against the recorded provisional 1735-byte original boundary; do not
+treat this diagnostic as an exact byte gain. The original has a four-entry
+dispatch table at 0x466ee8 outside that recorded boundary. No boundary
+or Oracle rules were modified. The 150-owner baseline and retained
+reports differ only in this incomplete extent. Explicit independent
+tint temporaries are neutral; all-channel locals in RGBA fallback order
+give 1756 bytes and the same diagnostic alignment. Green/alpha-only
+locals give 1736 bytes with 379 aligned instructions; integer channels
+give 1704 bytes with 345. Reversing the final gradient publications
+is neutral. All losing controls are restored.
+
+`4a59315` recovers the packed ANM texture identity shared by the loaded
+sprite and the render cache (signed slot above bit 7, entry in the
+low byte, cache sentinel -1). Preserve scalar extraction for the
+strip/fan and text consumers: a struct-valued local there changes
+register selection and reduces their matches, including fan 309 to 281
+and strip 316 to 311. With the scalar locals restored, the complete
+linked text, data, relocations and function map reproduce the fog
+checkpoint. The affected 295-owner report
+`.analysis/gpt-web-20261213-r28/final.json` has 266 exact, 21 incomplete
+and eight mismatch. All retained results reproduce the final build;
+rdata varies.
+
+The old snapshot experiment from `b2c0021` was reopened privately.
+The entry parameter reference and separate source local reproduce its
+463-byte, 121/125 instruction diagnostic against the 464-byte target.
+A named sprite reference or separate sprite pointer/index gives 467
+bytes and 112 aligned instructions; the entry-field reference gives
+462 bytes and 117; moving the source before the slot gives 463 bytes
+and 118. None closes the remaining entry/source allocation. The
+experimental branch stays separate; main restores the 443/464 strict
+comparison. Trial sources, images and focused reports are under the
+r28 directory. No new exact owner or Factory acceptance is claimed.
+
 The r27 checkpoint `fc525d3` restores the second segment's shared
 orientation deltas in segments_cross. The complete candidate extents
 remain 863/860 (segment intersection) and 2148/2168 (rectangle pair).
