@@ -1631,9 +1631,14 @@ i32 LaserCurveInf::sum_rect_damage(Float3 *center, Float3 *size, f32 rect_angle,
         Float3 seg_pos = segment->pos;
         if (*boss_hit == 0)
         {
-            if (test_circle_rect_inline(laser_boss()->enemy.final_pos.pos.x, laser_boss()->enemy.final_pos.pos.y,
-                                        laser_boss_sprite()->sprite_width * 0.75f,
-                                        laser_boss_sprite()->sprite_height * 0.75f, 0.0f, seg_pos.x, seg_pos.y, 8.0f))
+            AnmLoadedSprite *height_sprite = laser_boss_sprite();
+            AnmLoadedSprite *width_sprite = laser_boss_sprite();
+            EnemyInf *boss_y = laser_boss();
+            EnemyInf *boss_x = laser_boss();
+            f32 width = width_sprite->sprite_width * 0.75f;
+            f32 height = height_sprite->sprite_height * 0.75f;
+            if (test_circle_rect_inline(boss_x->enemy.final_pos.pos.x, boss_y->enemy.final_pos.pos.y,
+                                        width, height, 0.0f, seg_pos.x, seg_pos.y, 8.0f))
             {
                 *boss_hit = 1;
             }
@@ -2536,7 +2541,7 @@ i32 LaserCurveInf::on_draw()
     LaserCurveSegment *segment = segments;
     for (i32 i = 0; i < inner.segment_count; i++, segment++, vertex++)
     {
-        vertex->pos.w = 1.0f;
+        vertex->position.rhw = 1.0f;
         vertex->diffuse = 0xffffffff;
         vertex->uv.x = u;
         vertex->uv.y = vm_92c.uv_quad_of_sprite[0].y;
@@ -2550,20 +2555,20 @@ i32 LaserCurveInf::on_draw()
             f32 cur = wrap_angle(segment->angle + ZUN_PI / 2);
             a = laser_mid_angle(cur, wrap_angle(segment[-1].angle + ZUN_PI / 2));
         }
-        laser_sincosmul((Float3 *)&vertex->pos, a, inner.laser_new_arg_4 * 0.5f);
+        laser_sincosmul(&vertex->position.xyz, a, inner.laser_new_arg_4 * 0.5f);
         // x and y as a vector add, z through a pointer to the segment's z
         // (one per vertex): the original loads the segment's z and adds the
         // vertex's.
-        D3DXVec2Add((Float2 *)&vertex->pos, (Float2 *)&segment->pos, (Float2 *)&vertex->pos);
+        D3DXVec2Add((Float2 *)&vertex->position.xyz, (Float2 *)&segment->pos, (Float2 *)&vertex->position.xyz);
         {
             f32 *segment_z = &segment->pos.z;
-            vertex->pos.z = *segment_z + vertex->pos.z;
+            vertex->position.xyz.z = *segment_z + vertex->position.xyz.z;
         }
-        vertex->pos.x += (f32)g_game_2d_origin_x;
-        vertex->pos.y += (f32)g_early_arcade_offset_y;
-        vertex->pos.z = 0.0f;
+        vertex->position.xyz.x += (f32)g_game_2d_origin_x;
+        vertex->position.xyz.y += (f32)g_early_arcade_offset_y;
+        vertex->position.xyz.z = 0.0f;
         vertex++;
-        vertex->pos.w = 1.0f;
+        vertex->position.rhw = 1.0f;
         vertex->diffuse = 0xffffffff;
         vertex->uv.x = u;
         vertex->uv.y = vm_92c.uv_quad_of_sprite[2].y;
@@ -2576,15 +2581,15 @@ i32 LaserCurveInf::on_draw()
             f32 cur = wrap_angle(segment->angle - ZUN_PI / 2);
             a = laser_mid_angle(cur, wrap_angle(segment[-1].angle - ZUN_PI / 2));
         }
-        laser_sincosmul((Float3 *)&vertex->pos, a, inner.laser_new_arg_4 * 0.5f);
-        D3DXVec2Add((Float2 *)&vertex->pos, (Float2 *)&segment->pos, (Float2 *)&vertex->pos);
+        laser_sincosmul(&vertex->position.xyz, a, inner.laser_new_arg_4 * 0.5f);
+        D3DXVec2Add((Float2 *)&vertex->position.xyz, (Float2 *)&segment->pos, (Float2 *)&vertex->position.xyz);
         {
             f32 *segment_z = &segment->pos.z;
-            vertex->pos.z = *segment_z + vertex->pos.z;
+            vertex->position.xyz.z = *segment_z + vertex->position.xyz.z;
         }
-        vertex->pos.x += (f32)g_game_2d_origin_x;
-        vertex->pos.y += (f32)g_early_arcade_offset_y;
-        vertex->pos.z = 0.0f;
+        vertex->position.xyz.x += (f32)g_game_2d_origin_x;
+        vertex->position.xyz.y += (f32)g_early_arcade_offset_y;
+        vertex->position.xyz.z = 0.0f;
         u += 1.0f / (f32)(inner.segment_count - 1);
     }
     g_AnmManager->draw_vertex_strip(&vm_92c, vertices, inner.segment_count * 2);
