@@ -429,8 +429,9 @@ i32 ItemManager::on_tick_body()
                     if (item->item_type != ITEM_PIV_5 && item->item_type != ITEM_PIV_10 && item->item_type != ITEM_PIV_20 &&
                         item->item_type != ITEM_PIV_30 && item->item_type != ITEM_PIV_40 && item->item_type != ITEM_PIV_50)
                     {
+                        f32 attraction_speed = player->sht_file->grazebox_radius / 3.0f;
                         item->state = ITEM_STATE_ATTRACTED;
-                        item->speed_towards_player = player->sht_file->grazebox_radius / 3.0f;
+                        item->speed_towards_player = attraction_speed;
                     }
                 }
             }
