@@ -1914,7 +1914,7 @@ i32 Gui::on_tick_body()
     // seconds.
     EnemyManager *enemies = g_EnemyManager;
     if (enemies != NULL && boss_timer_seconds >= 0 && enemies->get_boss(0) != NULL && !enemies->inner.life_bar_hidden &&
-        msg == NULL && !(*(u32 *)&g_GameThread->flags & GAME_THREAD_MUSIC_RESTART))
+        msg == NULL && !(g_GameThread->flags_word & GAME_THREAD_MUSIC_RESTART))
     {
         boss_timer_tens_vm->show_tree();
         boss_timer_ones_vm->show_tree();
@@ -2533,7 +2533,7 @@ i32 Gui::on_draw_2_body()
     // The boss timer's dot and hundredths, next to its digits.
     if (g_EnemyManager != NULL && boss_timer_seconds >= 0 && g_EnemyManager->get_boss(0) != NULL &&
         !g_EnemyManager->inner.life_bar_hidden && msg == NULL &&
-        !(*(u32 *)&g_GameThread->flags & GAME_THREAD_MUSIC_RESTART))
+        !(g_GameThread->flags_word & GAME_THREAD_MUSIC_RESTART))
     {
         AnmVm *vm = boss_timer_tens_vm;
         f32 x = vm->pos.x + 16.0f;

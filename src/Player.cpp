@@ -1928,7 +1928,7 @@ i32 Player::on_tick_body()
     inner.shot_time_in_stage.tick();
     // Shooting: not during dialogue or before the stage's enemies run.
     if (g_Gui->msg == NULL && g_EnemyManager != NULL && g_EnemyManager->enemy_count_real != 0 &&
-        !(*(u32 *)&g_GameThread->flags & GAME_THREAD_GAME_CLEARED) && inner.shot_time_in_stage.current >= 20 &&
+        !(g_GameThread->flags_word & GAME_THREAD_GAME_CLEARED) && inner.shot_time_in_stage.current >= 20 &&
         // Not PLAYER_FLAG_NO_SHOOTING, spelled out as a bit test: written
         // with the mask, the two flag tests merge into one `test`.
         (~(inner.flags >> 2) & 1) && !(inner.flags & PLAYER_FLAG_SCALED))

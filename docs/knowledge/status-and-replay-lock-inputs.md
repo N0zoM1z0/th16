@@ -223,3 +223,18 @@ incremental logs use `.analysis/status-enter-*`. The out-of-line helper
 retains ten passes; the other controls retain eleven. The final restored
 report is `.analysis/status-enter-last-restored.json`, with eleven exact
 owners and status still incomplete. No new owner closes here.
+
+## Game-thread flag word (2026-12-13)
+
+The `GameThreadFlags` bitfields and whole-word masks now have a common
+32-bit union at `GameThread+0x88`. The stage-transition and game-state
+paths, the Player shooting gate and both GUI music-restart tests use
+the declared mask view instead of aliasing the bitfield object through
+a scalar pointer. The existing replay-mode offset remains `0xac`.
+
+The baseline and retained incremental reports under
+`.analysis/gpt-web-20261213-r2/thread-{baseline,fields}.json` compare 97
+owners (81 exact, 13 incomplete and three mismatch). All results, linked
+fields and binding identities reproduce, and `.text`, `.data` and `.reloc`
+are byte-identical. This recovers the shared state representation without
+claiming an additional exact function.

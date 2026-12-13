@@ -47,9 +47,6 @@ extern i32 g_continues_remaining;
 // otherwise one more than the lives.
 extern i32 g_practice_lives_key;
 
-// GameThread::flags as one word, for the GameThreadFlagMask masks.
-#define GAME_THREAD_FLAG_WORD(thread) (*(u32 *)&(thread)->flags)
-
 // FUNCTION: TH16 0x42d1f0
 void GameThread::thread_start_callback()
 {
@@ -144,7 +141,7 @@ static inline UpdateFuncCallback game_thread_on_tick_callback()
 i32 GameThread::thread_start()
 {
     GameThread *thread = g_GameThread;
-    GAME_THREAD_FLAG_WORD(thread) |= GAME_THREAD_LOADING;
+    thread->flags_word |= GAME_THREAD_LOADING;
     ZUN_ASM_FINIT();
     // Wait for the loading screen's screen copy to finish.
     while (g_AnmManager->screen_copies[0].anm_slot >= 0)
@@ -162,7 +159,7 @@ i32 GameThread::thread_start()
     g_Supervisor.arcade_blit_vm_0f->interrupt(2);
     g_Supervisor.arcade_blit_vm_0f->run();
     g_game_speed = 1.0f;
-    GAME_THREAD_FLAG_WORD(g_GameThread) &= ~GAME_THREAD_GAME_CLEARED;
+    g_GameThread->flags_word &= ~GAME_THREAD_GAME_CLEARED;
     g_Globals.time_in_stage = 0;
     g_Globals.time_in_chapter = 0;
     if (g_GameThread->replay_mode == REPLAY_RECORDING)
@@ -423,7 +420,7 @@ i32 GameThread::thread_start()
     }
     thread->music_restart_delay = 60;
     g_Supervisor.end_stage_load_anms();
-    GAME_THREAD_FLAG_WORD(thread) &= ~GAME_THREAD_LOADING;
+    thread->flags_word &= ~GAME_THREAD_LOADING;
     g_Globals.flags_45c &= ~(GLOBALS_SAME_STAGE_AGAIN | GLOBALS_NEXT_STAGE | GLOBALS_CONTINUED);
     g_Supervisor.thread.should_run = FALSE;
     g_Supervisor.thread.stop_requested = TRUE;
@@ -442,7 +439,7 @@ i32 GameThread::thread_start()
     return 0;
 
 fail:
-    GAME_THREAD_FLAG_WORD(thread) |= GAME_THREAD_FAILED;
+    thread->flags_word |= GAME_THREAD_FAILED;
     g_Supervisor.abort_stage_load_anms();
     g_Supervisor.thread.should_run = FALSE;
     g_Supervisor.thread.stop_requested = TRUE;
@@ -604,9 +601,9 @@ HARNESS_CALLED i32 GameThread::on_tick_body()
 {
     // After the last stage: fade out from frame 180, then the ending (15),
     // or for the extra stage the staff roll's mode 16.
-    if (GAME_THREAD_FLAG_WORD(this) & GAME_THREAD_GAME_CLEARED)
+    if (this->flags_word & GAME_THREAD_GAME_CLEARED)
     {
-        if (GAME_THREAD_FLAG_WORD(this) & GAME_THREAD_IN_MENU)
+        if (this->flags_word & GAME_THREAD_IN_MENU)
         {
             return UPDATE_FUNC_BREAK;
         }
@@ -661,9 +658,9 @@ HARNESS_CALLED i32 GameThread::on_tick_body()
     {
         g_frame_pacing.mode = FRAME_PACING_GAME;
     }
-    if (GAME_THREAD_FLAG_WORD(this) & GAME_THREAD_LOADING)
+    if (this->flags_word & GAME_THREAD_LOADING)
     {
-        GAME_THREAD_FLAG_WORD(this) |= GAME_THREAD_TICKED_WHILE_LOADING;
+        this->flags_word |= GAME_THREAD_TICKED_WHILE_LOADING;
         return UPDATE_FUNC_CONTINUE;
     }
     // The demo ends on a key press or a menu, or after 0xf3c frames (with a
@@ -671,7 +668,7 @@ HARNESS_CALLED i32 GameThread::on_tick_body()
     if (g_Globals.flags_45c_fields.flags_hi_45c & GLOBALS_HI_DEMO_PLAY)
     {
         if ((g_hardware_input & (INPUT_ENTER | INPUT_MENU | INPUT_BOMB | INPUT_SHOT)) ||
-            (GAME_THREAD_FLAG_WORD(this) & (GAME_THREAD_IN_MENU | GAME_THREAD_FLAG_5 | GAME_THREAD_FLAG_6)))
+            (this->flags_word & (GAME_THREAD_IN_MENU | GAME_THREAD_FLAG_5 | GAME_THREAD_FLAG_6)))
         {
             g_Supervisor.gamemode_to_switch_to =
                 (g_Supervisor.flags & SUPERVISOR_IDLE_ON_EXIT) ? GAMEMODE_IDLE : GAMEMODE_TITLE;
@@ -689,21 +686,21 @@ HARNESS_CALLED i32 GameThread::on_tick_body()
     Gui::update_score();
     // Three separate tests, as in the original (one || condition merges
     // them into a single test of the three bits).
-    if (GAME_THREAD_FLAG_WORD(this) & GAME_THREAD_IN_MENU)
+    if (this->flags_word & GAME_THREAD_IN_MENU)
     {
         return UPDATE_FUNC_BREAK;
     }
-    if (GAME_THREAD_FLAG_WORD(this) & GAME_THREAD_FLAG_5)
+    if (this->flags_word & GAME_THREAD_FLAG_5)
     {
         return UPDATE_FUNC_BREAK;
     }
-    if (GAME_THREAD_FLAG_WORD(this) & GAME_THREAD_FLAG_6)
+    if (this->flags_word & GAME_THREAD_FLAG_6)
     {
         return UPDATE_FUNC_BREAK;
     }
     // Before chapter 0x2b the stage music restarts and seeks back to the
     // stage time.
-    if (GAME_THREAD_FLAG_WORD(this) & GAME_THREAD_MUSIC_RESTART)
+    if (this->flags_word & GAME_THREAD_MUSIC_RESTART)
     {
         if (music_restart_time == 0)
         {
@@ -735,7 +732,7 @@ HARNESS_CALLED i32 GameThread::on_tick_body()
             {
                 ((CStreamingSound *)g_SoundManager.bgm_stream)->seek(g_Globals.time_in_stage / 60.0);
             }
-            GAME_THREAD_FLAG_WORD(this) &= ~GAME_THREAD_MUSIC_RESTART;
+            this->flags_word &= ~GAME_THREAD_MUSIC_RESTART;
             music_restart_time = 0;
         }
     }
@@ -1014,7 +1011,7 @@ i32 stage_clear()
     }
     if (g_Globals.stage_num == 6)
     {
-        GAME_THREAD_FLAG_WORD(thread) |= GAME_THREAD_GAME_CLEARED;
+        thread->flags_word |= GAME_THREAD_GAME_CLEARED;
         thread->fade_timer = 0;
         g_Gui->hud_flags |= GUI_FLAG_GAME_CLEARED;
         GameThread::update_play_time();
@@ -1077,7 +1074,7 @@ i32 stage_clear()
             }
         }
         GameThread::update_play_time();
-        GAME_THREAD_FLAG_WORD(thread) |= GAME_THREAD_GAME_CLEARED;
+        thread->flags_word |= GAME_THREAD_GAME_CLEARED;
         thread->fade_timer = 0;
         return 0;
     }

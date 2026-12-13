@@ -109,6 +109,8 @@ struct GameThreadFlags
     u32 flag_17 : 15;
 };
 
+static_assert(sizeof(GameThreadFlags) == sizeof(u32), "game-thread flags word");
+
 // The GameThreadFlags bits as masks of the whole word.
 enum GameThreadFlagMask
 {
@@ -137,7 +139,11 @@ struct GameThread
     // The settings the game runs with (a copy of the Supervisor's, or the
     // replay's).
     ConfigData config;
-    GameThreadFlags flags;
+    union
+    {
+        GameThreadFlags flags;
+        u32 flags_word;
+    };
     // Frames since the music restart began, and how many to wait (60).
     i32 music_restart_time;
     i32 music_restart_delay;
@@ -178,6 +184,7 @@ struct GameThread
     // starts the stage music.
     i32 finish_stage_transition();
 };
+static_assert(offsetof(GameThread, flags) == 0x88, "game-thread flags offset");
 static_assert(offsetof(GameThread, replay_mode) == 0xac,
               "game-thread replay mode stays in its original word");
 
