@@ -1,7 +1,7 @@
 # TH16 next-agent handoff
 
-Updated 2026-12-12. Start with [AGENTS.md](../AGENTS.md). The latest
-retained game-source checkpoint is `d0dad27`. Keep
+Updated 2026-12-13. Start with [AGENTS.md](../AGENTS.md). The latest
+retained game-source checkpoint is `681aa29`. Keep
 `build/reference-candidate/` for incremental work.
 
 ## Verified baseline
@@ -31,6 +31,8 @@ reproduces those 126 results, 2,929 bindings and the upper case report.
 The NOTF and interpolation checkpoint in `.analysis/lower-ecl-compare-owner/`
 adds `InterpFloat::step`, which passes its 473-byte replay. Only the lower
 interpreter's extent and rejection reason change in the previous scope.
+The 702 flag-write checkpoint in `.analysis/ecl-upper-distinct-writes/`
+reproduces all 127 results and the lower interpreter's linked body.
 
 `exact` here means the complete local linked-owner replay passed. The README
 chart is a separate, older full audit of annotated candidates; neither is a
@@ -43,7 +45,7 @@ is separate; its receipts are under `.analysis/th16-pilot-*/`.
 | Owner | Current result | Next useful action |
 | --- | --- | --- |
 | [`Player::on_tick_body`](knowledge/player-tick-geometry.md), `0x442560` (`src/Player.cpp`) | Mismatch, 2,980/4,540 bytes; five reviewed state entries, 122 linked fields | Keep the 445-byte geometry span at `+0x8f5` and the 257-byte state-tail/stage/shot span (target `+0xf00`, candidate `+0xf01`). Change the state scaled-result register lifetime, not the spelling of the store; see the C2 merge at RVA `0xe22ff`. Then address the first scaled hurtbox loads and focused-box scheduling. The unscaled maximum's X operand at `+0xc5c` is the hurtbox. |
-| [`EnemyData::ecl_run_over_300`](knowledge/ecl-boss-eh.md#2026-12-12--line-laser-writeback-and-movement-controls), `0x41dcb0` (`src/EnemyEcl.cpp`) | Incomplete at switch ownership. Both extents are 21,408; the `0x478` frame, Fog `EBP-0x420` and EH graph still match. All 702 remap bytes and 559 resolved entries agree. Opcodes 702, 703 and 711 match 94-, 53- and 70-byte parameter spans. | Keep those spans, the EH graph and 560's near return. The motion-target packet reaches 434's original XY copy entry but adds an eight-byte Y load before the join; a pointer-to-member selector merges the zero-duration exits. 623 still needs its own floating writeback. See `.analysis/ecl-upper-origin-next/`. |
+| [`EnemyData::ecl_run_over_300`](knowledge/ecl-boss-eh.md#2026-12-12--line-laser-writeback-and-movement-controls), `0x41dcb0` (`src/EnemyEcl.cpp`) | Incomplete at switch ownership. Both extents are 21,408; the `0x478` frame, Fog `EBP-0x420` and EH graph still match. All 702 remap bytes and 559 resolved entries agree. Opcodes 702, 703 and 711 match 100-, 53- and 70-byte parameter spans. | Keep those spans, the EH graph and 560's near return. The motion-target packet reaches 434's original XY copy entry but adds an eight-byte Y load before the join; a pointer-to-member selector merges the zero-duration exits. 623 still needs its own floating writeback. See `.analysis/ecl-upper-origin-next/`. |
 | [`EclRunContext::ecl_run`](knowledge/remapped-owner-scopes.md#keep-the-notf-boolean-out-of-the-orand-exits), `0x472030` (`src/EclRunContext.cpp`) | Incomplete, 7,042/7,046 bytes; all 94 remap bytes agree. NOTF is back to 78 bytes and the 178-byte interpolation loop agrees apart from its resolved call displacement. Ring and rotation keep their prior instruction schedules. | Restore the ADD/EQ owning pushes. The target NOT enters EQ at `sete`, three bytes before the comparison push; SUB and BIT_AND need their original near branches. The code currently ends three bytes short. Splitting off bitwise writes makes BIT_AND and NEG branch backward, but the shared push lands in AND rather than EQ. See `.analysis/lower-ecl-arithmetic-lifetimes/`. |
 | [`TitleInf::do_title_screen`](knowledge/title-menu-compiler-context.md#2026-12-12--confirmation-order-and-root-return-storage), `0x44b5f0` (`src/MainMenu.cpp`) | Mismatch, 3,960/3,964 bytes. All three dispatches and 227 linked fields agree. | Swap the return-slot assignments without disturbing VM spills: candidate `0x18` → target `0x1c` at `+0xa8`, `+0xe8`, `+0x121`; `0x10` → `0x0c` at `+0x16b`. The shared-background trial colors its slot before the spills and regresses. |
 

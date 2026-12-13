@@ -2497,3 +2497,21 @@ still needs its original register schedule; its X addition uses the other
 operand order in this build. The complete 98-owner comparison reproduces
 all previous results and binding identities. See `laser-pair-retained-*`
 in `.analysis/ecl-upper-origin-next/`.
+
+## 2026-12-13 — line-laser flag writeback and angle controls
+
+Writing the line flags after reading the second geometry parameter extends
+702's raw matching tail from 94 to 100 bytes (`0x421a5d` to the allocator
+call). The flag load and mask still differ. The ordinary relink changes
+only the 59-byte scheduling region in 702 and preserves all 373 relocation
+offsets, the EH graph, and the previous dispatch mappings and case starts.
+The 127-owner replay reproduces all prior verdicts and 2,929 bindings; the
+lower interpreter's bytes and relocations are unchanged. See
+`.analysis/ecl-upper-distinct-writes/retained-*`.
+
+Publishing angleToPlayer through a scalar SSE load/store separates Easy
+from 623 and restores the 189-byte 536 span. The intrinsic form also
+changes the prologue and Fog cleanup and displaces every primary dispatch
+destination. Plain scalar helpers and an early return in Easy leave the
+old shared tail. Splitting the planar copy after both motion mode stores
+still sends 434 to 401's member reload, six bytes before the target join.
