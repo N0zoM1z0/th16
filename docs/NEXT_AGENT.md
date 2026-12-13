@@ -2,6 +2,59 @@
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first.
 
+The r39 checkpoint `b5459fd` recovers the absolute origin and offset
+references before the infinite-laser transform copy in opcode 703 of
+EnemyData::ecl_run_over_300 (0x41dcb0). The full owner remains 21408
+bytes with the dispatch table at +19976. Code-prefix normalized
+alignment improves from 4079 to 4148 of 4516 instructions; per-case
+alignment improves from 4040 to 4108 of 4473. The shared stack
+allocation changes across many cases. This is a tradeoff, not a
+strict pass: identical target-relative switch destinations decrease
+from 63 to 20 of 174, chiefly because the opcode 703 span shrinks
+by three bytes and shifts subsequent destinations. The sum of
+absolute destination deltas increases from 1393 to 1511. The
+reviewed switch mapping still rejects the complete owner. Neither
+the target scope nor the switch guard was changed. Retain this
+source-based improvement as a checkpoint for resolving that layout.
+
+Independent XYZ assignments in both infinite and curve laser
+creation give 21472 bytes and 4112 aligned case instructions;
+the infinite-only form gives 21440 and 4111. Declaring the offset
+reference after the transform copy gives 21396 and 4109, but a
+larger destination displacement sum (1921). Copying the offset
+and updating it in place instead gives 21492 and 4038. Those
+controls are restored. A timing-record reference alone leaves
+21408 bytes and loses two aligned case instructions.
+
+`76bd76e` recovers typed ECL include blocks and subroutine records.
+The subroutine instruction stream starts at +0x10; the preceding
+four header words remain unknown. The subroutine table still has
+an eight-byte stride. The loader uses the actual subroutine pointer
+type, and instruction lookup uses the first instruction member
+rather than a literal header displacement. The linked text, data,
+relocations and function address map reproduce the origin checkpoint;
+rdata varies. The loader stays 522/523 bytes. The 351-byte include
+loader, 132-byte name search, 50-byte instruction lookup, 66-byte
+stack enter, 37-byte stack return and 52-byte named restart retain
+their complete local passes.
+
+Other rejected controls: reusing the call_sub start argument as
+the local offset yields 626 bytes and 120/177 normalized instructions;
+precomputing the shifted start index yields 626 and 118, versus
+611 and 136. The file loader's direct count update gives 522
+bytes and 106/180, the separate name advance is neutral, and the
+record cursor gives 511 and 104 (baseline 522 and 107). Separate
+random-ring scalar locals leave the lower interpreter at 7042 bytes
+but reduce its case alignment from 1522 to 1520 of 1607. Explicit
+integer operand words for division and remainder give 7026 bytes
+and 1479 aligned case instructions. All losing controls are restored.
+
+The final scoped audit `.analysis/gpt-web-20261213-r39/final.json`
+covers 255 owners: 228 exact, 21 incomplete and six mismatch.
+All retained results reproduce the final build. The seven numbered
+trial builds and typed record checkpoint remain in the r39 directory.
+No new strict local pass or Factory acceptance is claimed.
+
 The r38 checkpoint `be67237` recovers the separate sine products
 and the initial planar sample in LaserLineInf::cancel_as_bomb_rectangle
 (0x433860). The candidate moves from 1939 to 1953 bytes against the
