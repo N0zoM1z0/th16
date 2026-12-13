@@ -444,6 +444,25 @@ struct EclRunContextHolder
     EclRunContext primary_context;
 };
 
+// ANIM and ECLI blocks contain a count followed by NUL-terminated names.
+struct EclIncludeList
+{
+    u32 magic;
+    u32 count;
+    char names[1];
+};
+static_assert(offsetof(EclIncludeList, names) == 8, "ECL include names offset");
+
+// Each subroutine begins with a 16-byte on-disk header. The interpreter
+// executes the variable-length instructions immediately following it.
+// The individual header fields have not yet been recovered.
+struct EclRawSubroutine
+{
+    u32 header_words[4];
+    EclRawInstr first_instruction;
+};
+static_assert(offsetof(EclRawSubroutine, first_instruction) == 0x10, "ECL subroutine instruction offset");
+
 // The header of an .ecl file: the include list (ANIM/ECLI) follows it, then
 // the subroutine offsets and the subroutine names.
 struct EclRawFile
@@ -457,14 +476,19 @@ struct EclRawFile
     u16 unk_12;
     u32 unk_14[4];
 
-    u8 *include_data()
+    EclIncludeList *include_data()
     {
-        return reinterpret_cast<u8 *>(this + 1);
+        return reinterpret_cast<EclIncludeList *>(this + 1);
     }
 
     u32 *subroutine_offsets()
     {
-        return reinterpret_cast<u32 *>(include_data() + include_length);
+        return reinterpret_cast<u32 *>(reinterpret_cast<u8 *>(include_data()) + include_length);
+    }
+
+    EclRawSubroutine *subroutine_at(u32 byte_offset)
+    {
+        return reinterpret_cast<EclRawSubroutine *>(reinterpret_cast<u8 *>(this) + byte_offset);
     }
 };
 static_assert(sizeof(EclRawFile) == 0x24, "ECL file header extent");
@@ -475,15 +499,16 @@ static_assert(offsetof(EclRawFile, sub_count) == 0x10, "ECL subroutine count off
 struct EclSubroutinePtrs
 {
     const char *name;
-    u8 *bytecode;
+    EclRawSubroutine *subroutine;
 
-    // Each bytecode pointer starts at a 16-byte subroutine header. Execution
-    // locations use byte offsets relative to the first instruction after it.
+    // Execution locations use byte offsets from the first instruction.
     __forceinline EclRawInstr *instruction_at(i32 offset) const
     {
-        return (EclRawInstr *)(bytecode + 0x10 + offset);
+        return reinterpret_cast<EclRawInstr *>(reinterpret_cast<u8 *>(&subroutine->first_instruction) + offset);
     }
 };
+
+static_assert(sizeof(EclSubroutinePtrs) == 8, "ECL subroutine table entry extent");
 
 // Bit of zero-initialized state at the end of SptResourceInf.
 struct SptResourceTail

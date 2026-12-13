@@ -115,16 +115,6 @@ int EclResourceInf::load_file(const char *filename)
     return 0;
 }
 
-// An ANIM or ECLI block begins with its magic and string count.
-// The variable-length, NUL-terminated names follow the two words.
-struct EclIncludeList
-{
-    u32 magic;
-    u32 count;
-    char names[1];
-};
-static_assert(offsetof(EclIncludeList, names) == 8, "ECL include names offset");
-
 // FUNCTION: TH16 0x41b040
 int EclResourceInf::load_includes(void *data)
 {

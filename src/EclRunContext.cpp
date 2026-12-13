@@ -352,7 +352,7 @@ int SptResourceInf::load_ecl_data(void *data)
     {
         for (i32 i = 0; i < subroutine_count; i++)
         {
-            subroutines[i].bytecode = (u8 *)file_data_pointers[file_count] + *offsets;
+            subroutines[i].subroutine = file_data_pointers[file_count]->subroutine_at(*offsets);
             subroutines[i].name = name;
             name += strlen(name) + 1;
             offsets++;
@@ -380,7 +380,7 @@ int SptResourceInf::load_ecl_data(void *data)
             {
                 subroutines[k] = subroutines[k - 1];
             }
-            subroutines[j].bytecode = (u8 *)file_data_pointers[file_count] + *offsets;
+            subroutines[j].subroutine = file_data_pointers[file_count]->subroutine_at(*offsets);
             subroutines[j].name = name;
             name += strlen(name) + 1;
             count++;
