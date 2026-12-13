@@ -345,6 +345,16 @@ i32 __stdcall AnmManager::create_render_target(AnmLoadedD3D *d3d, i32 width, i32
     return 0;
 }
 
+// After the sprite offset array, each script table entry carries its ID
+// and its instruction stream offset relative to the raw entry header.
+struct AnmRawScriptEntry
+{
+    i32 script_id;
+    u32 instruction_offset;
+};
+static_assert(sizeof(AnmRawScriptEntry) == 8, "ANM script table stride");
+static_assert(offsetof(AnmRawScriptEntry, instruction_offset) == 4, "ANM script offset word");
+
 // FUNCTION: TH16 0x46d3b0
 HARNESS_CALLED i32 AnmManager::setup_entry(AnmLoaded *anm, i32 index, i32 first_sprite, i32 first_script,
                                            AnmRawEntry *entry)
@@ -426,9 +436,10 @@ HARNESS_CALLED i32 AnmManager::setup_entry(AnmLoaded *anm, i32 index, i32 first_
         sprite.bitmap_height = (f32)desc.Height;
         anm->load_sprite(first_sprite++, &sprite);
     }
-    for (i32 i = 0; i < entry->num_scripts; i++, offsets += 2)
+    const AnmRawScriptEntry *script = reinterpret_cast<const AnmRawScriptEntry *>(offsets);
+    for (i32 i = 0; i < entry->num_scripts; i++, script++)
     {
-        anm->scripts[first_script++] = (u8 *)entry + offsets[1];
+        anm->scripts[first_script++] = (u8 *)entry + script->instruction_offset;
     }
     return 1;
 }
