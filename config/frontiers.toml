@@ -258,8 +258,9 @@ symbol = "?check_player_collision@Bullet@@QAEHH@Z"
 source = "src/BulletManager.cpp"
 size = 448
 target_sha256 = "82a30e53c0af877d01f8c102b4f8dcc3ff0704083c1e5e042cfc56bce77d8926"
-result = "incomplete"
-candidate_size = 449
+result = "mismatch"
+candidate_size = 448
+residual = ["C4", "FC", "199", "19F"]
 
 [frontier."0x00412860"]
 symbol = "?on_tick_body@BulletManager@@QAEHXZ"

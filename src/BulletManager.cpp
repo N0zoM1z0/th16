@@ -1722,6 +1722,15 @@ i32 Bullet::step_ex_17()
     return 0;
 }
 
+static __forceinline Float3 cancel_displacement(const Float3 &velocity, f32 frame_speed)
+{
+    Float3 result;
+    result.x = frame_speed * velocity.x;
+    result.y = frame_speed * velocity.y;
+    result.z = frame_speed * velocity.z;
+    return result * 10.0f;
+}
+
 // The cancel VM's file is read into `anm` before the call, which keeps the
 // manager in eax and cancel_script in ecx like the original.
 // TODO: the original puts goal 4 bytes lower and multiplies goal.x from a copy
@@ -1772,7 +1781,7 @@ HARNESS_CALLED i32 Bullet::check_player_collision(i32 graze_only)
                 {
                     AnmLoaded *anm = g_BulletManager->bullet_anm;
                     AnmVm *vm = anm->create_vm(cancel_script, p, 0.0f, -1, 0).find_or_clear();
-                    D3DXVECTOR3 goal = g_game_speed * velocity * 10.0f;
+                    Float3 goal = cancel_displacement(velocity, g_game_speed);
                     vm->set_pos_time(30, 6, &g_zero_vec, &goal);
                 }
             }
