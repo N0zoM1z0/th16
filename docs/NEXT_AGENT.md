@@ -1,6 +1,26 @@
 # TH16 reconstruction handoff
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first.
+The r16 source checkpoints `bef660a` and `69d4d59` recover the eight-byte
+ANM script table entry and the sixteen-byte ECL saved call frame respectively.
+The 734-byte setup_entry owner remains locally exact. The 361-owner affected
+report `.analysis/gpt-web-20261213-r16/final.json` gives 317 exact, 27 incomplete
+and 17 mismatch. The starting text, data, relocations and function map are
+reproduced; neither checkpoint earns additional strict matching bytes.
+
+The r16 ECL argument-index/frame-offset reuse and context swap control
+reaches 626 bytes in call_sub (target 632) but reduces normalized instruction
+matches from 136 to 120. Restoring a saved-frame aggregate at RETURN changes
+the lower interpreter to 7026 bytes; direct floating-word restoration retains
+7042 bytes but breaks the matching RETURN sequence. The upper moveCurve
+interpolator member-pointer control shrinks case 434 from 389 to 375 bytes
+(target 380) while reducing reviewed dispatch matches from 559 to 78. These
+controls are restored. Other rejected trials cover rectangle corner records,
+option offset conversion, enemy list cursor reuse, ANM loader counts, and
+runtime sample storage. Source snapshots and local reports remain in the
+r16 directory. Do not count the independently observed pre-existing 142-byte
+ZunAngle subtraction pass as new credit. Main has no unfinished source edit.
+
 The r15 damage-source flag recovery declares the active, circle and bomb
 fields and uses them for reads and single-bit writes across Player,
 PlayerShot and BombMain. The combined affected report
