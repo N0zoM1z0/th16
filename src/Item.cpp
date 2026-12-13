@@ -780,7 +780,6 @@ void Item::collect_power()
             g_Globals.full_value_item_count++;
             g_Globals.full_value_item_score += value;
             g_Globals.last_collect_pos = g_Player->inner.pos;
-            g_PopupManager->generate_small_score_popup(&position, value, -1);
         }
         else
         {
@@ -792,8 +791,8 @@ void Item::collect_power()
                 value = 10;
             }
             g_PopupManager->generate_small_score_popup(&position, value, -1);
-            g_PopupManager->generate_small_score_popup(&position, value, -1);
         }
+        g_PopupManager->generate_small_score_popup(&position, value, -1);
     }
     else
     {

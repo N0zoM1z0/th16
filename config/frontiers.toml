@@ -494,14 +494,6 @@ target_sha256 = "e567448f3f2f6c47d8f710d9979f09e799144ea6ee96a549342bccc8fbfcf3c
 result = "incomplete"
 candidate_size = 3192
 
-[frontier."0x00430100"]
-symbol = "?collect_power@Item@@QAEXXZ"
-source = "src/Item.cpp"
-size = 665
-target_sha256 = "caf68d95269f9b078bfe882a7bd187811e0ac4662a12ba302240d1bb51f647b1"
-result = "incomplete"
-candidate_size = 652
-
 [frontier."0x004304a0"]
 symbol = "?collect_big_power@Item@@QAEXXZ"
 source = "src/Item.cpp"
