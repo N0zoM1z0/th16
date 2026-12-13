@@ -1259,7 +1259,7 @@ int EnemyData::ecl_run_over_300()
     // moveLimit(x, y, width, height): keeps final_pos inside the
     // rectangle (see update_final_pos).
     case ECL_OP_MOVE_LIMIT:
-        flags_low |= ENEMY_FLAG_MOVE_LIMIT;
+        flag_bits.move_limit = 1;
         move_limit_center.x = get_float_arg(EclFloatArgIndex{0});
         move_limit_center.y = get_float_arg(EclFloatArgIndex{1});
         move_limit_size.x = get_float_arg(EclFloatArgIndex{2});
@@ -1267,7 +1267,7 @@ int EnemyData::ecl_run_over_300()
         break;
     // moveLimitReset().
     case ECL_OP_MOVE_LIMIT_RESET:
-        flags_low &= ~ENEMY_FLAG_MOVE_LIMIT;
+        flag_bits.move_limit = 0;
         break;
     // etProtectRange(radius), kept squared.
     case ECL_OP_ET_PROTECT_RANGE:

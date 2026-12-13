@@ -1422,16 +1422,16 @@ HARNESS_CALLED EnemyInf *EnemyManager::allocate_new_enemy(const char *sub_name, 
     enemy->enemy.drop_season.max_time = 60;
     enemy->enemy.drop_season.min_count = 1;
     enemy->enemy.drop_season.damage_per_season_drop = 0;
-    ((EnemyFlagsLow *)&enemy->enemy.flags_low)->mirrored = params->mirrored;
+    enemy->enemy.flag_bits.mirrored = params->mirrored;
     enemy->context.primary_context.difficulty_mask = 1 << g_Globals.difficulty;
     memcpy(enemy->enemy.ecl_int_vars, params->ecl_int_vars, sizeof(params->ecl_int_vars) + sizeof(params->ecl_float_vars));
     enemy->enemy.set_invuln = 2;
-    ((EnemyFlagsLow *)&enemy->enemy.flags_low)->flag_4000000 = params->flag_4000000;
+    enemy->enemy.flag_bits.flag_4000000 = params->flag_4000000;
     enemy->enemy.kill_group = 0;
     enemy->parent_enemy_id = params->parent_enemy_id;
     if (params->life >= 1000)
     {
-        ((EnemyFlagsLow *)&enemy->enemy.flags_low)->big_life = 1;
+        enemy->enemy.flag_bits.big_life = 1;
     }
     enemy->enemy.own_chapter = g_Globals.chapter;
     enemy->on_tick();
@@ -1717,7 +1717,7 @@ int EnemyInf::get_int_global(int var)
     case ECL_VAR_TIME:
         return enemy.time_in_ecl.current;
     case ECL_VAR_TIMEOUT:
-        return ((EnemyFlagsLow *)&enemy.flags_low)->timeout;
+        return enemy.flag_bits.timeout;
     case ECL_VAR_ABS_ANGLE:
         return (i32)enemy.abs_pos.angle.value;
     case ECL_VAR_REL_ANGLE:
@@ -1905,7 +1905,7 @@ int EnemyInf::get_int_global(int var)
     case ECL_VAR_SPELL_ID:
         return g_Globals.spell_id;
     case ECL_VAR_MIRROR:
-        return ((EnemyFlagsLow *)&enemy.flags_low)->mirrored;
+        return enemy.flag_bits.mirrored;
     case ECL_VAR_CHAPTER:
         return g_Globals.chapter;
     case ECL_VAR_GAME_MISS_COUNT:
@@ -1962,7 +1962,7 @@ f32 EnemyInf::get_float_global(int var)
     case ECL_VAR_TIME:
         return enemy.time_in_ecl.current_f;
     case ECL_VAR_TIMEOUT:
-        return ((EnemyFlagsLow *)&enemy.flags_low)->timeout;
+        return enemy.flag_bits.timeout;
     case ECL_VAR_I0:
         return enemy.ecl_int_vars[0];
     case ECL_VAR_I1:
@@ -2330,7 +2330,7 @@ int EnemyData::step_interpolators()
     }
     rel_pos.step();
     update_final_pos();
-    if (((EnemyFlagsLow *)&flags_low)->directional_anm)
+    if (flag_bits.directional_anm)
     {
         i32 script_offset = 0;
         i32 dir = -0.03f > final_pos.velocity.x ? -1 : final_pos.velocity.x > 0.03f;
@@ -2369,7 +2369,7 @@ int EnemyData::step_interpolators()
         final_sprite_size.x = fabsf(vm->scale.y * vm->sprite_size.y);
         final_sprite_size.y = fabsf(vm->scale.x * vm->sprite_size.x);
     }
-    EnemyFlagsLow *flags = (EnemyFlagsLow *)&flags_low;
+    EnemyFlagsLow *flags = &flag_bits;
     f32 half = final_sprite_size.x * 0.5f;
     if (-192.0f > final_pos.pos.x + half || final_pos.pos.x - half > 192.0f)
     {
