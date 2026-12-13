@@ -398,7 +398,20 @@ struct EclRawFile
     u16 sub_count;
     u16 unk_12;
     u32 unk_14[4];
+
+    u8 *include_data()
+    {
+        return reinterpret_cast<u8 *>(this + 1);
+    }
+
+    u32 *subroutine_offsets()
+    {
+        return reinterpret_cast<u32 *>(include_data() + include_length);
+    }
 };
+static_assert(sizeof(EclRawFile) == 0x24, "ECL file header extent");
+static_assert(offsetof(EclRawFile, include_length) == 6, "ECL include block length offset");
+static_assert(offsetof(EclRawFile, sub_count) == 0x10, "ECL subroutine count offset");
 
 // One entry of the subroutine table, sorted by name.
 struct EclSubroutinePtrs

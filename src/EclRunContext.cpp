@@ -341,7 +341,7 @@ int SptResourceInf::load_ecl_data(void *data)
         file_data_pointers[file_count] = NULL;
         return -1;
     }
-    u32 *offsets = (u32 *)((u8 *)file + sizeof(EclRawFile) + file->include_length);
+    u32 *offsets = file->subroutine_offsets();
     char *name = (char *)(offsets + file->sub_count);
     // The new count is computed in a register and also gives the size.
     i32 total = subroutine_count + file->sub_count;
@@ -391,7 +391,7 @@ int SptResourceInf::load_ecl_data(void *data)
     file = file_data_pointers[index];
     if (file->include_length != 0)
     {
-        load_includes((u8 *)file + sizeof(EclRawFile));
+        load_includes(file->include_data());
     }
     return index;
 }
