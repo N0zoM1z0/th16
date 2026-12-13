@@ -1404,8 +1404,8 @@ i32 Player::move()
     {
         if (get_vm_or_clear(inner.timed_effect_anm_id) == NULL)
         {
-            inner.timed_effect_anm_id = *::new (&vertical.effect) AnmId(
-                g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT]->create_effect(0x1b, 0xe, NULL));
+            AnmLoaded *effect_file = g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT];
+            inner.timed_effect_anm_id = *::new (&vertical.effect) AnmId(effect_file->create_effect(0x1b, 0xe, NULL));
         }
         AnmVm *vm = g_AnmManager->get_vm_with_id(inner.timed_effect_anm_id);
         if (vm != NULL)
