@@ -1,6 +1,28 @@
 # TH16 reconstruction handoff
 
-Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first. The r13 source
+Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first.
+The r14 checkpoint `a08dcdd` recovers the actual planar rectangle
+cancellation parameter as `const Float2 *`. Aya and Marisa retain the
+shared three-word laser cancellation record through `BombCancelSize`;
+the ECL caller already uses its planar scratch value. The 272-owner
+incremental report `.analysis/gpt-web-20261213-r14/planar-retained.json`
+reproduces 232 exact, 28 incomplete, and 12 mismatch results. Linked text,
+data, relocations, and mapped addresses reproduce the starting build.
+This is a source-type recovery, not new matching-byte credit.
+
+The r14 motion controls are restored: the Bullet tick partial HIT/state-5
+join reaches 1580 bytes but reduces the normalized instruction diagnostic
+from 313 to 296 matching instructions; the combined movement control reaches
+1588 bytes but also regresses the diagnostic. The explicit shared ADD/NOT
+ECL control reaches 7078 bytes, rather than the target 7046. The Player
+mixed-shape collision parameter join shrinks the damage query to 738 bytes.
+Marisa's componentwise beam position trial reaches 603 bytes but breaks the
+283-byte rectangle cancellation exact result. Do not retain these merely
+for improved extent. The final guard report in the same directory verifies
+restoration of the four exact collision/cancellation owners, the 1568-byte
+Bullet tick, and the existing interpreter and damage-query boundaries.
+
+The r13 source
 checkpoints `f51bdd9`, `5ded32c` and `b6aeccd` close
 `Bullet::check_player_collision` (0x4124b0): the independent 448-byte owner
 and all 15 linked fields pass complete local strict comparison. The actual
