@@ -2246,10 +2246,10 @@ int EnemyData::ecl_run_over_300()
         u32 bullet_color = shooter.color;
         params.bullet_color = bullet_color;
         params.ang_aim = normalize_angle(ang_aim);
-        params.flags = shooter.flags | 1;
         params.speed = shooter.spd1;
         params.laser_new_arg_1 = shooter.pos.x;
         const f32 arg_2 = shooter.pos.y;
+        params.flags = shooter.flags | 1;
         const i32 shot_sfx = shooter.shot_sfx;
         params.laser_new_arg_2 = arg_2;
         const f32 arg_3 = shooter.pos.z;
