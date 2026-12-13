@@ -504,6 +504,30 @@ pointer through the root result's storage changes the complete extent to
 3,948 bytes. These controls are restored; their reports are in
 `.analysis/title-sol-dec12-return/`.
 
+### Share only the recreation return slot
+
+The two background recreation paths can share one `AnmId` return object
+while the first-show and state-1 root calls use ordinary temporaries. This
+recovers the recreation operands at `+0xe8` and `+0x121` and the root at
+`+0x16b` without moving any VM spill. The sole residual byte is at `+0xa8`:
+the first-show `0x65` call passes `ESP+0x18`, rather than `ESP+0x1c`, after
+pushing the first three arguments.
+
+The replay in `.analysis/title-return-lifetimes/` compares all 3,964 bytes,
+three dispatches, 227 linked fields and 87 relocation sites. The other 86
+scoped rows and 2,929 bindings are unchanged. The complete upper and lower
+ECL bodies reproduce after resolving moved addresses. The build took 16.03 s
+and 279,852 KiB peak RSS; the audit took 26.29 s and 192,460 KiB.
+
+Giving each return its own explicit slot grows the frame. Restricting the
+shared recreation slot to the `else` branch restores the last banner operand
+but moves the VM spills again. Combining the two first-show assignments in
+one full expression preserves the switch layout but moves the remaining
+operand to `ESP+0x14`, farther from the target. A named banner result or a
+lifetime-extended reference changes the return-load schedule and shifts
+reviewed case entries. Keep the direct by-value calls and compare first-show
+interference with the retained recreation slot before changing the ABI.
+
 ## The tick caller changes alignment throughout the menu chain
 
 The `menu-alignment-stages.jsonl` observation completes all ten global-stage

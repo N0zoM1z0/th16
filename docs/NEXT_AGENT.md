@@ -1,7 +1,7 @@
 # TH16 next-agent handoff
 
 Updated 2026-12-13. Start with [AGENTS.md](../AGENTS.md). The latest
-retained game-source checkpoint is `3d0f8cf`. Keep
+retained game-source checkpoint is `af43a00`. Keep
 `build/reference-candidate/` for incremental work.
 
 ## Verified baseline
@@ -51,7 +51,9 @@ preserves the upper layout, lower body and both Player guards. The
 [beam flow trace](knowledge/ecl-boss-eh.md#where-the-beams-planar-additions-merge)
 places the XY factoring late in `GlobalOptimize`, not in the native tail
 merge. The branch-local packed control regresses 556 and 703 and is not
-retained.
+retained. The title return checkpoint in `.analysis/title-return-lifetimes/`
+changes three stack operands, preserves the other 86 scoped rows and all
+2,929 bindings, and reproduces both linked interpreter bodies.
 
 `exact` here means the complete local linked-owner replay passed. The README
 chart is a separate, older full audit of annotated candidates; neither is a
@@ -66,7 +68,7 @@ is separate; its receipts are under `.analysis/th16-pilot-*/`.
 | [`Player::on_tick_body`](knowledge/player-tick-geometry.md), `0x442560` (`src/Player.cpp`) | Mismatch, 2,980/4,540 bytes; five reviewed state entries, 122 linked fields | Keep the 445-byte geometry span at `+0x8f5` and the 257-byte state-tail/stage/shot span (target `+0xf00`, candidate `+0xf01`). The SDK scale control restores the first 55 hurtbox bytes and separates the state write, but changes the later geometry and joins the stage write instead. Trace the allocation before the C2 merge at `0xe22ff`; see `.analysis/player-state-geometry/`. Keep the XY pack, X memory operand and Z write of the unscaled maximum. |
 | [`EnemyData::ecl_run_over_300`](knowledge/ecl-boss-eh.md#2026-12-12--line-laser-writeback-and-movement-controls), `0x41dcb0` (`src/EnemyEcl.cpp`) | Incomplete at switch ownership. Both extents are 21,408; the `0x478` frame, Fog `EBP-0x420` and EH graph still match. All 702 remap bytes and 559 resolved entries agree. Opcodes 702, 703, 711 and 713 match 100-, 53-, 70- and 50-byte raw parameter spans. | Keep those spans, the EH graph and 560's near return. Recover 308's handle slot and the 308/339 call setup together. The 773-byte 405 control preserves 416 but makes 560 short: the first displacement estimate is 126 instead of 130 although both final displacements are 117. Check earlier branch growth in `.analysis/ecl-upper-motion-lifetimes/`. For 536/623, move 623's angle spill between destination setup and the call to separate the late-merged stores; see `.analysis/ecl-upper-float-join/`. |
 | [`EclRunContext::ecl_run`](knowledge/remapped-owner-scopes.md#keep-the-notf-boolean-out-of-the-orand-exits), `0x472030` (`src/EclRunContext.cpp`) | Incomplete, 7,042/7,046 bytes; all 94 remap bytes agree. NOTF is back to 78 bytes and the 178-byte interpolation loop agrees apart from its resolved call displacement. Ring and rotation keep their prior instruction schedules. | Restore the ADD/EQ owning pushes. The target NOT enters EQ at `sete`, three bytes before the comparison push; SUB and BIT_AND need their original near branches. The code currently ends three bytes short. Splitting off bitwise writes makes BIT_AND and NEG branch backward, but the shared push lands in AND rather than EQ. See `.analysis/lower-ecl-arithmetic-lifetimes/`. |
-| [`TitleInf::do_title_screen`](knowledge/title-menu-compiler-context.md#2026-12-12--confirmation-order-and-root-return-storage), `0x44b5f0` (`src/MainMenu.cpp`) | Mismatch, 3,960/3,964 bytes. All three dispatches and 227 linked fields agree. | Swap the return-slot assignments without disturbing VM spills: candidate `0x18` → target `0x1c` at `+0xa8`, `+0xe8`, `+0x121`; `0x10` → `0x0c` at `+0x16b`. The shared-background trial colors its slot before the spills and regresses. |
+| [`TitleInf::do_title_screen`](knowledge/title-menu-compiler-context.md#share-only-the-recreation-return-slot), `0x44b5f0` (`src/MainMenu.cpp`) | Mismatch, 3,963/3,964 bytes. All three dispatches and 227 linked fields agree. | Move only the first-show `0x65` return from `ESP+0x18` to `ESP+0x1c` at `+0xa8` (with three arguments already pushed). Sharing all three banner returns shifts the VM spills; keep the recovered recreation and root operands. |
 
 Retain the exact related owners, especially `BulletManager::shoot_one`
 (2,984 bytes), `BulletManager::shoot_bullets` (279), `Bullet::run_ex` (5,436),
