@@ -754,7 +754,7 @@ i32 TitleInf::do_subseason_select()
                 g_AsciiManager->show_now_loading(480.0f, 392.0f);
                 AnmId id;
                 id = g_EffectManager->create_ui_effect(EFFECT_MASKED, NULL, NULL);
-                g_Supervisor.config.loading_effect_id = id.id;
+                g_Supervisor.config.loading_effect_id = id;
                 AnmManager::interrupt_tree(id, 7);
                 goto start;
             }
@@ -974,7 +974,7 @@ i32 TitleInf::do_practice_stage_select()
             g_AsciiManager->show_now_loading(480.0f, 392.0f);
             AnmId id;
             id = g_EffectManager->create_ui_effect(EFFECT_MASKED, NULL, NULL);
-            g_Supervisor.config.loading_effect_id = id.id;
+            g_Supervisor.config.loading_effect_id = id;
             AnmManager::interrupt_tree(id, 7);
         }
         if (time_in_state.current >= 40)
@@ -1675,7 +1675,7 @@ i32 TitleInf::do_replay_menu()
         {
             AnmId id;
             id = g_EffectManager->create_ui_effect(EFFECT_MASKED, NULL, NULL);
-            g_Supervisor.config.loading_effect_id = id.id;
+            g_Supervisor.config.loading_effect_id = id;
             AnmManager::interrupt_tree(id, 7);
             g_AsciiManager->show_now_loading(480.0f, 392.0f);
         }
@@ -3071,7 +3071,7 @@ i32 TitleInf::do_spell_practice_subseason()
             g_AsciiManager->show_now_loading(480.0f, 392.0f);
             AnmId id;
             id = g_EffectManager->create_ui_effect(EFFECT_MASKED, NULL, NULL);
-            g_Supervisor.config.loading_effect_id = id.id;
+            g_Supervisor.config.loading_effect_id = id;
             AnmManager::interrupt_tree(id, 7);
         }
         if (time_in_state.current >= 40)
@@ -3187,7 +3187,7 @@ i32 TitleInf::do_spell_practice_difficulty()
                 g_AsciiManager->show_now_loading(480.0f, 392.0f);
                 AnmId id;
                 id = g_EffectManager->create_ui_effect(EFFECT_MASKED, NULL, NULL);
-                g_Supervisor.config.loading_effect_id = id.id;
+                g_Supervisor.config.loading_effect_id = id;
                 AnmManager::interrupt_tree(id, 7);
             }
             if (time_in_state.current >= 40)

@@ -708,7 +708,7 @@ HARNESS_CALLED i32 GameThread::on_tick_body()
             {
                 g_Supervisor.stop_bgm();
             }
-            AnmManager::interrupt_tree(*(AnmId *)&g_Supervisor.config.loading_effect_id, 1);
+            AnmManager::interrupt_tree(g_Supervisor.config.loading_effect_id, 1);
         }
         music_restart_time++;
         if (music_restart_time < music_restart_delay && music_restart_time > 1)
@@ -930,7 +930,7 @@ HARNESS_CALLED i32 GameThread::begin_stage()
     }
     AnmManager::interrupt_tree(g_AsciiManager->unk_19244, 1);
     g_AsciiManager->hide_now_loading_inline();
-    AnmManager::interrupt_tree(*(AnmId *)&g_Supervisor.config.loading_effect_id, 1);
+    AnmManager::interrupt_tree(g_Supervisor.config.loading_effect_id, 1);
     return 0;
 }
 

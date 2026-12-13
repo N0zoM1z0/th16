@@ -67,7 +67,7 @@ struct Config
     // Not part of the file: the "now loading" effect (an EffectManager UI
     // effect) the title menu starts before a game, which the game thread
     // removes once the stage is up.
-    u32 loading_effect_id;
+    AnmId loading_effect_id;
     // CONFIG_VERSION.
     u32 version;
     // The pad button for each game button (g_pad_mapping).
@@ -112,6 +112,9 @@ struct Config
     // struct.
     Config();
 };
+
+static_assert(offsetof(Config, version) == sizeof(AnmId), "persisted config offset");
+static_assert(sizeof(Config) == 0x68, "config extent");
 
 // A screenshot being saved: Supervisor::take_screenshot copies the back
 // buffer and starts write_screenshot on a thread to save it as a BMP.
