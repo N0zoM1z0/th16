@@ -314,7 +314,7 @@ extern const i32 g_msg_player_face_scripts[4] = {26, 16, 22, 35};
 // The font of the text: 0, or 1 after MSG_TEXT_FONT_2.
 #define MSG_TEXT_FONT() ((flags >> 1) & 1)
 // The current side's text color.
-#define MSG_TEXT_COLOR() ((&side_text_color_0)[active_side])
+#define MSG_TEXT_COLOR() (side_text_color[active_side])
 // The speech bubble shape: per side, and per bubble type set by
 // MSG_BUBBLE_TYPE.
 #define MSG_TEXTBOX_KIND() (active_side + ((flags >> 2) & 0xf) * 2)
@@ -664,7 +664,7 @@ HARNESS_CALLED i32 GuiMsgVm::run()
             break;
         }
         case MSG_SKIPPABLE:
-            ((GuiMsgVmFlags *)&flags)->skippable = instr()->args.s[0];
+            flag_bits.skippable = instr()->args.s[0];
             break;
         // Change a face's expression.
         case MSG_PLAYER_FACE:
@@ -736,7 +736,7 @@ HARNESS_CALLED i32 GuiMsgVm::run()
             g_Supervisor.fade_out_bgm(instr()->args.f[0]);
             break;
         case MSG_BUBBLE_TYPE:
-            ((GuiMsgVmFlags *)&flags)->textbox_type = instr()->args.i[0];
+            flag_bits.textbox_type = instr()->args.i[0];
             break;
         case MSG_LIGHTS_OUT:
             Gui::show_lights_out();
@@ -1555,10 +1555,10 @@ GuiMsgVm::GuiMsgVm(void *script)
     get_vm_or_clear(furigana_2)->index_of_on_draw = ANM_ON_DRAW_TEXTBOX;
     next_text_line = 0;
     text_cleared = 0;
-    side_text_color_0 = 0;
-    side_text_color_1 = 0;
-    side_text_color_2 = 0;
-    side_text_color_3 = 0;
+    side_text_color[0] = 0;
+    side_text_color[1] = 0;
+    side_text_color[2] = 0;
+    side_text_color[3] = 0;
     active_side = MSG_SIDE_PLAYER;
     set_float3(&side_text_pos[0], 16.0f, 0.0f, 0.0f);
     set_float3(&side_text_pos[1], 16.0f, 0.0f, 0.0f);

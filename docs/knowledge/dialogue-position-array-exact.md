@@ -224,3 +224,21 @@ getter closure and its caller and adjacent getters.
 This is a complete local linked-owner match, not raw whole-image identity
 or a submitted Factory receipt. The earlier failed scaling controls above
 remain historical compiler evidence.
+
+## Recover the dialogue flags and color array (2026-12-13)
+
+The original `GuiMsgVm::run` reads its flags at `this+0x190`. Opcode 10
+updates bit 0 with the xor/and/xor sequence at `0x42afc2`; opcode 29
+updates bits 2–5 with the sequence at `0x42b161`. Its text calls, for
+example the one at `0x42a307`, load the color from `this + side*4 + 0x1a0`.
+The four colors now form an actual `i32[4]` member, and the flag word
+and bitfields share an explicit union rather than a cast to an unrelated
+object. Offset and size assertions preserve the established layout.
+
+The incremental reports in `.analysis/gpt-web-20261213/gui-baseline.json`
+and `gui-fields.json` preserve all 49 scoped owner results (41 local
+exact, eight incomplete), sizes, addresses and field bindings. The entire
+linked `.text`, `.data` and `.reloc` sections are byte-identical across
+this change. The dialogue constructor and the complete 4,780-byte `run` both
+remain locally exact in the current baseline and retained reports. This is
+source-layout recovery, not an additional exact owner.

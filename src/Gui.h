@@ -123,6 +123,7 @@ struct GuiMsgVmFlags
     u32 key_pressed : 1;
     u32 unused : 25;
 };
+static_assert(sizeof(GuiMsgVmFlags) == sizeof(u32), "dialogue flags occupy one word");
 
 // The active dialogue speaker. MSG_SPEAKER_SIDE also permits script-defined
 // numeric sides, preserved at the same signed 32-bit width.
@@ -169,8 +170,12 @@ struct GuiMsgVm
     // Set to 1 by MSG_ECL_RESUME and counted down each frame: while it is
     // nonzero, the ECL script waiting in dialogWait goes on.
     i32 ecl_resume_timer;
-    // GuiMsgVmFlagMask and GuiMsgVmFlags.
-    u32 flags;
+    // The same flag word supports mask tests and individual opcode assignments.
+    union
+    {
+        u32 flags;
+        GuiMsgVmFlags flag_bits;
+    };
     // MSG_TEXT_ADD writes line 1 (0) or line 2 (1) next.
     i32 next_text_line;
     // Whether MSG_TEXT_ADD has cleared the old text for the current pair of
@@ -178,11 +183,8 @@ struct GuiMsgVm
     i32 text_cleared;
     // 0: player; 1: enemy. The dialogue bytecode can set other sides.
     MsgSpeakerSide active_side;
-    // Text color per side (indexed by active_side as an array; all zero).
-    i32 side_text_color_0;
-    i32 side_text_color_1;
-    i32 side_text_color_2;
-    i32 side_text_color_3;
+    // Text color per side, indexed by active_side just like side_text_pos.
+    i32 side_text_color[4];
     // The speech bubble's position (MSG_BUBBLE_POS, read as a Float3) and
     // the width of its longest line so far.
     f32 bubble_x;
@@ -553,6 +555,8 @@ static_assert(offsetof(Gui, chapter_result_duration) == 0x1c4, "Gui layout");
 static_assert(offsetof(Gui, boss_bars) == 0x1dc, "Gui layout");
 static_assert(offsetof(Gui, front_anm) == 0x2d8, "Gui layout");
 static_assert(sizeof(Gui) == 0x2e4, "Gui size");
+static_assert(offsetof(GuiMsgVm, flags) == 0x190, "dialogue flags offset");
+static_assert(offsetof(GuiMsgVm, side_text_color) == 0x1a0, "dialogue text colors offset");
 static_assert(offsetof(GuiMsgVm, active_side) == 0x19c, "dialogue speaker side offset");
 static_assert(offsetof(GuiMsgVm, side_text_pos) == 0x15c, "GuiMsgVm layout");
 static_assert(offsetof(GuiMsgVm, ecl_resume_timer) == 0x18c, "GuiMsgVm layout");
