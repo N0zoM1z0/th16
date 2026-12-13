@@ -1,13 +1,28 @@
 # TH16 reconstruction handoff
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first. The latest
-source checkpoint is `fa72caa`: curve-state component evaluation restores
-the 1,164-byte original extent of `LaserCurveNode::get_state` (962 matching
-bytes; thirteen bound linkage fields). The selected frontier records this
-improvement. The affected 180-owner comparison in
-`.analysis/gpt-web-20261213-r10/final.json` retains all other 156 overlapping
-prior results. No exact owner is newly claimed. The worktree has no unfinished
-source edit. See [the curve-state follow-up](knowledge/laser-curve-angle-accel.md#2026-12-13--component-evaluation-closes-the-curve-state-extent).
+source checkpoints are `284e6ee` and `1db8f99`, recovering damage-source
+shape dispatch and its common successful-hit continuation in
+`Player::compute_damage_to_enemy` (0x445a30). The candidate moves from
+744 through 756 to 767 bytes against the fixed 774-byte target. Normalized
+instruction-sequence matches increase from 77 through 108 to 112. This is
+source/CFG progress, not strict matching credit: the owner remains incomplete.
+The 272-owner affected reports `damage-retained.json` and `hit-retained.json`
+in `.analysis/gpt-web-20261213-r11/` retain 231 exact, 29 incomplete and 12
+mismatch; only the active owner's extent changes. No unfinished source edit.
+Keep the existing frontier until a complete comparison permits ratcheting.
+
+The earlier curve-state checkpoint `fa72caa` restores the 1,164-byte
+original extent of `LaserCurveNode::get_state` (962 matching bytes; thirteen
+bound linkage fields). Its selected frontier is retained by `cb8b778`.
+The r11 curve scalar, shared-vector, SDK scaling and in-place sum controls
+all lose that extent (or leave the prior residuals unchanged). The damage
+predicate helper also removes the annotated standalone candidate through
+LTCG, and must not be retained. Failed loader, intersection, snapshot and
+bullet-cancel trials are archived alongside the incremental reports in
+`.analysis/gpt-web-20261213-r11/`. For the damage owner, next investigate
+real enemy-ID and rectangle-pointer lifetimes across the four collision paths
+and the common hit callback; preserve the new success continuation.
 
 ## Recent source checkpoints and rejected controls
 
