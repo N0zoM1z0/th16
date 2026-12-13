@@ -1,6 +1,29 @@
 # TH16 reconstruction handoff
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first.
+The r17 checkpoints `7d064bb` and `9efff1c` recover byte-buffer input
+and serialized child record traversal in ANM snapshot serialization.
+The 361-byte writer and 286-byte tree reader retain their local exact
+results; load_from remains 647/650. The 207-owner comparison in
+`.analysis/gpt-web-20261213-r17/tree-retained.json` gives 177 exact,
+21 incomplete and nine mismatch, unchanged from the byte-input report.
+Linked text, data, relocations and mapped addresses reproduce the starting
+image. Neither checkpoint adds matching bytes.
+
+The r17 StageInner::run_std timer experiment with the fractional value
+loaded before the speed check restores the compound extent to 3204 bytes,
+but the second dispatch remains two bytes early rather than four; its nine
+case offsets still differ, and same-offset normalized instruction matches
+fall from 398 to 388. The EH field remains unresolved. Do not retain that
+extent-only control. Branch-local writes reach 3208; the increment helper
+and nested timer form return to 3200. Player bullet do/while and explicit
+visible continuation leave 856/861 unchanged; the independent snapshot
+read cursor changes load_vm_tree to 298 bytes and is restored. PosVel
+orbit helpers, enemy timer pre-read and snapshot generation locals also
+fail. All source trials are archived in the r17 directory. Main is clean.
+The laser rectangle manager copies all three words into cancel_pos_2 even
+though the virtual predicates read only XY; do not discard that third word.
+
 The r16 source checkpoints `bef660a` and `69d4d59` recover the eight-byte
 ANM script table entry and the sixteen-byte ECL saved call frame respectively.
 The 734-byte setup_entry owner remains locally exact. The 361-owner affected
