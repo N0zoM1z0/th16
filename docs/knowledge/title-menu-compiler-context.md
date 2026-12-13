@@ -519,6 +519,15 @@ scoped rows and 2,929 bindings are unchanged. The complete upper and lower
 ECL bodies reproduce after resolving moved addresses. The build took 16.03 s
 and 279,852 KiB peak RSS; the audit took 26.29 s and 192,460 KiB.
 
+The calibrated read-only relink in `observer/` reproduces every title byte
+and relocation site. StackPacking now has 26 elements and four colors.
+The recreation slot enters at vertex 18, after the two startup VM receiver
+spills at 5 and 6, rather than before them as in the all-background control.
+Its interference row includes the loop spills, the VM spills and the four
+remaining return objects. This explains why sharing just the recreation
+storage preserves the VM layout, but not why the first-show temporary needs
+its own slot in the target.
+
 Giving each return its own explicit slot grows the frame. Restricting the
 shared recreation slot to the `else` branch restores the last banner operand
 but moves the VM spills again. Combining the two first-show assignments in
