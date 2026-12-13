@@ -1987,8 +1987,10 @@ i32 LaserLineInf::cancel_as_bomb_rectangle(Float3 *center, Float3 *size, f32 rec
     f32 neg_angle = -rect_angle;
     f32 s = zun_sinf(neg_angle);
     f32 c = zun_cosf(neg_angle);
-    f32 local_y = dy * c + dx * s;
-    f32 local_x = dx * c - dy * s;
+    f32 dx_s = dx * s;
+    f32 dy_s = dy * s;
+    f32 local_x = dx * c - dy_s;
+    f32 local_y = dy * c + dx_s;
     i32 n = 0;
     f32 local_angle = angle - rect_angle;
     while (local_angle > ZUN_PI)
@@ -2019,8 +2021,8 @@ i32 LaserLineInf::cancel_as_bomb_rectangle(Float3 *center, Float3 *size, f32 rec
     Float3 step;
     laser_sincosmul(&step, angle, 8.0f);
     step.z = 0.0f;
-    Float3 pos = position + step;
-    pos.z = 0.0f;
+    Float3 first = position + step;
+    Float3 pos(first.x, first.y, 0.0f);
     step.x += step.x;
     step.y += step.y;
     step.z += step.z;
