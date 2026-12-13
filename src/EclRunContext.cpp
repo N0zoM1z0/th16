@@ -436,14 +436,12 @@ HARNESS_CALLED i32 EclStack::enter(i32 size)
     // load after the new stack_offset is stored, as in the original.
     i32 *base = &base_offset;
     i32 old_offset = stack_offset;
-    if (size + stack_offset >= 0x1000)
+    if (size + stack_offset >= static_cast<i32>(sizeof(data)))
     {
         return -1;
     }
     stack_offset += size;
-    EclStackItem *saved_base = word_at(stack_offset);
-    saved_base->i = *base;
-    stack_offset += 4;
+    push_raw(*base);
     *base = old_offset;
     return 0;
 }
@@ -451,10 +449,8 @@ HARNESS_CALLED i32 EclStack::enter(i32 size)
 // FUNCTION: TH16 0x474860
 HARNESS_CALLED i32 EclStack::ecl_return()
 {
-    stack_offset -= 4;
     i32 old_base = base_offset;
-    const EclStackItem *saved_base = word_at(stack_offset);
-    base_offset = saved_base->i;
+    base_offset = pop_raw();
     stack_offset = old_base;
     return 0;
 }

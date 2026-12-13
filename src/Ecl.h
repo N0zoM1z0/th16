@@ -310,6 +310,13 @@ struct EclStack
         word_at(stack_offset)->i = item.i;
         stack_offset += sizeof(EclStackItem);
     }
+    // Call frame words do not carry expression type tags.
+    __forceinline void push_raw(i32 value)
+    {
+        word_at(stack_offset)->i = value;
+        stack_offset += sizeof(EclStackItem);
+    }
+
     // Pops the saved value of a call frame.
     __forceinline i32 pop_raw()
     {
