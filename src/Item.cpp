@@ -187,7 +187,8 @@ i32 ItemManager::on_tick_body()
         }
         if (item->state == ITEM_STATE_RISING)
         {
-            item->position += item->velocity * g_game_speed;
+            Float3 displacement = item->velocity * g_game_speed;
+            D3DXVec3Add(&item->position, &displacement, &item->position);
             item->velocity.y += g_game_speed * 0.03f;
             if (item->velocity.y >= 0.0f)
             {
