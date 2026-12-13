@@ -2,6 +2,41 @@
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first.
 
+The r30 checkpoint `6c6c590` recovers the zero origin's lifetime
+across each of the main and subseason option creation loops, the shared
+preferred-position value, and the unsigned bounds on the unused-option
+sweeps. PlayerInner::repopulate_options (0x4440e0) grows from 2178 to
+2231 bytes against 2244, and normalized instruction alignment improves
+from 241 to 246 of 509. The target initializes each zero vector before
+its loop, and the sweep uses JAE for the unsigned upper guard. The
+299-owner before/after reports differ only in this incomplete extent.
+The separate zero-origin control gives 2210 bytes and 241 aligned
+instructions; boolean focus indexing with unsigned sweeps gives 2210
+and 244, while unsigned sweeps alone give 2178 and 243. A subsequent
+shared creation/cleanup cursor gives 2240 but loses alignment (229);
+do not retain that length-only result. The target still has an ESP
+aligned frame rather than the candidate's EBX-aligned frame.
+
+`af28b71` recovers the packed 16-bit A4R4G4B4 pixel view in TextHelper,
+removing the five raw word pointer casts without changing the retained
+linked code. The neighbor-pixel value control gives 935 bytes and
+183/330 normalized instructions, worse than 933 and 187; the left-only
+value control is neutral. Both are restored. The scalar planar
+distance trial in compute_damage_to_enemy grows 767 to 787 and
+reduces alignment from 112 to 111 of 216. The saved flags/explicit
+shape block is neutral, and a shared circle-rectangle result shrinks
+the owner to 738 with 92 aligned instructions. Bullet destroy_all's
+manager-relative sentinel and array base controls retain 297/300
+but lose instruction alignment (62 to 45 of 70). These are restored.
+
+The final affected audit `.analysis/gpt-web-20261213-r30/final.json`
+covers 403 owners: 358 exact, 34 incomplete, 11 mismatch. Every
+overlapping 299 outcome reproduces the retained option checkpoint.
+Linked text, data, relocations and function map reproduce trial4;
+rdata varies. Seven numbered source trials and complete incremental
+reports are archived under r30. No additional strict exact owner or
+Factory acceptance is claimed.
+
 The r29 checkpoints `20ef0d7` and `9fc4e90` recover ItemList's
 initialization and insertion operations and the attraction speed input
 before changing the item state. ItemManager::on_tick_body (0x42f4e0)
