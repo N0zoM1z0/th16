@@ -2602,6 +2602,14 @@ loop layout. The two read-only relinks reproduce their ordinary bodies
 and all 373 relocation offsets. The traces and case reports are in
 `.analysis/ecl-upper-motion-lifetimes/`.
 
+Grouping just the requested speed and angle, without changing 405's
+branches, puts the saved enemy receiver at the target `EBP-0x42c` and
+matches spill slots in 412 and 609. The same change
+reverses the relative X addition in 703 and 711; scalar inputs in those
+arms keep the 601 order but do not recover both laser adds. Keeping the
+request fields directly instead of binding references leaves the old
+spill allocation. No request-pair control is retained.
+
 The direct retail `create_vm_front` calls provide a separate check on
 the third stack word. All eight use `push ecx`, but ECX is not uniformly
 `this`: opcodes 306 and 313 push the enemy manager before loading its
