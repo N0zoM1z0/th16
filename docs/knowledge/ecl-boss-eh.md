@@ -2552,13 +2552,18 @@ complete bytes and relocation offsets also reproduce.
 ### Floating writeback merge and laser scheduling
 
 In the baseline C2 relink, the Easy writeback in 536 and the angle
-writeback in 623 have distinct destination calls and stores through
-`GoptSsaBasedTailMerge` and stack packing. The packed tuple lists still
-contain both sequences; in the linked code the Easy entry instead points
-at 623's destination call setup. Focus on the later flow and register
-passes, not on expressing a different high-level difficulty switch.
-The observer relink reproduces the full 21,408 bytes and 373 relocation
-sites. See `.analysis/ecl-upper-float-join/observer/initial-phases.jsonl`.
+writeback in 623 keep distinct destination calls and stores through SSA
+tail merging and stack packing. Both sequences reach `dop2_FinalFlowOpts`
+(`c2.dll+0xe22ff`). Its `FgDoCommonTailMerge` compares store, reload,
+call, receiver move and index push backward and accepts all five. The
+reloads name different locals but use the same allocated stack word.
+The linked Easy entry points at 623's index push. The original 623 spills
+the angle between the receiver setup and the call, so the two sequences
+are not identical there. Recover that schedule while keeping the float
+reload and store, rather than changing the difficulty switch.
+The focused relink reproduces all 21,408 owner bytes and 373 relocation
+sites. In `.analysis/ecl-upper-float-join/observer/phases.jsonl`, the five
+Easy tuples disappear on return from final flow.
 
 Publishing a `ZunAngle::value` emits the same complete body. Re-reading a
 word copy as a float also leaves Easy shared. Performing the copy after
