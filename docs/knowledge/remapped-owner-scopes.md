@@ -336,3 +336,19 @@ epilogue resolves to that exact owner; only its displacement differs in the
 178-byte loop. The previous rows and 2,929 bindings reproduce apart from
 the lower interpreter's extent and rejection reason. The upper ECL case
 report is unchanged.
+
+### Separate source result families can move the native join
+
+Giving XOR through NEG their own source push moves the common machine
+write from NEG into AND. BIT_AND recovers its 95-byte span and NEG its
+51-byte span; both now branch backward. Keeping OR and AND with the
+bitwise cases moves the join again, to just before NOTF. Neither puts
+it in EQ, and moving the AND tail changes OR's condition sequence. Both
+controls also disturb the epilogue's alignment.
+
+An explicit shared retirement of the integer instructions' reference
+count reproduces the previous owner bytes. Carrying an already-empty
+reference count from ADDF/SUBF instead loses their distinct writeback.
+Changing DIV/MOD operand declarations alone gives the same code; the
+separate operand-word controls change the 147-byte bodies and the
+rotation allocation. See `.analysis/lower-ecl-arithmetic-lifetimes/`.
