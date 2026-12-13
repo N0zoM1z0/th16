@@ -534,8 +534,15 @@ but moves the VM spills again. Combining the two first-show assignments in
 one full expression preserves the switch layout but moves the remaining
 operand to `ESP+0x14`, farther from the target. A named banner result or a
 lifetime-extended reference changes the return-load schedule and shifts
-reviewed case entries. Keep the direct by-value calls and compare first-show
-interference with the retained recreation slot before changing the ABI.
+reviewed case entries. Restoring the dedicated root return with a branch-local
+recreation slot returns to the original four residuals. Explicitly aligning a
+banner slot grows the frame instead of helping. Keep the direct by-value calls
+and compare first-show interference with the retained recreation slot.
+
+The title frontier still records the older pre-confirmation layout, which
+matched `+0xa8` but missed many current matches. The four-byte pre-edit report
+already differs at `+0xa8`. `check-frontier.py` correctly rejects that offset
+against the older record; the record has not been overwritten.
 
 ## The tick caller changes alignment throughout the menu chain
 
