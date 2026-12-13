@@ -164,15 +164,6 @@ restored. `.analysis/player-dec12-writeback/replayed-audit.json` and
 The restoring incremental build took 25.28 seconds and peaked at
 291,764 KiB RSS.
 
-The related `Player::move` (`0x441cf0`) remains 1,648/1,676 bytes.
-The target saves the new horizontal velocity at
-`ESP+8` and reloads it after the left-turn animation; the candidate keeps
-it in EBX and can then use EBX as zero in the left-to-idle block. An
-`Int2` result, separate push-velocity inputs, and named subpixel deltas
-all reproduce the full candidate body and relocations. The evidence is
-`move-diagnostic.json` and the three `velocity-pair*` and
-`subpixel-motion-pair` trial artifacts in the same directory.
-
 ### Hurtbox input order and state clock allocation
 
 Constructing the scaled hurtbox minimum by components, using the existing
@@ -210,3 +201,35 @@ shows a different allocation after coloring and the linked result swaps
 which clock has a separate write. Compare the destination addresses in
 new traces rather than assuming that memory descriptor numbers stay
 fixed across source changes.
+
+### Player move: motion and return handles reuse two words
+
+`dc865fd` restores the 1,676-byte extent of `Player::move` (`0x441cf0`),
+which `Player::on_tick_body` calls in its normal state. The original
+returns the focused ANM handle in the word later used for the horizontal
+velocity at `ESP+8`. The other word holds the vertical direction, the
+vertical velocity at `ESP+0xc`, and finally the timed effect handle.
+Two separate unions recover those lifetimes, the eight-byte aligned
+frame without an EBX save, and the horizontal reload after turn-left.
+Ordinary placement constructs the result in the right storage but adds
+exception cleanup. A single two-handle array adds a security cookie;
+the separate nonallocating slots avoid both. Binding the position and
+velocity fields also restores both in-memory subpixel additions.
+
+The full owner passes boundary review and is a mismatch, with **1,011 of
+1,676 bytes** agreeing after replay of 44 linked fields. The prefix is
+continuous through `+0x10c`; the first difference is the XMM register
+holding 1.0 in the focus branch. The focus scale still needs the two
+separate additions, the turn code joins right-turn with left-to-idle
+instead of right-to-idle, and the subpixel path reloads Y instead of
+keeping both converted deltas in registers. Grouping the idle tests
+recovers the right-hand shared call in a control but changes the branch
+order and extent. Using subtraction of negative one recovers the XMM2
+literal allocation but emits a different arithmetic instruction.
+
+The incremental replay in `.analysis/player-move-turn-lifetimes/`
+compares 64 owners: the other 63 results and 2,929 bindings are unchanged.
+The Player caller's 4,540 bytes after linkage replay, relocation offsets
+and five state entries reproduce. Independent symbol checks account for
+all shifted fields in both ECL guards; their other bytes and relocation
+offsets reproduce.
