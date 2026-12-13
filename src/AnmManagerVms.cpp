@@ -827,7 +827,7 @@ HARNESS_CALLED AnmId AnmManager::load_vm_tree(AnmVm *src, AnmVm *parent, i32 *si
         src->extra_data = src + 1;
     }
     i32 read = 0;
-    vm->load_from(src, &read);
+    vm->load_from(reinterpret_cast<const u8 *>(src), &read);
     *size += read;
     src = (AnmVm *)((u8 *)src + read);
     vm->flags_hi |= ANM_VM_IS_SNAPSHOT;
@@ -861,11 +861,11 @@ HARNESS_CALLED AnmId AnmManager::load_vm_tree(AnmVm *src, AnmVm *parent, i32 *si
 // original (declared in the inner block, that address took size's slot).
 // TODO: read itself takes size's argument slot; the original uses src's.
 // FUNCTION: TH16 0x46ffb0
-HARNESS_CALLED void AnmVm::load_from(const AnmVm *src, i32 *size)
+HARNESS_CALLED void AnmVm::load_from(const u8 *src, i32 *size)
 {
     // What the serialize callback reports it consumed.
     i32 read;
-    const AnmVm *vm = src;
+    const AnmVm *vm = reinterpret_cast<const AnmVm *>(src);
     memcpy(this, vm, offsetof(AnmVm, id));
     ZunTimer timer = vm->script_time;
     script_time = timer.current;
@@ -898,7 +898,7 @@ HARNESS_CALLED void AnmVm::load_from(const AnmVm *src, i32 *size)
     index_of_on_copy = vm->index_of_on_copy;
     index_of_on_serialize = vm->index_of_on_serialize;
     // The extra data follows the VM.
-    src++;
+    src += sizeof(AnmVm);
     if (vm->extra_data != NULL)
     {
         extra_data_size = vm->extra_data_size;
