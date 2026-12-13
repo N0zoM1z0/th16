@@ -2,6 +2,44 @@
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first.
 
+The r36 checkpoint `8d62fe4` recovers the world-matrix resolution
+scaling in AnmManager::draw_3d (0x467410): use the actual matrix
+receiver, capture the resolution mode before clearing the scale flag,
+and share the Y scale writeback between the full and half-scale arms.
+The candidate moves from 2308 to 2292 bytes against the independently
+reviewed 2280-byte owner. Excluding its 24-byte dispatch table, the
+normalized instruction alignment improves from 351 to 361 of 597.
+The frame alignment and matrix-multiply import allocation remain open.
+The explicit matrix-multiply function value is neutral. A scalar
+texture ID in draw_3d_vertex_strip instead gives 1287 bytes and 159
+aligned instructions against its 1280-byte, 160-instruction baseline;
+restore that control. The 1896-byte draw_vm remains locally exact.
+
+`2dc52d4` declares Camera's actual D3DXMATRIX view and projection
+members, at +0x60 and +0xa0, retaining the 0x12c-byte extent.
+The SDK camera and projection callers no longer need base-to-derived
+pointer casts. The whole linked text, data, relocations and function
+map reproduce the scaling checkpoint; rdata varies. The separate
+raw and transformed corner arrays in write_sprite_corners__with_z_rot
+are optimized to the existing 692-byte candidate; the named input
+record copies instead give 820 bytes and 105/189 aligned instructions
+against the baseline's 118. Neither is retained.
+
+Other restored controls: the setup_special_anms filter return retains
+682/693 bytes; the in-place circle offset in PosVel::step grows the
+owner from 700 to 732 bytes. The direct guarded radius traversal
+retains 109/119; its remaining differences are frame allocation and
+loop alignment. Reload texture with a named image-data input and
+late surface initialization gives 95 rather than the existing
+99/101 bytes. No artificial frame locals or padding are added.
+
+The final affected audit `.analysis/gpt-web-20261213-r36/final.json`
+covers 399 owners: 352 exact, 33 incomplete, 14 mismatch. All 306
+overlapping matrix-checkpoint results survive, and the final build
+reproduces that checkpoint's text, data, relocations and function map.
+Five numbered source trials and two retained builds are archived.
+No new strict exact owner or Factory acceptance is claimed.
+
 The r35 checkpoint `319d269` restores the indexed first season-level
 scan in Gui::on_draw_2_body (0x428e70), with position initialization
 before the color palette. Keep the second scan's existing pointer
