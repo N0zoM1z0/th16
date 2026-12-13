@@ -2146,16 +2146,34 @@ i32 Gui::on_tick_body()
         }
     }
 
-    if (msg != NULL)
+    // Advance the dialogue that ran on success; the termination path
+    // releases the current dialogue member instead.
+    GuiMsgVm *message = msg;
+    if (message != NULL)
     {
-        if (msg->run() != 0)
+        if (message->run() == 0)
         {
-            delete msg;
-            msg = NULL;
+            ZunTimer &timer = message->time_alive;
+            f32 *speed = timer.speed();
+            i32 frame = timer.current;
+            timer.previous = frame;
+            if (speed == NULL || (*speed > 0.99f && *speed < 1.01f))
+            {
+                f32 next = timer.current_f + 1.0f;
+                timer.current = frame + 1;
+                timer.current_f = next;
+            }
+            else
+            {
+                f32 next = *speed + timer.current_f;
+                timer.current_f = next;
+                timer.current = static_cast<i32>(next);
+            }
         }
         else
         {
-            msg->time_alive.tick_goto();
+            delete msg;
+            msg = NULL;
         }
     }
 
