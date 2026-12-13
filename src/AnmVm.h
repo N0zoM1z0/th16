@@ -44,6 +44,16 @@ struct AnmId
     HARNESS_CALLED AnmId search_children(i32 script, i32 nth);
 };
 
+// RGB interpolation arguments carry three channels in byte order; alpha is
+// interpolated separately by the alpha instructions.
+struct AnmRgb
+{
+    u8 b;
+    u8 g;
+    u8 r;
+};
+static_assert(sizeof(AnmRgb) == 3, "ANM RGB argument extent");
+
 // A D3DCOLOR whose channels can be reached one by one.
 union ZunColor
 {
@@ -965,8 +975,8 @@ struct AnmVm
     void set_uv_scale_time(i32 end_time, i32 method, Float2 *initial, Float2 *goal);
     void set_scale_2_time(i32 end_time, i32 method, Float2 *initial, Float2 *goal);
     void set_alpha2_time(i32 end_time, i32 method, u8 initial, u8 goal);
-    void set_rgb2_time(i32 end_time, i32 method, ZunColor *initial, ZunColor *goal);
-    void set_rgb1_time(i32 end_time, i32 method, ZunColor *initial, ZunColor *goal);
+    void set_rgb2_time(i32 end_time, i32 method, AnmRgb *initial, AnmRgb *goal);
+    void set_rgb1_time(i32 end_time, i32 method, AnmRgb *initial, AnmRgb *goal);
     // Advances every running interpolator and applies its value.
     HARNESS_CALLED void step_interpolators();
     // Applies angular velocity, scale growth and UV scrolling for one frame

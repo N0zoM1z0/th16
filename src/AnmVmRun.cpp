@@ -470,15 +470,6 @@ static inline f32 anm_lerp(f32 t, f32 a, f32 b)
 }
 
 
-// The color arguments of instructions 408 and 413 (and the current color),
-// as set_rgb1_time and set_rgb2_time take them. Alpha is left unset.
-struct AnmRgb
-{
-    u8 b;
-    u8 g;
-    u8 r;
-};
-
 static inline void anm_rgb(AnmRgb *c, i32 r, i32 g, i32 b)
 {
     c->b = b;
@@ -1197,7 +1188,7 @@ i32 AnmVm::run()
             anm_rgb(&initial, color_1.r, color_1.g, color_1.b);
             AnmRgb goal;
             anm_rgb(&goal, ANM_INT(2), ANM_INT(3), ANM_INT(4));
-            set_rgb1_time(ANM_INT(0), (u8)ins->args[1].i, (ZunColor *)&initial, (ZunColor *)&goal);
+            set_rgb1_time(ANM_INT(0), (u8)ins->args[1].i, &initial, &goal);
             break;
         }
         case ANM_OP_ALPHA_TIME:
@@ -1209,7 +1200,7 @@ i32 AnmVm::run()
             anm_rgb(&initial, color_2.r, color_2.g, color_2.b);
             AnmRgb goal;
             anm_rgb(&goal, ANM_INT(2), ANM_INT(3), ANM_INT(4));
-            set_rgb2_time(ANM_INT(0), (u8)ins->args[1].i, (ZunColor *)&initial, (ZunColor *)&goal);
+            set_rgb2_time(ANM_INT(0), (u8)ins->args[1].i, &initial, &goal);
             break;
         }
         case ANM_OP_ALPHA2_TIME:
@@ -1547,7 +1538,7 @@ void AnmVm::set_alpha2_time(i32 end_time, i32 method, u8 initial, u8 goal)
 // Starts interpolating color_2 from initial to goal (blue, green, red as
 // x, y, z), and switches the VM to the two-color mode.
 // FUNCTION: TH16 0x464b40
-void AnmVm::set_rgb2_time(i32 end_time, i32 method, ZunColor *initial, ZunColor *goal)
+void AnmVm::set_rgb2_time(i32 end_time, i32 method, AnmRgb *initial, AnmRgb *goal)
 {
     rgb2_i.end_time = end_time;
     rgb2_i.bezier_2 = rgb2_i.bezier_1 = Int3(0, 0, 0);
@@ -1569,7 +1560,7 @@ void AnmVm::set_rgb2_time(i32 end_time, i32 method, ZunColor *initial, ZunColor 
 
 // Starts interpolating color_1 from initial to goal.
 // FUNCTION: TH16 0x464c60
-void AnmVm::set_rgb1_time(i32 end_time, i32 method, ZunColor *initial, ZunColor *goal)
+void AnmVm::set_rgb1_time(i32 end_time, i32 method, AnmRgb *initial, AnmRgb *goal)
 {
     rgb1_i.end_time = end_time;
     rgb1_i.bezier_2 = rgb1_i.bezier_1 = Int3(0, 0, 0);
