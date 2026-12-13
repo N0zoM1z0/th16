@@ -1108,8 +1108,8 @@ i32 AnmVm::run()
             flag_bits_lo.visible = ins->args[0].i;
             break;
         case ANM_OP_ANCHOR:
-            flag_bits_lo.anchor_x = ((u16 *)ins->args)[0];
-            flag_bits_lo.anchor_y = ((u16 *)ins->args)[1];
+            flag_bits_lo.anchor_x = ins->args[0].anchor.x;
+            flag_bits_lo.anchor_y = ins->args[0].anchor.y;
             break;
         case ANM_OP_SCROLL_X:
             uv_scroll_vel.x = ANM_FLOAT(0);

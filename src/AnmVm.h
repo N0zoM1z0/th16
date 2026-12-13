@@ -542,11 +542,20 @@ static_assert(sizeof(AnmVmFlagsHiFields) == sizeof(u32), "ANM high flag word");
 
 // One ANM instruction (ExpHP: zAnmRawInstr). Bit n of var_mask: argument n
 // names a script variable (AnmVar) rather than being a constant.
+// The anchor opcode packs two unsigned 16-bit coordinates into one argument.
+struct AnmAnchorArg
+{
+    u16 x;
+    u16 y;
+};
+
 union AnmInstrArg
 {
     i32 i;
     f32 f;
+    AnmAnchorArg anchor;
 };
+static_assert(sizeof(AnmInstrArg) == 4, "ANM argument word");
 
 struct AnmRawInstr
 {
