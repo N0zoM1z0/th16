@@ -778,8 +778,9 @@ symbol = "?on_tick_body@Player@@QAEHXZ"
 source = "src/Player.cpp"
 size = 4540
 target_sha256 = "ae6d4cc94e5109ab59d87ca7d1f082519d1e7b77c00bc727db6443c19789e067"
-result = "incomplete"
-candidate_size = 4520
+result = "mismatch"
+candidate_size = 4540
+residual = ["855", "87D", "898", "8CD-8D0", "8E0-8E3", "8E8-8EB", "8F0-8F3", "AB5", "AB9", "ABD-AC1", "AC3-AC5", "AC7-B18", "B1A-BEC", "BEE-BF1", "BF3-BF7", "BF9-E86", "E88-E94", "E96-E99", "E9B-EAE", "EB0-EB4", "EB6-EFE", "F00-F0A", "F0C-F10", "F12-F16", "F18-F1F", "F25-F29", "F2B-F36", "F38-F3C", "F3E-F5E", "F60-F66", "F68-F74", "F76-F81", "F83-F87", "F89-F8D", "F8F-F96", "F9C-FA0", "FA2-FAD", "FAF-FB3", "FB5-FD5", "FD7-FE7", "FE9-FF2", "FF4-FFF", "1001-1005", "1008-1017", "101A-1024", "1028-1029", "102B-1031", "1033-103D", "103F-1051", "1053-1056", "1058-106A", "106F-107E", "1083-1088", "108D-1099", "109D-10A2", "10A5-10AE", "10B1-10C3", "10C8-10D7", "10DC-10E1", "10E6-10F2", "10F6-10FD", "1100-1109", "110C-1111", "1116-111B", "111D-111F"]
 
 [frontier."0x004438c0"]
 symbol = "?check_hit_rect@Player@@QAEHPAUD3DXVECTOR3@@0H@Z"
@@ -1395,7 +1396,7 @@ source = "src/EclRunContext.cpp"
 size = 7046
 target_sha256 = "bd5771b962232fb3ccda37e8609a507ad321801a646b9112d9f1bd98ea4227b2"
 result = "incomplete"
-candidate_size = 7038
+candidate_size = 7042
 
 [frontier."0x00473e40"]
 symbol = "?get_int_arg_given_value@EclRunContext@@QAEHHH@Z"
