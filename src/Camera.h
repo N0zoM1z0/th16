@@ -114,8 +114,8 @@ struct Camera
     Float3 rocking_vector_2;
     f32 field_of_view;
     i32 window_resolution[2];
-    D3DMATRIX view_matrix;
-    D3DMATRIX projection_matrix;
+    D3DXMATRIX view_matrix;
+    D3DXMATRIX projection_matrix;
     D3DVIEWPORT9 viewport;
     i32 camera_index;
     // The screen shake's offset (ScreenEffect), which the ANM manager adds
@@ -132,6 +132,9 @@ struct Camera
     {
     }
 };
+static_assert(offsetof(Camera, view_matrix) == 0x60, "camera view matrix offset");
+static_assert(offsetof(Camera, projection_matrix) == 0xa0, "camera projection matrix offset");
+static_assert(sizeof(Camera) == 0x12c, "camera extent");
 
 // 0x43c780. Recomputes a camera's matrices for a flat view of its viewport.
 void __stdcall camera_update_2d(Camera *camera);

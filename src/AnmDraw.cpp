@@ -369,14 +369,14 @@ i32 __stdcall AnmManager::write_billboard_corners(AnmVm *vm)
     world._43 = vm->entity_pos.z + vm->pos.z + vm->pos_2.z;
     D3DXVECTOR3 screen;
     Camera *camera = g_Supervisor.current_camera;
-    D3DXVec3Project(&screen, &origin, &camera->viewport, (D3DXMATRIX *)&camera->projection_matrix, (D3DXMATRIX *)&camera->view_matrix, &world);
+    D3DXVec3Project(&screen, &origin, &camera->viewport, &camera->projection_matrix, &camera->view_matrix, &world);
     if (screen.z < 0.0f || screen.z > 1.0f)
     {
         return -1;
     }
     D3DXVECTOR3 screen_2;
     camera = g_Supervisor.current_camera;
-    D3DXVec3Project(&screen_2, &camera->right, &camera->viewport, (D3DXMATRIX *)&camera->projection_matrix, (D3DXMATRIX *)&camera->view_matrix,
+    D3DXVec3Project(&screen_2, &camera->right, &camera->viewport, &camera->projection_matrix, &camera->view_matrix,
                     &world);
     f32 x = screen.x;
     f32 y = screen.y;

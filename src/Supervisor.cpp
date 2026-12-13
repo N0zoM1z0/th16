@@ -314,8 +314,8 @@ void __stdcall camera_update_2d(Camera *camera)
     up.z = 0.0f;
     at = eye;
     at.z = 0.0f;
-    D3DXMatrixLookAtLH((D3DXMATRIX *)&camera->view_matrix, &eye, &at, &up);
-    D3DXMatrixPerspectiveFovLH((D3DXMATRIX *)&camera->projection_matrix, camera->field_of_view,
+    D3DXMatrixLookAtLH(&camera->view_matrix, &eye, &at, &up);
+    D3DXMatrixPerspectiveFovLH(&camera->projection_matrix, camera->field_of_view,
                                (f32)camera->viewport.Width / (f32)camera->viewport.Height, 1.0f, 10000.0f);
 }
 
@@ -331,8 +331,8 @@ void __stdcall camera_apply_3d(Camera *camera)
     D3DXVECTOR3 eye = camera->rocking_vector_1 + camera->position;
     D3DXVECTOR3 facing = camera->facing_normalized;
     D3DXVECTOR3 at = facing + eye;
-    D3DXMatrixLookAtLH((D3DXMATRIX *)&camera->view_matrix, &eye, &at, &camera->up);
-    D3DXMatrixPerspectiveFovLH((D3DXMATRIX *)&camera->projection_matrix, camera->field_of_view,
+    D3DXMatrixLookAtLH(&camera->view_matrix, &eye, &at, &camera->up);
+    D3DXMatrixPerspectiveFovLH(&camera->projection_matrix, camera->field_of_view,
                                (f32)camera->viewport.Width / (f32)camera->viewport.Height, 30.0f, 8000.0f);
     supervisor_d3d_device()->SetTransform(D3DTS_VIEW, &camera->view_matrix);
     supervisor_d3d_device()->SetTransform(D3DTS_PROJECTION, &camera->projection_matrix);

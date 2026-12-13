@@ -520,7 +520,7 @@ HARNESS_CALLED i32 StdObject::is_culled(D3DXVECTOR3 *pos, f32 max_distance_sq, C
     D3DXMatrixIdentity(&world);
     D3DXMatrixTranslation(&world, pos->x, pos->y, pos->z);
     D3DXVec3ProjectArray(projected, sizeof(D3DXVECTOR3), corners, sizeof(D3DXVECTOR3), &camera->viewport,
-                         (D3DXMATRIX *)&camera->projection_matrix, (D3DXMATRIX *)&camera->view_matrix, &world, 16);
+                         &camera->projection_matrix, &camera->view_matrix, &world, 16);
     f32 left = (f32)g_early_arcade_offset_x;
     f32 top = (f32)g_early_arcade_offset_y;
     f32 right = left + 384.0f;
