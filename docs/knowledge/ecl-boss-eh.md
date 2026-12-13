@@ -2617,3 +2617,32 @@ ANM file, while the sprite setter and player options
 pass the already-loaded file. The 308/339 pushes follow the argument
 getter, which clobbers ECX. This does not justify using a common
 receiver argument there. See `front-callers.txt` in the same directory.
+
+### Beam timing and position writes
+
+`3d0f8cf` captures the shooter's start timing after normalizing the angle
+in opcode 713 (`laserBeamOn`), then writes it after reading the distance.
+C2 keeps the timing in EAX until the ID argument is pushed. The retained
+sequence matches 50 raw bytes at `0x421dbf` and the following five-byte
+call to the exact 18-byte `EnemyData::get_int_arg` owner. The timing load
+itself is still late. The schedule changes 58 non-link bytes inside the
+upper owner, correcting 47 without introducing new differing offsets.
+
+The candidate beam arm is still 360 bytes against 356, and enters four
+bytes early; its writeback tail now lines up with the target. In the
+position block the target adds X and Y within each branch, commits Z
+separately, then joins at `unpcklps` and a packed `movq`. Byte-copying the
+scalar pair writes two integers via stack temporaries instead and grows
+the arm to 384 bytes. The SSE branch control gets a single packed write,
+but shares the Y addition at the join and grows the frame to `0x47c`.
+Copying its relative Z as bytes recovers the float spill, integer reload
+and integer write, but uses `EBP-0x420` rather than `EBP-0x440` and
+shortens 560's exit. Match the branch-local arithmetic and original
+stack lifetimes before replacing the scalar position helper.
+
+The scoped replay in `.analysis/ecl-beam-inputs/` reproduces all 129
+results and 2,929 bindings. With linked fields resolved, only the beam
+scheduling region changes. The 21,408-byte extent, 373 relocation
+sites, EH, dispatch and 560's exit reproduce, as do the complete lower
+ECL body and both Player guards. The build took 16.84 s (298,036 KiB peak
+RSS), and the audit took 30.82 s (158,652 KiB).
