@@ -14,6 +14,12 @@
 
 static_assert(sizeof(EclRunContext) == 0x11e8, "EclRunContext size");
 
+// Frame-local values use the same four-byte payload as expression entries.
+static __forceinline EclStackItem *local_word(EclStack &stack, i32 offset)
+{
+    return stack.word_at(stack.base_offset + offset);
+}
+
 // The current instruction's integer argument index, resolving variables.
 // FUNCTION: TH16 0x473c90
 i32 EclRunContext::get_int_arg(int index)
@@ -65,7 +71,7 @@ HARNESS_CALLED f32 LTCG_VECTORCALL EclRunContext::get_float_arg(EclFloatArgIndex
         f32 value = ins->args[index.value].f;
         if (value >= 0.0f)
         {
-            return *reinterpret_cast<f32 *>(stack.local_ptr((i32)value));
+            return local_word(stack, (i32)value)->f;
         }
         if (value <= -1.0f && value >= -100.0f)
         {
@@ -112,7 +118,7 @@ HARNESS_CALLED f32 EclRunContext::get_float_arg_given_value(int index, f32 value
     {
         if (value >= 0.0f)
         {
-            return *reinterpret_cast<f32 *>(stack.local_ptr((i32)value));
+            return local_word(stack, (i32)value)->f;
         }
         if (value <= -1.0f && value >= -100.0f)
         {
@@ -180,7 +186,7 @@ HARNESS_CALLED f32 EclRunContext::pop_float_arg(int index)
         f32 value = ins->args[index].f;
         if (value >= 0.0f)
         {
-            return *reinterpret_cast<f32 *>(stack.local_ptr((i32)value));
+            return local_word(stack, (i32)value)->f;
         }
         if (value <= -1.0f && value >= -100.0f)
         {
@@ -254,7 +260,7 @@ HARNESS_CALLED f32 EclRunContext::pop_float_arg_given_value(int index, f32 value
     {
         if (value >= 0.0f)
         {
-            return *reinterpret_cast<f32 *>(stack.local_ptr((i32)value));
+            return local_word(stack, (i32)value)->f;
         }
         if (value <= -1.0f && value >= -100.0f)
         {
@@ -309,7 +315,7 @@ f32 *EclRunContext::get_float_arg_ptr(int index)
         f32 value = ins->args[index].f;
         if (value >= 0.0f)
         {
-            return (f32 *)stack.local_ptr((i32)value);
+            return &local_word(stack, (i32)value)->f;
         }
         return vm->get_float_global_ptr((i32)value);
     }
@@ -680,7 +686,7 @@ static __forceinline f32 *interp_float_destination(EclStack &stack, SptInf *vm, 
         f32 value = ins->args[index].f;
         if (value >= 0.0f)
         {
-            return reinterpret_cast<f32 *>(stack.local_ptr((i32)value));
+            return &local_word(stack, (i32)value)->f;
         }
         return vm->get_float_global_ptr((i32)value);
     }
