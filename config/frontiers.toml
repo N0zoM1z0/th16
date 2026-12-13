@@ -662,8 +662,9 @@ symbol = "?get_state@LaserCurveNode@@QAEXPAUD3DXVECTOR3@@PAM1M@Z"
 source = "src/Laser.cpp"
 size = 1164
 target_sha256 = "f3ef25a2e9e4c842966d7c3cf911f031c16169739a85fe8f6fe6345a461476e1"
-result = "incomplete"
-candidate_size = 1168
+result = "mismatch"
+candidate_size = 1164
+residual = ["23", "52", "56", "60", "7A", "98", "9E", "B6", "106", "117", "11D", "14D", "159", "165", "172", "1C3", "1D0", "1D6", "1F3", "1F7", "34B", "34D", "351", "353", "359", "35F", "363", "369", "36F", "371", "374", "377-37B", "37D-384", "388", "38C", "390", "39A-3A0", "3A3-3AD", "3AF-3BA", "3BC-3C2", "3C4-3DC", "3DE-3DF", "3E2-3E9", "3EB-3F5", "3F8-3FC", "3FE-402", "406-418", "41A-436", "43A", "43E", "442", "446", "449-44A", "44D-44F", "453", "45C", "460", "463", "467"]
 
 [frontier."0x00438370"]
 symbol = "?step_back@LaserCurveNode@@QAEXPAUD3DXVECTOR3@@PAM10MMM@Z"

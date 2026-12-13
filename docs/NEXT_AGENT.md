@@ -1,9 +1,13 @@
 # TH16 reconstruction handoff
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first. The latest
-source checkpoints are `43817dd` (packed ANM handle index and generation)
-and `77e367e` (transformed vertex XYZ/RHW view). There is no unfinished
-worktree edit. These recover representations, not additional matching bytes.
+source checkpoint is `fa72caa`: curve-state component evaluation restores
+the 1,164-byte original extent of `LaserCurveNode::get_state` (962 matching
+bytes; thirteen bound linkage fields). The selected frontier records this
+improvement. The affected 180-owner comparison in
+`.analysis/gpt-web-20261213-r10/final.json` retains all other 156 overlapping
+prior results. No exact owner is newly claimed. The worktree has no unfinished
+source edit. See [the curve-state follow-up](knowledge/laser-curve-angle-accel.md#2026-12-13--component-evaluation-closes-the-curve-state-extent).
 
 ## Recent source checkpoints and rejected controls
 

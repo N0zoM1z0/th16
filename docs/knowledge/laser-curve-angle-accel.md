@@ -168,3 +168,23 @@ Laser scope. Private evidence uses `.analysis/curve-state-` prefixes, with
 The subsequent `.analysis/text-blur-indexed.json` includes all 81 restored
 Laser owners. Follow the real vector objects' stack interference and the
 sum's scalar lifetimes before another declaration-order control.
+
+## 2026-12-13 — component evaluation closes the curve-state extent
+
+`fa72caa` replaces the general acceleration branch's SDK vector addition
+with Y, X and Z component assignments. The complete `get_state` candidate
+now has the independently fixed 1,164-byte extent, with 962 matching bytes
+and thirteen reviewed linked fields. It is a mismatch rather than incomplete.
+The straight branch's register allocation also changes; the angular branch
+still uses different stack homes. This is not a complete exact result.
+
+The 180-owner affected replay in `.analysis/gpt-web-20261213-r10/final.json`
+reports 145 exact, 25 incomplete and ten mismatch. Of 157 overlapping earlier
+results, only `get_state` changes. The existing `step_back` owner stays exact
+at 986 bytes. The selected frontier ratchet now records the actual residuals.
+A shared position/step pair gave 1,154 bytes before this change. Combining
+the angular branch's position and displacement into a record gave 1,112
+bytes with a larger frame; a named translated offset gave 1,163 and separate
+component products gave 1,167. Those trials are restored. Follow the angular
+branch's stack homes and the general acceleration branch's live sum values
+before changing more aggregate expressions.
