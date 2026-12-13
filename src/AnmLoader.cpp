@@ -585,17 +585,11 @@ void AnmLoaded::release()
     }
 }
 
-// One anchoring's quad in the vertex buffer.
-struct AnmQuadXyzTex
-{
-    RenderVertexXyzTex v[4];
-};
-
 // FUNCTION: TH16 0x46b900
 void AnmManager::setup_vertex_buffer()
 {
     AnmManager *mgr = g_AnmManager;
-    RenderVertexXyzTex *quad = mgr->fog_unit_quad;
+    RenderVertexXyzTex *quad = mgr->fog_unit_quad.v;
     quad[0].pos.x = quad[2].pos.x = -128.0f;
     quad[1].pos.x = quad[3].pos.x = 128.0f;
     quad[0].pos.y = quad[1].pos.y = -128.0f;
@@ -624,17 +618,17 @@ void AnmManager::setup_vertex_buffer()
     AnmQuadXyzTex *buffer;
     mgr->vertex_buffer->Lock(0, 0, (void **)&buffer, 0);
     // One copy per anchoring, at (anchor_y * 3 + anchor_x) quads in.
-    buffer[0] = *(AnmQuadXyzTex *)quad;
+    buffer[0] = mgr->fog_unit_quad;
     quad[0].pos.y += 128.0f;
     quad[1].pos.y += 128.0f;
     quad[2].pos.y += 128.0f;
     quad[3].pos.y += 128.0f;
-    buffer[3] = *(AnmQuadXyzTex *)quad;
+    buffer[3] = mgr->fog_unit_quad;
     quad[0].pos.y -= 256.0f;
     quad[1].pos.y -= 256.0f;
     quad[2].pos.y -= 256.0f;
     quad[3].pos.y -= 256.0f;
-    buffer[6] = *(AnmQuadXyzTex *)quad;
+    buffer[6] = mgr->fog_unit_quad;
     quad[0].pos.x += 128.0f;
     quad[1].pos.x += 128.0f;
     quad[2].pos.x += 128.0f;
@@ -643,17 +637,17 @@ void AnmManager::setup_vertex_buffer()
     quad[1].pos.y += 128.0f;
     quad[2].pos.y += 128.0f;
     quad[3].pos.y += 128.0f;
-    buffer[1] = *(AnmQuadXyzTex *)quad;
+    buffer[1] = mgr->fog_unit_quad;
     quad[0].pos.y += 128.0f;
     quad[1].pos.y += 128.0f;
     quad[2].pos.y += 128.0f;
     quad[3].pos.y += 128.0f;
-    buffer[4] = *(AnmQuadXyzTex *)quad;
+    buffer[4] = mgr->fog_unit_quad;
     quad[0].pos.y -= 256.0f;
     quad[1].pos.y -= 256.0f;
     quad[2].pos.y -= 256.0f;
     quad[3].pos.y -= 256.0f;
-    buffer[7] = *(AnmQuadXyzTex *)quad;
+    buffer[7] = mgr->fog_unit_quad;
     quad[0].pos.x -= 256.0f;
     quad[1].pos.x -= 256.0f;
     quad[2].pos.x -= 256.0f;
@@ -662,17 +656,17 @@ void AnmManager::setup_vertex_buffer()
     quad[1].pos.y += 128.0f;
     quad[2].pos.y += 128.0f;
     quad[3].pos.y += 128.0f;
-    buffer[2] = *(AnmQuadXyzTex *)quad;
+    buffer[2] = mgr->fog_unit_quad;
     quad[0].pos.y += 128.0f;
     quad[1].pos.y += 128.0f;
     quad[2].pos.y += 128.0f;
     quad[3].pos.y += 128.0f;
-    buffer[5] = *(AnmQuadXyzTex *)quad;
+    buffer[5] = mgr->fog_unit_quad;
     quad[0].pos.y -= 256.0f;
     quad[1].pos.y -= 256.0f;
     quad[2].pos.y -= 256.0f;
     quad[3].pos.y -= 256.0f;
-    buffer[8] = *(AnmQuadXyzTex *)quad;
+    buffer[8] = mgr->fog_unit_quad;
     mgr->vertex_buffer->Unlock();
     g_Supervisor.d3d_device->SetStreamSource(0, mgr->vertex_buffer, 0, sizeof(RenderVertexXyzTex));
 }

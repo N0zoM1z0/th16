@@ -574,7 +574,7 @@ HARNESS_CALLED i32 AnmManager::draw_sprite_fog(AnmVm *vm)
     i32 i = 0;
     while (i < 4)
     {
-        D3DXVec3Transform(&transformed[i], &fog_unit_quad[i].pos, (D3DXMATRIX *)&current_world_matrix);
+        D3DXVec3Transform(&transformed[i], &fog_unit_quad.v[i].pos, (D3DXMATRIX *)&current_world_matrix);
         D3DXVECTOR3 diff;
         diff.x = transformed[i].x - g_Supervisor.current_camera->position.x;
         diff.y = transformed[i].y - g_Supervisor.current_camera->position.y;

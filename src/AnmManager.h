@@ -355,6 +355,13 @@ struct RenderVertexXyzTex
     Float2 uv;
 };
 
+// One anchored quad in the untransformed position/texture vertex buffer.
+struct AnmQuadXyzTex
+{
+    RenderVertexXyzTex v[4];
+};
+static_assert(sizeof(AnmQuadXyzTex) == 0x50, "untransformed quad extent");
+
 struct RenderVertexXyzDiffuseTex
 {
     D3DXVECTOR3 pos;
@@ -504,7 +511,7 @@ struct AnmManager
     IDirect3DVertexBuffer9 *vertex_buffer;
     // A unit quad (one corner per entry) that draw_sprite_fog transforms
     // with current_world_matrix to work out each corner's fog.
-    RenderVertexXyzTex fog_unit_quad[4];
+    AnmQuadXyzTex fog_unit_quad;
     // Sprites waiting for flush_sprites, six vertices each (ExpHP:
     // zAnmVertexBuffers).
     i32 unrendered_sprite_count;
