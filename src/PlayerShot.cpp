@@ -219,15 +219,6 @@ i32 __fastcall sht_on_init_sideways(PlayerBullet *bullet)
     return 0;
 }
 
-// The next enemy of the manager's iteration (NULL at the end). The result
-// goes through a local so that a NULL node still joins at the enemy test.
-static inline EnemyInf *advance_enemy_iter(EnemyManager *mgr)
-{
-    mgr->unk_15c = mgr->unk_15c->next;
-    EnemyInf *enemy = mgr->unk_15c != NULL ? mgr->unk_15c->entry : NULL;
-    return enemy;
-}
-
 // Waits for an enemy in the same row, then stops and flies at it
 // sideways. (The masks that clear the phase before setting it are ZUN's.)
 // `~flags & ENEMY_FLAG_NO_HURTBOX` keeps the original's separate
@@ -236,7 +227,7 @@ static inline EnemyInf *advance_enemy_iter(EnemyManager *mgr)
 // cookie for pos (it goes away without the interrupt_tree call) that the
 // original does not have.
 // pos is copied before the iteration starts, and the enemy advance goes
-// through advance_enemy_iter: both give the original's registers. A call
+// through the manager iterator: both give the original's registers. A call
 // in each branch for the dash angle (not a ternary argument) keeps 0.0f
 // from being hoisted to the top.
 // FUNCTION: TH16 0x4470f0
@@ -256,8 +247,7 @@ i32 __fastcall sht_on_tick_sideways(PlayerBullet *bullet)
         else if (bullet->target_enemy_id == 0)
         {
             Float3 pos = bullet->pos.pos;
-            mgr->unk_15c = mgr->active_enemy_list_head;
-            EnemyInf *enemy = mgr->unk_15c->entry;
+            EnemyInf *enemy = mgr->begin_enemy_iteration();
             while (enemy != NULL)
             {
                 if ((~enemy->enemy.flags_low & ENEMY_FLAG_NO_HURTBOX) && !(enemy->enemy.flags_low & ENEMY_FLAGS_UNTARGETABLE) &&
@@ -271,7 +261,7 @@ i32 __fastcall sht_on_tick_sideways(PlayerBullet *bullet)
                     bullet->target_pos = enemy->enemy.final_pos.pos;
                     break;
                 }
-                enemy = advance_enemy_iter(mgr);
+                enemy = mgr->advance_enemy_iteration();
             }
         }
     }

@@ -64,7 +64,8 @@ struct EnemyManager
     UpdateFunc *on_draw;
     EnemyManagerInner inner;
     EnemyManagerInner snapshot_inner;
-    EnemyList *unk_15c;
+    // Cursor used by the active-enemy iteration helpers.
+    EnemyList *iteration_cursor;
     u8 unk_160[4];
     struct AnmLoaded *anim_statement_anms[6];
     EclResourceInf *file_manager;
@@ -87,6 +88,18 @@ struct EnemyManager
         {
             ++inner.next_enemy_id;
         }
+    }
+    // The first list node is present when this iteration starts.
+    EnemyInf *begin_enemy_iteration()
+    {
+        iteration_cursor = active_enemy_list_head;
+        return iteration_cursor->entry;
+    }
+    EnemyInf *advance_enemy_iteration()
+    {
+        iteration_cursor = iteration_cursor->next;
+        EnemyInf *enemy = iteration_cursor != NULL ? iteration_cursor->entry : NULL;
+        return enemy;
     }
     ~EnemyManager();
     static HARNESS_CALLED EnemyManager *create(const char *ecl_filename);
