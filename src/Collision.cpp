@@ -180,8 +180,10 @@ static __forceinline i32 segments_cross(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, 
         }
         return x4 >= x1 && y4 >= y1 && x2 >= x3 && y2 >= y3;
     }
-    f32 c3 = (x3 - x1) * (y3 - y4) + (y1 - y3) * (x3 - x4);
-    f32 c4 = (x3 - x2) * (y3 - y4) + (y2 - y3) * (x3 - x4);
+    const f32 dx = x3 - x4;
+    const f32 dy = y3 - y4;
+    f32 c3 = (x3 - x1) * dy + (y1 - y3) * dx;
+    f32 c4 = (x3 - x2) * dy + (y2 - y3) * dx;
     if (c3 * c4 > 0.0f)
     {
         return 0;
