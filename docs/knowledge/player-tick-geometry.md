@@ -4,8 +4,9 @@
 its five-entry state table. `aacf5a3` advances the candidate from 4,520 to
 4,536 bytes; `de7aa4c` restores the 4,540-byte extent and the table at
 `+0x11a8`. All five case-entry offsets and the dispatch position agree.
-The current `340d936` comparison replays all 4,540 bytes with 122 linked
-fields and matches 2,980 bytes.
+The December 13 [handoff replay](../NEXT_AGENT.md) reproduces the
+`340d936` body after linkage resolution: 2,980 of 4,540 bytes match,
+with 122 linked fields and 83 relocation sites.
 
 ## Recovered code
 
@@ -201,6 +202,14 @@ shows a different allocation after coloring and the linked result swaps
 which clock has a separate write. Compare the destination addresses in
 new traces rather than assuming that memory descriptor numbers stay
 fixed across source changes.
+
+In `.analysis/player-tick-axis-lifetimes/`, a helper that names the
+scaled halfsizes restores the first 55 hurtbox bytes but changes later
+packing. Scaling a local extent in place restores the state-clock scaled
+write while moving geometry and later clock entries. The corresponding
+unscaled maximum controls also change neighboring schedules. None was
+retained; `geometry.log` records each complete extent and the handoff replay
+reproduces the original checkpoint after restoring source and linked outputs.
 
 ### Player move: motion and return handles reuse two words
 

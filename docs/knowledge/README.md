@@ -3,9 +3,8 @@
 Start with [the current handoff](../NEXT_AGENT.md). These notes document compiler
 investigations, source trials and evidence used by the Oracle review profiles.
 Measurements belong to the checkpoint named in each note. The handoff links
-the latest full local audit, subsequent focused results and current frontiers.
-The shared Factory accepted snapshot remains inventory-only, with no Oracle
-results.
+the live scoped comparison and distinguishes older broad reports from it.
+The shared Factory snapshot remains inventory-only, with no Oracle results.
 
 Retained compiler evidence and private inputs live under `.analysis/`.
 The latest bulk reports and native/trace packets are archived losslessly;
@@ -19,6 +18,9 @@ requires an input-matched audit before reporting project totals.
 
 | Topic | Files |
 | --- | --- |
+| Title return slots | [Shared background recreation result and the remaining first-show difference](title-menu-compiler-context.md#share-only-the-recreation-return-slot) |
+| Large ECL interpreters | [Beam result PHI extraction](ecl-boss-eh.md#where-the-beams-planar-additions-merge), [lower result tails](remapped-owner-scopes.md#2026-12-12--lower-ecl-result-tails) |
+| Player geometry, clocks and movement | [Box operands, scaled clock stores and effect handle lifetimes](player-tick-geometry.md) |
 | Complete LZSS decompression | [Shared bit-result lifetime](lzss-bit-result-inputs.md) |
 | Complete sound-buffer loading | [COM receiver and cleanup inputs](sound-buffer-load-inputs.md) |
 | Complete texture conversion | [Byte channels and neighbor cursors](texture-channel-inputs.md) |

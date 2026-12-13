@@ -1,6 +1,6 @@
 # Reconstruction roadmap
 
-Updated 2026-12-12. The [handoff](NEXT_AGENT.md) identifies the current build,
+Updated 2026-12-13. The [handoff](NEXT_AGENT.md) identifies the current build,
 verified scope and active large-owner leads. The [knowledge index](knowledge/README.md)
 links source controls and ownership evidence. Dated handoff files preserve
 older leads; their byte counts do not rank remaining effort.
@@ -19,9 +19,9 @@ controls before repeating pointer, declaration-order or helper variants.
 | Text pixels | Blur induction placement and width lifetimes; bleed-color channel/cursor storage | [Pixel inputs](knowledge/text-alpha-inputs.md) |
 | Bullet, player and collision | State-clock register lifetime, box scheduling, movement dataflow and complete collision owners | [Player tick](knowledge/player-tick-geometry.md), [bullet context](knowledge/bullet-compiler-context.md), [collision inputs](knowledge/collision-predicate-endpoints.md) |
 | Laser and player shots | Line EX continuation, movement/offscreen inputs, cancellation and piercing load overlap | [Line tick](knowledge/line-tick-inputs.md), [EX trace](knowledge/line-run-ex-compiler-trace.md), [piercing](knowledge/table-entry-scopes.md#compiler-input-lifetimes) |
-| Menus, pause and ending | Four title return-slot displacements, frame selection and ending storage | [Title context](knowledge/title-menu-compiler-context.md), [pause context](knowledge/pause-menu-compiler-context.md), [ending context](knowledge/ending-initialize-compiler-context.md) |
+| Menus, pause and ending | First-show `0x65` return slot, frame selection and ending storage | [Title context](knowledge/title-menu-compiler-context.md), [pause context](knowledge/pause-menu-compiler-context.md), [ending context](knowledge/ending-initialize-compiler-context.md) |
 | GUI | Notice dispatch and score/gauge frame context; dialogue is locally exact | [Dialogue closure](knowledge/dialogue-position-array-exact.md#closed-scale-the-existing-xy-view-in-place), [GUI context](knowledge/gui-compiler-context.md) |
-| Large ECL dispatch | Recover both reviewed case mappings at the matching extents; preserve upper EH and lower arithmetic continuations | [Upper ECL](knowledge/ecl-boss-eh.md), [lower ECL](knowledge/remapped-owner-scopes.md#2026-12-12--lower-ecl-result-tails) |
+| Large ECL dispatch | Recover the upper switch destinations and the lower owner's four missing bytes; preserve EH and the recovered arithmetic and laser paths | [Upper ECL](knowledge/ecl-boss-eh.md), [lower ECL](knowledge/remapped-owner-scopes.md#2026-12-12--lower-ecl-result-tails) |
 | Startup and audio | WinMain loop/status and import lifetimes; sound queue induction and copy addressing | [Startup trials](knowledge/winmain-loop-inputs.md), [sound queue](knowledge/audio-scalar-and-sound-data.md) |
 | Status and snapshots | Lock-import register availability and coupled read/pointer stack homes | [Status inputs](knowledge/status-and-replay-lock-inputs.md), [snapshot inputs](knowledge/anm-snapshot-read-inputs.md) |
 | Runtime and inventory | Remaining original owners outside the candidate set, source-origin review and whole-image validation | [Reference evaluation](REFERENCE_IMPORT.md), [math identities](knowledge/math-runtime-identities.md) |

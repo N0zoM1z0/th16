@@ -376,8 +376,8 @@ the complete carrier.
 
 ## Title-screen storage families
 
-`TitleInf::do_title_screen` at 0x44b5f0 remains a complete 3,964-byte local
-mismatch, with 3,899 matching bytes. Both binaries align ESP to eight bytes,
+The initial `TitleInf::do_title_screen` comparison at `0x44b5f0` matched
+3,899 of 3,964 bytes. Both binaries align ESP to eight bytes,
 reserve 0x10 bytes and save ESI/EDI. A diagnostic diff using the ordinary
 report's linked fields finds 53 stack-displacement changes and one reordered
 instruction pair: the final item-confirmation path loads its comment-line
@@ -461,8 +461,8 @@ The title ID is cleared before the comment argument is loaded, restoring
 12 bytes. `01e73a5` gives the state-1 root creation its own return object
 without altering `AnmLoaded::create_effect` or its by-value ABI. This
 recovers all loop-counter and VM-pointer operands and the first 0x61
-creation's slot. The complete title owner now matches **3,960/3,964**
-bytes. All three dispatches and 227 linked fields agree; the other 84
+creation's slot. At that checkpoint the title owner matched **3,960/3,964**
+bytes. All three dispatches and 227 linked fields agreed; the other 84
 scoped owners are unchanged.
 
 The four residual bytes are the return-slot operands at `+0xa8`, `+0xe8`,

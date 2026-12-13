@@ -1,112 +1,53 @@
-# TH16 next-agent handoff
+# TH16 reconstruction handoff
 
-Updated 2026-12-13. Start with [AGENTS.md](../AGENTS.md). The latest
-retained game-source checkpoint is `af43a00`. Keep
-`build/reference-candidate/` for incremental work.
+Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first. The latest
+retained game-source change is `af43a00` (title return slots). The later
+beam work through `e048b20` is diagnostic; no beam source trial was
+retained. There is no unfinished worktree edit to recover.
 
-## Verified baseline
+## Resume from the live build
 
-The incremental restore after the last ECL trials rebuilt `EnemyEcl.cpp` and
-relinked normally. Use `.analysis/handoff-ready-20261212/strict.json` and its
-`scope.txt`: **309 exact, 11 mismatch, 27 incomplete** across **347 selected
-owners**, not a full audit. `baseline-comparison.json` records that the prior
-Player, upper ECL, lower ECL and title scope rows reproduce their results,
-extents, byte differences and binding identities. The build took 32.72 s
-(297,580 KiB peak RSS); the audit took 18.27 s (326,120 KiB).
-
-After recovering the floating stack words, the 102-owner replay in
-`.analysis/lower-ecl-push-owners/retained-audit.json` preserves **92 exact,
-seven incomplete and three mismatch** results. Only the lower interpreter's
-extent and rejection reason changed; its upper-interpreter guard report is
-unchanged. The build took 27.26 s (297,460 KiB peak RSS); the audit took
-17.11 s (150,304 KiB).
-
-The ring interpolation checkpoint in `.analysis/lower-ecl-generic-stack/`
-replays 126 owners: **114 exact, nine incomplete and three mismatch**.
-It adds the remaining `EclRunContext.cpp` context, including the direct
-caller, and four math/RNG dependencies. Only the lower interpreter's
-extent and rejection reason changed from the 122-owner pre-edit run.
-The multiply/divide operand change in `.analysis/lower-ecl-ring-colors/`
-reproduces those 126 results, 2,929 bindings and the upper case report.
-The NOTF and interpolation checkpoint in `.analysis/lower-ecl-compare-owner/`
-adds `InterpFloat::step`, which passes its 473-byte replay. Only the lower
-interpreter's extent and rejection reason change in the previous scope.
-The 702 flag-write checkpoint in `.analysis/ecl-upper-distinct-writes/`
-reproduces all 127 results and the lower interpreter's linked body.
-The 405 speed fallback in `.analysis/ecl-upper-front-results/` preserves
-that scope and changes only two bytes in the upper owner. The restored
-replays in `.analysis/ecl-upper-float-join/` and
-`.analysis/ecl-upper-motion-lifetimes/` reproduce both interpreter bodies,
-relocation offsets, scoped results and binding identities. The Player
-geometry restore in `.analysis/player-state-geometry/` reproduces the
-64-owner replay with the current ECL rows, both ECL bodies and the Player
-geometry and clock spans. `.analysis/player-move-turn-lifetimes/` restores
-`Player::move` to its full 1,676-byte extent. The current 69-owner replay in
-`.analysis/player-move-effect-call/` recovers the timed effect call and
-compares at 1,036 of 1,676 bytes. Five related ANM callees pass. The prior
-other 63 rows, Player caller body and ECL guard code reproduce after
-checking shifted addresses. The subsequent 129-owner replay in
-`.analysis/ecl-beam-inputs/` recovers 713's beam timing writeback and
-preserves the upper layout, lower body and both Player guards. The
-[beam flow trace](knowledge/ecl-boss-eh.md#where-the-beams-planar-additions-merge)
-observes `ExtractBinaryFromPhi` factor the X and Y result PHIs during
-`SSAOptimizer::Execute`, before native tail merging. The branch-local packed
-control regresses 556 and 703 and is not retained. The title return checkpoint in `.analysis/title-return-lifetimes/`
-changes three stack operands, preserves the other 86 scoped rows and all
-2,929 bindings, and reproduces both linked interpreter bodies.
-
-`exact` here means the complete local linked-owner replay passed. The README
-chart is a separate, older full audit of annotated candidates; neither is a
-project-wide result or Factory acceptance. The shared Factory snapshot is
-inventory-only. The isolated historical `AnmManager::restore_snapshot` pilot
-is separate; its receipts are under `.analysis/th16-pilot-*/`.
-
-## Open owners worth continuing
-
-| Owner | Current result | Next useful action |
-| --- | --- | --- |
-| [`Player::on_tick_body`](knowledge/player-tick-geometry.md), `0x442560` (`src/Player.cpp`) | Mismatch, 2,980/4,540 bytes; five reviewed state entries, 122 linked fields | Keep the 445-byte geometry span at `+0x8f5` and the 257-byte state-tail/stage/shot span (target `+0xf00`, candidate `+0xf01`). The SDK scale control restores the first 55 hurtbox bytes and separates the state write, but changes the later geometry and joins the stage write instead. Trace the allocation before the C2 merge at `0xe22ff`; see `.analysis/player-state-geometry/`. Keep the XY pack, X memory operand and Z write of the unscaled maximum. |
-| [`EnemyData::ecl_run_over_300`](knowledge/ecl-boss-eh.md#2026-12-12--line-laser-writeback-and-movement-controls), `0x41dcb0` (`src/EnemyEcl.cpp`) | Incomplete at switch ownership. Both extents are 21,408; the `0x478` frame, Fog `EBP-0x420` and EH graph still match. All 702 remap bytes and 559 resolved entries agree. Opcodes 702, 703, 711 and 713 match 100-, 53-, 70- and 50-byte raw parameter spans. | Keep those spans, the EH graph and 560's near return. Recover 308's handle slot and the 308/339 call setup together. The 773-byte 405 control preserves 416 but makes 560 short: the first displacement estimate is 126 instead of 130 although both final displacements are 117. Check earlier branch growth in `.analysis/ecl-upper-motion-lifetimes/`. For 536/623, move 623's angle spill between destination setup and the call to separate the late-merged stores; see `.analysis/ecl-upper-float-join/`. |
-| [`EclRunContext::ecl_run`](knowledge/remapped-owner-scopes.md#keep-the-notf-boolean-out-of-the-orand-exits), `0x472030` (`src/EclRunContext.cpp`) | Incomplete, 7,042/7,046 bytes; all 94 remap bytes agree. NOTF is back to 78 bytes and the 178-byte interpolation loop agrees apart from its resolved call displacement. Ring and rotation keep their prior instruction schedules. | Restore the ADD/EQ owning pushes. The target NOT enters EQ at `sete`, three bytes before the comparison push; SUB and BIT_AND need their original near branches. The code currently ends three bytes short. Splitting off bitwise writes makes BIT_AND and NEG branch backward, but the shared push lands in AND rather than EQ. See `.analysis/lower-ecl-arithmetic-lifetimes/`. |
-| [`TitleInf::do_title_screen`](knowledge/title-menu-compiler-context.md#share-only-the-recreation-return-slot), `0x44b5f0` (`src/MainMenu.cpp`) | Mismatch, 3,963/3,964 bytes. All three dispatches and 227 linked fields agree. | Move only the first-show `0x65` return from `ESP+0x18` to `ESP+0x1c` at `+0xa8` (with three arguments already pushed). Sharing all three banner returns shifts the VM spills; keep the recovered recreation and root operands. |
-
-Retain the exact related owners, especially `BulletManager::shoot_one`
-(2,984 bytes), `BulletManager::shoot_bullets` (279), `Bullet::run_ex` (5,436),
-`LaserInfiniteInf::run_ex` (195) and `LaserCurveInf::run_ex` (1,548). The
-handoff replay also confirms `GuiMsgVm::run` (4,780), `AnmVm::run` (14,177),
-`EclRunContext::get_int_arg_given_value` (175), `TitleInf::do_player_data`
-(2,304) and `PauseMenu::tick_open` (4,676). Related open work includes
-[`Player::move`](knowledge/player-tick-geometry.md#player-move-motion-and-return-handles-reuse-two-words)
-(combine the focus receiver with the scale and turn layout; keep the timed call),
-[`Player::tick_bullets`](knowledge/player-bullet-age-compiler.md),
-[`LaserLineInf::run_ex`](knowledge/line-run-ex-compiler-trace.md) and
-[`SoundManager::update_sound_thread`](knowledge/audio-scalar-and-sound-data.md).
-The [roadmap](ROADMAP.md) covers other subsystems.
-
-## Resume locally
+Keep `build/reference-candidate/`. The handoff build restored `src/Player.cpp`
+after the final geometry trials, then relinked incrementally. The report
+`.analysis/handoff-ready-20261213/strict.json` covers **130 selected owners**:
+**115 exact, nine incomplete, six mismatch**. Its `scope.txt` combines the
+129-owner ECL/Player guard scope with the title owner. `replay.log` records
+source and artifact identity, 2,929 unchanged linkage bindings, the two
+complete linked ECL bodies, and the Player and title guards. This is a local
+scoped result, not a full inventory audit or Factory acceptance. The shared
+Factory snapshot is inventory-only; historical pilot receipts are separate.
+The broader 347-owner report under `.analysis/handoff-ready-20261212/` is
+historical, as is the published chart.
 
 ```sh
 git status --short --branch
+# If source inputs changed, rebuild incrementally before auditing.
 /usr/bin/time -f 'elapsed %e s, peak RSS %M KiB' \
   nice -n 10 taskset -c 5,6 scripts/repo-python scripts/build.py
-/usr/bin/time -f 'elapsed %e s, peak RSS %M KiB' \
-  nice -n 10 taskset -c 5 scripts/repo-python scripts/audit-reference.py \
+# Start with the owner being edited. Expand to its affected scope before retaining it.
+nice -n 10 taskset -c 5 scripts/repo-python scripts/audit-reference.py \
   --address 0x442560 --json .analysis/player-focused.json
 ```
 
-Use available CPU IDs on a different host. The single-address audit is a
-probe; before retaining a source change, repeat `--address` for affected
-owners and known consumers. The four prior scopes are under
-`.analysis/player-dec12-writeback/`, `.analysis/ecl-boss-focus/dec12-sol-writeback-types/`,
-`.analysis/ecl-boss-focus/dec12-sol-lower-cases/` and
-`.analysis/title-sol-dec12-return/`. Build and audit serially. After restoring
-trial sources, rebuild before trusting the PE or receipt. A matching extent,
-case score or read-only compiler trace cannot replace an independent complete
-comparison. Do not use padding, fabricated locals or compiler interventions
-to claim a match. Keep coherent local commits; push only on request.
+Use available CPUs on another host. Build, link and audit serially. Trial
+scripts may restore source without restoring the linked PE; confirm the
+receipt matches the source before interpreting any report. Do not alter
+source merely to tidy compiler-context idioms: even equivalent expressions
+have changed other owners under LTCG. Keep complete extents, relocations,
+EH and reviewed switch mappings in scope. Push only if requested.
 
-Keep private inputs and the live build graph. See [ARTIFACTS.md](ARTIFACTS.md)
-for archived observer payloads and trial reports. The
-[December 5–12 chronology](HANDOFF_20261205-12.md) and
-[December 2 handoff](HANDOFF_20261202.md) preserve earlier checkpoints.
-Their instructions and measurements are historical.
+## Large owners to continue
+
+| Owner | Verified frontier and next useful check |
+| --- | --- |
+| [`EnemyData::ecl_run_over_300`](knowledge/ecl-boss-eh.md#where-the-beams-planar-additions-merge), `0x41dcb0`, `src/EnemyEcl.cpp` | Both extents are 21,408 bytes; the frame, EH graph and all 702 selector bytes agree, but only 559 resolved dispatch entries do. Keep 560's near exit and the recovered 702/703/711/713 writeback spans. `ExtractBinaryFromPhi` factors the two 713 XY pairs. The branch-local SSE control with a scalar relative-X input preserves 556, but reverses 703's Y operands; it is not retained. Other leads: 308/339 return setup, 405's angle homes, and separating 536/623's late-merged float stores. |
+| [`EclRunContext::ecl_run`](knowledge/remapped-owner-scopes.md#keep-the-notf-boolean-out-of-the-orand-exits), `0x472030`, `src/EclRunContext.cpp` | 7,042 of 7,046 bytes; all 94 remap bytes and 22 resolved entries agree. Preserve NOTF, interpolation, and the ring and rotation schedules. Restore ADD and EQ as the owners of their pushes, NOT's entry at EQ's `sete`, and the original SUB and BIT_AND branch widths. `.analysis/lower-ecl-integer-tail/` records why the inspected compiler merges fail. |
+| [`Player::on_tick_body`](knowledge/player-tick-geometry.md), `0x442560`, `src/Player.cpp` | 2,980 of 4,540 bytes, five state entries and 122 linked fields verified. Preserve the 445-byte geometry span at `+0x8f5` and the 257-byte clock span (target `+0xf00`, candidate `+0xf01`). Scale-only controls recover the state clock's separate write but join the stage's instead. The final `.analysis/player-tick-axis-lifetimes/geometry.log` adds rejected vector controls; naming the scaled halfsizes restores the early loads but not the previously matched later span. |
+| [`Player::move`](knowledge/player-tick-geometry.md#player-move-motion-and-return-handles-reuse-two-words), `0x441cf0`, `src/Player.cpp` | 1,036 of 1,676 bytes. Keep the eight-byte frame and verified timed-effect call. Continue focus setup, the X/Y scale stores and the right-turn/right-idle join together. `.analysis/player-move-effect-call/` holds the 69-owner scope, including the five verified ANM callees. |
+| [`TitleInf::do_title_screen`](knowledge/title-menu-compiler-context.md#share-only-the-recreation-return-slot), `0x44b5f0`, `src/MainMenu.cpp` | 3,963 of 3,964 bytes, all three dispatches and 227 linked fields verified. Only the first-show `0x65` return slot differs at `+0xa8`. The older ratchet matches that offset but predates the newer layout, so `check-frontier.py` still rejects it; do not overwrite or waive the record. `.analysis/title-return-lifetimes/observer/` has the calibrated stack-color trace. |
+
+The [roadmap](ROADMAP.md) links other subsystems including the Line laser EX
+interpreter, player bullet aging, ANM loading and the sound queue. Use the
+[knowledge index](knowledge/README.md) to avoid rerunning failed controls.
+Dated `HANDOFF_*.md` files are historical. For archived payloads and the
+private inputs that must remain in place, see [ARTIFACTS.md](ARTIFACTS.md).
