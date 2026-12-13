@@ -205,7 +205,7 @@ void Gui::release_stage_files()
     {
         boss_star_ids[i].id = 0;
     }
-    boss_star_id_9.id = 0;
+    boss_star_ids[9].id = 0;
     AnmManager *anm = g_AnmManager;
     for (i32 i = 0; i < 10; i++)
     {
@@ -2128,8 +2128,7 @@ i32 Gui::on_tick_body()
         }
     }
 
-    // The boss's remaining spell card stars (boss_star_ids runs into
-    // boss_star_id_9).
+    // The boss's remaining spell card stars.
     AnmId *stars = boss_star_ids;
     for (u32 i = 0; i < 10; i++)
     {

@@ -410,10 +410,9 @@ struct Gui
     // The boss marker (the stage table's marker_script). Only while a boss
     // is on screen.
     AnmId boss_marker_id;
-    // The boss's remaining spell card stars: ten, the loop over them running
-    // on into boss_star_id_9.
-    AnmId boss_star_ids[9];
-    AnmId boss_star_id_9;
+    // The boss's ten remaining spell card stars. The last entry is cleared
+    // separately by release_stage_files.
+    AnmId boss_star_ids[10];
     // A second difficulty display (front.anm 0x51 + difficulty), created
     // when a game starts and sent interrupt 3 at once.
     AnmId id_104;
@@ -550,6 +549,7 @@ static inline GuiShowNoticeFunc gui_show_notice_func()
 }
 
 static_assert(sizeof(GuiBossBar) == 0x54, "GuiBossBar size");
+static_assert(offsetof(Gui, boss_star_ids) == 0xdc, "boss star ID array offset");
 static_assert(offsetof(Gui, chapter_percent) == 0x134, "Gui layout");
 static_assert(offsetof(Gui, chapter_result_duration) == 0x1c4, "Gui layout");
 static_assert(offsetof(Gui, boss_bars) == 0x1dc, "Gui layout");
