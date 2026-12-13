@@ -1263,17 +1263,18 @@ union TitleCreationResult
     TitleCreationResult() {}
 };
 
-// Give the root creation call its own return storage.
+// The two background recreation calls reuse one animation handle slot.
 inline void *operator new(size_t, TitleCreationResult *slot) noexcept
 {
     return &slot->created;
 }
 
 // The first "no clear" greying inlines search_children, the second calls it.
-// TODO: four animation creation calls still use different return slots.
+// TODO: the first-show banner still uses the wrong return slot.
 // FUNCTION: TH16 0x44b5f0
 i32 TitleInf::do_title_screen()
 {
+    TitleCreationResult recreated;
     switch (substate)
     {
     case 0:
@@ -1304,12 +1305,12 @@ i32 TitleInf::do_title_screen()
         {
             if (g_AnmManager->get_vm_with_id(anm_ids[0x61]) == NULL)
             {
-                anm_ids[0x61] = title_anm->create_effect(0x61, -1, NULL);
+                anm_ids[0x61] = *::new (&recreated) AnmId(title_anm->create_effect(0x61, -1, NULL));
                 AnmManager::interrupt_tree_and_run(anm_ids[0x61], 2);
             }
             if (g_AnmManager->get_vm_with_id(anm_ids[0x65]) == NULL)
             {
-                anm_ids[0x65] = title_anm->create_effect(0x65, -1, NULL);
+                anm_ids[0x65] = *::new (&recreated) AnmId(title_anm->create_effect(0x65, -1, NULL));
                 AnmManager::interrupt_tree_and_run(anm_ids[0x65], 2);
             }
             if (prev_state != TITLE_STATE_OPTIONS)
@@ -1321,8 +1322,7 @@ i32 TitleInf::do_title_screen()
     case 1:
         if (time_in_state.current == 120)
         {
-            TitleCreationResult root;
-            anm_ids[0] = *::new (&root) AnmId(title_anm->create_effect(0, -1, NULL));
+            anm_ids[0] = title_anm->create_effect(0, -1, NULL);
             if (get_vm_or_clear(comment_line_ids[8]) == NULL)
             {
                 comment_line_ids[8] = title_v_anm->create_effect(0, -1, NULL);
