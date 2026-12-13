@@ -373,7 +373,7 @@ i32 PlayerBullet::hit()
     pos.speed *= 0.125f;
     state = PLAYER_BULLET_HIT;
     vm->entity_pos = pos.pos;
-    damage_source()->flags &= ~DAMAGE_SOURCE_ACTIVE;
+    damage_source()->flag_bits.active = 0;
     i32 result = damage;
     damage_source_index = 0;
     return result;
@@ -393,7 +393,7 @@ i32 __fastcall sht_on_hit_burst_rising(PlayerBullet *bullet, Float3 *enemy_pos, 
     AnmManager::interrupt_tree(bullet->anm_id, 1);
     bullet->state = PLAYER_BULLET_HIT;
     source = bullet->damage_source();
-    source->flags &= ~DAMAGE_SOURCE_ACTIVE;
+    source->flag_bits.active = 0;
     bullet->damage_source_index = 0;
     bullet->pos.speed = 0.3f;
     source->pos = bullet->pos;
@@ -442,7 +442,7 @@ i32 __fastcall sht_on_hit_burst(PlayerBullet *bullet, Float3 *enemy_pos, Float2 
     bullet->state = PLAYER_BULLET_HIT;
     bullet->pos.speed = 2.0f;
     source->pos = bullet->pos;
-    bullet->damage_source()->flags &= ~DAMAGE_SOURCE_ACTIVE;
+    bullet->damage_source()->flag_bits.active = 0;
     bullet->damage_source_index = 0;
     g_SoundManager.play_sound_at_position(SE_MSL2, bullet->pos.pos.x);
     return bullet->damage;
@@ -600,7 +600,7 @@ i32 __fastcall sht_on_tick_laser(PlayerBullet *bullet)
                 g_Globals.power / g_Globals.power_per_level ||
             (g_Gui != NULL && g_Gui->msg != NULL) || g_EnemyManager == NULL)
         {
-            bullet->damage_source()->flags &= ~DAMAGE_SOURCE_ACTIVE;
+            bullet->damage_source()->flag_bits.active = 0;
             bullet->state = PLAYER_BULLET_HIT;
             AnmManager::interrupt_tree(bullet->anm_id, 1);
             g_Player->inner.option_lasers[option_laser_index(shooter, bullet->shooter_ref)] = 0;
@@ -831,7 +831,7 @@ i32 PlayerBullet::create(i32 shooter_ref, i32 time, PlayerInner *inner)
     {
         state = PLAYER_BULLET_FREE;
         delete_vm_and_clear(anm_id);
-        source->flags &= ~DAMAGE_SOURCE_ACTIVE;
+        source->flag_bits.active = 0;
         return -1;
     }
     if (shooter->sfx_id >= 0)

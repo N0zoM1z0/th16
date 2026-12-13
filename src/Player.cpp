@@ -939,7 +939,7 @@ HARNESS_CALLED i32 Player::compute_damage_to_enemy(Float3 *pos, Float2 *size, f3
         }
         if (source->damage_limit < 9999999 && source->damage_limit <= source->total_damage_dealt)
         {
-            source->flags &= ~DAMAGE_SOURCE_ACTIVE;
+            source->flag_bits.active = 0;
             source->damage = 0;
         }
     }
@@ -1010,7 +1010,7 @@ i32 Player::tick_bullets()
             bullet->anm_id.id = 0;
             if (bullet->damage_source_index != 0)
             {
-                g_Player->inner.damage_sources[bullet->damage_source_index - 1].flags &= ~DAMAGE_SOURCE_ACTIVE;
+                g_Player->inner.damage_sources[bullet->damage_source_index - 1].flag_bits.active = 0;
             }
             continue;
         }
@@ -1027,7 +1027,7 @@ i32 Player::tick_bullets()
                 bullet->state = PLAYER_BULLET_FREE;
                 if (bullet->damage_source_index != 0)
                 {
-                    g_Player->inner.damage_sources[bullet->damage_source_index - 1].flags &= ~DAMAGE_SOURCE_ACTIVE;
+                    g_Player->inner.damage_sources[bullet->damage_source_index - 1].flag_bits.active = 0;
                 }
                 continue;
             }
@@ -1812,7 +1812,7 @@ i32 Player::on_tick_body()
         source->lifetime.decrement(1);
         if (source->lifetime.current <= 0)
         {
-            source->flags &= ~DAMAGE_SOURCE_ACTIVE;
+            source->flag_bits.active = 0;
         }
     }
     // Flash blue every third frame while invincible; otherwise red or

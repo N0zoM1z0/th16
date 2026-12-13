@@ -276,18 +276,18 @@ i32 BombMarisaAInf::on_tick()
         marisa_sincosmul(&beam_pos, angle, 208.0f);
         beam_pos += pos;
         g_Player->get_damage_source(g_Player->create_rect_damage_source(&beam_pos, 512.0f, 32.0f, angle, 0, 60))
-            ->flags |= DAMAGE_SOURCE_BOMB;
+            ->flag_bits.bomb = 1;
         marisa_sincosmul(&beam_pos, angle, 240.0f);
         beam_pos += pos;
         g_Player->get_damage_source(g_Player->create_rect_damage_source(&beam_pos, 512.0f, 128.0f, angle, 0, 20))
-            ->flags |= DAMAGE_SOURCE_BOMB;
+            ->flag_bits.bomb = 1;
         marisa_sincosmul(&beam_pos, angle, 304.0f);
         // D3DXVec3Add here, not +=: like the original's third sum it loads
         // pos.x and adds beam_pos.x (the x order of each vector op follows
         // the function's named-variable count).
         D3DXVec3Add(&beam_pos, &beam_pos, &pos);
         g_Player->get_damage_source(g_Player->create_rect_damage_source(&beam_pos, 512.0f, 256.0f, angle, 0, 20))
-            ->flags |= DAMAGE_SOURCE_BOMB;
+            ->flag_bits.bomb = 1;
     }
     vm = get_vm(anm_id);
     if (vm != NULL)
@@ -635,7 +635,7 @@ void BombReimuAOrb::start(i32 index, D3DXVECTOR3 *pos)
     this->index = index;
     damage_source = g_Player->create_damage_source(&this->pos, 56.0f, 0.0f, 9999, 0xf);
     PlayerDamageSource *source = g_Player->get_damage_source(damage_source);
-    source->flags |= DAMAGE_SOURCE_BOMB;
+    source->flag_bits.bomb = 1;
     source->hit_interval = 3;
 }
 
@@ -651,14 +651,13 @@ void BombReimuAOrb::finish()
             g_SoundManager.play_sound_at_position(SE_TAN00_3, pos.x);
             g_BulletManager->cancel_radius_as_bomb(&pos, 128.0f, 1);
             g_LaserManager->cancel_in_radius(&pos, 128.0f, 1, 1);
-            g_Player->get_damage_source(g_Player->create_damage_source(&pos, 64.0f, 8.0f, 0xb, 100))->flags |=
-                DAMAGE_SOURCE_BOMB;
+            g_Player->get_damage_source(g_Player->create_damage_source(&pos, 64.0f, 8.0f, 0xb, 100))->flag_bits.bomb = 1;
         }
         AnmManager::interrupt_tree(anm_id, 1);
         active = 0;
         if (damage_source != 0)
         {
-            g_Player->inner.damage_sources[damage_source - 1].flags &= ~DAMAGE_SOURCE_ACTIVE;
+            g_Player->inner.damage_sources[damage_source - 1].flag_bits.active = 0;
         }
         damage_source = 0;
         return;
@@ -681,14 +680,13 @@ void BombReimuAOrbs::finish_all()
                 g_SoundManager.play_sound_at_position(SE_TAN00_3, pos->x);
                 g_BulletManager->cancel_radius_as_bomb(pos, 128.0f, 1);
                 g_LaserManager->cancel_in_radius_inline(pos, 128.0f, 1, 1);
-                g_Player->get_damage_source(g_Player->create_damage_source(pos, 64.0f, 8.0f, 0xb, 100))->flags |=
-                    DAMAGE_SOURCE_BOMB;
+                g_Player->get_damage_source(g_Player->create_damage_source(pos, 64.0f, 8.0f, 0xb, 100))->flag_bits.bomb = 1;
             }
             AnmManager::interrupt_tree(orb->anm_id, 1);
             orb->active = 0;
             if (orb->damage_source != 0)
             {
-                g_Player->inner.damage_sources[orb->damage_source - 1].flags &= ~DAMAGE_SOURCE_ACTIVE;
+                g_Player->inner.damage_sources[orb->damage_source - 1].flag_bits.active = 0;
             }
             orb->damage_source = 0;
             continue;
