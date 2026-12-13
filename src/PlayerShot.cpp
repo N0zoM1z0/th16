@@ -109,9 +109,7 @@ i32 __fastcall sht_on_tick_homing(PlayerBullet *bullet)
     {
         return 0;
     }
-    // Stored through an EnemyRef but tested as an int, which gives the
-    // original's reload.
-    EnemyRef *target = (EnemyRef *)&bullet->target_enemy_id;
+    EnemyRef *target = &bullet->target_enemy;
     if (g_EnemyManager == NULL)
     {
         target->id = 0;
@@ -121,11 +119,11 @@ i32 __fastcall sht_on_tick_homing(PlayerBullet *bullet)
         Float3 pos = bullet->pos.pos;
         *target = g_EnemyManager->find_closest(&pos, 256.0f);
     }
-    if (bullet->target_enemy_id != 0)
+    if (bullet->target_enemy.id != 0)
     {
-        if (!g_EnemyManager->is_enemy_alive(bullet->target_enemy_id))
+        if (!g_EnemyManager->is_enemy_alive(bullet->target_enemy.id))
         {
-            bullet->target_enemy_id = 0;
+            bullet->target_enemy.id = 0;
         }
         else
         {
@@ -181,7 +179,7 @@ i32 __fastcall sht_on_tick_homing(PlayerBullet *bullet)
 // FUNCTION: TH16 0x445ed0
 i32 __fastcall sht_on_init_homing(PlayerBullet *bullet)
 {
-    bullet->target_enemy_id = 0;
+    bullet->target_enemy.id = 0;
     return 0;
 }
 
@@ -215,7 +213,7 @@ i32 __fastcall sht_on_tick_accelerate(PlayerBullet *bullet)
 i32 __fastcall sht_on_init_sideways(PlayerBullet *bullet)
 {
     bullet->flags &= ~PLAYER_BULLET_PHASE_MASK;
-    bullet->target_enemy_id = 0;
+    bullet->target_enemy.id = 0;
     return 0;
 }
 
@@ -242,9 +240,9 @@ i32 __fastcall sht_on_tick_sideways(PlayerBullet *bullet)
         EnemyManager *mgr = g_EnemyManager;
         if (mgr == NULL)
         {
-            bullet->target_enemy_id = 0;
+            bullet->target_enemy.id = 0;
         }
-        else if (bullet->target_enemy_id == 0)
+        else if (bullet->target_enemy.id == 0)
         {
             Float3 pos = bullet->pos.pos;
             EnemyInf *enemy = mgr->begin_enemy_iteration();

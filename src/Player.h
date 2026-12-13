@@ -5,6 +5,7 @@
 #include <d3dx9math.h>
 
 #include "AnmManager.h"
+#include "EnemyRef.h"
 #include "Interp.h"
 #include "PosVel.h"
 #include "UpdateFunc.h"
@@ -201,7 +202,7 @@ struct PlayerBullet
     // The bullet lifecycle state; not an untyped animation flag.
     PlayerBulletState state;
     // Homing shots: the id of the enemy they chase (an EnemyRef).
-    i32 target_enemy_id;
+    EnemyRef target_enemy;
     // Marisa's laser: set while it touches an enemy this frame, and set
     // while its VM plays the hitting animation (ANM interrupt 2; 3 ends it).
     i32 laser_hitting;

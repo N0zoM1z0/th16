@@ -7,6 +7,7 @@
 #include "AnmManager.h"
 #include "Ecl.h"
 #include "Enemy.h"
+#include "EnemyRef.h"
 #include "UpdateFunc.h"
 #include "ZunTimer.h"
 #include "decomp.h"
@@ -134,12 +135,4 @@ struct EnemyManager
     // GameThread's thread_start. Called as g_EnemyManager->, with an
     // argument it ignores.
     HARNESS_CALLED i32 reset_for_stage(i32 unused);
-};
-
-// An enemy referred to by id; 0 means none.
-struct EnemyRef
-{
-    i32 id;
-
-    EnemyInf *get();
 };
