@@ -833,7 +833,7 @@ int EnemyData::ecl_run_over_300()
             break;
         }
         InterpMode mode = static_cast<InterpMode>(full->context.current_context->get_int_arg(1));
-        f32 goal_speed = speed;
+        f32 goal_speed;
         if (mode != INTERP_CONSTANT_VELOCITY)
         {
             if (angle > -999999.0)
@@ -849,7 +849,11 @@ int EnemyData::ecl_run_over_300()
             {
                 angle = pv->angle.value;
             }
-            goal_speed = speed > -999999.0 ? speed : pv->speed;
+            if (!(speed > -999999.0))
+            {
+                speed = pv->speed;
+            }
+            goal_speed = speed;
         }
         else
         {
