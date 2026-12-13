@@ -664,15 +664,16 @@ int EnemyData::step_logic()
         {
             if (hit)
             {
+                i32 hit_damage;
                 if (damage >= life.current)
                 {
-                    i32 hit_overflow = (damage - life.current) / 4 + life.current;
-                    g_EnemyManager->inner.damage_this_frame[0] += hit_overflow;
+                    hit_damage = (damage - life.current) / 4 + life.current;
                 }
                 else
                 {
-                    g_EnemyManager->inner.damage_this_frame[0] += damage;
+                    hit_damage = damage;
                 }
+                g_EnemyManager->inner.damage_this_frame[0] += hit_damage;
             }
             else
             {
