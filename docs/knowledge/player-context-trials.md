@@ -167,3 +167,32 @@ The final 142-owner comparison is `exact-final.json`; `exact-retained.json`
 checks that all 123 preceding passes survive and adds this collision check.
 The scope includes Player, both known caller units (Enemy and BulletManager),
 and the preceding GameThread/BGM control group.
+
+## 2026-12-13 — planar bullet hitbox and common return
+
+`Bullet::check_player_collision` (0x4124b0) now passes all 448 bytes and
+15 independently bound linked fields in the local strict comparison.
+The preceding 449-byte candidate had two differences: the cancellation
+position occupied EBP-0xc rather than EBP-0x10, and its X velocity product
+loaded X before multiplying by frame speed rather than copying frame speed
+and multiplying by the memory operand.
+
+`f51bdd9` declares the actual two-component hitbox at Bullet+0xc40, leaving
+the integer bullet index at +0xc48 outside the rectangle. The scaled size
+and `Player::check_hit_rect` now use Float2. All four goal stack offsets
+match; the 283-byte rectangle query stays locally exact. `5ded32c` places
+the displacement calculation in an inline helper taking the velocity and
+frame speed. The native X product and complete 448-byte extent recover,
+leaving 444 matching bytes. The four residual bytes were branch displacements
+to the duplicate return after grazing. `b6aeccd` shares the hit return with
+non-grazing paths while leaving the successful graze return separate.
+An ordinary early-return expansion instead produced 450 bytes and was
+restored. These changes use actual data types and control flow.
+
+The incremental 272-owner scope in
+`.analysis/gpt-web-20261213-r13/collision-exact.json` reports 232 exact,
+28 incomplete and 12 mismatch, with all other 271 results unchanged.
+The 5436-byte transform dispatcher and 283-byte rectangle query stay exact.
+The selected frontier records this complete closure. Reusing
+`circle_displacement` in the larger damage-query owner changed its candidate
+extent from 767 to 762 against 774, and is restored.

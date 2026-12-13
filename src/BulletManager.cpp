@@ -1733,8 +1733,8 @@ static __forceinline Float3 cancel_displacement(const Float3 &velocity, f32 fram
 
 // The cancel VM's file is read into `anm` before the call, which keeps the
 // manager in eax and cancel_script in ecx like the original.
-// TODO: the original puts goal 4 bytes lower and multiplies goal.x from a copy
-// of the game speed.
+// The planar collision extent and cancel displacement helper preserve the
+// distinct temporary lifetimes. Unhandled hits share the first return path.
 // FUNCTION: TH16 0x4124b0
 HARNESS_CALLED i32 Bullet::check_player_collision(i32 graze_only)
 {

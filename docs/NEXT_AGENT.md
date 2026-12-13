@@ -1,7 +1,22 @@
 # TH16 reconstruction handoff
 
-Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first. The latest
-source checkpoints are `284e6ee` and `1db8f99`, recovering damage-source
+Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first. The r13 source
+checkpoints `f51bdd9`, `5ded32c` and `b6aeccd` close
+`Bullet::check_player_collision` (0x4124b0): the independent 448-byte owner
+and all 15 linked fields pass complete local strict comparison. The actual
+planar hitbox type recovers four stack displacements; the inline displacement
+helper recovers the extent and 444 matching bytes; the shared return label
+recovers the final four branch displacements. The 272-owner affected audit
+`.analysis/gpt-web-20261213-r13/collision-exact.json` retains all other 271
+results (232 exact, 28 incomplete, 12 mismatch). The selected frontier is
+updated, with no Factory acceptance claimed. See [the collision closure](knowledge/player-context-trials.md#2026-12-13--planar-bullet-hitbox-and-common-return).
+The r13 snapshot texture-key and reference variations, interpolation axis
+cursor, damage shared-result/XY projection and piercing address controls
+are restored. They do not close their owners. The snapshot experiment branch
+remains available; the main source and incremental build are clean.
+
+The earlier damage-source
+checkpoints are `284e6ee` and `1db8f99`, recovering damage-source
 shape dispatch and its common successful-hit continuation in
 `Player::compute_damage_to_enemy` (0x445a30). The candidate moves from
 744 through 756 to 767 bytes against the fixed 774-byte target. Normalized
