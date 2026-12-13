@@ -1,6 +1,42 @@
 # TH16 reconstruction handoff
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first.
+
+The r21 checkpoints `802be68` and `d4502ab` recover the length-prefixed
+ECL call-name view and snapshot handle fields (13-bit slot, 18-bit
+serial, one snapshot bit), respectively. The call argument layout is
+expressed with the actual record offsets; the three intrusive lists in
+AnmVm::load_from use the existing initializer. Preserve the heap snapshot
+field assignment and the existing fast-pool expression: using the bitfield
+assignment for both paths adds an unsupported slot mask and grows the
+235-byte allocator to 243 bytes. The allocator remains 227/235, load_from
+647/650, and store_snapshot_of_vm locally exact at 216 bytes.
+
+The ECL upper interpreter remains 21408 bytes, the lower interpreter
+7042/7046, and call_sub 611/632. The argument-offset expression based on
+`i` grows call_sub to 622 but lowers normalized non-NOP instruction
+alignment from 136 to 122 of 177 original instructions. Do not retain it
+merely for closer extent. Both ECL source changes in the first checkpoint
+preserve the linked code.
+
+Item attracted-motion SDK addition (3124 bytes), direct vector result
+(3128), and autocollect SDK scale/add (3128) lose normalized instruction
+alignment against the 3100-byte target (567, 563 and 563 of 614 versus 571
+for the 3116-byte baseline under the r21 diagnostic). The independent
+Enemy effective-damage variable grows step_logic to 2199/2207 and reduces
+alignment from 489 to 476 of 533. The player bullet age guard leaves
+856/861 unchanged; the explicit BGM character loop fails switch alignment,
+and the ANM texture receiver experiment shrinks the candidate to 95/101.
+All these controls were restored. A header-dependent incremental build
+was interrupted and successfully resumed from its existing cache.
+
+The final affected replay in `.analysis/gpt-web-20261213-r21/final.json`
+covers 459 owners: 408 exact, 37 incomplete, 14 mismatch. Every result
+matches `snapshot-retained.json`; linked text, data, relocations and the
+function address map are identical to the retained checkpoint. Rdata
+varies. Both checkpoints are source-semantic recoveries, not additional
+strictly matching bytes or new Factory acceptance. The local reports,
+trial sources and incremental build logs are under the r21 directory.
 The r20 checkpoints `28dfcfd` and `64da4e4` recover the common hit
 statistics result in EnemyData::step_logic and the active-enemy iteration
 cursor/methods in EnemyManager. The 2195-byte boss candidate remains
