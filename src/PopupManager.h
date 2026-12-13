@@ -10,7 +10,9 @@
 // (zAsciiPopupString).
 struct PopupString
 {
-    char digits[8];
+    // Decimal glyph indices, least significant first. Index 10 is the
+    // single special glyph used for a negative score-popup value.
+    u8 digits[8];
     u8 unk_8[4];
     Float3 pos;
     // Upward speed: starts at 1 and slows by 5% a frame.

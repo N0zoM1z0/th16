@@ -252,7 +252,7 @@ int PopupManager::on_draw()
         }
         // Digit d is ascii.anm sprite 0x103 + d, then the 0x10e and 0x118
         // sets as it fades out (each digit two frames after the one before).
-        u8 *digit = (u8 *)&s->digits[s->num_digits - 1];
+        const u8 *digit = &s->digits[s->num_digits - 1];
         // A guarded do/while instead of a for loop: closer to the original's
         // register use.
         i32 j = s->num_digits;
