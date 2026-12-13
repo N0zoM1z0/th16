@@ -2,6 +2,50 @@
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first.
 
+The r37 checkpoints `32ce20c` and `ed116a7` recover the actual
+scorefile section fields and replace the two complete overlapping
+Scorefile/ScorefileData views with one owning type. The live object
+has the file and decompressed-section pointers at +0/+4, five
+0x5318-byte character records at +8, and its 0x42c-byte status
+at +0x19f80, retaining the 0x1a3ac extent. The new fields follow
+the offsets already established by the former shifted view.
+Keep the name alias at +0x19f8c for do_score_name_entry's final
+strcpy: accessing status.name there exchanges the SIB operands
+at +0x447 and reduces its local comparison to 1459/1460.
+The explicit status receiver is neutral to that regression; the
+small name overlay restores the complete 1460-byte pass. The
+original unlock_all out-of-bounds counter and difficulty
+traversal are intentionally left unchanged, not reinterpreted
+as additional valid records.
+
+The final affected report `.analysis/gpt-web-20261213-r37/final.json`
+covers 569 owners: 514 exact, 40 incomplete and 15 mismatch.
+All 337 overlapping scorefile-checkpoint results survive. The
+starting and final linked text, data, relocations and function
+address map agree; rdata varies. The 850-byte character initializer,
+145-byte file constructor, 374-byte section loader, 624-byte saver,
+and 178-byte unlock_all keep their local passes.
+
+Rejected r37 controls are under the r37 directory. InterpStrange1::step
+(1232 bytes, 1113 matching) has 308/313 normalized instructions when
+the this/cursor register identities are exchanged for diagnostics.
+The separate mode pointer and component return restore ESI as this
+but add another induction variable and change the return, giving
+1255 bytes and 290/313 aligned instructions. Mode pointer alone gives
+1256/257, the mode reference gives 1248/172, mode value 1245/172,
+and the pointer-derived index 1284/245. Explicit self with the
+original or revised countdown gives 1226 bytes; the component-only
+return gives 1250/153. None is retained. The 1692-byte caller
+step_interpolators remains exact. A typed piercing bullet pointer
+reproduces the 37-byte failed control. Distinct raw damage in
+step_logic gives 2199 bytes and 476/533 aligned instructions versus
+2195 and 489; the named drop X accumulator retains 497/500.
+Marisa's separate local/rotated beam position keeps 595 bytes and
+reduces alignment from 98 to 96 of 149. The practice record reference
+and loading-handle reload retain 1292 bytes but lose one aligned
+instruction. All trial changes were restored. No new strict
+local pass or Factory acceptance is claimed.
+
 The r36 checkpoint `8d62fe4` recovers the world-matrix resolution
 scaling in AnmManager::draw_3d (0x467410): use the actual matrix
 receiver, capture the resolution mode before clearing the scale flag,
