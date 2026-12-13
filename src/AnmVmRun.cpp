@@ -287,27 +287,30 @@ void AnmVm::update_special_vertices()
             inner *= g_screen_coord_scale * 0.5f;
         }
         f32 v = 0.0f;
-        for (; n > 0; n--)
+        if (n > 0)
         {
-            vertex->pos.w = 1.0f;
-            vertex->diffuse = color_outer;
-            vertex->uv.x = uv_scroll_pos.x + uv_quad_of_sprite[0].x;
-            vertex->uv.y = uv_scroll_pos.y + v;
-            anm_sincosmul(&vertex->position.xyz, angle, outer);
-            vertex->pos.z = 0.0f;
-            vertex->position.xyz += pos;
-            vertex++;
-            vertex->pos.w = 1.0f;
-            vertex->diffuse = color_inner;
-            vertex->uv.x = uv_quad_of_sprite[1].x + uv_scroll_pos.x;
-            vertex->uv.y = uv_scroll_pos.y + v;
-            anm_sincosmul(&vertex->position.xyz, angle, inner);
-            vertex->pos.z = 0.0f;
-            vertex->position.xyz += pos;
-            v += v_step;
-            angle += angle_step;
-            vertex++;
-            angle = wrap_angle(angle);
+            do
+            {
+                vertex->pos.w = 1.0f;
+                vertex->diffuse = color_outer;
+                vertex->uv.x = uv_scroll_pos.x + uv_quad_of_sprite[0].x;
+                vertex->uv.y = uv_scroll_pos.y + v;
+                anm_sincosmul(&vertex->position.xyz, angle, outer);
+                vertex->pos.z = 0.0f;
+                vertex->position.xyz += pos;
+                vertex++;
+                vertex->pos.w = 1.0f;
+                vertex->diffuse = color_inner;
+                vertex->uv.x = uv_quad_of_sprite[1].x + uv_scroll_pos.x;
+                vertex->uv.y = uv_scroll_pos.y + v;
+                anm_sincosmul(&vertex->position.xyz, angle, inner);
+                vertex->pos.z = 0.0f;
+                vertex->position.xyz += pos;
+                v += v_step;
+                angle += angle_step;
+                vertex++;
+                angle = wrap_angle(angle);
+            } while (--n != 0);
         }
         RenderVertex144 *first = (RenderVertex144 *)extra_data;
         vertex[0] = first[0];
@@ -355,26 +358,29 @@ void AnmVm::update_special_vertices()
             outer *= g_screen_coord_scale * 0.5f;
             inner *= g_screen_coord_scale * 0.5f;
         }
-        for (; n > 0; n--)
+        if (n > 0)
         {
-            vertex[0].pos.w = 1.0f;
-            vertex[0].diffuse = color;
-            vertex[0].uv.x = uv_scroll_pos.x + uv_quad_of_sprite[0].x;
-            vertex[0].uv.y = uv_scroll_pos.y + v;
-            anm_sincosmul(&vertex[0].position.xyz, angle, outer);
-            vertex[0].pos.z = 0.0f;
-            vertex[0].position.xyz += pos;
-            vertex[1].pos.w = 1.0f;
-            vertex[1].diffuse = color;
-            vertex[1].uv.x = uv_quad_of_sprite[1].x + uv_scroll_pos.x;
-            vertex[1].uv.y = uv_scroll_pos.y + v;
-            anm_sincosmul(&vertex[1].position.xyz, angle, inner);
-            vertex[1].pos.z = 0.0f;
-            vertex[1].position.xyz += pos;
-            vertex += 2;
-            v = v_step + v;
-            angle += angle_step;
-            angle = wrap_angle(angle);
+            do
+            {
+                vertex[0].pos.w = 1.0f;
+                vertex[0].diffuse = color;
+                vertex[0].uv.x = uv_scroll_pos.x + uv_quad_of_sprite[0].x;
+                vertex[0].uv.y = uv_scroll_pos.y + v;
+                anm_sincosmul(&vertex[0].position.xyz, angle, outer);
+                vertex[0].pos.z = 0.0f;
+                vertex[0].position.xyz += pos;
+                vertex[1].pos.w = 1.0f;
+                vertex[1].diffuse = color;
+                vertex[1].uv.x = uv_quad_of_sprite[1].x + uv_scroll_pos.x;
+                vertex[1].uv.y = uv_scroll_pos.y + v;
+                anm_sincosmul(&vertex[1].position.xyz, angle, inner);
+                vertex[1].pos.z = 0.0f;
+                vertex[1].position.xyz += pos;
+                vertex += 2;
+                v = v_step + v;
+                angle += angle_step;
+                angle = wrap_angle(angle);
+            } while (--n != 0);
         }
         break;
     }
