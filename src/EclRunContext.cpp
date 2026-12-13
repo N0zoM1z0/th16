@@ -98,7 +98,7 @@ i32 EclRunContext::get_int_arg_given_value(int index, i32 value)
     {
         if (value >= 0)
         {
-            return *stack.local_ptr(value);
+            return local_word(stack, value)->i;
         }
         if (value <= -1 && value >= -100)
         {
@@ -223,7 +223,7 @@ i32 EclRunContext::pop_int_arg_given_value(int index, i32 value)
     {
         if (value >= 0)
         {
-            return *stack.local_ptr(value);
+            return local_word(stack, value)->i;
         }
         if (value <= -1 && value >= -100)
         {
@@ -299,7 +299,7 @@ HARNESS_CALLED i32 *EclRunContext::get_int_arg_ptr(int index)
         i32 value = ins->args[index].i;
         if (value >= 0)
         {
-            return stack.local_ptr(ins->args[index].i);
+            return &local_word(stack, ins->args[index].i)->i;
         }
         return vm->get_int_global_ptr(value);
     }
