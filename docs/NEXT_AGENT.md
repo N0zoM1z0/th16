@@ -2,6 +2,45 @@
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first.
 
+The r31 checkpoint `154fc29` unifies the allocated replay header with
+its actual fields and types the stage snapshot pointers. RpyHeader
+has extent 0x24, USER offset at +0xc and compressed length at +0x1c.
+The original header constructor identity is retained. The replay
+initialize, file reader and start_stage remain locally exact at
+1309, 524 and 227 bytes. The linked text, data, relocations and
+function map reproduce the starting image; rdata varies.
+
+The retained save control reloads the file header receiver between
+the size, compressed size and USER offset writes. ReplayManager::save
+(0x448400) advances from 2052 to 2058 bytes against the 2061-byte
+target, and the normalized alignment improves from 554 to 556 of
+567 instructions. The remaining header difference is the target's
+load of the stored compressed size instead of the candidate's local
+value. Counter-field references alone are neutral; combining them
+with the partial header reload gives the same result as the isolated
+header change. All-header reloads produce 2069 bytes and 498 aligned
+instructions. Using the stored payload size for both USER offset and
+file output also gives 2069 bytes but only 444 aligned instructions.
+Retain the 2058-byte checkpoint rather than those regressions.
+
+The spell card page (0x452c30) remains 1016/1011 bytes and 242/265
+normalized instructions. Character-base and ones-index controls
+give 994 bytes with 206 aligned instructions together, 994 with 205
+for the character base alone, and 1012 with 239 for the digit index
+alone. The sky color cursors leave 1635 bytes but reduce alignment
+from 382 to 381 of 407; the alternate completion branch produces
+1636 bytes and 370. Moving the actual QPC sample to the get_runtime
+caller produces 313 bytes versus the existing 330/332 strict
+comparison. All losing controls are restored.
+
+The final affected audit `.analysis/gpt-web-20261213-r31/final.json`
+covers 277 owners: 251 exact, 21 incomplete and five mismatch.
+Only the retained save extent differs from replay-typed.json.
+The final text, data, relocations and function map reproduce trial7;
+rdata varies. Nine numbered trials and the typed replay build are
+archived under r31. No new strict exact owner or Factory acceptance
+is claimed.
+
 The r30 checkpoint `6c6c590` recovers the zero origin's lifetime
 across each of the main and subseason option creation loops, the shared
 preferred-position value, and the unsigned bounds on the unused-option
