@@ -2,6 +2,42 @@
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first.
 
+The r22 checkpoints `35712d2` and `cc4f34c` recover two independent
+source inputs. ReplayManager::on_tick_record (0x447fd0) captures the held,
+rising and falling words in a frame record before publishing them, and
+converts the FPS sample to a full integer before storing its byte. Its
+extent increases from 281 to 288 against 337 original bytes; normalized
+non-NOP instruction alignment improves from 42 to 48 of 87. The original
+aligned frame, receiver register and held-input stack home remain open.
+Render_sprite_2d (0x465280) saves the color flags for both dispatch and
+gradient selection. This restores the original 0x14-byte frame, the
+flags spill at EBP-0x14, the branch direction for color_1/color_2 and the
+saved flags reload before the final alpha clamp. The owner remains 1936
+bytes against the recorded 1937-byte target boundary, and the diagnostic
+alignment improves from 318 to 328 of 420 target code instructions
+(candidate code prefix excludes the 16-byte switch table). The parent
+color channel homes and complete switch boundary remain unresolved.
+
+The character-select controls split the initial animation run between
+the creation and existing-VM branches. All three forms recover a shared
+call tail, but keep the indexed ANM slot address across the badge paths
+and shrink the candidate from 2124 to 1992 bytes against 2096. Despite
+higher diagnostic alignment (491 to 516 in the code-prefix comparison),
+they are not retained. A badge helper, the screen-copy receiver helper,
+the blur below-pixel input and the renderer's separate channel assignments
+do not improve their owners. The no-set-death timer fractional accumulator
+grows from 305 to 307 bytes against 301 and loses normalized matches.
+These trials are all restored.
+
+The final affected replay in `.analysis/gpt-web-20261213-r22/final.json`
+covers 283 owners: 251 exact, 26 incomplete and six mismatches. Only the
+recording owner's extent differs from `replay-baseline.json`; all 150
+render guard results reproduce `render-retained-expanded.json`. The
+earlier 600-owner replay-retained report also preserves all 459 prior
+r21 results. No new strict pass or Factory acceptance is claimed. Trial
+sources, linked images, incremental build logs and focused reports are
+in the r22 directory.
+
 The r21 checkpoints `802be68` and `d4502ab` recover the length-prefixed
 ECL call-name view and snapshot handle fields (13-bit slot, 18-bit
 serial, one snapshot bit), respectively. The call argument layout is
