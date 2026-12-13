@@ -2676,11 +2676,18 @@ retained candidate. It nevertheless reverses the already-correct Y add
 operands in 703 and changes 556's byte-store base/index encoding. Reversing
 703's operands in source reproduces the mixed candidate byte for byte; an
 explicit string copy loop changes 702 and 711 as well. Neither preserves
-the previous schedules. Packing in each branch instead
-makes a 347-byte beam arm and displaces the later switch entries. Keep the
-scalar position helper for now. For the next control, compare the live
-planar values when the common operand is identified, and check 556 and
-703 before using an unchanged owner size as a layout guard.
+the previous schedules. Packing in each branch instead makes a 347-byte
+beam arm and displaces the later switch entries. The scalar-to-SSE input
+control restores 556's byte-store encoding without changing the beam arm.
+Switching relative X back from `_mm_set_ss(value)` to `_mm_load_ss(&value)`
+reintroduces the 556 difference; the X, Y and offset-Y load controls leave
+it restored. All still reverse 703's Y operands (`+0x3e7e–0x3e7f` and
+`+0x3e90–0x3e91`). Naming either Y operand before 703's branch also
+changes 711, rather than isolating the Y add. A precise-float scope on the
+scalar helper reproduces the baseline, and separate SDK-vector inputs grow
+the beam arm to 394–402 bytes. Keep the scalar helper until a branch-local
+form preserves 703. See `distinct-add-controls.log` and
+`lane-guard-controls.log` in `.analysis/ecl-beam-flow/`.
 
 The incremental restore in `.analysis/ecl-beam-flow/` reproduces both
 complete ECL bodies, their relocation sets, all 129 scoped results and
