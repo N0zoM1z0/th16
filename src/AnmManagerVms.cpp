@@ -772,7 +772,7 @@ HARNESS_CALLED void AnmManager::save_vm_tree(AnmVm *dst, AnmVm *src, i32 *size)
         return;
     }
     memcpy(dst, src, sizeof(AnmVm));
-    u8 *cursor = (u8 *)(dst + 1);
+    u8 *cursor = reinterpret_cast<u8 *>(dst) + sizeof(AnmVm);
     dst->node_as_child.entry = dst;
     dst->node_as_child.next = NULL;
     dst->node_as_child.prev = NULL;
@@ -802,9 +802,10 @@ HARNESS_CALLED void AnmManager::save_vm_tree(AnmVm *dst, AnmVm *src, i32 *size)
     for (ZunList<AnmVm> *node = src->list_of_children.next; node != NULL; node = node->next)
     {
         i32 child_size = 0;
-        save_vm_tree((AnmVm *)cursor, node->entry, &child_size);
-        dst->list_of_children.append(&((AnmVm *)cursor)->node_as_child);
-        dst = (AnmVm *)cursor;
+        AnmVm *child = reinterpret_cast<AnmVm *>(cursor);
+        save_vm_tree(child, node->entry, &child_size);
+        dst->list_of_children.append(&child->node_as_child);
+        dst = child;
         cursor += child_size;
         *size += child_size;
     }
