@@ -1394,7 +1394,16 @@ void Gui::update_season_gauge()
     Gui *gui = g_Gui;
     AnmVm *gauge = anm->get_vm_with_id(find_child_id_of(anm, gui->season_gauge_id, FRONT_ANM_SEASON_GAUGE_BAR));
     AnmVm *level_vm = anm->get_vm_with_id(find_child_id_of(anm, gui->season_gauge_id, FRONT_ANM_SEASON_GAUGE_LEVEL));
-    i32 level = g_Globals.season_level();
+    i32 season_power = g_Globals.season_power;
+    i32 level = 0;
+    for (i32 i = 1; i <= SEASON_LEVEL_MAX; i++)
+    {
+        if (season_power < g_Globals.season_level_thresholds[i])
+        {
+            break;
+        }
+        level++;
+    }
     if (level == 0)
     {
         gauge->sprite_size.x = get_season_gauge_fill_ratio() * 100.0f;
@@ -1409,7 +1418,7 @@ void Gui::update_season_gauge()
     }
     else
     {
-        if (g_Globals.season_power < g_Globals.max_season_power)
+        if (season_power < g_Globals.max_season_power)
         {
             gauge->sprite_size.x = get_season_gauge_fill_ratio() * 100.0f;
         }
