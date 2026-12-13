@@ -301,9 +301,11 @@ void AsciiInf::draw_string(AsciiStr *str)
     glyph_vm.flags_lo = (glyph_vm.flags_lo & ~(2 << ANM_VM_ANCHOR_X_SHIFT | 2 << ANM_VM_ANCHOR_Y_SHIFT)) |
                         (1 << ANM_VM_ANCHOR_X_SHIFT | 1 << ANM_VM_ANCHOR_Y_SHIFT | ANM_VM_VISIBLE);
     glyph_vm.pos = str->pos;
+    f32 scale_y = str->scale.y;
+    const f32 &scale_x = str->scale.x;
     vm->flags_lo |= ANM_VM_SCALE_CHANGED;
-    vm->scale.x = str->scale.x;
-    vm->scale.y = str->scale.y;
+    vm->scale.x = scale_x;
+    vm->scale.y = scale_y;
     f32 advance;
     f32 line_height;
     switch (str->font_id)
@@ -356,14 +358,28 @@ void AsciiInf::draw_string(AsciiStr *str)
         case ASCII_FONT_SMALL_POINT:
             for (p = str->text; *p != '\0'; p++)
             {
-                ascii_add_offset(&vm->pos.x, (*p == '.' ? str->scale.x * -4.0f * 0.5f : advance * -0.5f) * g_screen_coord_scale);
+                if (*p == '.')
+                {
+                    ascii_add_offset(&vm->pos.x, str->scale.x * -4.0f * 0.5f * g_screen_coord_scale);
+                }
+                else
+                {
+                    ascii_add_offset(&vm->pos.x, advance * -0.5f * g_screen_coord_scale);
+                }
             }
             break;
         case ASCII_FONT_LARGE:
         case ASCII_FONT_LARGE_POINT:
             for (p = str->text; *p != '\0'; p++)
             {
-                ascii_add_offset(&vm->pos.x, (*p == ',' ? str->scale.x * -4.0f * 0.5f : advance * -0.5f) * g_screen_coord_scale);
+                if (*p == ',')
+                {
+                    ascii_add_offset(&vm->pos.x, str->scale.x * -4.0f * 0.5f * g_screen_coord_scale);
+                }
+                else
+                {
+                    ascii_add_offset(&vm->pos.x, advance * -0.5f * g_screen_coord_scale);
+                }
             }
             break;
         default:
@@ -378,14 +394,28 @@ void AsciiInf::draw_string(AsciiStr *str)
         case ASCII_FONT_SMALL_POINT:
             for (p = str->text; *p != '\0'; p++)
             {
-                ascii_add_offset(&vm->pos.x, *p == '.' ? str->scale.x * -4.0f * g_screen_coord_scale : -(g_screen_coord_scale * advance));
+                if (*p == '.')
+                {
+                    ascii_add_offset(&vm->pos.x, str->scale.x * -4.0f * g_screen_coord_scale);
+                }
+                else
+                {
+                    ascii_add_offset(&vm->pos.x, -(g_screen_coord_scale * advance));
+                }
             }
             break;
         case ASCII_FONT_LARGE:
         case ASCII_FONT_LARGE_POINT:
             for (p = str->text; *p != '\0'; p++)
             {
-                ascii_add_offset(&vm->pos.x, *p == ',' ? str->scale.x * -4.0f * g_screen_coord_scale : -(g_screen_coord_scale * advance));
+                if (*p == ',')
+                {
+                    ascii_add_offset(&vm->pos.x, str->scale.x * -4.0f * g_screen_coord_scale);
+                }
+                else
+                {
+                    ascii_add_offset(&vm->pos.x, -(g_screen_coord_scale * advance));
+                }
             }
             break;
         default:
@@ -504,7 +534,7 @@ void AsciiInf::draw_string(AsciiStr *str)
                 break;
             }
             f32 sprite_height = anm->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id].sprite_height;
-            f32 sprite_width = anm->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id].sprite_width;
+            const f32 &sprite_width = anm->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id].sprite_width;
             vm->flags_lo |= ANM_VM_SCALE_CHANGED;
             vm->sprite_size.x = sprite_width;
             vm->sprite_size.y = sprite_height;
