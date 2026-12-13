@@ -2515,3 +2515,36 @@ changes the prologue and Fog cleanup and displaces every primary dispatch
 destination. Plain scalar helpers and an early return in Easy leave the
 old shared tail. Splitting the planar copy after both motion mode stores
 still sends 434 to 401's member reload, six bytes before the target join.
+
+### Absolute and prewarm front-list handles
+
+A named result makes 308 push the handle from its caller slot rather
+than through EAX. That grows the arm from 70 to 74 bytes (target 73).
+Reusing the prewarm VM pointer's storage moves both values to
+`EBP-0x44c`, not the original `EBP-0x40c`, and shortens 560's exit.
+Keep the direct 308 call until the slot and argument layout can be
+recovered together.
+
+The read-only C2 relink reproduces the 21,408-byte owner and all 373
+relocation offsets. `MscSetDeadParamMap` leaves `create_vm_front`'s map
+at zero; the calling-convention-change eligibility bit is clear. All
+seven front-list calls in the source reach the caller scan with a zero
+removal mask, although the same pass removes arguments at other calls.
+This explains why the local build retains its explicit null argument;
+it does not identify the original value of ECX. See
+`.analysis/ecl-upper-front-results/observer/dead-args.jsonl`.
+
+### Timed velocity speed fallback
+
+Updating the requested speed on fallback in the nonconstant branch makes
+405 use XMM0 for both the load and its spill. The six bytes at
+`0x41f1a7` now agree; the spill still uses the candidate's stack slot.
+Only two bytes in the complete owner change. The frame, EH graph,
+dispatch, and laser tails reproduce the previous checkpoint.
+
+Separating the requested and corrected angle recovers the 773-byte
+span in a control, but changes earlier layout and shortens 560's near
+exit. The retained source keeps the 777-byte arm. Its focused replay in
+`.analysis/ecl-upper-front-results/retained-audit.json` preserves all
+127 results and 2,929 binding identities; the lower interpreter's
+complete bytes and relocation offsets also reproduce.
