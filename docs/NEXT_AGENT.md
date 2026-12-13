@@ -2,6 +2,36 @@
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first.
 
+The r27 checkpoint `fc525d3` restores the second segment's shared
+orientation deltas in segments_cross. The complete candidate extents
+remain 863/860 (segment intersection) and 2148/2168 (rectangle pair).
+Normalized instruction alignments advance from 120 to 126 of 216,
+and from 325 to 328 of 476, respectively. The first-line intersection
+owner remains locally exact at 982 bytes; line_rect retains 707/947.
+All 303 collision and combat guard results survive. The explicit first
+delta alone and both deltas together instead shrink the segment to
+842 bytes and rectangle pair to 2142; despite the segment's improved
+alignment, the rectangle caller regresses. The independent const-delta
+control reproduces that failure. Adding a named slope numerator and
+bounding radii gives 841/2142. The line_rect distance locals lose its
+947-byte boundary (940); the rectangle endpoint references produce
+2149 bytes and reduce its alignment to 285. These controls are restored.
+
+`6be5cff` recovers the runtime loading-effect handle as AnmId in Config,
+with the persisted version field still at +4 and extent 0x68. It removes
+integer/handle casts from the stage and menu callers. The complete linked
+text, data, relocations and function map reproduce the collision
+checkpoint; rdata varies. The 577-owner guard includes configuration,
+menu and gameplay callers. The final incremental replay
+`.analysis/gpt-web-20261213-r27/final.json` checks 603 related owners:
+540 exact, 45 incomplete, 18 mismatch. All overlapping 577 outcomes
+survive. Player option cursor and direct VM-store trials produce
+495 and 485 bytes respectively; the latter is neutral. The BGM
+preload-gate form leaves its 473-byte candidate unchanged. All are
+restored. The final build reproduces the retained linked image outside
+rdata. No new strict owner or Factory acceptance is claimed. Eight
+trial batches, sources, images and reports are under the r27 directory.
+
 The r25 checkpoints `c513634` and `2e18ea5` close the season gauge
 (`Gui::update_season_gauge`, 0x42c600) locally: retain the captured
 season power for the threshold scan and the full-gauge test. Using the
