@@ -438,15 +438,11 @@ HARNESS_CALLED i32 BulletManager::cancel_radius_as_bomb(D3DXVECTOR3 *pos, f32 ra
     return 0;
 }
 
-static_assert(offsetof(Float2, x) == offsetof(Float3, x) && offsetof(Float2, y) == offsetof(Float3, y),
-              "rectangle sizes have the same X and Y subobjects");
-
 // FUNCTION: TH16 0x416e20
-HARNESS_CALLED i32 BulletManager::cancel_rectangle_as_bomb(D3DXVECTOR3 *pos, const void *size, f32 angle, i32 mode)
+HARNESS_CALLED i32 BulletManager::cancel_rectangle_as_bomb(D3DXVECTOR3 *pos, const Float2 *size, f32 angle, i32 mode)
 {
-    const u8 *dimensions = static_cast<const u8 *>(size);
-    const f32 &width = *reinterpret_cast<const f32 *>(dimensions + offsetof(Float2, x));
-    const f32 &height = *reinterpret_cast<const f32 *>(dimensions + offsetof(Float2, y));
+    const f32 &width = size->x;
+    const f32 &height = size->y;
     Bullet *bullet = bullets;
     for (i32 i = 0; i < BULLET_COUNT; i++, bullet++)
     {

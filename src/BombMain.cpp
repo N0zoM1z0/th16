@@ -324,15 +324,25 @@ i32 BombReimuAInf::begin()
     return 0;
 }
 
+// Bullet cancellation consumes a planar size; the laser manager retains
+// its three-word cancellation record. Both use the same width and height.
+union BombCancelSize
+{
+    Float2 planar;
+    Float3 laser;
+    BombCancelSize() {}
+};
+static_assert(sizeof(BombCancelSize) == sizeof(Float3), "bomb cancellation size extent");
+
 // The wind's rectangle.
 // FUNCTION: TH16 0x40ec10
 i32 BombAyaAInf::cancel_bullets()
 {
-    D3DXVECTOR3 size;
-    size.x = 640.0f;
-    size.y = 118.0f;
-    g_BulletManager->cancel_rectangle_as_bomb(&pos, &size, angle, 5);
-    g_LaserManager->cancel_in_rectangle(&pos, &size, angle, 5, 1);
+    BombCancelSize size;
+    size.planar.x = 640.0f;
+    size.planar.y = 118.0f;
+    g_BulletManager->cancel_rectangle_as_bomb(&pos, &size.planar, angle, 5);
+    g_LaserManager->cancel_in_rectangle(&pos, &size.laser, angle, 5, 1);
     return 0;
 }
 
@@ -379,12 +389,12 @@ i32 BombMarisaAInf::cancel_bullets()
         {
             return 0;
         }
-        D3DXVECTOR3 size;
-        size.x = vm->scale.x * 48.0f;
-        size.y = vm->scale.y * 160.0f;
+        BombCancelSize size;
+        size.planar.x = vm->scale.x * 48.0f;
+        size.planar.y = vm->scale.y * 160.0f;
         D3DXVECTOR3 p = beam_world_pos(vm);
-        g_BulletManager->cancel_rectangle_as_bomb(&p, &size, angle, 5);
-        g_LaserManager->cancel_in_rectangle_inline(&p, &size, angle, 5, 1);
+        g_BulletManager->cancel_rectangle_as_bomb(&p, &size.planar, angle, 5);
+        g_LaserManager->cancel_in_rectangle_inline(&p, &size.laser, angle, 5, 1);
     }
 }
 
