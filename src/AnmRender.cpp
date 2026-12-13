@@ -440,14 +440,19 @@ struct AnmFanData
 {
     RenderVertex144 vertices[33];
     u8 unk_39c[4];
-    f32 radius[33];
-    f32 radius_speed[32];
+    // The radii and their per-frame growth rates occupy one contiguous
+    // float buffer. The growth region starts after the 33 radii.
+    enum { RADIUS_COUNT = 33, GROWTH_COUNT = 32 };
+    f32 radial_values[RADIUS_COUNT + GROWTH_COUNT];
     f32 uv_speed;
     // Randomized like uv_speed but never read: both directions scroll by
     // uv_speed.
     f32 unk_4a8;
     u8 unk_4ac[4];
 };
+static_assert(offsetof(AnmFanData, radial_values) == 0x3a0, "fan radial values offset");
+static_assert(offsetof(AnmFanData, uv_speed) == 0x4a4, "fan scroll speed offset");
+static_assert(sizeof(AnmFanData) == 0x4b0, "fan extra data size");
 
 // This file's copy of sincosmul (ZunAsm.h).
 // FUNCTION: TH16 0x46a350
@@ -458,7 +463,7 @@ static void __fastcall fan_sincosmul(Float3 *dst, f32 angle, f32 radius)
 
 // Sets up render mode 10 (ANM instruction 302): a fan of random radii
 // around the VM, moved by on_tick 4 and drawn by on_draw 6.
-// The speed is stored through `*(radius + 33)`: indexing (radius[33]) puts
+// The speed is stored through `*(radius + AnmFanData::RADIUS_COUNT)`: indexing (radius[33]) puts
 // the store after the radius's instead of between its multiply and add.
 // The loop is a do/while counting up: it compiles to the same down-counter
 // as `for (i = 31; i != 0; i--)`, but only this form loads entity_pos.z
@@ -486,7 +491,7 @@ int __fastcall anm_fan_init(AnmVm *vm)
     data->vertices[0].uv.x = 0.5f;
     data->vertices[0].uv.y = 0.5f;
     f32 speed = g_replay_safe_rng.randf_neg_1_to_1() * (1.0f / 15.0f);
-    f32 *radius = data->radius;
+    f32 *radius = data->radial_values;
     i32 i = 0;
     do
     {
@@ -501,8 +506,8 @@ int __fastcall anm_fan_init(AnmVm *vm)
         vertex->uv.x = uv.x + 0.5f;
         vertex->uv.y = uv.y + 0.5f;
         *radius = g_replay_safe_rng.randf_neg_1_to_1() * 8.0f + 80.0f;
-        // radius + 33 is radius_speed[i] (it follows radius[33]); the pointer form gives the original's store order.
-        *(radius + 33) = speed;
+        // Growth for the same point, within the contiguous float buffer.
+        *(radius + AnmFanData::RADIUS_COUNT) = speed;
         speed += g_replay_safe_rng.randf_neg_1_to_1() * (1.0f / 30.0f);
         if (speed < -(1.0f / 15.0f))
         {
@@ -565,15 +570,15 @@ i32 __fastcall anm_on_tick_fan(AnmVm *vm)
     data->vertices[0].diffuse = vm->color_1.d3d;
     RenderVertex144 *first = &data->vertices[1];
     RenderVertex144 *vertex = first;
-    f32 *radius = data->radius;
+    f32 *radius = data->radial_values;
     for (i32 i = 31; i != 0; i--)
     {
         fan_scroll_u(data, vertex);
         fan_scroll_v(data, vertex);
         vertex->diffuse = vm->color_1.d3d;
         ((ZunColor *)&vertex->diffuse)->a = 0;
-        // radius + 33 is radius_speed[i] (it follows radius[33]); the pointer form gives the original's store order.
-        *radius = *(radius + 33) + *radius;
+        // Growth for the same point, within the contiguous float buffer.
+        *radius = *(radius + AnmFanData::RADIUS_COUNT) + *radius;
         fan_sincosmul((Float3 *)&vertex->pos, angle, *radius);
         angle += ZUN_2PI / 31.0f;
         *(Float3 *)&vertex->pos += vm->entity_pos + vm->pos;
