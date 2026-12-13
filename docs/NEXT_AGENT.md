@@ -37,7 +37,10 @@ The 405 speed fallback in `.analysis/ecl-upper-front-results/` preserves
 that scope and changes only two bytes in the upper owner. The restored
 replays in `.analysis/ecl-upper-float-join/` and
 `.analysis/ecl-upper-motion-lifetimes/` reproduce both interpreter bodies,
-relocation offsets, scoped results and binding identities.
+relocation offsets, scoped results and binding identities. The Player
+geometry restore in `.analysis/player-state-geometry/` reproduces the
+64-owner replay with the current ECL rows, both ECL bodies and the Player
+geometry and clock spans.
 
 `exact` here means the complete local linked-owner replay passed. The README
 chart is a separate, older full audit of annotated candidates; neither is a

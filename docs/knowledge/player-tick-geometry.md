@@ -200,3 +200,13 @@ the shot clock's threshold registers change. Changing the scaled state
 addition into `rate += current_f` alone does not recover its store. The
 trial sources, disassembly, and complete bodies are in
 `.analysis/player-state-geometry/`.
+
+The read-only relinks of the baseline and scale-only control reproduce
+each 4,540-byte body and its 83 relocation offsets. `observer/` samples
+coloring, final flow and scheduling. In the baseline the state paths
+already share one source register as they enter final flow, and the
+stage's scaled path has a different register. The scale-only relink
+shows a different allocation after coloring and the linked result swaps
+which clock has a separate write. Compare the destination addresses in
+new traces rather than assuming that memory descriptor numbers stay
+fixed across source changes.
