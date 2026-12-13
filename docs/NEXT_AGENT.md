@@ -2,6 +2,54 @@
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first.
 
+The r33 checkpoint `350b973` recovers the PlayerBullet enemy
+reference as the existing four-byte EnemyRef, now in its own header.
+The 13-byte homing initialization, 467-byte homing tick, 16-byte
+sideways initialization, 375-byte sideways tick, and 52-byte
+EnemyRef::get retain complete local passes. The linked text, data,
+relocations and function map reproduce the initial image; rdata varies.
+
+`8fcf558` recovers the curved-laser boss sprite input lifetimes:
+select the height sprite before the width sprite, then fetch the boss
+Y and X inputs before evaluating the dimensions. AnmLoadedSprite's
+height is at +0x34 and width at +0x38; do not swap the identities of
+the first and second lookups in the target. LaserCurveInf::sum_rect_damage
+(0x439d60) advances from 1383 to 1397 candidate bytes against the
+1410-byte original, with normalized instruction alignment improving
+from 251 to 268 of 338. It remains incomplete. LaserCurveInf::on_draw
+now uses the reconstructed RenderVertexPosition xyz/rhw view rather
+than casting the homogeneous position to Float3; its full 1371-byte
+local comparison remains exact.
+
+The controls are archived under `.analysis/gpt-web-20261213-r33/`.
+The first three sprite-input trials used the opposite dimension lookup
+order, so their apparent line-laser alignment gains were not retained.
+The isolated line control with the corrected order yields 1780 bytes
+and 252/425 normalized instructions, against baseline 1803 and 248
+(target 1815). The correct simple sprite capture yields 1855/243
+for line, 1603/249 for infinite, and 1397/268 for curve; only the
+curve version is retained. Corner delta reuse, manager traversal and
+receiver variants all failed to improve the combined results.
+The focused angle-wrap control in sht_on_tick_laser leaves 1522 bytes
+and decreases alignment from 405 to 403 of 425. The laser-hit length
+tail and delayed input declarations are neutral at 1404/1409.
+Changing its line-intersection outputs to Float2 instead of the
+original three-component temporaries decreases alignment to 248
+of 336 from 281, with unchanged extent; the miss path copies the
+bullet's Z as well as XY, confirming the three-component lifetime.
+The curve rectangle cancel head-tail and short-run cleanup controls
+also regress. All nonretained source changes are restored.
+
+The final affected audit `.analysis/gpt-web-20261213-r33/curve-retained.json`
+covers 395 owners: 350 exact, 34 incomplete, 11 mismatch. Compared
+with enemy-ref-retained.json, only the curve damage extent changes;
+all other 394 verdicts, extents, matched counts and rejection reasons
+are unchanged. Thirteen numbered trials and both retained builds are
+archived. The baseline image archive was refreshed from the
+byte-identical linked text/data/reloc of enemy-ref.exe after trial12;
+its debug/read-only data need not be identical to the original
+archive. No new strict exact owner or Factory acceptance is claimed.
+
 The r32 checkpoint `d056560` restores the guarded nonzero countdown
 in the two screen-space vertex loops of AnmVm::update_special_vertices
 (0x4632f0). The candidate remains 2097/2101 bytes; the normalized
