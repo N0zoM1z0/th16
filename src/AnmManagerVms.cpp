@@ -873,18 +873,9 @@ HARNESS_CALLED void AnmVm::load_from(const u8 *src, i32 *size)
     timer = vm->time_in_script;
     time_in_script = timer.current;
     *size += sizeof(AnmVm);
-    node_in_global_list.entry = this;
-    node_in_global_list.next = NULL;
-    node_in_global_list.prev = NULL;
-    node_in_global_list.unk_c = NULL;
-    node_as_child.entry = this;
-    node_as_child.next = NULL;
-    node_as_child.prev = NULL;
-    node_as_child.unk_c = NULL;
-    list_of_children.entry = this;
-    list_of_children.next = NULL;
-    list_of_children.prev = NULL;
-    list_of_children.unk_c = NULL;
+    node_in_global_list.init(this);
+    node_as_child.init(this);
+    list_of_children.init(this);
     next_in_layer = NULL;
     root_vm = NULL;
     slowdown = vm->slowdown;
@@ -930,7 +921,11 @@ AnmVm *AnmManager::allocate_snapshot_vm(i32 *id)
         {
             next_snapshot_discriminator = 1;
         }
-        *id = (static_cast<u32>(next_snapshot_discriminator) << AnmId::SLOT_BITS) | 0x80001fff;
+        AnmId handle;
+        handle.snapshot_fields.slot = AnmId::HEAP_SLOT;
+        handle.snapshot_fields.discriminator = next_snapshot_discriminator;
+        handle.snapshot_fields.is_snapshot = 1;
+        *id = handle.id;
         AnmVm *vm = new AnmVm;
         vm->wipe();
         vm->fast_id = 0x1fff;

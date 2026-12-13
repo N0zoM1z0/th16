@@ -24,6 +24,16 @@ struct AnmIdFields
 };
 static_assert(sizeof(AnmIdFields) == sizeof(i32), "ANM handle bit layout");
 
+// The high bit of a snapshot ID identifies the separate snapshot pool.
+// Its discriminator therefore has one fewer bit than a live VM's.
+struct AnmSnapshotIdFields
+{
+    u32 slot : 13;
+    u32 discriminator : 18;
+    u32 is_snapshot : 1;
+};
+static_assert(sizeof(AnmSnapshotIdFields) == sizeof(i32), "ANM snapshot handle bit layout");
+
 struct AnmId
 {
     enum
@@ -37,6 +47,7 @@ struct AnmId
     {
         i32 id;
         AnmIdFields fields;
+        AnmSnapshotIdFields snapshot_fields;
     };
 
     AnmId()
