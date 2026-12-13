@@ -1501,6 +1501,7 @@ void PlayerInner::repopulate_options()
     if (player->inner.num_main_options != level)
     {
         i32 i;
+        Float3 pos(0.0f, 0.0f, 0.0f);
         for (i = 0; i < level; i++)
         {
             PlayerOption *option = &main_options[i];
@@ -1518,17 +1519,18 @@ void PlayerInner::repopulate_options()
                 (i32)(positions[layout[level - 1] + i + SHT_OPTION_POS_COUNT].y * 128.0f);
             Int2 *rel = player->inner.is_focused ? &option->scaled_preferred_pos_rel_to_player[1]
                                                  : &option->scaled_preferred_pos_rel_to_player[0];
-            option->scaled_preferred_pos.x = player->inner.pos_subpixel.x + rel->x;
-            option->scaled_preferred_pos.y = player->inner.pos_subpixel.y + rel->y;
-            option->scaled_cur_pos = option->scaled_preferred_pos;
-            Float3 pos(0.0f, 0.0f, 0.0f);
+            Int2 preferred;
+            preferred.x = player->inner.pos_subpixel.x + rel->x;
+            preferred.y = player->inner.pos_subpixel.y + rel->y;
+            option->scaled_preferred_pos = preferred;
+            option->scaled_cur_pos = preferred;
             option->anm_id = player->anm_file->create_vm_inline(g_main_option_scripts[g_Globals.character], &pos,
                                                                    0.0f, 0xe);
             get_vm_or_clear(option->anm_id)->entity_pos.y = -32.0f;
             option->active = 2;
             player = g_Player;
         }
-        for (; i < 4; i++)
+        for (; static_cast<u32>(i) < 4; i++)
         {
             main_options[i].active = 0;
             interrupt_tree_inline(main_options[i].anm_id, 1);
@@ -1544,6 +1546,7 @@ void PlayerInner::repopulate_options()
     {
         layout = g_season_option_layouts[g_Globals.subseason];
         i32 i;
+        Float3 pos(0.0f, 0.0f, 0.0f);
         for (i = 0; i < season_level; i++)
         {
             PlayerOption *option = &subseason_options[i];
@@ -1561,17 +1564,18 @@ void PlayerInner::repopulate_options()
                 (i32)(positions[layout[season_level - 1] + i + SHT_OPTION_POS_COUNT].y * 128.0f);
             Int2 *rel = player->inner.is_focused ? &option->scaled_preferred_pos_rel_to_player[1]
                                                  : &option->scaled_preferred_pos_rel_to_player[0];
-            option->scaled_preferred_pos.x = player->inner.pos_subpixel.x + rel->x;
-            option->scaled_preferred_pos.y = player->inner.pos_subpixel.y + rel->y;
-            option->scaled_cur_pos = option->scaled_preferred_pos;
-            Float3 pos(0.0f, 0.0f, 0.0f);
+            Int2 preferred;
+            preferred.x = player->inner.pos_subpixel.x + rel->x;
+            preferred.y = player->inner.pos_subpixel.y + rel->y;
+            option->scaled_preferred_pos = preferred;
+            option->scaled_cur_pos = preferred;
             option->anm_id = g_Player->subseason_anm_file->create_vm_inline(
                 g_season_option_scripts[g_Globals.subseason], &pos, 0.0f, 0xe);
             get_vm_or_clear(option->anm_id)->entity_pos.y = -32.0f;
             option->active = 2;
             player = g_Player;
         }
-        for (; i < 8; i++)
+        for (; static_cast<u32>(i) < 8; i++)
         {
             subseason_options[i].active = 0;
             interrupt_tree_inline(subseason_options[i].anm_id, 1);
