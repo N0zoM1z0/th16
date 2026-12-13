@@ -1181,14 +1181,14 @@ void Bullet::run_ex()
                         .value;
                 params.speed = ex->s <= -999990.0f ? speed : ex->s;
                 params.flags |= 1;
-                params.laser_new_arg_1 = ex->m;
-                params.laser_new_arg_2 = ex->n;
+                params.initial_length = ex->m;
+                params.target_length = ex->n;
                 ex_index++;
                 ++ex;
-                params.laser_new_arg_3 = ex->r;
+                params.end_distance = ex->r;
                 params.shot_sfx = ex->a;
                 params.shot_transform_sfx = ex->b;
-                params.laser_new_arg_4 = ex->s;
+                params.width = ex->s;
                 params.distance = ex->m;
                 params.start_transform = ex->c;
                 LaserManager *mgr = g_LaserManager;
@@ -1227,8 +1227,8 @@ void Bullet::run_ex()
                                          : ZunAngle(ex->r >= 999990.0f ? g_Player->angle_to_player(start_pos) : ex->r))
                         .value;
                 params.speed = ex->s <= -999990.0f ? speed : ex->s;
-                params.laser_new_arg_1 = ex->m;
-                params.laser_new_arg_2 = ex->n;
+                params.initial_length = ex->m;
+                params.target_length = ex->n;
                 ex_index++;
                 ++ex;
                 params.start_time = ex->a;
@@ -1237,7 +1237,7 @@ void Bullet::run_ex()
                 params.shot_sfx = 0x12;
                 params.shot_transform_sfx = -1;
                 params.shrink_time = ex->d;
-                params.laser_new_arg_4 = ex->r;
+                params.width = ex->r;
                 params.distance = ex->s;
                 LaserManager *mgr = g_LaserManager;
                 if (mgr->list_length < 0x200)

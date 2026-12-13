@@ -99,7 +99,7 @@ class LaserDataInf
     Float3 tip_offset;
     f32 angle;
     // Length of the hitbox along the laser; infinite lasers grow it to
-    // laser_new_arg_2.
+    // target_length.
     f32 hit_length;
     f32 width;
     f32 length;
@@ -190,10 +190,12 @@ struct LaserLineInner
     D3DXVECTOR3 start_pos;
     f32 ang_aim;
     // ExpHP: __bmgr_00c__was_128, __bmgr_008__was_16.
-    f32 laser_new_arg_2;
-    f32 laser_new_arg_1;
-    f32 laser_new_arg_3;
-    f32 laser_new_arg_4;
+    // The line grows from initial_length up to target_length. A positive
+    // end_distance limits the distance of its tip from the starting point.
+    f32 target_length;
+    f32 initial_length;
+    f32 end_distance;
+    f32 width;
     // ExpHP: spd1.
     f32 speed;
     i32 bullet_type;
@@ -211,6 +213,10 @@ struct LaserLineInner
         memset(this, 0, sizeof(*this));
     }
 };
+static_assert(offsetof(LaserLineInner, target_length) == 0x10, "line target length offset");
+static_assert(offsetof(LaserLineInner, initial_length) == 0x14, "line initial length offset");
+static_assert(offsetof(LaserLineInner, end_distance) == 0x18, "line end distance offset");
+static_assert(offsetof(LaserLineInner, width) == 0x1c, "line width offset");
 static_assert(offsetof(LaserLineInner, ex) == 0x38, "LaserLineInner::ex");
 static_assert(offsetof(LaserLineInner, shot_sfx) == 0x350, "LaserLineInner::shot_sfx");
 
@@ -268,9 +274,9 @@ struct LaserInfiniteInnerData
     D3DXVECTOR3 velocity;
     f32 ang_aim;
     f32 laser_st_rotation;
-    f32 laser_new_arg_2;
-    f32 laser_new_arg_1;
-    f32 laser_new_arg_4;
+    f32 target_length;
+    f32 initial_length;
+    f32 width;
     // ExpHP: spd1.
     f32 speed;
     // laserTiming: frames of the thin warning line, of widening, at full
@@ -306,6 +312,9 @@ struct LaserInfiniteInner : LaserInfiniteInnerData
 {
     DECOMP_NOINLINE LaserInfiniteInner();
 };
+static_assert(offsetof(LaserInfiniteInnerData, target_length) == 0x20, "infinite laser target length offset");
+static_assert(offsetof(LaserInfiniteInnerData, initial_length) == 0x24, "infinite laser initial length offset");
+static_assert(offsetof(LaserInfiniteInnerData, width) == 0x28, "infinite laser width offset");
 static_assert(offsetof(LaserInfiniteInnerData, initial_ex_index) == 0x50,
               "infinite laser et_ex cursor offset");
 static_assert(sizeof(LaserInfiniteInnerData) == 0x378, "LaserInfiniteInnerData size");
@@ -404,7 +413,7 @@ struct LaserCurveInner
 {
     D3DXVECTOR3 start_pos;
     f32 ang_aim;
-    f32 laser_new_arg_4;
+    f32 width;
     // ExpHP: spd1.
     f32 speed;
     i32 type;
@@ -503,9 +512,9 @@ struct LaserBeamInner
     u8 unk_c[0x18 - 0xc];
     f32 ang_aim;
     u8 unk_1c[4];
-    // laser_new_arg_3.
+    // Third laserNew argument.
     f32 length;
-    f32 laser_new_arg_4;
+    f32 width;
     // Instruction 713's second argument.
     i32 id;
     i32 color;

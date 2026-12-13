@@ -123,12 +123,12 @@ i32 LaserInfiniteInf::on_tick()
             ex_invuln_remaining_frames--;
         }
     }
-    if (hit_length < inner.laser_new_arg_2)
+    if (hit_length < inner.target_length)
     {
         hit_length = length * g_game_speed + hit_length;
-        if (hit_length > inner.laser_new_arg_2)
+        if (hit_length > inner.target_length)
         {
-            hit_length = inner.laser_new_arg_2;
+            hit_length = inner.target_length;
         }
     }
     i32 i = 0;
@@ -177,11 +177,11 @@ i32 LaserInfiniteInf::on_tick()
         {
             timer.set_value(0);
             state = LASER_STATE_ACTIVE;
-            width = inner.laser_new_arg_4;
+            width = inner.width;
         }
         else
         {
-            width = inner.laser_new_arg_4 * timer.current_f / inner.expand_time;
+            width = inner.width * timer.current_f / inner.expand_time;
             break;
         }
     case LASER_STATE_ACTIVE:
@@ -196,7 +196,7 @@ i32 LaserInfiniteInf::on_tick()
         {
             return 1;
         }
-        width = inner.laser_new_arg_4 - timer.current_f * inner.laser_new_arg_4 / inner.shrink_time;
+        width = inner.width - timer.current_f * inner.width / inner.shrink_time;
         break;
     }
     check_graze_or_kill(0);

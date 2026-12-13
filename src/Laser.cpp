@@ -1291,7 +1291,7 @@ i32 LaserLineInf::cancel_as_bomb_circle(Float3 *center, f32 radius, i32 mode, i3
                 pending_delete = 1;
                 return count;
             }
-            inner.laser_new_arg_2 = hit_length;
+            inner.target_length = hit_length;
             start_offset = (f32)j * 16.0f;
         }
         i32 run = 0;
@@ -1307,7 +1307,7 @@ i32 LaserLineInf::cancel_as_bomb_circle(Float3 *center, f32 radius, i32 mode, i3
             if (j < i)
             {
                 f32 len = (f32)run * 16.0f;
-                inner.laser_new_arg_2 -= hit_length - len;
+                inner.target_length -= hit_length - len;
                 hit_length = len;
                 if (24.0f > len)
                 {
@@ -1332,8 +1332,8 @@ i32 LaserLineInf::cancel_as_bomb_circle(Float3 *center, f32 radius, i32 mode, i3
                         run++;
                     } while (j < i);
                     LaserLineInner params = inner;
-                    params.laser_new_arg_2 = params.laser_new_arg_1 = (f32)run * 16.0f;
-                    if (params.laser_new_arg_1 > 24.0f)
+                    params.target_length = params.initial_length = (f32)run * 16.0f;
+                    if (params.initial_length > 24.0f)
                     {
                         params.start_pos = origin + step * (f32)start;
                         allocate_line_laser_inline(&params);
@@ -1781,10 +1781,10 @@ i32 LaserInfiniteInf::cancel_as_bomb_circle(Float3 *center, f32 radius, i32 mode
                 params.speed = 8.0f;
                 params.bullet_type = inner.type;
                 params.bullet_color = inner.color;
-                params.laser_new_arg_2 = params.laser_new_arg_1 = (f32)run * 16.0f;
+                params.target_length = params.initial_length = (f32)run * 16.0f;
                 params.ang_aim = angle;
-                params.laser_new_arg_4 = width;
-                params.laser_new_arg_3 = inner.laser_new_arg_2 - start_f * 16.0f;
+                params.width = width;
+                params.end_distance = inner.target_length - start_f * 16.0f;
                 allocate_line_laser_inline(&params);
             }
         }
@@ -2078,7 +2078,7 @@ i32 LaserLineInf::cancel_as_bomb_rectangle(Float3 *center, Float3 *size, f32 rec
                 pending_delete = 1;
                 return count;
             }
-            inner.laser_new_arg_2 = hit_length;
+            inner.target_length = hit_length;
             start_offset = (f32)j * 16.0f;
         }
         i32 run = 0;
@@ -2094,7 +2094,7 @@ i32 LaserLineInf::cancel_as_bomb_rectangle(Float3 *center, Float3 *size, f32 rec
             if (j < i)
             {
                 f32 len = (f32)run * 16.0f;
-                inner.laser_new_arg_2 -= hit_length - len;
+                inner.target_length -= hit_length - len;
                 hit_length = len;
                 if (24.0f > len)
                 {
@@ -2119,8 +2119,8 @@ i32 LaserLineInf::cancel_as_bomb_rectangle(Float3 *center, Float3 *size, f32 rec
                         run++;
                     } while (j < i);
                     LaserLineInner params = inner;
-                    params.laser_new_arg_2 = params.laser_new_arg_1 = (f32)run * 16.0f;
-                    if (params.laser_new_arg_1 > 24.0f)
+                    params.target_length = params.initial_length = (f32)run * 16.0f;
+                    if (params.initial_length > 24.0f)
                     {
                         params.start_pos = origin + step * (f32)start;
                         allocate_line_laser_inline(&params);
@@ -2270,13 +2270,13 @@ i32 LaserInfiniteInf::cancel_as_bomb_rectangle(Float3 *center, Float3 *size, f32
             params.distance = 0.0f;
             params.shot_sfx = -1;
             params.shot_transform_sfx = -1;
-            params.laser_new_arg_2 = params.laser_new_arg_1 = (f32)run * 16.0f;
+            params.target_length = params.initial_length = (f32)run * 16.0f;
             params.start_pos = origin + step * (f32)start;
             params.ang_aim = angle;
             params.bullet_type = inner.type;
-            params.laser_new_arg_4 = width;
+            params.width = width;
             params.bullet_color = inner.color;
-            params.laser_new_arg_3 = inner.laser_new_arg_2 - (f32)start * 16.0f;
+            params.end_distance = inner.target_length - (f32)start * 16.0f;
             params.flags ^= (params.flags ^ (inner.flags >> 1)) & 1;
             allocate_line_laser_inline(&params);
         }
@@ -2329,7 +2329,7 @@ i32 LaserInfiniteInf::initialize(void *params)
         *(volatile f32 *)&position.x += offset.x;
         *(volatile f32 *)&position.y += offset.y;
     }
-    hit_length = inner.laser_new_arg_1;
+    hit_length = inner.initial_length;
     length = inner.speed;
     angle = inner.ang_aim;
     ex_index = inner.initial_ex_index;
@@ -2425,7 +2425,7 @@ i32 LaserCurveInf::initialize(void *params)
         *py += offset.y;
         inner.start_pos = position;
     }
-    width = inner.laser_new_arg_4;
+    width = inner.width;
     angle = inner.ang_aim;
     length = inner.speed;
     laser_sincosmul(&tip_offset, angle, length);
@@ -2557,7 +2557,7 @@ i32 LaserCurveInf::on_draw()
             f32 cur = wrap_angle(segment->angle + ZUN_PI / 2);
             a = laser_mid_angle(cur, wrap_angle(segment[-1].angle + ZUN_PI / 2));
         }
-        laser_sincosmul(&vertex->position.xyz, a, inner.laser_new_arg_4 * 0.5f);
+        laser_sincosmul(&vertex->position.xyz, a, inner.width * 0.5f);
         // x and y as a vector add, z through a pointer to the segment's z
         // (one per vertex): the original loads the segment's z and adds the
         // vertex's.
@@ -2583,7 +2583,7 @@ i32 LaserCurveInf::on_draw()
             f32 cur = wrap_angle(segment->angle - ZUN_PI / 2);
             a = laser_mid_angle(cur, wrap_angle(segment[-1].angle - ZUN_PI / 2));
         }
-        laser_sincosmul(&vertex->position.xyz, a, inner.laser_new_arg_4 * 0.5f);
+        laser_sincosmul(&vertex->position.xyz, a, inner.width * 0.5f);
         D3DXVec2Add((Float2 *)&vertex->position.xyz, (Float2 *)&segment->pos, (Float2 *)&vertex->position.xyz);
         {
             f32 *segment_z = &segment->pos.z;
@@ -2998,7 +2998,7 @@ static inline void line_vm_set_height(AnmVm *vm, AnmManager *manager, f32 height
 }
 
 // One frame: the et_ex steps until none asks to run again, growth (or, at
-// full length, moving and shrinking to laser_new_arg_3), leaving the screen
+// full length, moving and shrinking to end_distance), leaving the screen
 // once the two delay timers ran out, then the graze check and the VMs.
 // Nonzero once the laser is done.
 // TODO: recover the movement/offscreen SSE inputs and acceleration-call register.
@@ -3066,12 +3066,12 @@ i32 LaserLineInf::on_tick()
             ex_invuln_remaining_frames--;
         }
     } while (again != 0);
-    if (hit_length < inner.laser_new_arg_2)
+    if (hit_length < inner.target_length)
     {
         hit_length += length * g_game_speed;
-        if (hit_length > inner.laser_new_arg_2)
+        if (hit_length > inner.target_length)
         {
-            hit_length = inner.laser_new_arg_2;
+            hit_length = inner.target_length;
         }
     }
     else
@@ -3080,10 +3080,10 @@ i32 LaserLineInf::on_tick()
         // Snapshot the scaled tip before updating the position.
         Float3 v = line_step_offset(tip_offset, g_game_speed);
         D3DXVec3Add(&position, &position, &v);
-        if (inner.laser_new_arg_3 > 0.0f && hit_length + start_offset > inner.laser_new_arg_3)
+        if (inner.end_distance > 0.0f && hit_length + start_offset > inner.end_distance)
         {
-            hit_length = inner.laser_new_arg_3 - start_offset;
-            inner.laser_new_arg_2 = hit_length;
+            hit_length = inner.end_distance - start_offset;
+            inner.target_length = hit_length;
             if (0.0f >= hit_length)
             {
                 return 1;
@@ -3510,11 +3510,11 @@ i32 LaserLineInf::initialize(void *params)
         position.x += offset.x;
         position.y += offset.y;
     }
-    width = inner.laser_new_arg_4;
-    hit_length = inner.laser_new_arg_1;
+    width = inner.width;
+    hit_length = inner.initial_length;
     length = inner.speed;
     angle = inner.ang_aim;
-    if (inner.laser_new_arg_1 > inner.laser_new_arg_2)
+    if (inner.initial_length > inner.target_length)
     {
         start_offset = 0.01f;
     }

@@ -75,8 +75,19 @@ struct EnemyBulletShooter
 {
     i32 type;
     u32 color;
-    // Where the bullets come from.
-    D3DXVECTOR3 pos;
+    // Bullet shots use the position; laserNew reuses the same three words
+    // for its length parameters.
+    union
+    {
+        D3DXVECTOR3 pos;
+        struct
+        {
+            f32 initial_length;
+            f32 target_length;
+            // End distance for a line laser, length for a beam.
+            f32 end_distance;
+        } laser_lengths;
+    };
     // Aim angle and the angle between the bullets of a layer.
     f32 ang_aim;
     f32 ang_bullet_dist;
@@ -87,8 +98,8 @@ struct EnemyBulletShooter
     f32 distance;
     // The etEx transforms the next shot gets.
     BulletEx ex[0x12];
-    // laserNew's fourth argument; the first three go into pos.
-    f32 laser_new_arg_4;
+    // laserNew's fourth argument.
+    f32 laser_width;
     u8 unk_344[0x350 - 0x344];
     // laserTiming's four phase parameters.
     EnemyLaserTiming laser_timing;
@@ -116,6 +127,9 @@ struct EnemyBulletShooter
     }
 };
 
+static_assert(offsetof(EnemyBulletShooter, pos) == 8, "shooter position offset");
+static_assert(offsetof(EnemyBulletShooter, laser_lengths) == 8, "shooter laser length overlay");
+static_assert(offsetof(EnemyBulletShooter, laser_width) == 0x340, "shooter laser width offset");
 static_assert(offsetof(EnemyBulletShooter, laser_timing) == 0x350,
               "shooter laser timing offset");
 static_assert(offsetof(EnemyBulletShooter, flags) == 0x360,

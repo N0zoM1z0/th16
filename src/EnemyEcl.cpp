@@ -2047,10 +2047,10 @@ int EnemyData::ecl_run_over_300()
     case ECL_OP_LASER_NEW:
     {
         i32 idx = get_int_arg(0);
-        bullet_props[idx].pos.x = get_float_arg(EclFloatArgIndex{1});
-        bullet_props[idx].pos.y = get_float_arg(EclFloatArgIndex{2});
-        bullet_props[idx].pos.z = get_float_arg(EclFloatArgIndex{3});
-        bullet_props[idx].laser_new_arg_4 = get_float_arg(EclFloatArgIndex{4});
+        bullet_props[idx].laser_lengths.initial_length = get_float_arg(EclFloatArgIndex{1});
+        bullet_props[idx].laser_lengths.target_length = get_float_arg(EclFloatArgIndex{2});
+        bullet_props[idx].laser_lengths.end_distance = get_float_arg(EclFloatArgIndex{3});
+        bullet_props[idx].laser_width = get_float_arg(EclFloatArgIndex{4});
         break;
     }
     // laserTiming(et, start, expand, duration, shrink, flags): the infinite
@@ -2251,18 +2251,18 @@ int EnemyData::ecl_run_over_300()
         params.bullet_color = bullet_color;
         params.ang_aim = normalize_angle(ang_aim);
         params.speed = shooter.spd1;
-        params.laser_new_arg_1 = shooter.pos.x;
-        const f32 arg_2 = shooter.pos.y;
+        params.initial_length = shooter.laser_lengths.initial_length;
+        const f32 arg_2 = shooter.laser_lengths.target_length;
         params.flags = shooter.flags | 1;
         const i32 shot_sfx = shooter.shot_sfx;
-        params.laser_new_arg_2 = arg_2;
-        const f32 arg_3 = shooter.pos.z;
+        params.target_length = arg_2;
+        const f32 arg_3 = shooter.laser_lengths.end_distance;
         params.shot_sfx = shot_sfx;
         const i32 transform_sfx = shooter.shot_transform_sfx;
-        params.laser_new_arg_3 = arg_3;
-        const f32 arg_4 = shooter.laser_new_arg_4;
+        params.end_distance = arg_3;
+        const f32 arg_4 = shooter.laser_width;
         params.shot_transform_sfx = transform_sfx;
-        params.laser_new_arg_4 = arg_4;
+        params.width = arg_4;
         params.distance = shooter.distance;
         g_LaserManager->allocate_new_laser(LASER_LINE, &params);
         break;
@@ -2298,13 +2298,13 @@ int EnemyData::ecl_run_over_300()
         params.expand_time = shooter.laser_timing.expand_time;
         params.speed = shooter.spd1;
         params.duration = shooter.laser_timing.duration;
-        params.laser_new_arg_1 = shooter.pos.x;
+        params.initial_length = shooter.laser_lengths.initial_length;
         params.shrink_time = shooter.laser_timing.shrink_time;
         params.flags = shooter.flags | 2;
-        params.laser_new_arg_2 = shooter.pos.y;
-        const f32 arg_4 = shooter.laser_new_arg_4;
+        params.target_length = shooter.laser_lengths.target_length;
+        const f32 arg_4 = shooter.laser_width;
         const i32 shot_sfx = shooter.shot_sfx;
-        params.laser_new_arg_4 = arg_4;
+        params.width = arg_4;
         const f32 distance = shooter.distance;
         params.shot_sfx = shot_sfx;
         const i32 transform_sfx = shooter.shot_transform_sfx;
@@ -2327,8 +2327,8 @@ int EnemyData::ecl_run_over_300()
         params.color = color;
         params.ang_aim = normalize_angle(ang_aim);
         const i32 timing = shooter.laser_timing.start_time;
-        params.laser_new_arg_4 = shooter.laser_new_arg_4;
-        params.length = shooter.pos.z;
+        params.width = shooter.laser_width;
+        params.length = shooter.laser_lengths.end_distance;
         const f32 distance = shooter.distance;
         params.timing = timing;
         params.distance = distance;
@@ -2370,9 +2370,9 @@ int EnemyData::ecl_run_over_300()
         params.shot_sfx = shot_sfx;
         const i32 transform_sfx = shooter.shot_transform_sfx;
         params.speed = speed;
-        const f32 arg_4 = shooter.laser_new_arg_4;
+        const f32 arg_4 = shooter.laser_width;
         params.shot_transform_sfx = transform_sfx;
-        params.laser_new_arg_4 = arg_4;
+        params.width = arg_4;
         params.distance = shooter.distance;
         g_LaserManager->allocate_new_laser(LASER_CURVE, &params);
         break;
