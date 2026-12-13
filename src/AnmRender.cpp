@@ -486,7 +486,7 @@ int __fastcall anm_fan_init(AnmVm *vm)
     data->unk_4a8 = g_replay_safe_rng.randf_neg_1_to_1() * (1.0f / 120.0f);
     f32 angle = -ZUN_PI;
     RenderVertex144 *vertex = &data->vertices[1];
-    *(Float3 *)&data->vertices[0].pos = vm->entity_pos + vm->pos;
+    data->vertices[0].position.xyz = vm->entity_pos + vm->pos;
     data->vertices[0].pos.w = 1.0f;
     data->vertices[0].uv.x = 0.5f;
     data->vertices[0].uv.y = 0.5f;
@@ -517,8 +517,8 @@ int __fastcall anm_fan_init(AnmVm *vm)
         {
             speed = 1.0f / 15.0f;
         }
-        fan_sincosmul((Float3 *)&vertex->pos, angle, *radius);
-        *(Float3 *)&vertex->pos += vm->pos + vm->entity_pos;
+        fan_sincosmul(&vertex->position.xyz, angle, *radius);
+        vertex->position.xyz += vm->pos + vm->entity_pos;
         angle += ZUN_2PI / 31.0f;
         vertex++;
         radius++;
@@ -564,7 +564,7 @@ i32 __fastcall anm_on_tick_fan(AnmVm *vm)
 {
     AnmFanData *data = (AnmFanData *)vm->extra_data;
     f32 angle = -ZUN_PI;
-    *(Float3 *)&data->vertices[0].pos = vm->entity_pos + vm->pos;
+    data->vertices[0].position.xyz = vm->entity_pos + vm->pos;
     fan_scroll_u(data, &data->vertices[0]);
     fan_scroll_v(data, &data->vertices[0]);
     data->vertices[0].diffuse = vm->color_1.d3d;
@@ -579,9 +579,9 @@ i32 __fastcall anm_on_tick_fan(AnmVm *vm)
         vertex->diffuse_color.a = 0;
         // Growth for the same point, within the contiguous float buffer.
         *radius = *(radius + AnmFanData::RADIUS_COUNT) + *radius;
-        fan_sincosmul((Float3 *)&vertex->pos, angle, *radius);
+        fan_sincosmul(&vertex->position.xyz, angle, *radius);
         angle += ZUN_2PI / 31.0f;
-        *(Float3 *)&vertex->pos += vm->entity_pos + vm->pos;
+        vertex->position.xyz += vm->entity_pos + vm->pos;
         vertex++;
         radius++;
     }

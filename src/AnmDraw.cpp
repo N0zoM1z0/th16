@@ -68,10 +68,10 @@ i32 AnmManager::render_sprite_2d(AnmVm *vm, i32 flags)
     {
         ZUN_ASM_SNAP_QUAD_TO_PIXEL_CENTERS(g_sprite_temp_buffer, g_pixel_center_offset);
     }
-    vm->last_rendered_quad_in_surface_space[0] = *(Float3 *)&g_sprite_temp_buffer[0].pos;
-    vm->last_rendered_quad_in_surface_space[1] = *(Float3 *)&g_sprite_temp_buffer[1].pos;
-    vm->last_rendered_quad_in_surface_space[2] = *(Float3 *)&g_sprite_temp_buffer[2].pos;
-    vm->last_rendered_quad_in_surface_space[3] = *(Float3 *)&g_sprite_temp_buffer[3].pos;
+    vm->last_rendered_quad_in_surface_space[0] = g_sprite_temp_buffer[0].position.xyz;
+    vm->last_rendered_quad_in_surface_space[1] = g_sprite_temp_buffer[1].position.xyz;
+    vm->last_rendered_quad_in_surface_space[2] = g_sprite_temp_buffer[2].position.xyz;
+    vm->last_rendered_quad_in_surface_space[3] = g_sprite_temp_buffer[3].position.xyz;
     g_sprite_temp_buffer[0].uv.x = vm->uv_scroll_pos.x + vm->uv_quad_of_sprite[0].x;
     g_sprite_temp_buffer[0].uv.y = vm->uv_quad_of_sprite[0].y + vm->uv_scroll_pos.y;
     g_sprite_temp_buffer[1].uv.x = (vm->uv_quad_of_sprite[1].x - vm->uv_quad_of_sprite[0].x) * vm->uv_scale.x +
@@ -960,8 +960,8 @@ HARNESS_CALLED i32 AnmManager::draw_vm(AnmVm *vm)
             return -1;
         }
         AnmVm::write_sprite_corners__without_rot(
-            vm, (Float3 *)&g_sprite_temp_buffer[0].pos, (Float3 *)&g_sprite_temp_buffer[1].pos,
-            (Float3 *)&g_sprite_temp_buffer[2].pos, (Float3 *)&g_sprite_temp_buffer[3].pos);
+            vm, &g_sprite_temp_buffer[0].position.xyz, &g_sprite_temp_buffer[1].position.xyz,
+            &g_sprite_temp_buffer[2].position.xyz, &g_sprite_temp_buffer[3].position.xyz);
         return render_sprite_2d(vm, ANM_SPRITE_SNAP_TO_PIXELS);
     case ANM_RENDER_SPRITE_ROTATED:
     case ANM_RENDER_SPRITE_ROTATED_3:
@@ -970,8 +970,8 @@ HARNESS_CALLED i32 AnmManager::draw_vm(AnmVm *vm)
             return -1;
         }
         AnmVm::write_sprite_corners__with_z_rot(
-            vm, (Float3 *)&g_sprite_temp_buffer[0].pos, (Float3 *)&g_sprite_temp_buffer[1].pos,
-            (Float3 *)&g_sprite_temp_buffer[2].pos, (Float3 *)&g_sprite_temp_buffer[3].pos);
+            vm, &g_sprite_temp_buffer[0].position.xyz, &g_sprite_temp_buffer[1].position.xyz,
+            &g_sprite_temp_buffer[2].position.xyz, &g_sprite_temp_buffer[3].position.xyz);
         return render_sprite_2d(vm, 0);
     case ANM_RENDER_BILLBOARD:
         if (is_transparent(vm))
@@ -1032,8 +1032,8 @@ HARNESS_CALLED i32 AnmManager::draw_vm(AnmVm *vm)
             return -1;
         }
         AnmVm::write_sprite_corners__without_rot(
-            vm, (Float3 *)&g_sprite_temp_buffer[0].pos, (Float3 *)&g_sprite_temp_buffer[1].pos,
-            (Float3 *)&g_sprite_temp_buffer[2].pos, (Float3 *)&g_sprite_temp_buffer[3].pos);
+            vm, &g_sprite_temp_buffer[0].position.xyz, &g_sprite_temp_buffer[1].position.xyz,
+            &g_sprite_temp_buffer[2].position.xyz, &g_sprite_temp_buffer[3].position.xyz);
         return render_sprite_2d(vm, 0);
     case ANM_RENDER_RECT:
     case ANM_RENDER_RECT_GRAD:

@@ -288,15 +288,29 @@ struct AnmFastVm
 
 // Vertex formats of the batched sprites and primitives (ExpHP:
 // zRenderVertex144, zRenderVertex044).
+struct RenderVertexPosition
+{
+    Float3 xyz;
+    f32 rhw;
+};
+static_assert(sizeof(RenderVertexPosition) == 0x10, "transformed vertex position extent");
+static_assert(offsetof(RenderVertexPosition, rhw) == 0xc, "transformed vertex rhw offset");
+
 struct RenderVertex144
 {
-    D3DXVECTOR4 pos;
+    union
+    {
+        D3DXVECTOR4 pos;
+        RenderVertexPosition position;
+    };
     union
     {
         D3DCOLOR diffuse;
         ZunColor diffuse_color;
     };
     Float2 uv;
+
+    RenderVertex144() {}
 };
 static_assert(offsetof(RenderVertex144, diffuse_color) == 0x10, "transformed vertex diffuse color offset");
 static_assert(sizeof(RenderVertex144) == 0x1c, "transformed textured vertex stride");
