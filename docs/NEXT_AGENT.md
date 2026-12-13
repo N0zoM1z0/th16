@@ -2,6 +2,51 @@
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first.
 
+The r34 checkpoint `d3b0741` restores the independent punctuation
+branches of the horizontal center/end alignment loops in
+AsciiInf::draw_string (0x408650), captures scale Y before the scale
+flag store, and retains the glyph width reference until publication.
+The candidate owner changes from 2204 to 2176 bytes. Compare only the
+code prefix for the instruction diagnostic: the candidate includes
+three direct tables totaling 76 bytes, whereas the recorded 2128-byte
+target boundary stops at the return. The target's compound dispatch
+ownership still requires its independent review. Do not infer closure
+from the extent change. The normalized code alignment improves from
+364/463 to 427/463 instructions. Separate end-alignment branches give
+2180 bytes and 411 aligned instructions; adding center branches gives
+2180 and 421. Capturing both scale components with a width reference
+gives 2176 and 424; retaining the X field reference gives 427.
+The first combined end-branch/late-width-store control gives 2072
+bytes and is not retained. The original still reads the sprite
+address twice; the candidate coalesces those reads. Remaining
+constant-register allocation and code extent differences are open.
+
+`d5baed9` restores the signed 32-bit AsciiFont and AsciiAlign fields
+in AsciiStr and AsciiInf, replacing the literal settings in Bomb, GUI,
+menu and Popup callers. The string record retains extent 0x138,
+font at +0x120 and alignment at +0x130/+0x134. The final linked text,
+data, relocations and function map reproduce the retained ASCII
+checkpoint; rdata varies. The 120-byte ASCII compaction tick and
+551-byte season gauge retain their complete local passes.
+
+Rejected smaller-owner controls: sharing four rectangle corner
+scalars shrinks draw_rect from 835 to 760 bytes and reduces normalized
+alignment from 171 to 119/218. Reloading the texture after Release
+with delayed surface initialization produces 95 bytes rather than
+99/101 and loses alignment. Explicit global screen-copy receiver
+and slot indexing produce 118/119 bytes but omit the target's
+frame slot and retain EBX as receiver; the actual request aggregate
+produces 131 bytes with 24/42 aligned instructions versus 27 for the
+121-byte baseline. All losing controls are restored.
+
+The final affected audit `.analysis/gpt-web-20261213-r34/final.json`
+covers 442 owners: 397 exact, 33 incomplete and 12 mismatch. Only
+draw_string's extent changes in the 348-owner starting/retained
+comparison. All 348 retained results reproduce the final build.
+Seven numbered trials and the isolated retained/baseline builds
+are archived under r34. No new strict owner or Factory acceptance
+is claimed.
+
 The r33 checkpoint `350b973` recovers the PlayerBullet enemy
 reference as the existing four-byte EnemyRef, now in its own header.
 The 13-byte homing initialization, 467-byte homing tick, 16-byte
