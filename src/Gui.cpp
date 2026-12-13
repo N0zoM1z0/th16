@@ -2562,16 +2562,16 @@ i32 Gui::on_draw_2_body()
         !(g_GameThread->flags_word & GAME_THREAD_MUSIC_RESTART))
     {
         AnmVm *vm = boss_timer_tens_vm;
-        f32 x = vm->pos.x + 16.0f;
-        f32 y = vm->pos.y - 7.0f;
-        pos = Float3(x, y, 0.0f);
+        pos.z = 0.0f;
+        pos.x = vm->pos.x + 16.0f;
+        pos.y = vm->pos.y - 7.0f;
         ascii->color = vm->color_1;
         ascii->font_id = ASCII_FONT_LARGE;
         ascii->group = 2;
         ascii->create_stringf(&pos, ".");
         ascii = g_AsciiManager;
-        pos.x = x + 8.0f;
-        pos.y = y + 6.0f;
+        pos.x += 8.0f;
+        pos.y += 6.0f;
         ascii->scale.x = 0.6f;
         ascii->scale.y = 0.6f;
         ascii->create_stringf(&pos, "%.2d", boss_timer_hundredths);
@@ -2584,11 +2584,20 @@ i32 Gui::on_draw_2_body()
     }
 
     // The season level, faint while the gauge is out of the player's way.
-    D3DCOLOR level_colors[7] = {0x60606060, 0xa0b0b080, 0xb0b8b880, 0xc0c0c080, 0xd0d0d080, 0xe0e0e080, 0xffffff30};
     pos.x = -132.0f;
     pos.y = 446.0f;
     pos.z = 0.0f;
-    ascii->color.d3d = level_colors[g_Globals.season_level()];
+    D3DCOLOR level_colors[7] = {0x60606060, 0xa0b0b080, 0xb0b8b880, 0xc0c0c080, 0xd0d0d080, 0xe0e0e080, 0xffffff30};
+    i32 season_power = g_Globals.season_power;
+    i32 level = 0;
+    for (; level < SEASON_LEVEL_MAX; level++)
+    {
+        if (season_power < g_Globals.season_level_thresholds[level + 1])
+        {
+            break;
+        }
+    }
+    ascii->color.d3d = level_colors[level];
     if (hud_flags & GUI_SEASON_GAUGE_AWAY)
     {
         ascii->color.a = 0x40;
