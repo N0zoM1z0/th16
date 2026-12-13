@@ -1,6 +1,28 @@
 # TH16 reconstruction handoff
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first.
+The r19 checkpoints `f735a74` and `816cb51` close Item::collect_power
+(0x430100, all 665 bytes and 33 linked fields under local comparison) and
+improve ItemManager::on_tick_body from 3132 to 3116 bytes against 3100.
+The latter remains incomplete; its normalized code instruction diagnostic
+increases from 570 to 572. The 425-owner affected replay in
+`.analysis/gpt-web-20261213-r19/rising-retained.json` gives 377 exact,
+35 incomplete and 13 mismatch. Only the active tick owner's extent changes
+from the pickup checkpoint. The final guard reproduces the retained linked
+text, data, relocations and map; rdata differs. See
+[the item follow-up](knowledge/item-tick-inputs.md#2026-12-13--common-power-pickup-continuation-and-rising-motion).
+
+The upper ECL shared interpolation completion helper gives case 434 a
+374-byte extent (target 380, previous 389), but reduces the global dispatch
+comparison to 78/702 from 559. The explicit common label gives 21344 bytes
+and only 39 matching dispatch entries. Both are rejected. The file-selection
+restart helper brings call_sub to 626 bytes but reduces diagnostic
+instruction matches from 136 to 114. Snapshot callback reference and typed
+piercing subobject controls lose their preceding matches or extent. Replay
+name copy, sound string copy and line movement controls are restored.
+All eight trial batches and source snapshots are under the r19 directory.
+Keep the existing interpreters and the new pickup exact result.
+
 The r18 checkpoints `afd71b9` and `ed5b9fe` recover the spellcard state bits and the popup quad XYZ view. The affected replay in `.analysis/gpt-web-20261213-r18/final.json` reports 305 exact, 35 incomplete, and 8 mismatch across 348 owners. Text, data, relocations and the function address map are unchanged. The rdata section differs; full executable equality is not asserted. No new exact owner is claimed.
 
 Do not replace the two separate flag clears in Spellcard::start: that trial reduced the exact 1007-byte owner to 991 bytes. The Gui flag substitutions also changed 659 bytes of Gui::on_tick_body without resolving its incomplete verdict, and were restored. Popup digit fade counters reached the 1086-byte target extent but only matched 379 bytes; reject that length-only result. Mixed-shape damage query argument sharing reduced the 767-byte candidate to 725 (target 774); negative guards grew it to 785. Both were reverted. Other rejected experiments are in the r18 analysis directory (BGM preload, text alpha blur, HUD score, item collection, title key configuration, and ANM preload). Preserve the original forms unless new evidence supports a change.

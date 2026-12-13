@@ -82,3 +82,31 @@ and callee summaries before adding more local allocation controls.
 The private controls use the `.analysis/item-*` and
 `.analysis/globals-*` prefixes. `item-tick-retained.diff` is only a locating
 disassembly; the complete linked-owner report supplies the strict result.
+
+## 2026-12-13 — common power pickup continuation and rising motion
+
+`f735a74` closes the complete 665-byte `Item::collect_power` owner
+(0x430100), including all 33 linked fields. In the maximum-power branch,
+both the full-value and reduced-value cases share the final white score
+popup. Moving that single operation to the join retains both distinct
+first popups, score counters, and the subsequent score award. The old
+652-byte candidate is no longer the comparison input.
+
+`816cb51` forms the scaled displacement for a rising item and uses the
+SDK vector addition with displacement first. The generated rising-state
+movement itself is unchanged; the seasonal and autocollection movement
+blocks elsewhere in the same owner recover folded additions. The complete
+candidate shrinks from 3132 to 3116 bytes against 3100 original bytes.
+The normalized instruction alignment for the code prefix (excluding the
+64-byte table suffix) improves from 570 to 572 matching instructions.
+This is diagnostic progress, not a complete strict pass.
+
+The 425-owner incremental reports `item-retained.json` and
+`rising-retained.json` in `.analysis/gpt-web-20261213-r19/` report 377 exact,
+35 incomplete and 13 mismatch. The second report changes only the active
+tick owner's extent. The 665-byte pickup remains exact. Rewriting every
+state's position components at once reaches 3096 bytes but degrades the
+instruction diagnostic. Adding the SDK form to the season branch gives
+3120; adding it to falling gives 3112 but loses five aligned instructions.
+The free-list unlink helper grows spawn_item from 805 to 838. These trials
+are restored; continue from the isolated rising-motion checkpoint.

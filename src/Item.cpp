@@ -759,8 +759,7 @@ void Item::collect_full_power()
 }
 
 // The piv rounding is written out as in collect_point (see there).
-// TODO: register allocation: this and the value swap esi and edi (the frame
-// already realigns in the ebx form, as in the original).
+// Both maximum-power paths share the final white score popup.
 // FUNCTION: TH16 0x430100
 void Item::collect_power()
 {
