@@ -781,8 +781,8 @@ HARNESS_CALLED i32 ReplayManager::save(const char *path, const char *name, i32 u
     zun_encrypt(compressed, compressed_size, 0x5c, 0xe1, 0x400, compressed_size);
     RpyHeader *header = replay->rpy_file;
     header->size = offset;
-    header->compressed_size = compressed_size;
-    header->user_offset = header->compressed_size + sizeof(RpyHeader);
+    replay->rpy_file->compressed_size = compressed_size;
+    replay->rpy_file->user_offset = compressed_size + sizeof(RpyHeader);
     _chdir(g_GameWindow.save_dir);
     file_create(full_path);
     write_to_file(replay->rpy_file, sizeof(RpyHeader));
