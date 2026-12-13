@@ -185,7 +185,7 @@ HARNESS_CALLED f32 Player::angle_to_player(Float3 *pos)
 // Stage the half-width and position axes separately so the collision-bound
 // calculations retain the original's interleaved SIMD load order.
 // FUNCTION: TH16 0x4438c0
-HARNESS_CALLED i32 Player::check_hit_rect(Float3 *pos, Float3 *size, i32 graze_only)
+HARNESS_CALLED i32 Player::check_hit_rect(Float3 *pos, Float2 *size, i32 graze_only)
 {
     f32 half_x = size->x * 0.5f;
     f32 center_x = pos->x;

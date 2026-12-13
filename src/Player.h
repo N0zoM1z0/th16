@@ -671,7 +671,7 @@ struct Player
     // 0x4438c0, 0x4439e0. Whether a rectangle (pos, size) or circle hits
     // the player: 0 no, 1 hit (calling die unless invincible), 2 graze.
     // graze_only turns a hit into a graze.
-    HARNESS_CALLED i32 check_hit_rect(Float3 *pos, Float3 *size, i32 graze_only);
+    HARNESS_CALLED i32 check_hit_rect(Float3 *pos, Float2 *size, i32 graze_only);
     HARNESS_CALLED i32 check_hit_circle(Float3 *pos, f32 radius, i32 graze_only);
     // 0x443af0. The same for a rectangle reaching length from pos along
     // angle, width wide (lasers).

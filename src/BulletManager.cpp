@@ -1733,7 +1733,7 @@ HARNESS_CALLED i32 Bullet::check_player_collision(i32 graze_only)
     vm0.pos = g_zero_vec;
     if ((flags & BULLET_FLAG_HITBOX) && hitbox_diameter > 0.0f)
     {
-        Float3 *hitbox = (Float3 *)&hitbox_diameter;
+        Float2 *hitbox = &hitbox_size;
         Float3 *p = &pos;
         i32 result;
         if (!(flags & BULLET_FLAG_SCALED))
@@ -1749,9 +1749,9 @@ HARNESS_CALLED i32 Bullet::check_player_collision(i32 graze_only)
         }
         else if (!(flags & BULLET_FLAG_ROUND_HITBOX))
         {
-            D3DXVECTOR3 size;
-            size.x = (*hitbox)[0] * scale;
-            size.y = (*hitbox)[1] * scale;
+            Float2 size;
+            size.x = hitbox->x * scale;
+            size.y = hitbox->y * scale;
             result = g_Player->check_hit_rect(p, &size, graze_only);
         }
         else

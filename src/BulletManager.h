@@ -194,9 +194,16 @@ struct Bullet
     D3DXVECTOR3 velocity;
     f32 speed;
     f32 angle;
-    f32 hitbox_diameter;
-    // With hitbox_diameter, the size of a rectangular hitbox.
-    f32 hitbox_height;
+    union
+    {
+        Float2 hitbox_size;
+        struct
+        {
+            // Circular diameter, or width of a rectangular hitbox.
+            f32 hitbox_diameter;
+            f32 hitbox_height;
+        };
+    };
     // Position in BulletManager::bullets.
     i32 index;
     // Set by BULLET_EX_TAG. ECL funcset 1 restarts the transforms of
@@ -297,6 +304,8 @@ struct Bullet
         return *(ZunAngle *)&angle;
     }
 };
+static_assert(offsetof(Bullet, hitbox_size) == 0xc40, "bullet planar hitbox offset");
+static_assert(offsetof(Bullet, index) == 0xc48, "bullet index follows hitbox");
 static_assert(offsetof(Bullet, state) == 0xc72, "bullet lifecycle state binary offset");
 
 // 0x417140. The sprite mapping callback of bullet VMs: picks the sprite for
