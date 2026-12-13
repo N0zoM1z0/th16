@@ -124,12 +124,13 @@ i32 AnmManager::render_sprite_2d(AnmVm *vm, i32 flags)
     }
     if (!(flags & ANM_SPRITE_KEEP_COLORS))
     {
-        switch ((vm->flags_lo >> ANM_VM_COLOR_MODE_SHIFT) & 3)
+        const u32 color_flags = vm->flags_lo;
+        switch ((color_flags >> ANM_VM_COLOR_MODE_SHIFT) & 3)
         {
         case 0:
         case 1: {
             ZunColor color;
-            color.d3d = (vm->flags_lo & ANM_VM_COLOR_MODE_MASK) ? vm->color_2.d3d : vm->color_1.d3d;
+            color.d3d = (color_flags & ANM_VM_COLOR_MODE_MASK) == 0 ? vm->color_1.d3d : vm->color_2.d3d;
             u8 r, g, b, a;
             if ((vm->flags_hi & ANM_VM_COLORIZE_CHILDREN) && vm->parent_vm != NULL)
             {
@@ -176,7 +177,7 @@ i32 AnmManager::render_sprite_2d(AnmVm *vm, i32 flags)
                 color_2.a = color_mul(color_2.a, global_tint.a);
             }
             g_sprite_temp_buffer[3].diffuse = color_2.d3d;
-            if ((vm->flags_lo & ANM_VM_COLOR_MODE_MASK) == ANM_VM_COLOR_MODE_2)
+            if ((color_flags & ANM_VM_COLOR_MODE_MASK) == ANM_VM_COLOR_MODE_2)
             {
                 g_sprite_temp_buffer[1].diffuse = color_2.d3d;
                 g_sprite_temp_buffer[2].diffuse = color_1.d3d;
