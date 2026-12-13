@@ -873,42 +873,42 @@ HARNESS_CALLED i32 Player::compute_damage_to_enemy(Float3 *pos, Float2 *size, f3
         {
             continue;
         }
-        if (source->flags & DAMAGE_SOURCE_CIRCLE)
+        if (!(source->flags & DAMAGE_SOURCE_CIRCLE))
         {
             if (size != NULL)
             {
-                if (!collision_test_circle_rect(pos->x, pos->y, size->x, size->y, rotation, source->pos.pos.x,
-                                                source->pos.pos.y, source->radius))
+                if (collision_test_rect_rect(source->pos.pos.x, source->pos.pos.y, source->width, source->height,
+                                             source->angle, pos->x, pos->y, size->x, size->y, rotation))
                 {
-                    continue;
+                    goto hit;
                 }
             }
-            else
+            else if (collision_test_circle_rect(source->pos.pos.x, source->pos.pos.y, source->width,
+                                                source->height, source->angle, pos->x, pos->y, radius))
             {
-                Float2 offset(source->pos.pos.x - pos->x, source->pos.pos.y - pos->y);
-                f32 r = source->radius + radius;
-                if (offset.x * offset.x + offset.y * offset.y > r * r)
-                {
-                    continue;
-                }
+                goto hit;
+            }
+        }
+        else if (size != NULL)
+        {
+            if (collision_test_circle_rect(pos->x, pos->y, size->x, size->y, rotation, source->pos.pos.x,
+                                           source->pos.pos.y, source->radius))
+            {
+                goto hit;
             }
         }
         else
         {
-            if (size != NULL)
+            // Collision distance is planar; depth is not part of the hurtbox.
+            Float2 offset(source->pos.pos.x - pos->x, source->pos.pos.y - pos->y);
+            f32 r = source->radius + radius;
+            if (!(offset.x * offset.x + offset.y * offset.y > r * r))
             {
-                if (!collision_test_rect_rect(source->pos.pos.x, source->pos.pos.y, source->width, source->height,
-                                              source->angle, pos->x, pos->y, size->x, size->y, rotation))
-                {
-                    continue;
-                }
-            }
-            else if (!collision_test_circle_rect(source->pos.pos.x, source->pos.pos.y, source->width,
-                                                 source->height, source->angle, pos->x, pos->y, radius))
-            {
-                continue;
+                goto hit;
             }
         }
+        continue;
+    hit:
         if (enemy_id != 0)
         {
             if (source->last_enemy_id == enemy_id)
