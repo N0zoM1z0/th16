@@ -2,6 +2,50 @@
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first.
 
+The r38 checkpoint `be67237` recovers the separate sine products
+and the initial planar sample in LaserLineInf::cancel_as_bomb_rectangle
+(0x433860). The candidate moves from 1939 to 1953 bytes against the
+1968-byte target, with normalized instruction alignment improving from
+221 to 233 of 446. Both changes are needed together: the product-only
+control gives 1951 bytes and 215 aligned instructions, and the sample-only
+control gives 1959 and 220. The same combined change in the infinite
+laser owner regresses its 1843-byte candidate to 1839 and alignment
+from 221 to 210 of 415, so that owner is restored. The original
+line-laser frame, input pointer homes, and sampling-loop allocation
+still differ. This is a partial source reconstruction, not an exact
+owner.
+
+`98f4248` recovers the shared laserNew length storage in EnemyBulletShooter:
+its three length inputs alias the ordinary shot position at +8, and
+its separate width is at +0x340. The line, infinite, curve and beam
+parameter records use the corresponding named dimensions instead of
+laser_new_arg_*; the line's positive end_distance bounds the distance
+of its tip from the starting point. Preserve the ECL argument order,
+including the beam's use of the third length input. The linked text,
+data, relocations and function address map reproduce the preceding
+line-rectangle checkpoint; rdata varies. The new types and field names
+are source recovery, not additional matching bytes.
+
+Rejected r38 controls: circle countdown and explicit angle bounds
+retain 570/588; stepping the parameter itself instead gives 514/588.
+The curved-node velocity snapshot and named translated offset give
+1166 bytes, the copied sum 1180, and the scalar XY sums 1167,
+against the retained 1164-byte candidate matching 962 bytes.
+AnmVm::load_from's branch-local read and callback-data cursor put read
+in its desired argument home but move the callback field pointer and
+timer frame; the 650-byte result drops from 647 to 643 matching bytes.
+Naming the callback field reference is neutral to that regression.
+All those source controls are restored.
+
+The final affected audit `.analysis/gpt-web-20261213-r38/final.json`
+covers 374 owners: 325 exact, 33 incomplete and 16 mismatch. Only the
+line rectangle extent changes among the 252 overlapping r37 results.
+Every retained outcome reproduces the final incremental build, and
+the linked text, data, relocations and function map agree with
+laser-fields.exe. Eight numbered trial sources, logs and focused
+reports remain under r38. No new strict local pass or Factory
+acceptance is claimed.
+
 The r37 checkpoints `32ce20c` and `ed116a7` recover the actual
 scorefile section fields and replace the two complete overlapping
 Scorefile/ScorefileData views with one owning type. The live object
