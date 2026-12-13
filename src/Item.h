@@ -16,7 +16,31 @@ struct ItemList
     ItemList *next;
     ItemList *prev;
     ItemList *unk_c;
+
+    void init(ItemList *owner)
+    {
+        head = owner;
+        next = NULL;
+        prev = NULL;
+        unk_c = NULL;
+    }
+
+    void insert_after(ItemList *item)
+    {
+        if (next != NULL)
+        {
+            item->next = next;
+            next->prev = item;
+        }
+        if (unk_c != NULL)
+        {
+            unk_c = item;
+        }
+        next = item;
+        item->prev = this;
+    }
 };
+static_assert(sizeof(ItemList) == 0x10, "item list link extent");
 
 // Item::item_type (ExpHP's zItemType).
 enum ItemType : i32
@@ -98,17 +122,7 @@ struct Item
     // Links the item in at the front of the list.
     void release_to(ItemList *list)
     {
-        if (list->next != NULL)
-        {
-            node.next = list->next;
-            list->next->prev = &node;
-        }
-        if (list->unk_c != NULL)
-        {
-            list->unk_c = &node;
-        }
-        list->next = &node;
-        node.prev = list;
+        list->insert_after(&node);
     }
     // Adds value * 100 to the PIV, capped at its maximum. Works on
     // g_Globals only; LTCG drops this (ExpHP: Globals::collect_piv).

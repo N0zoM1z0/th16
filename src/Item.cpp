@@ -140,17 +140,7 @@ static __forceinline void release_item_inline(Item *item)
 {
     ItemList *head = item->node.head;
     item->state = ITEM_STATE_FREE;
-    if (head->next != NULL)
-    {
-        item->node.next = head->next;
-        head->next->prev = &item->node;
-    }
-    if (head->unk_c != NULL)
-    {
-        head->unk_c = &item->node;
-    }
-    head->next = &item->node;
-    item->node.prev = head;
+    item->release_to(head);
 }
 
 // Moves every item: delayed spawns (state 6), falling items (1), cancel
@@ -578,10 +568,7 @@ void ItemManager::destroy_all()
     unk_1c972e8 = 0;
     memset(inner.items, 0, sizeof(inner.items));
     ItemList *list = &inner.normal_freelist;
-    list->head = NULL;
-    list->next = NULL;
-    list->prev = NULL;
-    list->unk_c = NULL;
+    list->init(NULL);
     for (i32 i = 0; i < 0x258; i++)
     {
         Item *item = &inner.items[i];
@@ -592,10 +579,7 @@ void ItemManager::destroy_all()
         item->release_to(list);
     }
     list = &inner.cancel_freelist;
-    list->head = NULL;
-    list->next = NULL;
-    list->prev = NULL;
-    list->unk_c = NULL;
+    list->init(NULL);
     for (i32 i = 0x258; i < 0x1258; i++)
     {
         Item *item = &inner.items[i];
