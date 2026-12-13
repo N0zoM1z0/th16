@@ -303,11 +303,11 @@ int PopupManager::on_draw()
             continue;
         }
         AsciiInf *ascii = g_AsciiManager;
-        ascii->font_id = 2;
+        ascii->font_id = ASCII_FONT_SMALL;
         ascii->group = 2;
         ascii->color.d3d = s->color;
-        ascii->align_h = 0;
-        ascii->align_v = 0;
+        ascii->align_h = ASCII_ALIGN_CENTER;
+        ascii->align_v = ASCII_ALIGN_CENTER;
         Float3 pos = s->pos;
         pos.x += 224.0f;
         pos.y += 16.0f;
@@ -323,9 +323,9 @@ int PopupManager::on_draw()
         }
         g_AsciiManager->color.d3d = 0xffffffff;
         g_AsciiManager->group = 0;
-        g_AsciiManager->font_id = 0;
-        g_AsciiManager->align_h = 1;
-        g_AsciiManager->align_v = 1;
+        g_AsciiManager->font_id = ASCII_FONT_DEFAULT;
+        g_AsciiManager->align_h = ASCII_ALIGN_START;
+        g_AsciiManager->align_v = ASCII_ALIGN_START;
     }
     return 1;
 }

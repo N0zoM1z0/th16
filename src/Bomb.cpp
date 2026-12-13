@@ -386,16 +386,16 @@ void BombInf::draw()
         AsciiInf *ascii = g_AsciiManager;
         ascii->color.d3d = colors[release_bonus_level];
         ascii->group = 1;
-        ascii->font_id = 2;
-        ascii->align_h = 0;
-        ascii->align_v = 2;
+        ascii->font_id = ASCII_FONT_SMALL;
+        ascii->align_h = ASCII_ALIGN_CENTER;
+        ascii->align_v = ASCII_ALIGN_END;
         ascii->create_stringf(&release_bonus_pos, "+%d", (i32)release_bonus_shown / 10 * 10);
         g_AsciiManager->color.d3d = 0xffffffff;
         g_AsciiManager->color.a = 0xff;
-        g_AsciiManager->font_id = 0;
+        g_AsciiManager->font_id = ASCII_FONT_DEFAULT;
         g_AsciiManager->group = 0;
-        g_AsciiManager->align_h = 1;
-        g_AsciiManager->align_v = 1;
+        g_AsciiManager->align_h = ASCII_ALIGN_START;
+        g_AsciiManager->align_v = ASCII_ALIGN_START;
     }
     release_bonus_timer.decrement(1);
 }

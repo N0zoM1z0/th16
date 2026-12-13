@@ -1460,7 +1460,7 @@ HARNESS_CALLED i32 TitleInf::on_draw__spell_practice_histories()
         pos.x = 330.0f;
         pos.y = 191.0f;
         pos.z = 0.0f;
-        g_AsciiManager->font_id = 2;
+        g_AsciiManager->font_id = ASCII_FONT_SMALL;
         g_AsciiManager->draw_shadows = 1;
         for (i32 i = 0; i < 5; i++)
         {
@@ -1507,7 +1507,7 @@ HARNESS_CALLED i32 TitleInf::on_draw__spell_practice_histories()
             }
             pos.y += 44.0f;
         }
-        g_AsciiManager->font_id = 0;
+        g_AsciiManager->font_id = ASCII_FONT_DEFAULT;
         g_AsciiManager->draw_shadows = 0;
         g_AsciiManager->color.d3d = 0xffffffff;
     }

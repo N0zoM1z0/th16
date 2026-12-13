@@ -2342,16 +2342,16 @@ i32 Gui::on_draw_2_body()
         ascii = g_AsciiManager;
         ascii->color.a = vm->color_1.a;
         ascii->group = 2;
-        ascii->font_id = 4;
-        ascii->align_h = 0;
-        ascii->align_v = 0;
+        ascii->font_id = ASCII_FONT_LARGE;
+        ascii->align_h = ASCII_ALIGN_CENTER;
+        ascii->align_v = ASCII_ALIGN_CENTER;
         create_number_func()(&pos, stage_clear_bonus);
         ascii = g_AsciiManager;
         ascii->color.a = 0xff;
-        ascii->font_id = 0;
+        ascii->font_id = ASCII_FONT_DEFAULT;
         ascii->group = 0;
-        ascii->align_h = 1;
-        ascii->align_v = 1;
+        ascii->align_h = ASCII_ALIGN_START;
+        ascii->align_v = ASCII_ALIGN_START;
     }
     if (g_AnmManager->get_vm_with_id(overlay_ids[GUI_OVERLAY_CHAPTER_RESULT]) == NULL)
     {
@@ -2369,9 +2369,9 @@ i32 Gui::on_draw_2_body()
             ascii = g_AsciiManager;
             ascii->color.a = vm->color_1.a;
             ascii->group = 2;
-            ascii->font_id = 2;
-            ascii->align_h = 2;
-            ascii->align_v = 0;
+            ascii->font_id = ASCII_FONT_SMALL;
+            ascii->align_h = ASCII_ALIGN_END;
+            ascii->align_v = ASCII_ALIGN_CENTER;
             ascii->create_stringf(&pos, "%d", chapter_result_count);
             pos.x = 308.0f;
             pos.y = 246.0f;
@@ -2387,10 +2387,10 @@ i32 Gui::on_draw_2_body()
             ascii->create_stringf(&pos, "  +%d", chapter_bonus / 50000 * 10);
             ascii = g_AsciiManager;
             ascii->color.a = 0xff;
-            ascii->font_id = 0;
+            ascii->font_id = ASCII_FONT_DEFAULT;
             ascii->group = 0;
-            ascii->align_h = 1;
-            ascii->align_v = 1;
+            ascii->align_h = ASCII_ALIGN_START;
+            ascii->align_v = ASCII_ALIGN_START;
             ascii->color.d3d = 0xffffffff;
         }
     }
@@ -2421,7 +2421,7 @@ i32 Gui::on_draw_2_body()
         {
             ascii->color.a = vm->color_1.a;
             ascii->group = 2;
-            ascii->font_id = 4;
+            ascii->font_id = ASCII_FONT_LARGE;
             i32 seconds = g_Spellcard->frames_taken / 60;
             ascii->create_stringf(&pos, "%3d.", seconds >= 1000 ? 999 : seconds);
             pos.x = 268.0f;
@@ -2452,7 +2452,7 @@ i32 Gui::on_draw_2_body()
             ascii->color.a = 0xff;
             ascii->scale.x = 1.0f;
             ascii->scale.y = 1.0f;
-            ascii->font_id = 0;
+            ascii->font_id = ASCII_FONT_DEFAULT;
             ascii->group = 0;
             ascii->color.d3d = 0xffffffff;
         }
@@ -2460,13 +2460,13 @@ i32 Gui::on_draw_2_body()
 
     // Hiscore and score.
     ascii->color.d3d = 0xff808080;
-    ascii->font_id = 4;
+    ascii->font_id = ASCII_FONT_LARGE;
     pos.x = 620.0f;
     pos.y = 42.0f;
     pos.z = 0.0f;
     ascii->color.a = life_counter_vms[0]->color_1.a;
-    ascii->align_h = 2;
-    ascii->align_v = 1;
+    ascii->align_h = ASCII_ALIGN_END;
+    ascii->align_v = ASCII_ALIGN_START;
     ascii->create_number_with_digit(&pos, g_Globals.hiscore, g_Globals.hiscore_continues);
     ascii = g_AsciiManager;
     pos.y = 64.0f;
@@ -2476,11 +2476,11 @@ i32 Gui::on_draw_2_body()
 
     // The next extend.
     ascii = g_AsciiManager;
-    ascii->align_h = 1;
-    ascii->align_v = 1;
+    ascii->align_h = ASCII_ALIGN_START;
+    ascii->align_v = ASCII_ALIGN_START;
     ascii->color.d3d = 0xff80c0f0;
-    ascii->align_h = 2;
-    ascii->align_v = 1;
+    ascii->align_h = ASCII_ALIGN_END;
+    ascii->align_v = ASCII_ALIGN_START;
     pos = Float3(618.0f, 118.0f, 0.0f);
     ascii->color.a = life_counter_vms[0]->color_1.a;
     ascii->scale.x = 0.6f;
@@ -2493,8 +2493,8 @@ i32 Gui::on_draw_2_body()
     // Bomb fragments.
     ascii = g_AsciiManager;
     ascii->color.d3d = 0xffffffff;
-    ascii->align_h = 1;
-    ascii->align_v = 1;
+    ascii->align_h = ASCII_ALIGN_START;
+    ascii->align_v = ASCII_ALIGN_START;
     pos = Float3(576.0f, 158.0f, 0.0f);
     ascii->color.a = life_counter_vms[0]->color_1.a;
     ascii->scale.x = 0.6f;
@@ -2535,8 +2535,8 @@ i32 Gui::on_draw_2_body()
     ascii->color.d3d = 0xff40c0ff;
     ascii->scale.x = 1.0f;
     ascii->scale.y = 1.0f;
-    ascii->align_h = 2;
-    ascii->align_v = 1;
+    ascii->align_h = ASCII_ALIGN_END;
+    ascii->align_v = ASCII_ALIGN_START;
     pos = Float3(620.0f, 204.0f, 0.0f);
     ascii->color.a = life_counter_vms[0]->color_1.a;
     i32 piv = g_Globals.piv / 100;
@@ -2548,12 +2548,12 @@ i32 Gui::on_draw_2_body()
     create_number_func()(&pos, g_Globals.graze);
     ascii = g_AsciiManager;
     ascii->color.d3d = 0xffffffff;
-    ascii->align_h = 1;
-    ascii->align_v = 1;
+    ascii->align_h = ASCII_ALIGN_START;
+    ascii->align_v = ASCII_ALIGN_START;
     ascii->scale.x = 1.0f;
     ascii->scale.y = 1.0f;
     ascii->color.a = 0xff;
-    ascii->font_id = 0;
+    ascii->font_id = ASCII_FONT_DEFAULT;
     ascii->group = 0;
 
     // The boss timer's dot and hundredths, next to its digits.
@@ -2566,7 +2566,7 @@ i32 Gui::on_draw_2_body()
         f32 y = vm->pos.y - 7.0f;
         pos = Float3(x, y, 0.0f);
         ascii->color = vm->color_1;
-        ascii->font_id = 4;
+        ascii->font_id = ASCII_FONT_LARGE;
         ascii->group = 2;
         ascii->create_stringf(&pos, ".");
         ascii = g_AsciiManager;
@@ -2580,7 +2580,7 @@ i32 Gui::on_draw_2_body()
         ascii->scale.y = 1.0f;
         ascii->color.d3d = 0xffffffff;
         ascii->group = 0;
-        ascii->font_id = 0;
+        ascii->font_id = ASCII_FONT_DEFAULT;
     }
 
     // The season level, faint while the gauge is out of the player's way.
@@ -2594,16 +2594,16 @@ i32 Gui::on_draw_2_body()
         ascii->color.a = 0x40;
     }
     ascii->group = 1;
-    ascii->font_id = 2;
-    ascii->align_h = 0;
-    ascii->align_v = 2;
+    ascii->font_id = ASCII_FONT_SMALL;
+    ascii->align_h = ASCII_ALIGN_CENTER;
+    ascii->align_v = ASCII_ALIGN_END;
     create_number_func()(&pos, g_Globals.season_level());
     ascii = g_AsciiManager;
     ascii->color.d3d = 0xffffffff;
     ascii->color.a = 0xff;
-    ascii->font_id = 0;
+    ascii->font_id = ASCII_FONT_DEFAULT;
     ascii->group = 0;
-    ascii->align_h = 1;
-    ascii->align_v = 1;
+    ascii->align_h = ASCII_ALIGN_START;
+    ascii->align_v = ASCII_ALIGN_START;
     return UPDATE_FUNC_CONTINUE;
 }

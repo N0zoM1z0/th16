@@ -11,7 +11,7 @@
 
 
 // The fonts of ascii.anm (AsciiStr::font_id).
-enum AsciiFont
+enum AsciiFont : i32
 {
     // Full character set, character_spacing_for_font_0 apart.
     ASCII_FONT_DEFAULT = 0,
@@ -26,7 +26,7 @@ enum AsciiFont
 };
 
 // AsciiStr::align_h and align_v.
-enum AsciiAlign
+enum AsciiAlign : i32
 {
     ASCII_ALIGN_CENTER = 0,
     // Left or top: pos is where the text starts.
@@ -34,6 +34,9 @@ enum AsciiAlign
     // Right or bottom.
     ASCII_ALIGN_END = 2,
 };
+
+static_assert(sizeof(AsciiFont) == sizeof(i32), "ASCII font field extent");
+static_assert(sizeof(AsciiAlign) == sizeof(i32), "ASCII alignment field extent");
 
 // Sprites of ascii.anm that other code uses.
 enum AsciiSprite
@@ -57,18 +60,21 @@ struct AsciiStr
     i32 unk_118;
     // Copied from AsciiInf::unk_19218, never read.
     i32 unk_11c;
-    // AsciiFont.
-    i32 font_id;
+    AsciiFont font_id;
     // Draw a shadow 2 pixels down and right first.
     i32 draw_shadows;
     // Which draw callback draws it (AsciiInf::draw_group).
     i32 render_group;
     // Frames left before AsciiInf::tick drops it.
     i32 remaining_time;
-    // AsciiAlign.
-    i32 align_h;
-    i32 align_v;
+    AsciiAlign align_h;
+    AsciiAlign align_v;
 };
+
+static_assert(offsetof(AsciiStr, font_id) == 0x120, "ASCII string font offset");
+static_assert(offsetof(AsciiStr, align_h) == 0x130, "ASCII horizontal alignment offset");
+static_assert(offsetof(AsciiStr, align_v) == 0x134, "ASCII vertical alignment offset");
+static_assert(sizeof(AsciiStr) == 0x138, "ASCII string record extent");
 
 // Draws the debug and HUD text. ExpHP calls it AsciiManager; the name is
 // ZUN's, from RTTI. Layout from ExpHP's th-re-data (zAsciiManager).
@@ -95,11 +101,11 @@ class AsciiInf : public TaskInf
     // Set to 0 by the constructor, never read.
     i32 unk_1921c;
     i32 draw_shadows;
-    i32 font_id;
+    AsciiFont font_id;
     i32 group;
     i32 duration;
-    i32 align_h;
-    i32 align_v;
+    AsciiAlign align_h;
+    AsciiAlign align_v;
     i32 character_spacing_for_font_0;
     i32 num_ticks_alive;
     AnmLoaded *ascii_anm;
