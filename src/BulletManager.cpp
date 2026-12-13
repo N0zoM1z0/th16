@@ -832,7 +832,7 @@ void Bullet::run_ex()
             f32 resolved_angle =
                 (r <= -999990.0f
                      ? angle_ref()
-                     : ZunAngle(r >= 9999990.0f  ? ex_state[12].floats[1]
+                     : ZunAngle(r >= 9999990.0f  ? ex_state[12].saved_motion.angle
                                 : r >= 999990.0f ? g_Player->angle_to_player(&pos) + ex->m
                                                  : r))
                     .value;
@@ -845,10 +845,10 @@ void Bullet::run_ex()
                 break;
             case 2:
                 ex_state[3].floats[1] =
-                    normalize_angle(g_Player->angle_to_player((D3DXVECTOR3 *)&ex_state[12].floats[2]) + resolved_angle);
+                    normalize_angle(g_Player->angle_to_player(&ex_state[12].saved_motion.position) + resolved_angle);
                 break;
             case 3:
-                ex_state[3].floats[1] = normalize_angle(ex_state[12].floats[1] + resolved_angle);
+                ex_state[3].floats[1] = normalize_angle(ex_state[12].saved_motion.angle + resolved_angle);
                 break;
             case 5:
             case 6:
@@ -1132,9 +1132,9 @@ void Bullet::run_ex()
             }
             break;
         case BULLET_EX_SAVE:
-            *(D3DXVECTOR3 *)&ex_state[12].floats[2] = pos;
-            ex_state[12].floats[1] = angle;
-            ex_state[12].floats[0] = speed;
+            ex_state[12].saved_motion.position = pos;
+            ex_state[12].saved_motion.angle = angle;
+            ex_state[12].saved_motion.speed = speed;
             ex_index++;
             continue;
         case BULLET_EX_DELAY:

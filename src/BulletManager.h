@@ -102,6 +102,16 @@ static_assert(offsetof(BulletEx, type) == 0x20, "BulletEx opcode offset");
 static_assert(offsetof(BulletEx, slot) == 0x24, "BulletEx scheduling flag offset");
 static_assert(sizeof(BulletEx) == 0x2c, "BulletEx bytecode record size");
 
+// The saved motion occupies the five float words of transform state 12.
+struct BulletExSavedMotion
+{
+    f32 speed;
+    f32 angle;
+    Float3 position;
+};
+static_assert(sizeof(BulletExSavedMotion) == 5 * sizeof(f32), "saved bullet motion extent");
+static_assert(offsetof(BulletExSavedMotion, position) == 8, "saved bullet position offset");
+
 // Running state of an active transform (bullets and lasers). ExpHP:
 // zBulletExState.
 struct BulletExState
@@ -110,6 +120,7 @@ struct BulletExState
     union
     {
         f32 floats[5];
+        BulletExSavedMotion saved_motion;
         struct
         {
             f32 speed;
@@ -118,6 +129,8 @@ struct BulletExState
     };
     D3DXVECTOR3 vector;
     i32 ints[5];
+
+    BulletExState() {}
 };
 
 static_assert(offsetof(BulletExState, vector) == 0x28, "BulletExState vector offset");
