@@ -2579,3 +2579,33 @@ of 702's relative X addition, but reverses that addition in 703 and 711
 and moves the 703 receiver setup. Neither control supersedes the previous
 source. The case and raw-byte reports are in
 `.analysis/ecl-upper-float-join/`.
+
+### Velocity layout and the 560 branch estimate
+
+Keeping the initial angle and speed in a pair, and keeping requested and
+corrected angles separate, restores the 773-byte sequence for 405 without
+lengthening 416. All 160 instruction starts and 26 internal branch
+relations in 405 agree. Five local slots still differ, and the branch
+from 560 to the common return is short. The 502 and 503 loop pads grow
+by a total of four bytes, which absorbs the earlier four-byte reduction.
+
+The shortened 560 exit is decided using a provisional distance.
+`EncLengthenBranches` at `c2.dll+0x16b8d0` reaches this branch with both
+builds at provisional end offset `0x4d73` and a forward-label estimate
+of `0x4af7`. Earlier branches have grown by 766 bytes in the baseline
+and 762 in the control. Adding that growth to the label estimate gives
+130 versus 126 bytes; only the former exceeds 127. The next pass sees
+117 bytes in both but does not undo the baseline's expansion. A source
+change to 560's return expression alone therefore need not affect its
+encoding. Look for the remaining true differences in earlier branch and
+loop layout. The two read-only relinks reproduce their ordinary bodies
+and all 373 relocation offsets. The traces and case reports are in
+`.analysis/ecl-upper-motion-lifetimes/`.
+
+The direct retail `create_vm_front` calls provide a separate check on
+the third stack word. All eight use `push ecx`, but ECX is not uniformly
+`this`: opcodes 306 and 313 push the enemy manager before loading its
+ANM file, while the sprite setter and player options
+pass the already-loaded file. The 308/339 pushes follow the argument
+getter, which clobbers ECX. This does not justify using a common
+receiver argument there. See `front-callers.txt` in the same directory.
