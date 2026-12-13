@@ -198,6 +198,7 @@ struct ScorefileHeader
     u32 size;
 };
 
+#pragma pack(push, 4)
 // The real layout of the character sections ('CR'), which start 8 bytes
 // into Scorefile, after the two buffer pointers; ScorefileCharacter views
 // the same data from the start of Scorefile.
@@ -209,7 +210,14 @@ struct ScorefileChara
     ScorefileScore scores[6][10];
     u8 unk_790[0x8d0 - 0x790];
     ScorefileSpell spells[0x77];
-    u8 unk_5154[0x5318 - 0x5154];
+    i32 play_count;
+    unsigned __int64 play_time;
+    i32 play_counts[6];
+    u8 unk_5178[4];
+    i32 clears[5];
+    u8 unk_5190[8];
+    ScorefilePractice practices[5][8];
+    u8 unk_52d8[0x5318 - 0x52d8];
 
     // 0x4493c0. The defaults of a new score file.
     void init();
@@ -223,14 +231,38 @@ static_assert(sizeof(ScorefileChara) == 0x5318, "ScorefileChara size");
 struct ScorefileStatus
 {
     ScorefileSection header;
-    char name[9];
-    u8 unk_15[0x50 - 0x15];
+    char name[10];
+    // Per-ending flags and the seven following bytes initialized by unlock_all.
+    union
+    {
+        u8 ending_flags[16];
+        struct
+        {
+            u8 endings_seen[9];
+            u8 unk_1f[7];
+        };
+    };
+    u8 bgm_unlocked[0x22];
+    unsigned __int64 play_time;
     u16 random[0x1ee];
 
     // 0x449720. The defaults of a new score file.
     void init();
 };
 static_assert(sizeof(ScorefileStatus) == 0x42c, "ScorefileStatus size");
+#pragma pack(pop)
+static_assert(offsetof(ScorefileChara, scores) == 0x10, "character score table offset");
+static_assert(offsetof(ScorefileChara, spells) == 0x8d0, "character spell table offset");
+static_assert(offsetof(ScorefileChara, play_count) == 0x5154, "character games played offset");
+static_assert(offsetof(ScorefileChara, play_time) == 0x5158, "character time offset");
+static_assert(offsetof(ScorefileChara, play_counts) == 0x5160, "character difficulty counts offset");
+static_assert(offsetof(ScorefileChara, clears) == 0x517c, "character clears offset");
+static_assert(offsetof(ScorefileChara, practices) == 0x5198, "character practice offset");
+static_assert(offsetof(ScorefileStatus, name) == 0xc, "status player name offset");
+static_assert(offsetof(ScorefileStatus, endings_seen) == 0x16, "status endings offset");
+static_assert(offsetof(ScorefileStatus, bgm_unlocked) == 0x26, "status music offset");
+static_assert(offsetof(ScorefileStatus, play_time) == 0x48, "status play time offset");
+static_assert(offsetof(ScorefileStatus, random) == 0x50, "status filler offset");
 
 // Scorefile's real layout, as its own member functions see it.
 struct ScorefileData
