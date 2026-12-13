@@ -1,7 +1,7 @@
 # TH16 next-agent handoff
 
 Updated 2026-12-13. Start with [AGENTS.md](../AGENTS.md). The latest
-retained game-source checkpoint is `dc865fd`. Keep
+retained game-source checkpoint is `c639c25`. Keep
 `build/reference-candidate/` for incremental work.
 
 ## Verified baseline
@@ -40,9 +40,10 @@ replays in `.analysis/ecl-upper-float-join/` and
 relocation offsets, scoped results and binding identities. The Player
 geometry restore in `.analysis/player-state-geometry/` reproduces the
 64-owner replay with the current ECL rows, both ECL bodies and the Player
-geometry and clock spans. `.analysis/player-move-turn-lifetimes/` is the
-current replay after the movement change: `Player::move` now has its full
-1,676-byte extent and compares at 1,011 bytes after linkage replay. The
+geometry and clock spans. `.analysis/player-move-turn-lifetimes/` restores
+`Player::move` to its full 1,676-byte extent. The current 69-owner replay in
+`.analysis/player-move-effect-call/` recovers the timed effect call and
+compares at 1,036 of 1,676 bytes. Five related ANM callees pass. The prior
 other 63 rows, Player caller body and ECL guard code reproduce after
 checking shifted addresses.
 
@@ -68,7 +69,7 @@ handoff replay also confirms `GuiMsgVm::run` (4,780), `AnmVm::run` (14,177),
 `EclRunContext::get_int_arg_given_value` (175), `TitleInf::do_player_data`
 (2,304) and `PauseMenu::tick_open` (4,676). Related open work includes
 [`Player::move`](knowledge/player-tick-geometry.md#player-move-motion-and-return-handles-reuse-two-words)
-(the focus scale and right-turn/idle join are next),
+(combine the focus receiver with the scale and turn layout; keep the timed call),
 [`Player::tick_bullets`](knowledge/player-bullet-age-compiler.md),
 [`LaserLineInf::run_ex`](knowledge/line-run-ex-compiler-trace.md) and
 [`SoundManager::update_sound_thread`](knowledge/audio-scalar-and-sound-data.md).

@@ -216,8 +216,9 @@ exception cleanup. A single two-handle array adds a security cookie;
 the separate nonallocating slots avoid both. Binding the position and
 velocity fields also restores both in-memory subpixel additions.
 
-The full owner passes boundary review and is a mismatch, with **1,011 of
-1,676 bytes** agreeing after replay of 44 linked fields. The prefix is
+At that checkpoint the full owner passes boundary review and is a
+mismatch, with **1,011 of 1,676 bytes** agreeing after replay of 44 linked
+fields. The prefix is
 continuous through `+0x10c`; the first difference is the XMM register
 holding 1.0 in the focus branch. The focus scale still needs the two
 separate additions, the turn code joins right-turn with left-to-idle
@@ -233,3 +234,40 @@ The Player caller's 4,540 bytes after linkage replay, relocation offsets
 and five state entries reproduce. Independent symbol checks account for
 all shifted fields in both ECL guards; their other bytes and relocation
 offsets reproduce.
+
+#### Capture the timed effect receiver before constructing the handle
+
+`c639c25` names the loaded ANM file and recovers the 30-byte timed setup
+and call at `+0x535`, including the manager and callee fields. C2 computes the handle's
+stack address in ECX and pushes it before loading the ANM file into ECX.
+This moves the manager relocation from `+0x537` to `+0x542`. The other
+bytes and relocation offsets reproduce. The incremental replay in
+`.analysis/player-move-effect-call/` moves the strict comparison from
+1,011 to **1,036 of 1,676 bytes**, with no new residual offsets. The five
+added ANM callees pass, including the 14,177-byte `AnmVm::run`. All other
+63 prior rows, 2,929 bindings, the Player caller and both ECL guards
+reproduce. The build took 35.76 s (293,032 KiB peak RSS), and the audit
+took 9.76 s (185,356 KiB).
+
+The same change restores the 24-byte focused setup at `+0x133` in a
+control but removes an extra byte before the scale block. Checking the
+previous velocity first in left-to-idle recovers the original seven-byte
+immediate compare, at an earlier offset, and returns the extent to 1,676.
+That combination agrees at 1,127 bytes but introduces eleven new
+mismatching offsets in the intervening code. The frontier check rejects
+it. Keep the timed setup, and revisit the focused call with the pending
+scale and turn layout changes rather than updating the residual on this
+control.
+
+Two controls isolate the remaining effects of allocation. Explicitly
+initializing the integer X and Y deltas before storing either lets C2 keep
+both conversions in registers and reproduce all 40 bytes from target
+`+0x3c5` at candidate `+0x3bf`. It removes the six-byte reload and is not
+retained by itself. A shared scalar/SSE unit constant in the focus scale
+recovers the 19-byte subtraction-through-additions sequence at target
+`+0x189`. It puts the X write first and moves the 1.0 load between the
+player-scale load and subtraction instead of keeping it live across
+effect creation. Keep the
+recovered call sequences while fixing the store order and constant
+lifetime. Source and disassembly controls are in
+`.analysis/player-move-turn-lifetimes/`.
