@@ -172,3 +172,31 @@ it in EBX and can then use EBX as zero in the left-to-idle block. An
 all reproduce the full candidate body and relocations. The evidence is
 `move-diagnostic.json` and the three `velocity-pair*` and
 `subpixel-motion-pair` trial artifacts in the same directory.
+
+### Hurtbox input order and state clock allocation
+
+Constructing the scaled hurtbox minimum by components, using the existing
+scaled extent, restores the loads at `+0x8ca..+0x900`. Scaling the extent
+through `D3DXVec3Scale` before the original vector subtraction restores
+the same 55 raw bytes. These controls change the later multiply and pack
+order; the existing 445-byte interval no longer matches. The input
+ordering is recoverable without re-expressing the minimum in terms of
+new box fields, but the load and writeback schedules must be verified
+together.
+
+Using the SDK subtraction for the scaled minimum also changes the
+unscaled maximum, without touching its source. Its 48-byte X/Y/Z
+load-and-add sequence at target `+0xc54` agrees at candidate `+0xc57` in
+the in-place control. That drops the complete owner to 4,536 bytes, and
+the scaled minimum uses three scalar destination stores instead of the
+original XY pack and separate Z write.
+
+The scale-only control, and a separate control that accumulates the
+unscaled maximum's coordinates, keep the scaled state result in XMM1 and
+restore the separate fractional store. The state-clock sequence agrees
+for 143 bytes (`+0xe83..+0xf12`) apart from the five linked fields. The
+stage's scaled result then uses XMM0 and joins the ordinary write, and
+the shot clock's threshold registers change. Changing the scaled state
+addition into `rate += current_f` alone does not recover its store. The
+trial sources, disassembly, and complete bodies are in
+`.analysis/player-state-geometry/`.
