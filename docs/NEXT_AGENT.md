@@ -1,6 +1,31 @@
 # TH16 reconstruction handoff
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first.
+The r20 checkpoints `28dfcfd` and `64da4e4` recover the common hit
+statistics result in EnemyData::step_logic and the active-enemy iteration
+cursor/methods in EnemyManager. The 2195-byte boss candidate remains
+incomplete against 2207 original bytes; the normalized non-NOP instruction
+sequence alignment improves from 484 to 489 of 533 original instructions.
+The life-pointer controls grow to 2211 and reduce alignment (476 with the
+statistics change, 471 alone), so retain only the common statistics result.
+The named ECL allocation table control does not improve the 522/523-byte
+loader. The iteration recovery follows the writes to manager +0x15c at
+0x44713d and 0x4471bd in the sideways-shot callback; its 375-byte owner and
+seven linked fields remain locally exact. Do not add a null-head guard
+without evidence: the original dereferences the first node directly.
+
+The final affected comparison in
+`.analysis/gpt-web-20261213-r20/final.json` covers 446 owners: 395 exact,
+37 incomplete and 14 mismatch. All per-owner results from the preceding
+425-owner comparison are unchanged. The restored build reproduces the
+iterator checkpoint's text, data, relocations and function address map;
+rdata differs. Gather mode 0 split assignment (149 bytes), separate result
+(151), conditional expression (164) and pointer/countdown (155) controls
+are restored to the 151-byte baseline (146 original); none resolves the
+counter allocation and result-slot reuse together. Source snapshots,
+build logs and scoped reports are under the r20 directory. No new exact
+owner or Factory acceptance is claimed.
+
 The r19 checkpoints `f735a74` and `816cb51` close Item::collect_power
 (0x430100, all 665 bytes and 33 linked fields under local comparison) and
 improve ItemManager::on_tick_body from 3132 to 3116 bytes against 3100.
