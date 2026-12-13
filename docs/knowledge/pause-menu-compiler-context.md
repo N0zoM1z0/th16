@@ -432,3 +432,35 @@ A lambda capturing the same menu pointer by reference also reproduces all
 176 complete baseline bodies and metadata (`reference-capture-control.json`).
 All three controls are restored; `restored.json` retains every preceding pass
 and the original source input identity, including the exact ANM script setter.
+
+## 2026-12-13 — recovered snapshot input storage (experimental)
+
+The local branch `gpt-web/snapshot-input-lifetime-r12`, commit `b2c0021`,
+preserves a promising source alternative. The returned AnmId and the later
+source surface use a real shared union slot. The inline copy operation
+takes the source surface by const reference, avoiding a separate live
+copy of that pointer. Together these changes recover the target 0x30-byte
+frame and all observed stack homes. Using the union alone gives 468 bytes;
+the combined form gives 463 bytes against the 464-byte target.
+
+The complete linear instruction diagnostic improves from 103/125 to
+121/125. Only the entry/slot/surface allocation and load schedule around
+original +0x144 remains: the target holds the entry in EAX and loads the
+source surface into ECX, while the experimental candidate holds the entry
+in ECX and uses the one-byte-shorter accumulator load. Its entry scaling
+also follows, rather than precedes, the manager lookup. This is not an exact
+owner, and the independent boundary check refuses it. Do not merge it
+into main or modify the recorded frontier.
+
+The 233-owner experiment report is
+`.analysis/gpt-web-20261213-r12/snapshot-experiment.json`: 208 exact, 17
+incomplete and eight mismatch. All 150 other overlapping prior results
+are unchanged. Changing the copy helper to accept the union, reordering
+its arguments, using a texture byte offset, reversing the release-result
+branch or moving texture selection into the helper does not close it.
+The slot-first controls instead move the recovered stack homes. The
+`.analysis/gpt-web-20261213-r12/final.json` main-branch rebuild restores
+208 exact, 16 incomplete and nine mismatch, with the original 443/464
+snapshot comparison and identical linked text, data, relocations and
+function map. Continue from the experimental branch only to resolve the
+remaining entry/source allocation; do not repeat the frame work.

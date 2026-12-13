@@ -24,6 +24,21 @@ bullet-cancel trials are archived alongside the incremental reports in
 real enemy-ID and rectangle-pointer lifetimes across the four collision paths
 and the common hit callback; preserve the new success continuation.
 
+## Snapshot input lifetime experiment
+
+The r12 local branch `gpt-web/snapshot-input-lifetime-r12` (`b2c0021`)
+recovers the pause snapshot's original 0x30-byte frame and observed stack
+homes. Its 463-byte body aligns 121/125 normalized instructions against the
+464-byte target. It remains incomplete and must not replace main's
+443/464-byte mismatch. See [the experiment](knowledge/pause-menu-compiler-context.md#2026-12-13--recovered-snapshot-input-storage-experimental).
+The main source and build are restored. The r12 damage-source scalar
+projection, shared collision-result, explicit duplicate-hit guard and
+upper ECL 401 XY/Z separation trials are rejected. The source snapshots
+and reports are in `.analysis/gpt-web-20261213-r12/`. The final 233-owner
+local report preserves all preceding results, with 208 exact, 16 incomplete
+and nine mismatch. Continue with the existing 767-byte damage owner or
+the snapshot branch's last load-scheduling difference.
+
 ## Recent source checkpoints and rejected controls
 
 The recent Web sessions preserved the exact ANM interpreter, bullet transform
