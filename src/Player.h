@@ -253,10 +253,22 @@ enum DamageSourceFlag
 
 // Something that hurts enemies: player bullets, bombs, releases. A circle
 // or a rotated rectangle that lives for a number of frames.
+struct DamageSourceFlags
+{
+    u32 active : 1;
+    u32 circle : 1;
+    u32 bomb : 1;
+    u32 unk_3 : 29;
+};
+static_assert(sizeof(DamageSourceFlags) == sizeof(u32), "damage source flags extent");
+
 struct PlayerDamageSource
 {
-    // DamageSourceFlag bits.
-    u32 flags;
+    union
+    {
+        u32 flags;
+        DamageSourceFlags flag_bits;
+    };
     f32 radius;
     // Added to radius each frame.
     f32 radius_growth;

@@ -449,7 +449,7 @@ HARNESS_CALLED i32 Player::create_damage_source(D3DXVECTOR3 *pos, f32 radius, f3
             index = 0;
         }
         PlayerDamageSource *source = &inner.damage_sources[index];
-        if (!(source->flags & DAMAGE_SOURCE_ACTIVE))
+        if (!source->flag_bits.active)
         {
             source->flags = (source->flags & ~DAMAGE_SOURCE_BOMB) | DAMAGE_SOURCE_ACTIVE | DAMAGE_SOURCE_CIRCLE;
             memset(&source->pos, 0, sizeof(source->pos));
@@ -484,7 +484,7 @@ HARNESS_CALLED i32 Player::create_rect_damage_source(D3DXVECTOR3 *pos, f32 width
             index = 0;
         }
         PlayerDamageSource *source = &player->inner.damage_sources[index];
-        if (!(source->flags & DAMAGE_SOURCE_ACTIVE))
+        if (!source->flag_bits.active)
         {
             source->flags = (source->flags & ~(DAMAGE_SOURCE_CIRCLE | DAMAGE_SOURCE_BOMB)) | DAMAGE_SOURCE_ACTIVE;
             memset(&source->pos, 0, sizeof(source->pos));
@@ -865,7 +865,7 @@ HARNESS_CALLED i32 Player::compute_damage_to_enemy(Float3 *pos, Float2 *size, f3
     PlayerDamageSource *source = player->inner.damage_sources;
     for (i32 remaining = PLAYER_DAMAGE_SOURCE_COUNT; remaining != 0; source++, --remaining)
     {
-        if (!(source->flags & DAMAGE_SOURCE_ACTIVE))
+        if (!source->flag_bits.active)
         {
             continue;
         }
@@ -873,7 +873,7 @@ HARNESS_CALLED i32 Player::compute_damage_to_enemy(Float3 *pos, Float2 *size, f3
         {
             continue;
         }
-        if (!(source->flags & DAMAGE_SOURCE_CIRCLE))
+        if (!source->flag_bits.circle)
         {
             if (size != NULL)
             {
@@ -917,7 +917,7 @@ HARNESS_CALLED i32 Player::compute_damage_to_enemy(Float3 *pos, Float2 *size, f3
             }
             source->last_enemy_id = enemy_id;
         }
-        if (bomb_hit != NULL && (source->flags & DAMAGE_SOURCE_BOMB))
+        if (bomb_hit != NULL && source->flag_bits.bomb)
         {
             *bomb_hit = 1;
         }
@@ -1798,7 +1798,7 @@ i32 Player::on_tick_body()
     PlayerDamageSource *source = inner.damage_sources;
     for (i32 i = 0; i < PLAYER_DAMAGE_SOURCE_COUNT; i++, source++)
     {
-        if (!(source->flags & DAMAGE_SOURCE_ACTIVE))
+        if (!source->flag_bits.active)
         {
             continue;
         }
