@@ -2914,8 +2914,9 @@ void LaserCurveNode::get_state(Float3 *out_pos, f32 *out_speed, f32 *out_angle, 
             laser_sincosmul(&a, angle, speed);
             laser_sincosmul(&b, angle_delta, speed_delta);
             Float3 sum;
-            // This add retains the original X operand order.
-            D3DXVec3Add(&sum, &a, &b);
+            sum.y = b.y + a.y;
+            sum.x = b.x + a.x;
+            sum.z = b.z + a.z;
             *out_pos = start + sum * elapsed;
             *out_speed = (f32)sqrt(sum.x * sum.x + sum.y * sum.y);
             *out_angle = atan2(sum.y, sum.x);
