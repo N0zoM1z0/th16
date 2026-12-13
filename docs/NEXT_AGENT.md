@@ -2,6 +2,55 @@
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first.
 
+The r25 checkpoints `c513634` and `2e18ea5` close the season gauge
+(`Gui::update_season_gauge`, 0x42c600) locally: retain the captured
+season power for the threshold scan and the full-gauge test. Using the
+exclusive upper bound SEASON_LEVEL_MAX + 1 rather than the inclusive
+last threshold recovers the final two bytes. The complete owner is
+551/551 bytes with 25 linked fields, up from an incomplete 596-byte
+candidate. The 266-owner comparison advances from 244 exact to 245
+exact, with every other result unchanged. Evidence is
+`.analysis/gpt-web-20261213-r25/gauge-exact.json`.
+
+The r26 checkpoint `af13fcb` resolves the inherited dirty trial: the
+boss star handles are one ten-element array at +0xdc. Preserve the
+separate last-element clear in release_stage_files. The unchanged
+linked text and 266-owner comparison establish that layout recovery;
+the inherited life-value cache was not retained. The initial patch is
+saved in `.analysis/gpt-web-20261213-r26/inherited.patch`.
+
+`dbf8b7a` recovers the successful dialogue path in Gui::on_tick_body:
+keep the message that ran for its timer, but reload msg on termination.
+The target writes the integer before the fractional value for whole
+frames and in the opposite order for scaled frames. The candidate
+now uses the run result's zero for the speed-index reset and the
+success fall-through before the deletion block. The normalized
+instruction alignment improves from 579 to 582 of 1022 with the same
+4449-byte extent (target 4469); this is a partial reconstruction, not
+a strict byte gain. Receiver register and remaining timer ordering
+still differ.
+
+Rejected r26 controls include the isolated life cache (4445 bytes,
+571 aligned instructions), position snapshot (4475, 568), marker
+cursors (4449, 575), bar manager helper (4418, 584), paired position
+objects (4471, 568), rotated marker value (4475, 573), delayed bar
+binding with lookup break (4468, 578), explicit manager refresh
+(neutral to that control), and the lookup/vector combination (4471,
+576). A cached message on both paths shortens to 4433 and incorrectly
+omits the deletion reload. The in-place timer helper gives 4449 with
+577 aligned instructions. The BGM preload accessor, option delta
+local, and player bullet corner bypass leave their prior results
+unchanged; the text font pointer reduces draw_text from 255 to 234
+matching bytes. All losing trials were restored. The complete trial
+sources, build logs and reports are in the r25/r26 analysis folders.
+
+The final r26 affected comparison `.analysis/gpt-web-20261213-r26/final.json`
+covers 271 owners: 247 exact, 17 incomplete, seven mismatch. All 266
+guard results survive, including the 551-byte season gauge and the
+4780-byte dialogue interpreter. The final text, data, relocations and
+function address map reproduce the retained trial; rdata varies.
+No new strict owner or Factory acceptance is claimed for r26.
+
 The r24 checkpoints `6bceb79` and `54b33d9` recover the ECL context
 list initialization, insertion and unlink operations, the existing
 PosVel mode mask, and paired untagged stack-word operations for frame
