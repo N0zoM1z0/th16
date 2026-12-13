@@ -2646,3 +2646,33 @@ scheduling region changes. The 21,408-byte extent, 373 relocation
 sites, EH, dispatch and 560's exit reproduce, as do the complete lower
 ECL body and both Player guards. The build took 16.84 s (298,036 KiB peak
 RSS), and the audit took 30.82 s (158,652 KiB).
+
+#### Where the beam's planar additions merge
+
+The five floating additions (two per planar path and the relative depth
+sum) survive `GoptSsaBasedTailMerge`, the later SSA optimization call at
+`c2.dll+0x11f8fc`, and the `SsaOptimizeEnd` return at `+0x12046d`. At
+`GlobalOptimize`'s return to the pipeline at `+0x1ae971`, the branches
+select the addends, and two new additions with no source line follow the
+common label. The depth sum still belongs to the relative path.
+`OptFuncExpr` starts after this change. The focused read-only relink
+reproduces all 21,408 owner bytes and 373 relocation offsets; the broader
+probe timed out before relinking. See `.analysis/ecl-beam-flow/observer/`.
+
+Using scalar arithmetic for relative Y and lane operations elsewhere
+keeps both X/Y pairs in their branches and produces the original packed
+`movq` at `0x421d82`. Its beam extent and timing writeback agree with the
+retained candidate. It nevertheless reverses the already-correct Y add
+operands in 703 and changes 556's byte-store base/index encoding. Reversing
+703's operands in source reproduces the mixed candidate byte for byte; an
+explicit string copy loop changes 702 and 711 as well. Neither preserves
+the previous schedules. Packing in each branch instead
+makes a 347-byte beam arm and displaces the later switch entries. Keep the
+scalar position helper for now. For the next control, compare the live
+planar values when the common operand is identified, and check 556 and
+703 before using an unchanged owner size as a layout guard.
+
+The incremental restore in `.analysis/ecl-beam-flow/` reproduces both
+complete ECL bodies, their relocation sets, all 129 scoped results and
+2,929 bindings. The build took 28.40 s (293,352 KiB peak RSS), and the
+scoped audit took 8.03 s (158,788 KiB).

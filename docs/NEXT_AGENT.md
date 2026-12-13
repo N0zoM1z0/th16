@@ -47,7 +47,11 @@ compares at 1,036 of 1,676 bytes. Five related ANM callees pass. The prior
 other 63 rows, Player caller body and ECL guard code reproduce after
 checking shifted addresses. The subsequent 129-owner replay in
 `.analysis/ecl-beam-inputs/` recovers 713's beam timing writeback and
-preserves the upper layout, lower body and both Player guards.
+preserves the upper layout, lower body and both Player guards. The
+[beam flow trace](knowledge/ecl-boss-eh.md#where-the-beams-planar-additions-merge)
+places the XY factoring late in `GlobalOptimize`, not in the native tail
+merge. The branch-local packed control regresses 556 and 703 and is not
+retained.
 
 `exact` here means the complete local linked-owner replay passed. The README
 chart is a separate, older full audit of annotated candidates; neither is a
