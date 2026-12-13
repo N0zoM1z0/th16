@@ -166,13 +166,18 @@ struct A1R5G5B5
     u16 alpha : 1;
 };
 
-struct A4R4G4B4
+union A4R4G4B4
 {
-    u16 blue : 4;
-    u16 green : 4;
-    u16 red : 4;
-    u16 alpha : 4;
+    u16 value;
+    struct
+    {
+        u16 blue : 4;
+        u16 green : 4;
+        u16 red : 4;
+        u16 alpha : 4;
+    };
 };
+static_assert(sizeof(A4R4G4B4) == sizeof(u16), "packed A4R4G4B4 pixel");
 
 // TODO: the original never uses ebx and keeps r, g, b, n in stack slots; ours allocates ebx.
 // FUNCTION: TH16 0x458730
@@ -192,7 +197,7 @@ HARNESS_CALLED bool TextHelper::bleed_color(i32 rows)
         {
             for (x = 0; x < (u32)g_TextHelper.width; p++, x++)
             {
-                if (*(u16 *)p >= 0x1000)
+                if (p->value >= 0x1000)
                 {
                     continue;
                 }
@@ -203,7 +208,7 @@ HARNESS_CALLED bool TextHelper::bleed_color(i32 rows)
                 if (x > 0)
                 {
                     A4R4G4B4 *left = p - 1;
-                    if (*(u16 *)left >= 0x1000)
+                    if (left->value >= 0x1000)
                     {
                         r = left->red;
                         g = left->green;
@@ -211,7 +216,7 @@ HARNESS_CALLED bool TextHelper::bleed_color(i32 rows)
                         n = 1;
                     }
                 }
-                if (x < (u32)g_TextHelper.width - 1 && *(u16 *)&p[1] >= 0x1000)
+                if (x < (u32)g_TextHelper.width - 1 && p[1].value >= 0x1000)
                 {
                     r += p[1].red;
                     g += p[1].green;
@@ -221,7 +226,7 @@ HARNESS_CALLED bool TextHelper::bleed_color(i32 rows)
                 if (y > 0)
                 {
                     A4R4G4B4 *q = p - g_TextHelper.pitch / 2;
-                    if (*(u16 *)q >= 0x1000)
+                    if (q->value >= 0x1000)
                     {
                         r += q->red;
                         g += q->green;
@@ -232,7 +237,7 @@ HARNESS_CALLED bool TextHelper::bleed_color(i32 rows)
                 if (y < (u32)g_TextHelper.height - 1)
                 {
                     A4R4G4B4 *q = p + g_TextHelper.pitch / 2;
-                    if (*(u16 *)q >= 0x1000)
+                    if (q->value >= 0x1000)
                     {
                         r += q->red;
                         g += q->green;
