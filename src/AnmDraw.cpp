@@ -41,7 +41,7 @@ static inline f32 min_f(f32 a, f32 b)
 
 static inline ZunColor *diffuse_of(i32 i)
 {
-    return (ZunColor *)&g_sprite_temp_buffer[i].diffuse;
+    return &g_sprite_temp_buffer[i].diffuse_color;
 }
 
 // The 0.5f render_sprite_2d's pixel snapping subtracts after rounding; a

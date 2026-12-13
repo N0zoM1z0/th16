@@ -291,9 +291,15 @@ struct AnmFastVm
 struct RenderVertex144
 {
     D3DXVECTOR4 pos;
-    D3DCOLOR diffuse;
+    union
+    {
+        D3DCOLOR diffuse;
+        ZunColor diffuse_color;
+    };
     Float2 uv;
 };
+static_assert(offsetof(RenderVertex144, diffuse_color) == 0x10, "transformed vertex diffuse color offset");
+static_assert(sizeof(RenderVertex144) == 0x1c, "transformed textured vertex stride");
 
 struct RenderVertex044
 {

@@ -576,7 +576,7 @@ i32 __fastcall anm_on_tick_fan(AnmVm *vm)
         fan_scroll_u(data, vertex);
         fan_scroll_v(data, vertex);
         vertex->diffuse = vm->color_1.d3d;
-        ((ZunColor *)&vertex->diffuse)->a = 0;
+        vertex->diffuse_color.a = 0;
         // Growth for the same point, within the contiguous float buffer.
         *radius = *(radius + AnmFanData::RADIUS_COUNT) + *radius;
         fan_sincosmul((Float3 *)&vertex->pos, angle, *radius);
