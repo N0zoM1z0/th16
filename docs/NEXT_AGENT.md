@@ -1,14 +1,45 @@
 # TH16 reconstruction handoff
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first. The latest
-retained game-source changes are `cbab09e` (ANM flag words) and `0788814`
-(game-thread flags). The preceding `bb7be19` reduces the gather snapshot
-copy from 164 to 151 bytes against 146, and `620ab2f` recovers the dialogue
-flags and color array. There is no unfinished worktree edit to recover.
+source checkpoints are `43817dd` (packed ANM handle index and generation)
+and `77e367e` (transformed vertex XYZ/RHW view). There is no unfinished
+worktree edit. These recover representations, not additional matching bytes.
+
+## Recent source checkpoints and rejected controls
+
+The recent Web sessions preserved the exact ANM interpreter, bullet transform
+interpreter and existing ECL argument getters while recovering the packed
+anchor operand, enemy flags, fan radial storage, player bullet flags, saved
+bullet motion, ECL local words and file payload views, and ANM RGB arguments.
+The newest 241-owner affected report is
+`.analysis/gpt-web-20261213-r9/retained.json`: 206 exact, 24 incomplete, 11
+mismatch. All 209 overlapping prior results, sizes and matching counts agree.
+Two three-byte vertex constructors exchanged linked locations, changing two
+raw CALL displacement bytes in their initializers; both constructors and
+initializers remain locally exact. `final-guard.json` reproduces the retained
+linked text, data, relocation section and function map after the final rejected
+trials. No new exact owner is claimed.
+
+Do not repeat the recent equivalent-expression controls. The r4 Player move
+variant (`Player.trial5.cpp`) matches 1123/1676 bytes versus 1036/1676, but
+introduces 15 newly differing bytes and fails the frontier. The r8 nested
+zero-horizontal control gives 1672 bytes with a better instruction-sequence
+diagnostic, not a strict pass. The r8 ECL file-manager activation helper
+increases call_sub to 635 bytes (target 632), but regresses register allocation.
+The r9 shared upper-ECL integer argument, scalar angle store helper and
+vector move position controls do not repair the dispatch. Its real damage
+lifetimes trial changes step_logic to 2194 bytes (target 2207). Runtime's
+counter/elapsed union exchanges both stack homes, and its enclosing record
+adds a security cookie. Fan's named per-axis sums and compound origin change
+fail to repair its three operand-order differences. The snapshot bitfield
+construction remains 227/235. All are restored. See
+`.analysis/gpt-web-20261213-r{4,8,9}/` for actual trial sources and reports.
+Prioritize a new native lifetime or control-flow hypothesis rather than
+further representation-only commits or repeating these controls.
 
 ## Resume from the live build
 
-Keep `build/reference-candidate/`. The final incremental replay in
+Keep `build/reference-candidate/`. An earlier incremental replay in
 `.analysis/gpt-web-20261213-r2/final.json` covers **331 selected owners**:
 **291 exact, 33 incomplete, seven mismatch**. `final-scope.txt` combines
 the affected ANM and game-thread scopes. Their complete normalized owner
@@ -19,7 +50,7 @@ the retained checkpoints. The full ANM script interpreter (`0x45f980`,
 dialogue interpreter and its 1,223-byte constructor. These are scoped local
 results, not whole-inventory totals or Factory acceptance.
 
-The current session's rejected source controls are retained under
+The r2 session's rejected source controls are retained under
 `.analysis/gpt-web-20261213-r2/`. Sharing the first-show banner's return
 slot with recreation reduces the title match to 3,930 bytes. The focus
 vector scale makes Player move 1,716 bytes. The screen-copy manager
