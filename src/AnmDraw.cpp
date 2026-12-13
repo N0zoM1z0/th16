@@ -469,12 +469,20 @@ i32 AnmManager::draw_billboard_fog(AnmVm *vm_param)
     case 1: {
         ZunColor color;
         color.d3d = !(vm->flags_lo & ANM_VM_COLOR_MODE_MASK) ? vm->color_1.d3d : vm->color_2.d3d;
+        u8 r, g, b, alpha;
         if (global_tint_enabled != 0)
         {
-            color.r = color_mul(color.r, global_tint.r);
-            color.g = color_mul(color.g, global_tint.g);
-            color.b = color_mul(color.b, global_tint.b);
-            color.a = color_mul(color.a, global_tint.a);
+            color.r = r = color_mul(color.r, global_tint.r);
+            color.g = g = color_mul(color.g, global_tint.g);
+            color.b = b = color_mul(color.b, global_tint.b);
+            color.a = alpha = color_mul(color.a, global_tint.a);
+        }
+        else
+        {
+            alpha = color.a;
+            r = color.r;
+            g = color.g;
+            b = color.b;
         }
         if (distance > fog_begin)
         {
@@ -484,10 +492,10 @@ i32 AnmManager::draw_billboard_fog(AnmVm *vm_param)
                 return -1;
             }
             camera = g_Supervisor.current_camera;
-            diffuse_of(0)->b = color.b - (i32)((color.b - (i32)camera->sky.color_components[0]) * t);
-            diffuse_of(0)->g = color.g - (i32)((color.g - (i32)camera->sky.color_components[1]) * t);
-            diffuse_of(0)->r = color.r - (i32)((color.r - (i32)camera->sky.color_components[2]) * t);
-            diffuse_of(0)->a = (i32)((1.0f - t * t * t) * color.a);
+            diffuse_of(0)->b = b - (i32)((b - (i32)camera->sky.color_components[0]) * t);
+            diffuse_of(0)->g = g - (i32)((g - (i32)camera->sky.color_components[1]) * t);
+            diffuse_of(0)->r = r - (i32)((r - (i32)camera->sky.color_components[2]) * t);
+            diffuse_of(0)->a = (i32)((1.0f - t * t * t) * alpha);
             g_sprite_temp_buffer[1].diffuse = g_sprite_temp_buffer[0].diffuse;
             g_sprite_temp_buffer[2].diffuse = g_sprite_temp_buffer[0].diffuse;
             g_sprite_temp_buffer[3].diffuse = g_sprite_temp_buffer[0].diffuse;
