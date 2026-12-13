@@ -1396,7 +1396,7 @@ void Gui::update_season_gauge()
     AnmVm *level_vm = anm->get_vm_with_id(find_child_id_of(anm, gui->season_gauge_id, FRONT_ANM_SEASON_GAUGE_LEVEL));
     i32 season_power = g_Globals.season_power;
     i32 level = 0;
-    for (i32 i = 1; i <= SEASON_LEVEL_MAX; i++)
+    for (i32 i = 1; i < SEASON_LEVEL_MAX + 1; i++)
     {
         if (season_power < g_Globals.season_level_thresholds[i])
         {
