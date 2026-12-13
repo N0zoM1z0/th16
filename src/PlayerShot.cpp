@@ -753,7 +753,7 @@ i32 PlayerBullet::create(i32 shooter_ref, i32 time, PlayerInner *inner)
     damage = shooter->damage;
     hitbox_width = shooter->hitbox.x;
     hitbox_height = shooter->hitbox.y;
-    ((PlayerBulletFlags *)&flags)->focused = player->inner.is_focused;
+    flag_bits.focused = player->inner.is_focused;
     memset(&pos, 0, sizeof(pos));
     if (shooter->option == 0)
     {

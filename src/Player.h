@@ -173,15 +173,21 @@ struct PlayerBulletFlags
 {
     u32 moves_damage_source : 1;
     u32 focused : 1;
-    u32 unk_2 : 30;
+    u32 phase : 4;
+    u32 unk_6 : 26;
 };
+static_assert(sizeof(PlayerBulletFlags) == sizeof(u32), "player bullet flag word");
 
 // A shot fired by one shooter of a .sht file. Each owns a rectangular
 // damage source that follows it.
 struct PlayerBullet
 {
-    // PlayerBulletFlag bits.
-    u32 flags;
+    // PlayerBulletFlag bits and the corresponding script fields.
+    union
+    {
+        u32 flags;
+        PlayerBulletFlags flag_bits;
+    };
     // Its index in PlayerInner::bullets.
     i32 index_of_self;
     AnmId anm_id;
