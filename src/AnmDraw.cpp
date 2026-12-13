@@ -682,21 +682,29 @@ HARNESS_CALLED i32 AnmManager::draw_3d(AnmVm *vm)
     }
     if (!(vm->flags_lo & ANM_VM_KEEP_WORLD_MATRIX))
     {
-        vm->world_matrix = vm->sprite_matrix;
-        vm->world_matrix._11 *= vm->scale_2.x * vm->scale.x;
-        vm->world_matrix._22 *= vm->scale_2.y * vm->scale.y;
+        D3DXMATRIX *matrix = &vm->world_matrix;
+        *matrix = vm->sprite_matrix;
+        matrix->_11 = vm->scale_2.x * vm->scale.x * matrix->_11;
+        matrix->_22 = vm->scale_2.y * vm->scale.y * matrix->_22;
+        u32 resolution_mode = vm->flags_hi & ANM_VM_RESOLUTION_MODE_MASK;
         vm->flags_lo &= ~ANM_VM_SCALE_CHANGED;
-        switch (vm->flags_hi & ANM_VM_RESOLUTION_MODE_MASK)
+        f32 scale_y;
+        if (resolution_mode == ANM_VM_RESOLUTION_SCALED)
         {
-        case ANM_VM_RESOLUTION_SCALED:
-            vm->world_matrix._11 *= g_screen_coord_scale;
-            vm->world_matrix._22 *= g_screen_coord_scale;
-            break;
-        case ANM_VM_RESOLUTION_HALF_SCALED:
-            vm->world_matrix._11 *= g_screen_coord_scale * 0.5f;
-            vm->world_matrix._22 *= g_screen_coord_scale * 0.5f;
-            break;
+            matrix->_11 *= g_screen_coord_scale;
+            scale_y = g_screen_coord_scale;
         }
+        else if (resolution_mode == ANM_VM_RESOLUTION_HALF_SCALED)
+        {
+            matrix->_11 = g_screen_coord_scale * 0.5f * matrix->_11;
+            scale_y = g_screen_coord_scale * 0.5f;
+        }
+        else
+        {
+            goto rotation;
+        }
+        matrix->_22 = scale_y * matrix->_22;
+    rotation:
         Float3 rotation = *vm->get_total_rotation();
         D3DXMATRIX rotation_matrix;
         switch ((vm->flags_hi >> ANM_VM_ROTATION_MODE_SHIFT) & 7)
