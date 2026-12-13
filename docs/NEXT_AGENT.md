@@ -1,6 +1,10 @@
 # TH16 reconstruction handoff
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first.
+The r18 checkpoints `afd71b9` and `ed5b9fe` recover the spellcard state bits and the popup quad XYZ view. The affected replay in `.analysis/gpt-web-20261213-r18/final.json` reports 305 exact, 35 incomplete, and 8 mismatch across 348 owners. Text, data, relocations and the function address map are unchanged. The rdata section differs; full executable equality is not asserted. No new exact owner is claimed.
+
+Do not replace the two separate flag clears in Spellcard::start: that trial reduced the exact 1007-byte owner to 991 bytes. The Gui flag substitutions also changed 659 bytes of Gui::on_tick_body without resolving its incomplete verdict, and were restored. Popup digit fade counters reached the 1086-byte target extent but only matched 379 bytes; reject that length-only result. Mixed-shape damage query argument sharing reduced the 767-byte candidate to 725 (target 774); negative guards grew it to 785. Both were reverted. Other rejected experiments are in the r18 analysis directory (BGM preload, text alpha blur, HUD score, item collection, title key configuration, and ANM preload). Preserve the original forms unless new evidence supports a change.
+
 The r17 checkpoints `7d064bb` and `9efff1c` recover byte-buffer input
 and serialized child record traversal in ANM snapshot serialization.
 The 361-byte writer and 286-byte tree reader retain their local exact
