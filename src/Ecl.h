@@ -390,7 +390,45 @@ struct EclRunContextList
     EclRunContextList *next;
     EclRunContextList *prev;
     EclRunContextList *unk_c;
+
+    void init(EclRunContext *ctx)
+    {
+        entry = ctx;
+        next = NULL;
+        prev = NULL;
+        unk_c = NULL;
+    }
+
+    void insert_after(EclRunContextList *node)
+    {
+        if (next != NULL)
+        {
+            node->next = next;
+            next->prev = node;
+        }
+        if (unk_c != NULL)
+        {
+            unk_c = node;
+        }
+        next = node;
+        node->prev = this;
+    }
+
+    void unlink_inline()
+    {
+        if (next != NULL)
+        {
+            next->prev = prev;
+        }
+        if (prev != NULL)
+        {
+            prev->next = next;
+        }
+        next = NULL;
+        prev = NULL;
+    }
 };
+static_assert(sizeof(EclRunContextList) == 0x10, "ECL context list node extent");
 
 // ExpHP: zEclRunContextHolder.
 struct EclRunContextHolder

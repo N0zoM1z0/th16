@@ -503,16 +503,7 @@ HARNESS_CALLED i32 SptInf::run_ecl(f32 speed)
         else if (context.current_context->ecl_run(speed) != 0)
         {
             delete context.current_context;
-            if (node->next != NULL)
-            {
-                node->next->prev = node->prev;
-            }
-            if (node->prev != NULL)
-            {
-                node->prev->next = node->next;
-            }
-            node->next = NULL;
-            node->prev = NULL;
+            node->unlink_inline();
             delete node;
         }
         node = next;
@@ -669,22 +660,8 @@ i32 SptInf::create_async(i32 id, i32 start)
     ctx->cur_location.offset_from_first_instruction = -1;
     ctx->cur_location.subroutine_index = -1;
     ctx->difficulty_mask = context.current_context->difficulty_mask;
-    node->entry = ctx;
-    node->next = NULL;
-    node->prev = NULL;
-    node->unk_c = NULL;
-    EclRunContextList *head = &async_list_head;
-    if (head->next != NULL)
-    {
-        node->next = head->next;
-        head->next->prev = node;
-    }
-    if (head->unk_c != NULL)
-    {
-        head->unk_c = node;
-    }
-    head->next = node;
-    node->prev = head;
+    node->init(ctx);
+    async_list_head.insert_after(node);
     return context.current_context->call_sub(ctx, start, 0);
 }
 
@@ -917,7 +894,7 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
             {
                 EclStackItem *dst = reinterpret_cast<EclStackItem *>(get_int_arg_ptr(0));
                 dst->i = stack.pop_raw();
-                stack.stack_offset -= 4;
+                stack.stack_offset -= sizeof(EclStackItem);
                 EclStackEntry *entry = stack.entry_at(stack.stack_offset);
                 if (entry->type == ECL_STACK_FLOAT)
                 {

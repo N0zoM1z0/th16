@@ -581,8 +581,8 @@ int EnemyData::ecl_run_over_300()
         abs_pos.speed = 0.0f;
         rel_pos.velocity = g_zero_vec;
         abs_pos.velocity = g_zero_vec;
-        (*(volatile u32 *)&rel_pos.flags) &= ~0xf;
-        abs_pos.flags &= ~0xf;
+        (*(volatile u32 *)&rel_pos.flags) &= ~POSVEL_MODE_MASK;
+        abs_pos.flags &= ~POSVEL_MODE_MASK;
         abs_pos_i.end_time = 0;
         rel_pos_i.end_time = 0;
         abs_angle_i.end_time = 0;
@@ -609,7 +609,7 @@ int EnemyData::ecl_run_over_300()
         {
             pos_vel->pos.y = y;
         }
-        pos_vel->flags &= ~0xf;
+        pos_vel->flags &= ~POSVEL_MODE_MASK;
         // The original combines relative displacement first, then absolute position.
         final_pos.pos = Float3(rel_pos.pos.x + abs_pos.pos.x,
                                rel_pos.pos.y + abs_pos.pos.y,
@@ -696,7 +696,7 @@ int EnemyData::ecl_run_over_300()
         f32 final_goal_x = goal_x > -999999.0 ? goal_x : pos_vel->pos.x;
         position_interp->goal = Float3(final_goal_x, final_goal_y, 0.0f);
         position_interp->reset_timer();
-        pos_vel->flags &= ~0xf;
+        pos_vel->flags &= ~POSVEL_MODE_MASK;
         break;
     }
     // moveCurve(time, mode_x, mode_y, x, y) and its variants: separate
@@ -747,7 +747,7 @@ int EnemyData::ecl_run_over_300()
         f32 goal_x = x > -999999.0 ? x : pos_vel->pos.x;
         interp->goal = Float3(goal_x, goal_y, 0.0f);
         interp->reset_timer();
-        pos_vel->flags &= ~0xf;
+        pos_vel->flags &= ~POSVEL_MODE_MASK;
         break;
     }
     // moveBezier(time, b1x, b1y, x, y, b2x, b2y), moveBezierRel
@@ -777,7 +777,7 @@ int EnemyData::ecl_run_over_300()
         f32 goal_x = x > -999999.0 ? x : pos_vel->pos.x;
         interp->goal = Float3(goal_x, goal_y, 0.0f);
         interp->reset_timer();
-        pos_vel->flags &= ~0xf;
+        pos_vel->flags &= ~POSVEL_MODE_MASK;
         break;
     }
     // moveVel(angle, speed) and the relative and
@@ -805,7 +805,7 @@ int EnemyData::ecl_run_over_300()
         {
             pv->speed = speed;
         }
-        pv->flags &= ~0xf;
+        pv->flags &= ~POSVEL_MODE_MASK;
         break;
     }
     // moveVelTime(time, mode, angle, speed). With mode 7
@@ -904,7 +904,7 @@ int EnemyData::ecl_run_over_300()
         speed_i->goal = goal_speed;
         speed_i->reset();
 
-        pv->flags &= ~0xf;
+        pv->flags &= ~POSVEL_MODE_MASK;
         break;
     }
     // moveAngle(angle). Mirrored whenever the flag is set.
@@ -918,7 +918,7 @@ int EnemyData::ecl_run_over_300()
             angle = mirror_angle(angle);
         }
         pv->set_angle(angle);
-        pv->flags &= ~0xf;
+        pv->flags &= ~POSVEL_MODE_MASK;
         break;
     }
     // moveAngleTime(time, mode, angle).
@@ -990,7 +990,7 @@ int EnemyData::ecl_run_over_300()
         angle_i->initial = initial;
         angle_i->goal = delta + initial;
         angle_i->reset();
-        pv->flags &= ~0xf;
+        pv->flags &= ~POSVEL_MODE_MASK;
         break;
     }
     // moveSpeed(speed).
@@ -1003,7 +1003,7 @@ int EnemyData::ecl_run_over_300()
         {
             pv->speed = speed;
         }
-        pv->flags &= ~0xf;
+        pv->flags &= ~POSVEL_MODE_MASK;
         break;
     }
     // moveSpeedTime(time, mode, speed).
@@ -1037,7 +1037,7 @@ int EnemyData::ecl_run_over_300()
         speed_i->bezier_2 = 0.0f;
         speed_i->goal = goal;
         speed_i->reset();
-        pv->flags &= ~0xf;
+        pv->flags &= ~POSVEL_MODE_MASK;
         break;
     }
     // moveCircle(angle, angular speed, radius, radial speed),
@@ -1070,7 +1070,7 @@ int EnemyData::ecl_run_over_300()
         {
             pv->radial.speed = radial_speed;
         }
-        pv->flags = pv->flags & ~0xf | POSVEL_MODE_CIRCLE;
+        pv->flags = pv->flags & ~POSVEL_MODE_MASK | POSVEL_MODE_CIRCLE;
         pv->step_from_center();
         update_final_pos();
         break;
@@ -1128,7 +1128,7 @@ int EnemyData::ecl_run_over_300()
         radial_i->initial = radial.initial;
         radial_i->goal = radial.goal;
         radial_i->reset_timer();
-        pv->flags = pv->flags & ~0xf | POSVEL_MODE_CIRCLE;
+        pv->flags = pv->flags & ~POSVEL_MODE_MASK | POSVEL_MODE_CIRCLE;
         pv->step_from_center();
         update_final_pos();
         break;
@@ -1193,7 +1193,7 @@ int EnemyData::ecl_run_over_300()
         {
             pv->ellipse_ratio = ellipse_ratio;
         }
-        pv->flags = pv->flags & ~0xf | POSVEL_MODE_ELLIPSE;
+        pv->flags = pv->flags & ~POSVEL_MODE_MASK | POSVEL_MODE_ELLIPSE;
         pv->step_from_center();
         update_final_pos();
         break;
@@ -1235,7 +1235,7 @@ int EnemyData::ecl_run_over_300()
 
         ellipse_i->start(time, mode, ellipse_initial, ellipse_goal);
         pv->velocity = pv->pos;
-        pv->flags = pv->flags & ~0xf | POSVEL_MODE_ELLIPSE;
+        pv->flags = pv->flags & ~POSVEL_MODE_MASK | POSVEL_MODE_ELLIPSE;
         pv->step_from_center();
         update_final_pos();
         break;
@@ -1379,7 +1379,7 @@ int EnemyData::ecl_run_over_300()
         speed_i->goal = 0.0f;
         speed_i->reset();
 
-        pv->flags &= ~0xf;
+        pv->flags &= ~POSVEL_MODE_MASK;
         break;
     }
     // lifeMarker(index, life, color): a marker on the boss life bar.

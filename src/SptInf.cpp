@@ -92,10 +92,7 @@ DECOMP_NOINLINE void SptInf::reset_run_context()
     context.current_context = &context.primary_context;
     context.primary_context.stack.stack_offset = 0;
     context.primary_context.stack.base_offset = 0;
-    async_list_head.entry = &context.primary_context;
-    async_list_head.next = NULL;
-    async_list_head.prev = NULL;
-    async_list_head.unk_c = NULL;
+    async_list_head.init(&context.primary_context);
 }
 
 // SYNTHETIC: TH16 0x41a670
