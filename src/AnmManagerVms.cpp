@@ -33,14 +33,14 @@ HARNESS_CALLED AnmId AnmManager::insert_in_world_list_back(AnmVm *vm)
     }
     world_list_tail = &vm->node_in_global_list;
     last_discriminator++;
-    last_discriminator &= 0x7ffff;
+    last_discriminator &= AnmId::DISCRIMINATOR_MASK;
     if (last_discriminator == 0)
     {
         last_discriminator++;
     }
     u32 fast_id = vm->fast_id;
     u32 discriminator = last_discriminator;
-    vm->id.id = (fast_id & 0x1fff) | (discriminator << 13);
+    vm->id.id = (fast_id & AnmId::HEAP_SLOT) | (discriminator << AnmId::SLOT_BITS);
     return vm->id;
 }
 
@@ -58,14 +58,14 @@ HARNESS_CALLED i32 *AnmManager::insert_in_world_list_front(i32 *result, AnmVm *v
     }
     world_list_head = &vm->node_in_global_list;
     last_discriminator++;
-    last_discriminator &= 0x7ffff;
+    last_discriminator &= AnmId::DISCRIMINATOR_MASK;
     if (last_discriminator == 0)
     {
         last_discriminator++;
     }
     u32 fast_id = vm->fast_id;
     u32 discriminator = last_discriminator;
-    vm->id.id = (fast_id & 0x1fff) | (discriminator << 13);
+    vm->id.id = (fast_id & AnmId::HEAP_SLOT) | (discriminator << AnmId::SLOT_BITS);
     *result = vm->id.id;
     return result;
 }
@@ -84,14 +84,14 @@ HARNESS_CALLED AnmId AnmManager::insert_in_ui_list_back(AnmVm *vm)
     }
     ui_list_tail = &vm->node_in_global_list;
     last_discriminator++;
-    last_discriminator &= 0x7ffff;
+    last_discriminator &= AnmId::DISCRIMINATOR_MASK;
     if (last_discriminator == 0)
     {
         last_discriminator++;
     }
     u32 fast_id = vm->fast_id;
     u32 discriminator = last_discriminator;
-    vm->id.id = (fast_id & 0x1fff) | (discriminator << 13);
+    vm->id.id = (fast_id & AnmId::HEAP_SLOT) | (discriminator << AnmId::SLOT_BITS);
     return vm->id;
 }
 
@@ -109,14 +109,14 @@ HARNESS_CALLED AnmId AnmManager::insert_in_ui_list_front(AnmVm *vm)
     }
     ui_list_head = &vm->node_in_global_list;
     last_discriminator++;
-    last_discriminator &= 0x7ffff;
+    last_discriminator &= AnmId::DISCRIMINATOR_MASK;
     if (last_discriminator == 0)
     {
         last_discriminator++;
     }
     u32 fast_id = vm->fast_id;
     u32 discriminator = last_discriminator;
-    vm->id.id = (fast_id & 0x1fff) | (discriminator << 13);
+    vm->id.id = (fast_id & AnmId::HEAP_SLOT) | (discriminator << AnmId::SLOT_BITS);
     return vm->id;
 }
 
@@ -130,8 +130,8 @@ HARNESS_CALLED AnmVm *AnmManager::get_vm_with_id(AnmId id)
     {
         return NULL;
     }
-    i32 fast_id = id.id & 0x1fff;
-    if (fast_id == 0x1fff)
+    i32 fast_id = id.fields.slot;
+    if (fast_id == AnmId::HEAP_SLOT)
     {
         for (ZunList<AnmVm> *node = world_list_head; node != NULL; node = node->next)
         {
@@ -924,12 +924,12 @@ AnmVm *AnmManager::allocate_snapshot_vm(i32 *id)
     // Snapshot ids have the top bit set and an 18-bit discriminator.
     if (next_snapshot_fast_id >= 0x1fff)
     {
-        next_snapshot_discriminator = (next_snapshot_discriminator + 1) & 0x3ffff;
+        next_snapshot_discriminator = (next_snapshot_discriminator + 1) & AnmId::SNAPSHOT_DISCRIMINATOR_MASK;
         if (next_snapshot_discriminator == 0)
         {
             next_snapshot_discriminator = 1;
         }
-        *id = (static_cast<u32>(next_snapshot_discriminator) << 13) | 0x80001fff;
+        *id = (static_cast<u32>(next_snapshot_discriminator) << AnmId::SLOT_BITS) | 0x80001fff;
         AnmVm *vm = new AnmVm;
         vm->wipe();
         vm->fast_id = 0x1fff;
@@ -938,13 +938,13 @@ AnmVm *AnmManager::allocate_snapshot_vm(i32 *id)
     AnmVm *vm = &snapshot_fast_array[next_snapshot_fast_id].vm;
     vm->wipe();
     snapshot_fast_array[next_snapshot_fast_id].is_alive = true;
-    next_snapshot_discriminator = (next_snapshot_discriminator + 1) & 0x3ffff;
+    next_snapshot_discriminator = (next_snapshot_discriminator + 1) & AnmId::SNAPSHOT_DISCRIMINATOR_MASK;
     if (next_snapshot_discriminator == 0)
     {
         next_snapshot_discriminator = 1;
     }
     i32 fast_id = next_snapshot_fast_id;
-    *id = 0x80000000 | (static_cast<u32>(next_snapshot_discriminator) << 13) | fast_id;
+    *id = 0x80000000 | (static_cast<u32>(next_snapshot_discriminator) << AnmId::SLOT_BITS) | fast_id;
     snapshot_fast_array[fast_id].is_alive = true;
     next_snapshot_fast_id++;
     return vm;

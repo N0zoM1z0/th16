@@ -704,8 +704,8 @@ struct AnmManager
             return NULL;
         }
         AnmVm *vm = NULL;
-        i32 fast_id = id.id & 0x1fff;
-        if (fast_id == 0x1fff)
+        i32 fast_id = id.fields.slot;
+        if (fast_id == AnmId::HEAP_SLOT)
         {
             for (ZunList<AnmVm> *node = &snapshot_list_head; node != NULL; node = node->next)
             {

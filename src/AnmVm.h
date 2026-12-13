@@ -17,9 +17,27 @@ struct AnmVm;
 
 // Handle to a running VM, 0 when none. A class in ZUN's code: it is returned
 // through a hidden pointer and constructed to 0 before its owner's memset.
+struct AnmIdFields
+{
+    u32 slot : 13;
+    u32 discriminator : 19;
+};
+static_assert(sizeof(AnmIdFields) == sizeof(i32), "ANM handle bit layout");
+
 struct AnmId
 {
-    i32 id;
+    enum
+    {
+        SLOT_BITS = 13,
+        HEAP_SLOT = (1 << SLOT_BITS) - 1,
+        DISCRIMINATOR_MASK = 0x7ffff,
+        SNAPSHOT_DISCRIMINATOR_MASK = 0x3ffff,
+    };
+    union
+    {
+        i32 id;
+        AnmIdFields fields;
+    };
 
     AnmId()
     {
