@@ -533,6 +533,20 @@ static void __fastcall ecl_sincosmul(Float3 *dst, f32 angle, f32 radius)
     ZUN_ASM_SINCOSMUL(dst, angle, radius);
 }
 
+// The saved frame is a sequence of four untagged stack words, immediately
+// below the callee's locals. A root call adds the initial zero word.
+struct EclSavedFrame
+{
+    i32 previous_top;
+    EclStackItem return_time;
+    i32 return_offset;
+    i32 return_subroutine;
+};
+static_assert(sizeof(EclSavedFrame) == 0x10, "ECL saved frame extent");
+static_assert(offsetof(EclSavedFrame, return_time) == 4, "ECL saved time word");
+static_assert(offsetof(EclSavedFrame, return_offset) == 8, "ECL saved instruction offset word");
+static_assert(offsetof(EclSavedFrame, return_subroutine) == 0xc, "ECL saved subroutine word");
+
 // FUNCTION: TH16 0x471db0
 HARNESS_CALLED i32 EclRunContext::call_sub(EclRunContext *dest, i32 start, i32 unused)
 {
@@ -541,12 +555,12 @@ HARNESS_CALLED i32 EclRunContext::call_sub(EclRunContext *dest, i32 start, i32 u
     register i32 start_index = start;
     i32 old_top = dest->stack.stack_offset;
     // The callee's locals start after the saved frame (four values).
-    i32 locals = old_top + 0x10;
+    i32 locals = old_top + sizeof(EclSavedFrame);
     if (old_top == 0)
     {
-        locals = 0x14;
+        locals = sizeof(EclSavedFrame) + sizeof(EclStackItem);
         dest->stack.word_at(old_top)->i = old_top;
-        dest->stack.stack_offset += 4;
+        dest->stack.stack_offset += sizeof(EclStackItem);
     }
     // Call arguments follow the variable-length subroutine name. Their type
     // tags are byte-addressed, while the value word is read at a four-byte
@@ -596,35 +610,35 @@ HARNESS_CALLED i32 EclRunContext::call_sub(EclRunContext *dest, i32 start, i32 u
     i32 top = stack_offset;
     if (old_top != 0)
     {
-        stack_offset -= 4;
+        stack_offset -= sizeof(EclStackItem);
         i32 value = dest->stack.word_at(stack_offset)->i;
         stack_offset = old_top;
         dest->stack.word_at(old_top - sizeof(EclStackItem))->i = value;
     }
     else
     {
-        stack_offset = 4;
+        stack_offset = sizeof(EclStackItem);
     }
     dest->stack.word_at(stack_offset)->i = top;
-    stack_offset += 4;
+    stack_offset += sizeof(EclStackItem);
     // Where to return to.
     if (old_top != 0)
     {
         dest->stack.word_at(dest->stack.stack_offset)->f = time;
-        dest->stack.stack_offset += 4;
+        dest->stack.stack_offset += sizeof(EclStackItem);
         dest->stack.word_at(dest->stack.stack_offset)->i = cur_location.offset_from_first_instruction;
-        dest->stack.stack_offset += 4;
+        dest->stack.stack_offset += sizeof(EclStackItem);
         dest->stack.word_at(dest->stack.stack_offset)->i = cur_location.subroutine_index;
     }
     else
     {
         dest->stack.word_at(dest->stack.stack_offset)->i = -1;
-        dest->stack.stack_offset += 4;
+        dest->stack.stack_offset += sizeof(EclStackItem);
         dest->stack.word_at(dest->stack.stack_offset)->i = -1;
-        dest->stack.stack_offset += 4;
+        dest->stack.stack_offset += sizeof(EclStackItem);
         dest->stack.word_at(dest->stack.stack_offset)->i = -1;
     }
-    dest->stack.stack_offset += 4;
+    dest->stack.stack_offset += sizeof(EclStackItem);
     const char *name = ins->string_arg(1);
     EclRunContext *saved = vm->context.current_context;
     vm->context.current_context = dest;
