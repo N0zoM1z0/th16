@@ -2,6 +2,46 @@
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first.
 
+The r32 checkpoint `d056560` restores the guarded nonzero countdown
+in the two screen-space vertex loops of AnmVm::update_special_vertices
+(0x4632f0). The candidate remains 2097/2101 bytes; the normalized
+code-only comparison (excluding the 33-byte dispatch suffix) moves
+from 282 to 283 of 492 instructions. The circle-only control gives
+the same aligned count; adding the arc restores another original
+countdown branch. The separate 3D loop is unchanged. The original
+complete dispatch ownership record remains authoritative. A combined
+color capture and arc cursor control gives 2081 bytes and 283 aligned
+instructions; color capture alone gives 2081 and 286, separate color
+arms 2081 and 282. These increase the extent deficit. An iteration-local
+circle pair cursor gives 2065 and 274; named segment counts give 2097
+and 281. All those controls are restored.
+
+`eb55734` recovers the fog quad as the same 80-byte untransformed
+quad type used by its nine anchored vertex-buffer copies. The
+1985-byte setup_vertex_buffer and 1896-byte draw_vm retain their
+complete local passes. The member offset is unchanged; the nine
+array-to-quad pointer casts are gone. The linked text, data,
+relocations and function map reproduce the countdown checkpoint;
+rdata varies. Relative to the starting image, the 18 changed
+non-common-relocation code bytes all belong to update_special_vertices.
+
+Gather tick remains 1978/1973 bytes and 410/459 normalized instructions.
+The SDK center additions with a captured frame give 1974 and 405,
+the vector center expression 1975 and 372, and the in-place
+complement with a delayed third-child flight-time store 1974 and 383.
+The isolated frame capture is neutral. The UI effect initialization
+callback local is neutral at 175/180; the corner scale products and
+SDK position additions are neutral at 1126/1122. All losing controls
+are restored. The short title interruption and ANM preload owners
+still lack the original frame allocation; no dummy local is justified.
+
+The final affected audit `.analysis/gpt-web-20261213-r32/quad-typed.json`
+covers 358 owners: 321 exact, 27 incomplete and ten mismatch. All
+295 overlapping prior render checks and all 358 retained countdown
+results agree. The eleven numbered trials and two retained builds
+are archived in r32. No new strict exact owner or Factory acceptance
+is claimed.
+
 The r31 checkpoint `154fc29` unifies the allocated replay header with
 its actual fields and types the stage snapshot pointers. RpyHeader
 has extent 0x24, USER offset at +0xc and compressed length at +0x1c.
