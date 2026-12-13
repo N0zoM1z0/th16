@@ -1,6 +1,27 @@
 # TH16 reconstruction handoff
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first.
+The r15 damage-source flag recovery declares the active, circle and bomb
+fields and uses them for reads and single-bit writes across Player,
+PlayerShot and BombMain. The combined affected report
+`.analysis/gpt-web-20261213-r15/writers.json` reproduces 232 exact,
+28 incomplete and 12 mismatch results. Linked text, data, relocation
+section and the function map are unchanged from the starting image.
+This is source representation recovery, not additional matching bytes.
+
+The r15 by-value snapshot cursor reduces the reader to 642 bytes but loses
+its required stack homes. The snapshot copy argument-order trial stays at
+463 bytes and is restored; the experiment branch remains available. The
+EnemyDrop translation helper, explicit laser-radius traversal, texture
+reload helpers, HUD digit cursor, Player iteration record, shared damage
+query input references, and curve rectangle cleanup variants are rejected.
+The upper ECL offset-reference trial expands the owner to 21424 bytes.
+The heap snapshot handle local changes its extent to 233 bytes. All
+failed variants are archived in `.analysis/gpt-web-20261213-r15/` and
+restored before the retained flag commits. Do not repeat these equivalent
+expression controls; seek independently supported control flow or data
+lifetime changes.
+
 The r14 checkpoint `a08dcdd` recovers the actual planar rectangle
 cancellation parameter as `const Float2 *`. Aya and Marisa retain the
 shared three-word laser cancellation record through `BombCancelSize`;
