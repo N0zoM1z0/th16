@@ -228,16 +228,6 @@ int __fastcall anm_gather_effect_on_switch(AnmVm *vm, i32 n)
     return 0;
 }
 
-// A snapshot of the VM with the given id, 0 for none.
-static AnmId snapshot_of_vm_id(AnmId id)
-{
-    if (id.id == 0)
-    {
-        return id;
-    }
-    return g_AnmManager->store_snapshot_of_vm(g_AnmManager->get_vm_with_id(id), NULL, 0);
-}
-
 // Copies the child VMs along with the VM: into snapshots (mode 0) or back
 // out of them (mode 1).
 // Both modes copy the corresponding entries of the source and destination arrays.
@@ -247,22 +237,23 @@ int __fastcall anm_gather_effect_on_copy(AnmVm *vm, const AnmVm *other, i32 mode
 {
     AnmGatherEffectData *dst = (AnmGatherEffectData *)vm->extra_data;
     const AnmGatherEffectData *src = static_cast<const AnmGatherEffectData *>(other->extra_data);
-    AnmId *dst_id = dst->vm_ids;
-    const AnmId *src_id = src->vm_ids;
     if (mode == 0)
     {
         for (i32 i = 0; i < AnmGatherEffectData::CHILD_COUNT; i++)
         {
-            AnmId id = src_id[i];
-            dst_id[i] = snapshot_of_vm_id(id);
+            AnmId id = src->vm_ids[i];
+            if (id.id != 0)
+            {
+                id = g_AnmManager->store_snapshot_of_vm(g_AnmManager->get_vm_with_id(id), NULL, 0);
+            }
+            dst->vm_ids[i] = id;
         }
     }
     else if (mode == 1)
     {
         for (i32 i = 0; i < AnmGatherEffectData::CHILD_COUNT; i++)
         {
-            AnmId id = src_id[i];
-            dst_id[i] = g_AnmManager->restore_snapshot(id);
+            dst->vm_ids[i] = g_AnmManager->restore_snapshot(src->vm_ids[i]);
         }
     }
     return 0;

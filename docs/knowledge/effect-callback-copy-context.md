@@ -47,3 +47,23 @@ Both retain the 171/175-byte world/UI extents and the same register differences,
 with all nine other EffectManager passes preserved. They are restored;
 reports and source snapshots use `.analysis/effect-const-input*` and
 `.analysis/effect-copy-temporary*`.
+
+## Gather snapshot copy (2026-12-13)
+
+The gather callback at `0x405fa0` now keeps the child's ID through the
+conditional snapshot creation and publishes it directly into the typed
+child array. This removes the separate by-value snapshot helper and makes
+both modes operate on the declared array members. The complete candidate
+extent drops from 164 to 151 bytes against the independent 146-byte owner.
+Mode 0 still spills its loop counter and uses a separate return slot; the
+retail path holds the count in EBX and uses the incoming mode slot for the
+snapshot result. The target's zero-ID path also joins the writeback at a
+different point. This is partial reconstruction, not a complete pass.
+
+The incremental baseline and retained reports under
+`.analysis/gpt-web-20261213/gather-{baseline,retained}.json` cover 65 owners
+(callbacks, snapshot providers and the ECL/motion guards): 58 exact, four
+incomplete and three mismatch in both. The gather extent is the only change
+in the scoped verdicts, sizes, matched counts and rejection reasons. The
+explicit cursor/countdown control retained the 164-byte extent and was
+restored. Factory acceptance remains unsubmitted.
