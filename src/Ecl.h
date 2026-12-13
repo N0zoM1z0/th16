@@ -46,6 +46,14 @@ static_assert(offsetof(EclStackEntry, value) == 4, "ECL expression stack value o
 // Opcodes are stored in the ECL file as unsigned 16-bit integers.
 enum EclOpcode : u16;
 
+// CALL and CALL_ASYNC start with a length-prefixed subroutine name.
+struct EclCallName
+{
+    i32 length;
+    char text[1];
+};
+static_assert(offsetof(EclCallName, text) == sizeof(i32), "ECL call name prefix");
+
 // One instruction (ExpHP: zEclRawInstructionHeader), arguments following.
 struct EclRawInstr
 {
@@ -59,6 +67,11 @@ struct EclRawInstr
     u8 num_stack_refs;
     u8 unk_d[3];
     EclStackItem args[1];
+
+    const EclCallName &call_name() const
+    {
+        return *reinterpret_cast<const EclCallName *>(args);
+    }
 
     // String operands are stored directly in the instruction payload.
     const char *string_arg(i32 index) const

@@ -551,7 +551,7 @@ static_assert(offsetof(EclSavedFrame, return_subroutine) == 0xc, "ECL saved subr
 HARNESS_CALLED i32 EclRunContext::call_sub(EclRunContext *dest, i32 start, i32 unused)
 {
     EclRawInstr *ins = current_instr();
-    i32 name_len = ins->args[0].i;
+    i32 name_len = ins->call_name().length;
     register i32 start_index = start;
     i32 old_top = dest->stack.stack_offset;
     // The callee's locals start after the saved frame (four values).
@@ -574,7 +574,8 @@ HARNESS_CALLED i32 EclRunContext::call_sub(EclRunContext *dest, i32 start, i32 u
         register u32 arg_offset = name_len + (start_index + 2) * sizeof(i32);
         do
         {
-            const EclCallArg &arg = *reinterpret_cast<const EclCallArg *>(arg_base + arg_offset + 0xc);
+            const EclCallArg &arg = *reinterpret_cast<const EclCallArg *>(
+                arg_base + arg_offset + offsetof(EclRawInstr, args) - offsetof(EclCallArg, value));
             if (arg.type_from == ECL_CALL_FLOAT || arg.type_from == ECL_CALL_GLOBAL_FLOAT)
             {
                 f32 value = pop_float_arg_given_value(
@@ -639,7 +640,7 @@ HARNESS_CALLED i32 EclRunContext::call_sub(EclRunContext *dest, i32 start, i32 u
         dest->stack.word_at(dest->stack.stack_offset)->i = -1;
     }
     dest->stack.stack_offset += sizeof(EclStackItem);
-    const char *name = ins->string_arg(1);
+    const char *name = ins->call_name().text;
     EclRunContext *saved = vm->context.current_context;
     vm->context.current_context = dest;
     SptInf *call_vm = vm;
@@ -820,7 +821,7 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
             // The id follows the subroutine name.
             case ECL_OP_CALL_ASYNC_ID:
                 vm->create_async(
-                    pop_int_arg_given_value(1, ins->args[(ins->args[0].i + sizeof(i32)) / sizeof(EclStackItem)].i),
+                    pop_int_arg_given_value(1, ins->args[(ins->call_name().length + sizeof(i32)) / sizeof(EclStackItem)].i),
                     1);
                 goto next_instr;
             case ECL_OP_KILL_ASYNC:
