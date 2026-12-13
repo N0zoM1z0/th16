@@ -2,6 +2,46 @@
 
 Updated 2026-12-13. Read [AGENTS.md](../AGENTS.md) first.
 
+The r24 checkpoints `6bceb79` and `54b33d9` recover the ECL context
+list initialization, insertion and unlink operations, the existing
+PosVel mode mask, and paired untagged stack-word operations for frame
+entry and return. Preserve the original list type's symbol identity.
+The 196-byte context reset, 197-byte run_ecl, 176-byte create_async,
+66-byte stack enter and 37-byte stack return remain locally exact.
+The 175-byte integer argument helper was already exact at the starting
+checkpoint. Both source checkpoints reproduce the starting linked
+text, data, relocations and function address map; rdata varies.
+
+The upper dispatcher remains 21408 bytes, with switch mapping still
+unresolved. The new locating script `.analysis/gpt-web-20261213-r24/cases.py`
+reads the actual linked dispatch table and compares normalized instruction
+sequences by contiguous case span. The baseline sums are 4040/4473
+(upper) and 1522/1607 (lower); these are diagnostics, not exact byte
+comparisons or complete control-flow proofs. The upper shooter reference
+control shrinks the owner to 21392 and loses global instruction alignment;
+the line-origin reference recovers the 702 span but reduces the case sum
+to 4030 and the owner to 21396. The rank count pair retains 21408 but
+changes cases 556 and 703, losing two aligned instructions. Moving ADD's
+shared source label is neutral; independent arithmetic pushes expand
+the lower owner from 7042 to 7138. The explicit SETF pop and MOD writeback
+also fail to improve the lower comparison.
+
+The call_sub frame-base control leaves 611 bytes but reduces normalized
+alignment from 136 to 128 of 177 instructions. The argument cursor reuse
+is neutral. All-frame raw pushes, root-only pushes, shared-prefix pushes
+and root-marker push produce 621, 611, 624 and 626 bytes respectively,
+with worse alignment. Retain push_raw only in the already matching frame
+entry routine, paired with pop_raw in frame return. Gather branch writeback
+grows from 151 to 164; the snapshot discriminator local gives 234/235
+bytes and field reorder is neutral at 227/235. All losing controls are
+restored.
+
+The final affected audit `.analysis/gpt-web-20261213-r24/frame-retained.json`
+covers 459 owners: 408 exact, 37 incomplete, 14 mismatch. Every verdict,
+extent and matched count reproduces `ecl-retained.json` and the r21 scope.
+Trial sources, builds, case reports and images are in the r24 directory.
+There is no new local exact owner or accepted Factory result.
+
 The r23 checkpoints `457ad50` and `c7a302f` recover two real object
 layouts without changing linked code. RenderVertex044 uses the existing
 XYZ/RHW position type (stride 0x14, diffuse at +0x10); the untextured
