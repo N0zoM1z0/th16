@@ -299,7 +299,7 @@ HARNESS_CALLED i32 AnmManager::draw_circle(f32 x, f32 y, f32 radius, f32 angle, 
         f32 a = angle;
         for (i32 i = 0; i < count + 1; i++)
         {
-            primitive_sincosmul((Float3 *)&vertices->pos, a, radius);
+            primitive_sincosmul(&vertices->position.xyz, a, radius);
             vertices->pos.x = vertices->pos.x + x;
             vertices->pos.z = 0.0f;
             vertices->pos.w = 1.0f;
@@ -352,7 +352,7 @@ HARNESS_CALLED i32 AnmManager::draw_circle_outline(f32 x, f32 y, f32 radius, f32
     f32 a = angle;
     for (i32 i = 0; i < count + 1; i++)
     {
-        primitive_sincosmul((Float3 *)&vertices->pos, a, radius);
+        primitive_sincosmul(&vertices->position.xyz, a, radius);
         vertices->pos.x = x + vertices->pos.x;
         vertices->pos.y = y + vertices->pos.y;
         vertices->pos.z = 0.0f;
@@ -401,14 +401,14 @@ HARNESS_CALLED i32 AnmManager::draw_ring(f32 x, f32 y, f32 radius, f32 width, f3
     f32 a = angle;
     for (i32 i = 0; i < count + 1; i++)
     {
-        primitive_sincosmul((Float3 *)&vertices->pos, a, inner);
+        primitive_sincosmul(&vertices->position.xyz, a, inner);
         vertices->pos.x = vertices->pos.x + x;
         vertices->pos.z = 0.0f;
         vertices->pos.w = 1.0f;
         vertices->diffuse = color;
         vertices->pos.y = vertices->pos.y + y;
         vertices++;
-        primitive_sincosmul((Float3 *)&vertices->pos, a, outer);
+        primitive_sincosmul(&vertices->position.xyz, a, outer);
         vertices->pos.x = vertices->pos.x + x;
         vertices->pos.z = 0.0f;
         vertices->pos.w = 1.0f;

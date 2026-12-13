@@ -317,9 +317,17 @@ static_assert(sizeof(RenderVertex144) == 0x1c, "transformed textured vertex stri
 
 struct RenderVertex044
 {
-    D3DXVECTOR4 pos;
+    union
+    {
+        D3DXVECTOR4 pos;
+        RenderVertexPosition position;
+    };
     D3DCOLOR diffuse;
+
+    RenderVertex044() {}
 };
+static_assert(offsetof(RenderVertex044, diffuse) == 0x10, "primitive diffuse offset");
+static_assert(sizeof(RenderVertex044) == 0x14, "primitive vertex stride");
 
 // Untransformed vertices: the 3D sprite quads in the vertex buffer
 // (D3DFVF_XYZ | D3DFVF_TEX1) and the vertices of render modes 24 and 25
