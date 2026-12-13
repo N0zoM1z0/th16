@@ -11,14 +11,27 @@
 // them. Layout from ExpHP (zCameraSky).
 struct CameraSky
 {
-    f32 begin_distance;
-    f32 end_distance;
+    // Direct3D takes the floating fog distances as raw DWORD render-state values.
+    union
+    {
+        f32 begin_distance;
+        DWORD begin_distance_bits;
+    };
+    union
+    {
+        f32 end_distance;
+        DWORD end_distance_bits;
+    };
     D3DXVECTOR4 color_components;
-    D3DCOLOR color;
+    union
+    {
+        D3DCOLOR color;
+        u8 color_bytes[4];
+    };
 
     u8 &color_channel(u32 index)
     {
-        return reinterpret_cast<u8 *>(&color)[index];
+        return color_bytes[index];
     }
 
     CameraSky() = default;
@@ -78,6 +91,11 @@ struct CameraSky
         return result;
     }
 };
+
+static_assert(sizeof(CameraSky) == 0x1c, "camera fog state extent");
+static_assert(offsetof(CameraSky, begin_distance_bits) == 0, "fog start render-state offset");
+static_assert(offsetof(CameraSky, end_distance_bits) == 4, "fog end render-state offset");
+static_assert(offsetof(CameraSky, color_bytes) == 0x18, "packed fog color offset");
 
 // One of the Supervisor's four cameras (camera 3 is the stage's 3D view,
 // camera 2 the whole window). Layout from ExpHP's th-re-data.

@@ -334,8 +334,8 @@ i32 Stage::on_draw_03()
         g_Supervisor.enable_zwrite_inline();
         stage_set_render_state(D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
         stage_set_render_state(D3DRS_FOGCOLOR, inner.camera.sky.color);
-        stage_set_render_state(D3DRS_FOGSTART, *(DWORD *)&inner.camera.sky.begin_distance);
-        stage_set_render_state(D3DRS_FOGEND, *(DWORD *)&inner.camera.sky.end_distance);
+        stage_set_render_state(D3DRS_FOGSTART, inner.camera.sky.begin_distance_bits);
+        stage_set_render_state(D3DRS_FOGEND, inner.camera.sky.end_distance_bits);
         if ((stage_flags & STAGE_ENTERING) && frame_count < 34)
         {
             stage_clear_viewport(0);
@@ -407,8 +407,8 @@ i32 Stage::on_draw_06()
         g_AnmManager->render_layer(0x21);
         stage_set_render_state(D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
         stage_set_render_state(D3DRS_FOGCOLOR, inner.camera.sky.color);
-        stage_set_render_state(D3DRS_FOGSTART, *(DWORD *)&inner.camera.sky.begin_distance);
-        stage_set_render_state(D3DRS_FOGEND, *(DWORD *)&inner.camera.sky.end_distance);
+        stage_set_render_state(D3DRS_FOGSTART, inner.camera.sky.begin_distance_bits);
+        stage_set_render_state(D3DRS_FOGEND, inner.camera.sky.end_distance_bits);
     }
     if ((stage_flags & STAGE_ENTERING) && fade_timer.current >= 30)
     {
@@ -1161,7 +1161,7 @@ i32 StageInner::run_std()
             camera.field_of_view = ins->args[0].f;
             break;
         case STD_FOG:
-            memcpy(&camera.sky.color, ins->args[0].bytes, sizeof(camera.sky.color));
+            memcpy(camera.sky.color_bytes, ins->args[0].bytes, sizeof(camera.sky.color_bytes));
             camera.sky.color_components[0] = camera.sky.color_channel(0);
             camera.sky.color_components[1] = camera.sky.color_channel(1);
             camera.sky.color_components[2] = camera.sky.color_channel(2);
