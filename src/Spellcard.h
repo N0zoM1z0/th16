@@ -56,9 +56,17 @@ struct Spellcard
         u32 flags;
         struct
         {
-            u32 reserved_0 : 8;
+            u32 active : 1;
+            u32 capturable : 1;
+            u32 text_moved : 1;
+            u32 no_bonus_decay : 1;
+            u32 boss_effect_hidden : 1;
+            u32 early_bomb : 1;
+            u32 timing : 1;
+            u32 timed_out : 1;
             u32 text_at_bottom : 1;
-            u32 reserved_9 : 23;
+            u32 keep_stage_visible : 1;
+            u32 reserved_10 : 22;
         } flag_bits;
     };
     i32 bonus;

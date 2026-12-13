@@ -480,11 +480,11 @@ HARNESS_CALLED void gen_items_from_cancel(D3DXVECTOR3 *pos, i32 mode)
     }
     if (mode == CANCEL_ITEMS)
     {
-        if (mgr->cancel_counter_multiple_of(5) && !(g_Spellcard->flags & SPELLCARD_ACTIVE))
+        if (mgr->cancel_counter_multiple_of(5) && !(g_Spellcard->flag_bits.active))
         {
             g_ItemManager->spawn_item(ITEM_POWER, pos, 0, -ZUN_PI / 2.0f, 2.2f, 0, 0);
         }
-        if (!(g_Spellcard->flags & SPELLCARD_ACTIVE))
+        if (!(g_Spellcard->flag_bits.active))
         {
             g_ItemManager->spawn_item(ITEM_PIV_10, pos, 0, g_replay_safe_rng.randf_neg_to(ZUN_PI / 180.0f * 10.0f) - ZUN_PI / 2.0f,
                                       2.2f, 0, 0);

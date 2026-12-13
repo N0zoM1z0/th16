@@ -254,7 +254,7 @@ i32 BombInf::activate()
             g_Gui->update_bombs(g_Globals.bombs, g_Globals.bomb_fragments);
         }
     }
-    if (!is_season && (g_Spellcard->flags & SPELLCARD_ACTIVE) && g_Spellcard->time.current >= 60)
+    if (!is_season && (g_Spellcard->flag_bits.active) && g_Spellcard->time.current >= 60)
     {
         started_during_spell = 1;
     }

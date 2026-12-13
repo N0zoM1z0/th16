@@ -2206,13 +2206,13 @@ int EnemyData::ecl_run_over_300()
         break;
     // spellTimeout(): no bonus decay.
     case ECL_OP_SPELL_TIMEOUT:
-        g_Spellcard->flags |= SPELLCARD_NO_BONUS_DECAY;
+        g_Spellcard->flag_bits.no_bonus_decay = 1;
         break;
     // hideBossEffect(): removes the boss effect.
     case ECL_OP_HIDE_BOSS_EFFECT:
     {
         Spellcard *spellcard = g_Spellcard;
-        spellcard->flags |= SPELLCARD_FLAG_10;
+        spellcard->flag_bits.boss_effect_hidden = 1;
         delete_vm_and_clear(spellcard->boss_anm_id);
         break;
     }

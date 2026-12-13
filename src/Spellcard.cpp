@@ -155,7 +155,7 @@ HARNESS_CALLED i32 count_spells_of_difficulty(i32 difficulty)
 // FUNCTION: TH16 0x417d70
 i32 Spellcard::on_draw_body()
 {
-    if (!(flags & SPELLCARD_ACTIVE))
+    if (!flag_bits.active)
     {
         return 1;
     }
@@ -171,7 +171,7 @@ i32 Spellcard::on_draw_body()
     ascii->font_id = ASCII_FONT_SMALL;
     ascii->group = 2;
     ascii->color.a = vm->color_1.a;
-    if (flags & SPELLCARD_CAPTURABLE)
+    if (flag_bits.capturable)
     {
         pos.x = 266.0f;
         ascii->create_stringf(&pos, "%8d", bonus);
@@ -309,7 +309,7 @@ void Spellcard::start(i32 spell_id, const char *name, i32 time_limit, i32 boss_i
 // FUNCTION: TH16 0x4182f0
 HARNESS_CALLED void Spellcard::end()
 {
-    if (!(flags & SPELLCARD_ACTIVE))
+    if (!flag_bits.active)
     {
         return;
     }
@@ -317,12 +317,12 @@ HARNESS_CALLED void Spellcard::end()
     AnmManager::interrupt_tree(text_anm_ids[0], 1);
     AnmManager::interrupt_tree(text_anm_ids[1], 1);
     AnmManager::interrupt_tree(text_anm_ids[2], 1);
-    flags &= ~SPELLCARD_ACTIVE;
+    flag_bits.active = 0;
     delete_vm_and_clear(background_anm_id);
-    flags &= ~SPELLCARD_EARLY_BOMB;
+    flag_bits.early_bomb = 0;
     g_Gui->boss_timer_on_spell_end();
     delete_vm_and_clear(boss_anm_id);
-    if (flags & SPELLCARD_CAPTURABLE)
+    if (flag_bits.capturable)
     {
         g_Globals.add_to_score(bonus);
         (g_Gui->*gui_show_notice_func())(bonus, GUI_NOTICE_SPELL_BONUS);
@@ -346,7 +346,7 @@ HARNESS_CALLED void Spellcard::end()
     {
         (g_Gui->*gui_show_notice_func())(0, GUI_NOTICE_BONUS_FAILED);
     }
-    if (flags & SPELLCARD_TIMED_OUT)
+    if (flag_bits.timed_out)
     {
         g_SoundManager.play_sound_centered(SE_FAULT, 0);
     }
@@ -368,16 +368,16 @@ static_assert(sizeof(Spellcard) == 0xbc, "Spellcard size");
 HARNESS_CALLED void Spellcard::measure_real_time()
 {
     Spellcard *sc = g_Spellcard;
-    if (sc->flags & SPELLCARD_ACTIVE)
+    if (sc->flag_bits.active)
     {
-        if (!(sc->flags & SPELLCARD_TIMING))
+        if (!(sc->flag_bits.timing))
         {
             sc->start_time = get_runtime();
-            sc->flags |= SPELLCARD_TIMING;
+            sc->flag_bits.timing = 1;
         }
         return;
     }
-    if (!(sc->flags & SPELLCARD_TIMING))
+    if (!(sc->flag_bits.timing))
     {
         return;
     }
@@ -400,7 +400,7 @@ HARNESS_CALLED void Spellcard::measure_real_time()
         seconds = 999;
     }
     sc->real_time_taken = 0.0;
-    sc->flags &= ~SPELLCARD_TIMING;
+    sc->flag_bits.timing = 0;
     i32 hundredths = (i32)(fraction * 100.0);
     sc->time_code = ((seconds + 22 + hundredths) * 1000 + (seconds + 66) % 1000) * 100 + (hundredths + 33) % 100;
     if (g_GameThread->replay_mode == 0)
@@ -466,16 +466,16 @@ static __forceinline EnemyInf *find_enemy_by_id_inline(EnemyManager *mgr, i32 id
 // FUNCTION: TH16 0x417930
 i32 Spellcard::on_tick_body()
 {
-    if (!(flags & SPELLCARD_ACTIVE))
+    if (!flag_bits.active)
     {
         return 1;
     }
     ticks++;
-    if (time.current >= 60 && !(flags & SPELLCARD_FLAG_200))
+    if (time.current >= 60 && !flag_bits.keep_stage_visible)
     {
         g_Stage->stage_flags &= ~STAGE_VISIBLE;
     }
-    if (time.current >= 300 && !(flags & SPELLCARD_NO_BONUS_DECAY))
+    if (time.current >= 300 && !flag_bits.no_bonus_decay)
     {
         bonus = (bonus - (bonus_max - bonus_max / 3) / (timeout - 300)) / 10 * 10;
     }
@@ -486,26 +486,26 @@ i32 Spellcard::on_tick_body()
     if (frame >= 120)
     {
         Player *player = g_Player;
-        if (!(flags & SPELLCARD_TEXT_MOVED))
+        if (!flag_bits.text_moved)
         {
-            if ((!(flags & SPELLCARD_TEXT_AT_BOTTOM) && 96.0f > player->inner.pos.y) ||
-                ((flags & SPELLCARD_TEXT_AT_BOTTOM) && player->inner.pos.y > 352.0f))
+            if ((!flag_bits.text_at_bottom && 96.0f > player->inner.pos.y) ||
+                (flag_bits.text_at_bottom && player->inner.pos.y > 352.0f))
             {
                 for (i32 i = 0; i < 3; i++)
                 {
                     AnmManager::interrupt_tree(text_anm_ids[i], 3);
                 }
-                flags |= SPELLCARD_TEXT_MOVED;
+                flag_bits.text_moved = 1;
             }
         }
-        else if ((!(flags & SPELLCARD_TEXT_AT_BOTTOM) && player->inner.pos.y > 128.0f) ||
-                 ((flags & SPELLCARD_TEXT_AT_BOTTOM) && 320.0f > player->inner.pos.y))
+        else if ((!flag_bits.text_at_bottom && player->inner.pos.y > 128.0f) ||
+                 (flag_bits.text_at_bottom && 320.0f > player->inner.pos.y))
         {
             for (i32 i = 0; i < 3; i++)
             {
                 AnmManager::interrupt_tree(text_anm_ids[i], 2);
             }
-            flags &= ~SPELLCARD_TEXT_MOVED;
+            flag_bits.text_moved = 0;
         }
     }
     EnemyManager *emgr = g_EnemyManager;
@@ -526,13 +526,13 @@ i32 Spellcard::on_tick_body()
     {
         vm->entity_pos = boss_pos;
     }
-    if (flags & SPELLCARD_EARLY_BOMB)
+    if (flag_bits.early_bomb)
     {
         if (g_MainBomb->in_use == 1)
         {
             return 1;
         }
-        flags &= ~SPELLCARD_EARLY_BOMB;
+        flag_bits.early_bomb = 0;
         // A return of its own: the original does not merge it with the last.
         return 1;
     }

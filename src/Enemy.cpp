@@ -807,8 +807,8 @@ int EnemyData::step_logic()
             if (hit_sound < 0)
             {
                 if ((flags_low & (ENEMY_FLAG_BIG_LIFE | ENEMY_FLAG_BOSS)) && (g_Spellcard->flags & (SPELLCARD_ACTIVE | SPELLCARD_NO_BONUS_DECAY)) != (SPELLCARD_ACTIVE | SPELLCARD_NO_BONUS_DECAY) &&
-                    (((g_Spellcard->flags & SPELLCARD_ACTIVE) && full->enemy.life.remaining_for_cur_attack < 200) ||
-                     (!(g_Spellcard->flags & SPELLCARD_ACTIVE) && full->enemy.life.remaining_for_cur_attack < 900)))
+                    (((g_Spellcard->flag_bits.active) && full->enemy.life.remaining_for_cur_attack < 200) ||
+                     (!(g_Spellcard->flag_bits.active) && full->enemy.life.remaining_for_cur_attack < 900)))
                 {
                     g_SoundManager.play_sound_at_position(SE_DAMAGE01, final_pos.pos.x);
                 }
@@ -825,8 +825,8 @@ int EnemyData::step_logic()
         else if (time_in_ecl.current % 4 == 0)
         {
             if ((flags_low & (ENEMY_FLAG_BIG_LIFE | ENEMY_FLAG_BOSS)) && (g_Spellcard->flags & (SPELLCARD_ACTIVE | SPELLCARD_NO_BONUS_DECAY)) != (SPELLCARD_ACTIVE | SPELLCARD_NO_BONUS_DECAY) &&
-                (((g_Spellcard->flags & SPELLCARD_ACTIVE) && full->enemy.life.remaining_for_cur_attack < 100) ||
-                 (!(g_Spellcard->flags & SPELLCARD_ACTIVE) && full->enemy.life.remaining_for_cur_attack < 500)))
+                (((g_Spellcard->flag_bits.active) && full->enemy.life.remaining_for_cur_attack < 100) ||
+                 (!(g_Spellcard->flag_bits.active) && full->enemy.life.remaining_for_cur_attack < 500)))
             {
                 vm->color_2.d3d = 0xff0000ff;
                 vm->flags_lo = (vm->flags_lo & ~ANM_VM_COLOR_MODE_2) | ANM_VM_COLOR_MODE_1;
@@ -1344,10 +1344,10 @@ const char *EnemyInf::check_time_interrupts()
         enemy.time_in_ecl.reset();
         enemy.flags_low |= ENEMY_FLAG_TIMEOUT;
         Spellcard *spellcard = g_Spellcard;
-        if (!(spellcard->flags & SPELLCARD_NO_BONUS_DECAY))
+        if (!(spellcard->flag_bits.no_bonus_decay))
         {
             enemy.flags_low &= ~ENEMY_FLAG_TIMEOUT;
-            spellcard->flags |= SPELLCARD_TIMED_OUT;
+            spellcard->flag_bits.timed_out = 1;
             if (spellcard->flags & 1)
             {
                 if (spellcard->time.current >= 60)

@@ -58,7 +58,7 @@ static void __fastcall marisa_sincosmul(Float3 *dst, f32 angle, f32 radius)
 static inline void spellcard_on_bomb()
 {
     Spellcard *spellcard = g_Spellcard;
-    if (spellcard->flags & SPELLCARD_ACTIVE)
+    if (spellcard->flag_bits.active)
     {
         if (spellcard->time.current >= 60)
         {
@@ -67,7 +67,7 @@ static inline void spellcard_on_bomb()
         }
         else if (g_MainBomb->in_use == 1)
         {
-            spellcard->flags |= SPELLCARD_EARLY_BOMB;
+            spellcard->flag_bits.early_bomb = 1;
         }
     }
 }

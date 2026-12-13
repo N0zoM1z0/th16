@@ -679,7 +679,7 @@ void StageInner::step_fog()
     D3DXVECTOR3 d;
     if (fog_kind == STAGE_FOG_WAVE)
     {
-        if (g_Spellcard != NULL && (g_Spellcard->flags & SPELLCARD_ACTIVE))
+        if (g_Spellcard != NULL && (g_Spellcard->flag_bits.active))
         {
             goto tick;
         }

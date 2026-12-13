@@ -327,7 +327,7 @@ void Player::lose_life()
         AnmManager::interrupt_tree(inner.main_options[i].anm_id_full_power, 1);
     }
     inner.num_main_options = 0;
-    if (g_Spellcard->flags & SPELLCARD_ACTIVE)
+    if (g_Spellcard->flag_bits.active)
     {
         if (g_Spellcard->time.current >= 60)
         {
@@ -336,7 +336,7 @@ void Player::lose_life()
         }
         else if (g_MainBomb->in_use == 1)
         {
-            g_Spellcard->flags |= SPELLCARD_EARLY_BOMB;
+            g_Spellcard->flag_bits.early_bomb = 1;
         }
     }
     g_EnemyManager->inner.miss_count++;
@@ -355,7 +355,7 @@ void Player::die()
         g_SoundManager.play_sound_centered(SE_PLDEAD00, 0);
     }
     g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT]->create_vm(0x1d, &inner.pos, 0.0f, -1, 0);
-    if (g_Spellcard->flags & SPELLCARD_ACTIVE)
+    if (g_Spellcard->flag_bits.active)
     {
         if (g_Spellcard->time.current >= 60)
         {
@@ -364,7 +364,7 @@ void Player::die()
         }
         else if (g_MainBomb->in_use == 1)
         {
-            g_Spellcard->flags |= SPELLCARD_EARLY_BOMB;
+            g_Spellcard->flag_bits.early_bomb = 1;
         }
     }
     inner.time_in_state.reset();
