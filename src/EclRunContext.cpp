@@ -873,8 +873,7 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
                 float_word.f = pop_float_word(stack, float_word) + b;
                 stack.entry_at(stack.stack_offset)->type = ECL_STACK_FLOAT;
                 stack.stack_offset += sizeof(EclStackItem);
-                *stack.word_at(stack.stack_offset) = float_word;
-                stack.stack_offset += sizeof(EclStackItem);
+                stack.push_raw(float_word.i);
                 ins->num_stack_refs = 0;
                 break;
             }
@@ -884,8 +883,7 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
                 float_word.f = pop_float_word(stack, float_word) - b;
                 stack.entry_at(stack.stack_offset)->type = ECL_STACK_FLOAT;
                 stack.stack_offset += sizeof(EclStackItem);
-                *stack.word_at(stack.stack_offset) = float_word;
-                stack.stack_offset += sizeof(EclStackItem);
+                stack.push_raw(float_word.i);
                 ins->num_stack_refs = 0;
                 break;
             }
