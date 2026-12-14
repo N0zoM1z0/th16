@@ -491,6 +491,44 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `8a2804063d7c6b5f33922bd1ef29bef73a374350fb0d1fe08b3edd2bf9010246`.
   No newly closed complete owner, full-project cold replay or Factory acceptance.
 
+## Latest r105 focused checkpoint
+
+- `3a64d59` recovers the variable-length STD quad cursor shared by drawing,
+  prototype creation and VM updates, distinguishes object and placement
+  flags and names the existing ANM render mode/depth-write tests.
+  `draw_layer` retains its 883-byte local pass, with the 246-byte start
+  and 154-byte update owners unchanged. The 77-owner scope preserves all
+  earlier verdicts. Expanding the stage fade allocation in place leaves
+  `on_draw_03` at 1147/1144 bytes and 271/274 aligned instructions; the
+  explicit allocation does not repair the stack cleanup and is restored.
+- `5930d0d` recovers HUD bonus-digit handle traversal. `show_notice`
+  remains 888/896 bytes with 229/266 normalized aligned instructions.
+  Named handles and a separate created-result assignment do not improve
+  the residual manager/counter allocation; the bool visibility control
+  reduces alignment to 227/266. All 117 scoped results remain unchanged
+  against corresponding earlier reports, including the checked power and
+  extend-notice callers. Keep the retained cursor and word visibility state.
+- `acfd74f` explicitly resolves primary color interpolation operands in
+  B/G/R order. Applying this source form to both RGB interpolation cases
+  expands `AnmVm::run` to 14181 bytes. The primary-only form retains its
+  complete 14177-byte local pass and all 239 scoped verdicts.
+- Other restored controls in `.analysis/gpt-web-20261214-r105/`: snapshot
+  heap handle bit operations and reordered fields retain 227/235 matched
+  bytes; they do not repair the discriminator copy. Pause snapshot slot
+  capture before the entry expands 463 to 467 bytes, with alignment
+  falling from 121/125 to 112/125. Sequencing the season-drop RNG arguments
+  expands extra drops to 509 bytes and boss step to 2210 bytes; the latter
+  aligns only 463/534 versus 489/534 for the retained 2195-byte owner.
+  Keep the original source for these rejected controls.
+- Final incremental report `.analysis/gpt-web-20261214-r105/final.json`:
+  449 owners, 391 local exact, 43 incomplete and 15 mismatch. All 449
+  verdicts, extents and matched counts agree with corresponding earlier
+  and retained reports. Both ECL dispatch diagnostics are unchanged.
+  All four artifact hashes verified. Input SHA-256:
+  `6721a47458744778c6b60d27d84f18685084ebca178d35acd8ee44d688a98f89`;
+  EXE SHA-256: `45a6fb7d7f3d9526eedb166dc4bacc917778a8b497e9c7009f1d32f2fb6f77f0`.
+  No newly closed complete owner, full-project cold replay or Factory acceptance.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
