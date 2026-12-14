@@ -731,16 +731,16 @@ HARNESS_CALLED i32 ReplayManager::save(const char *path, const char *name, i32 u
         for (ZunList<RpyChunk> *node = replay->recorded_chunks_by_stage[i].next; node != NULL; node = node->next)
         {
             RpyChunk *chunk = node->entry;
-            size += ((u8 *)chunk->next_input_write_pos - (u8 *)chunk) / 6 * 6 + chunk->next_fps_count_write_pos -
+            size += (chunk->next_input_write_pos - chunk->input) * sizeof(RpyFrameInput) + chunk->next_fps_count_write_pos -
                     chunk->fps_counts;
             if (!(replay->save_flags & 1))
             {
                 gamestate = replay->stage_gamestate_snapshots[i];
                 gamestate->data_size +=
-                    ((u8 *)node->entry->next_input_write_pos - (u8 *)node->entry) / 6 * 6 +
+                    (node->entry->next_input_write_pos - node->entry->input) * sizeof(RpyFrameInput) +
                     node->entry->next_fps_count_write_pos - node->entry->fps_counts;
                 gamestate = replay->stage_gamestate_snapshots[i];
-                gamestate->num_frames += ((u8 *)node->entry->next_input_write_pos - (u8 *)node->entry) / 6;
+                gamestate->num_frames += (node->entry->next_input_write_pos - node->entry->input);
             }
         }
         num_stages++;
@@ -764,8 +764,9 @@ HARNESS_CALLED i32 ReplayManager::save(const char *path, const char *name, i32 u
         for (node = replay->recorded_chunks_by_stage[i].next; node != NULL; node = node->next)
         {
             RpyChunk *chunk = node->entry;
-            memcpy(data + offset, chunk, ((u8 *)chunk->next_input_write_pos - (u8 *)chunk) / 6 * 6);
-            offset += ((u8 *)chunk->next_input_write_pos - (u8 *)chunk) / 6 * 6;
+            const i32 input_bytes = (chunk->next_input_write_pos - chunk->input) * sizeof(RpyFrameInput);
+            memcpy(data + offset, chunk->input, input_bytes);
+            offset += (chunk->next_input_write_pos - chunk->input) * sizeof(RpyFrameInput);
         }
         for (node = replay->recorded_chunks_by_stage[i].next; node != NULL; node = node->next)
         {
