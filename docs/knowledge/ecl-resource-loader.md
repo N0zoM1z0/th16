@@ -25,3 +25,22 @@ for `this` and EDI for the name cursor; the target tests the saved old pointer
 in ESI, while the candidate tests the volatile stack snapshot. Do not claim a
 strict local pass. The next task is to recover those register/lifetime choices
 without padding or assembly.
+
+
+## 2026-12-14 — reproduce the retained loader and remove the volatile snapshot
+
+The 523-byte result above belongs to the earlier `r32/load-ecl-volatile-guard.json`
+experiment, not to the committed pointer snapshot. Both r35 reports and the
+fresh incremental build at `7fd8a9b` report 538 bytes. The snapshot expands the
+owner 15 bytes beyond the original and is not supported by the original
+register-based null check.
+
+Return to an ordinary old-table pointer and compute the combined count before
+forming the name cursor, consistent with the retail instruction order at
+`0x47457d–0x474589`. The loader is now 522/523 bytes again, with the source
+null check still present but optimized away. The 25-owner ECL translation-unit
+scope reports 21 local exact, four incomplete, and preserves every previously
+passing owner. No new exact credit is claimed.
+
+Evidence: `.analysis/gpt-web-20261214-r41/base.json`,
+`loader-ordered.json`, and `loader-ordered-scope.json`.
