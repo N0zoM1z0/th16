@@ -55,6 +55,16 @@ struct EclStringOperand
 };
 static_assert(offsetof(EclStringOperand, text) == sizeof(i32), "ECL string operand prefix");
 
+// JMP, JMP_EQ and JMP_NEQ share an immediate relative byte displacement
+// and the script time to install when the branch is taken.
+struct EclJumpOperands
+{
+    i32 displacement;
+    i32 time;
+};
+static_assert(sizeof(EclJumpOperands) == 2 * sizeof(EclStackItem), "ECL jump operand extent");
+static_assert(offsetof(EclJumpOperands, time) == sizeof(EclStackItem), "ECL jump time offset");
+
 // One instruction (ExpHP: zEclRawInstructionHeader), arguments following.
 struct EclRawInstr
 {
@@ -68,6 +78,11 @@ struct EclRawInstr
     u8 num_stack_refs;
     u8 unk_d[3];
     EclStackItem args[1];
+
+    const EclJumpOperands &jump_operands() const
+    {
+        return *reinterpret_cast<const EclJumpOperands *>(args);
+    }
 
     const EclStringOperand &length_prefixed_string_arg(i32 index) const
     {

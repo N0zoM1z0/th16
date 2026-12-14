@@ -859,13 +859,15 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
                 {
                     break;
                 }
-            // args: offset, new time.
             case ECL_OP_JMP:
             jump:
-                time = ins->args[1].i;
-                cur_location.offset_from_first_instruction += ins->args[0].i;
-                ins = advance_instruction(ins, ins->args[0].i);
+            {
+                const EclJumpOperands &operands = ins->jump_operands();
+                time = operands.time;
+                cur_location.offset_from_first_instruction += operands.displacement;
+                ins = advance_instruction(ins, operands.displacement);
                 continue;
+            }
             case ECL_OP_WAIT:
                 time -= get_int_arg(0);
                 break;
