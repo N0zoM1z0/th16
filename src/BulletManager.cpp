@@ -1034,9 +1034,9 @@ void Bullet::run_ex()
             active_ex_flags |= BULLET_EX_VELADD;
             bullet_sincosmul(&ex_state[9].vector, ex->r, ex->s);
             ex_state[9].vector.z = 0.0f;
-            ex_state[9].floats[1] = ex->r;
-            ex_state[9].floats[0] = ex->s;
-            ex_state[9].ints[0] = ex->a;
+            ex_state[9].velocity_add.direction = ex->r;
+            ex_state[9].velocity_add.magnitude = ex->s;
+            ex_state[9].velocity_add_progress.duration = ex->a;
             ex_state[9].timer.set_value(0);
             break;
         case BULLET_EX_VEL:
@@ -1499,10 +1499,10 @@ i32 Bullet::step_ex_06()
 // FUNCTION: TH16 0x4161f0
 i32 Bullet::step_ex_19()
 {
-    if (ex_state[9].timer.current >= ex_state[9].ints[0])
+    if (ex_state[9].timer.current >= ex_state[9].velocity_add_progress.duration)
     {
-        // Clears SPEEDUP and ANGLE_ACCEL, not VELADD (as in the original).
-        active_ex_flags &= 0xfffffff6;
+        // The original clears these two unrelated flags, not VELADD.
+        active_ex_flags &= ~(BULLET_EX_SPEEDUP | BULLET_EX_ANGLE_ACCEL);
         return 1;
     }
     pos += ex_state[9].vector * g_game_speed;

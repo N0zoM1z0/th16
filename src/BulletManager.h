@@ -241,6 +241,21 @@ static_assert(offsetof(BulletExWrapProgress, sides) == 8, "wrap side mask offset
 static_assert(sizeof(BulletExMoveProgress) == 8, "move progress extent");
 static_assert(offsetof(BulletExMoveProgress, method) == 4, "move method offset");
 
+// VELADD stores a fixed polar displacement per game frame, not an
+// acceleration. The dispatcher also caches the Cartesian vector.
+struct BulletExVelocityAddMotion
+{
+    f32 magnitude;
+    f32 direction;
+};
+
+struct BulletExVelocityAddProgress
+{
+    i32 duration;
+};
+static_assert(sizeof(BulletExVelocityAddMotion) == 8, "velocity-add polar displacement extent");
+static_assert(offsetof(BulletExVelocityAddMotion, direction) == 4, "velocity-add direction offset");
+
 // Running state of an active transform (bullets and lasers). ExpHP:
 // zBulletExState.
 struct BulletExState
@@ -251,6 +266,7 @@ struct BulletExState
         f32 floats[5];
         BulletExSavedMotion saved_motion;
         BulletExAccelMotion acceleration;
+        BulletExVelocityAddMotion velocity_add;
         BulletExTurnMotion turn_motion;
         BulletExBounceMotion bounce_motion;
         struct
@@ -264,6 +280,7 @@ struct BulletExState
     {
         i32 ints[5];
         BulletExAccelProgress accel_progress;
+        BulletExVelocityAddProgress velocity_add_progress;
         BulletExWrapProgress wrap_progress;
         BulletExMoveProgress move_progress;
         BulletExOffscreenOptions offscreen_options;
@@ -292,6 +309,8 @@ static_assert(offsetof(BulletExState, accel_progress) == 0x34, "acceleration dur
 static_assert(offsetof(BulletExState, wrap_progress) == 0x34, "wrap progress offset");
 static_assert(offsetof(BulletExState, move_progress) == 0x34, "move progress offset");
 static_assert(offsetof(BulletExState, offscreen_options) == 0x34, "offscreen option offset");
+static_assert(offsetof(BulletExState, velocity_add) == 0x14, "velocity-add polar motion offset");
+static_assert(offsetof(BulletExState, velocity_add_progress) == 0x34, "velocity-add duration offset");
 static_assert(sizeof(BulletExState) == 0x48, "BulletExState byte size");
 
 // Bullet::state.
