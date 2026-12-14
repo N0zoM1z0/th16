@@ -109,3 +109,17 @@ also pass. Logs use `.analysis/collision-cursor-*-tests.log`. The fog fixture
 now uses its current PDB candidate address rather than the old ledger's link
 address; canonical units and historical receipts are unchanged. Continue with
 the line position's load placement and the start-coordinate stack homes.
+
+
+## Planar hit distances (r115)
+
+Commit `93d4162` recovers the two actual planar offsets used to order
+intersections in `collision_line_rect`. The final distance calculation
+and return sequence now follow the target; the full 947-byte comparison
+improves from 707 to 723 matched bytes. The remaining instruction
+differences are before the intersection loop, where the original retains
+the position pointer across the trigonometric calls. Separate typed
+endpoint outputs or a typed direction value shrink the owner to 940
+bytes; retain the scalar endpoint interface. The 159-owner incremental
+report `collision-retained.json` and final 223-owner report under
+`.analysis/gpt-web-20261214-r115/` preserve all other strict outcomes.

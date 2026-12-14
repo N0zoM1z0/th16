@@ -828,6 +828,43 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `7ad215bf1d4460f3826ee6a238acae020032259cf5a76ff9036a9e969ff3fc66`.
   No new full local exact owner, full cold replay or Factory acceptance.
 
+## Latest r115 focused checkpoint
+
+- `93d4162` recovers the two planar hit-distance offsets in
+  `collision_line_rect` (0x404600). The complete 947-byte owner improves
+  from 707 to 723 strict matched bytes, with 205/223 normalized aligned
+  instructions. The distance comparison and remaining return path now
+  agree with the target instruction sequence. The 159-owner collision
+  and caller scope preserves every other verdict, extent and matched
+  count. Remaining differences lie in the position-pointer lifetime
+  and endpoint construction schedule before the intersection loop.
+- `034ef17` sets the split curve continuation's sound, source nodes and
+  source time before its segment count. This recovers two more normalized
+  aligned instructions in 0x4397d0 (307 to 309 of 367), retaining its
+  1395-byte candidate against 1411. The 147-owner curve scope has no
+  strict-result changes. This is a local instruction improvement, not
+  an exact owner or a measured strict-byte gain for that function.
+- Restored controls in `.analysis/gpt-web-20261214-r115/`: sound preload
+  name cursor and memory branch yield 471 and 474 bytes with 107 and 113
+  aligned instructions out of 147 (baseline 473, 121/147). Anchoring the
+  integer arithmetic label at ADD is neutral. Ring aggregate initialization
+  gives 7050 bytes and only 14/67 agreeing starts; shared NOTF output gives
+  7042 and 22/67. Restore the 7046-byte, 39-start lower interpreter.
+  Segment equation input capture gives 862 bytes and 121/216 aligned
+  instructions, below the 863-byte baseline's 126. Typed line endpoints
+  and direction vector both shrink the line owner to 940 bytes; the
+  rectangle center offset gives 2142 bytes and 325/479 aligned instructions
+  versus 2148 and 330/479. Restore those controls while preserving the
+  successful line-hit offset and curve continuation changes.
+- Final incremental report `.analysis/gpt-web-20261214-r115/final.json`:
+  223 owners, 184 local exact, 26 incomplete and 13 mismatch. All 223
+  overlap earlier reports; only 0x404600 gains matched bytes (707 to 723).
+  Both ECL relative case reports agree. All four artifact hashes verified.
+  Input SHA-256:
+  `a306fdf410a0fcd51270b1cc468ede38a2c022dfe56ab41ca421d936d28ca527`;
+  EXE SHA-256: `d53aabb22b80e4ece6d4d5cdabe5b101fdcbd4ccd9db7cd1e2d3ca8a4ee65ad2`.
+  No new full local exact owner, full cold replay or Factory acceptance.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
