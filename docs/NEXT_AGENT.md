@@ -230,6 +230,38 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `3278a9e080867299cdce38369036a97ecea72ffff2519c16476912da2b316d08`.
   No new complete exact owner, Factory acceptance or full cold replay.
 
+## Latest r97/r98 focused checkpoint
+
+- Source checkpoints: `02f679e` (readonly ANM sprite records and image
+  name decoding), `37af7b1` (transformed vertex position/RHW fields in fan
+  and renderer setup), `a2e9df6` (shared floating segment denominators),
+  and `4d3f8f9` (explicit position and rotation argument evaluation order).
+  The retail position-time and rotation-time handlers resolve Z, Y, X in
+  that order. Variable reads may consume RNG; the explicit source order
+  retains the complete 14177-byte interpreter. `setup_entry` retains
+  734/734, `anm_fan_init` 641/641, and the ANM manager constructor 5071/5071.
+- The final incremental report `.analysis/gpt-web-20261214-r97/final.json`
+  covers 239 owners: 201 local exact, 26 incomplete, 12 mismatch. All
+  verdicts, extents and matched counts agree with the previous r96 scope.
+  All build artifact hashes were checked. Input SHA-256:
+  `c808ca94bf0bdfd32be2a4e0a6e304e72e8b8fe1f0419e4151e88781394eb598`;
+  EXE SHA-256:
+  `cc3235ce07bac5b7b11bda5c984d662a0d67c0989f08f9f3e0233a4d58902cd3`.
+- Rejected trials in r97: Arc color choice and cursor variants reduce case
+  alignment; cylinder position construction and countdown variants move
+  the reviewed special-vertex boundaries away from target. The common
+  floating denominators are retained without changing the r96 case report.
+  The ECL call payload-record access reduces the 611-byte candidate to
+  609 bytes and loses aligned instructions; the spell-life helper shrinks
+  the upper owner to 21396. The gather-copy conditional return, branch
+  writes and switch variants fail its 146-byte boundary; gather tick's
+  split frame, color mutation, shared direction, SDK center addition and
+  child lookup do not improve the retained 1978-byte owner. Explicit RECT
+  field conversion loses the two existing right/center text owner passes.
+  These failed trials were restored; see the trial source snapshots,
+  incremental logs and focused reports in r97. No new complete exact owner,
+  full cold replay or Factory acceptance is claimed.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
