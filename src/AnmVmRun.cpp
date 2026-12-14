@@ -262,8 +262,9 @@ void AnmVm::update_special_vertices()
         i32 n = int_vars[0] - 1;
         f32 angle = rotation.z;
         RenderVertex144 *vertex = static_cast<RenderVertex144 *>(extra_data);
-        f32 angle_step = ZUN_2PI / n;
-        f32 v_step = (f32)int_vars[1] / n;
+        const f32 segment_count = static_cast<f32>(n);
+        f32 angle_step = ZUN_2PI / segment_count;
+        f32 v_step = (f32)int_vars[1] / segment_count;
         Float3 pos;
         get_own_transformed_pos(&pos);
         const D3DCOLOR color_outer = color_1.d3d;
@@ -330,8 +331,9 @@ void AnmVm::update_special_vertices()
         i32 n = int_vars[0];
         f32 v = 0.0f;
         RenderVertex144 *vertex = static_cast<RenderVertex144 *>(extra_data);
-        f32 angle_step = rotation.x / (n - 1);
-        f32 v_step = (f32)int_vars[1] / (n - 1);
+        const f32 segment_count = static_cast<f32>(n - 1);
+        f32 angle_step = rotation.x / segment_count;
+        f32 v_step = (f32)int_vars[1] / segment_count;
         Float3 pos;
         get_own_transformed_pos(&pos);
         f32 angle;
