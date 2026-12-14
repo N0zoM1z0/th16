@@ -131,7 +131,7 @@ static inline ItemInitAnmFunc item_init_anm_func()
 
 // Whether an item has left the bottom or a side of the play area. fabsf's
 // UCRT body is spelled out: the original has it inline at all three uses.
-static __forceinline i32 item_offscreen(Item *item)
+static __forceinline i32 item_offscreen(const Item *item)
 {
     return item->position.y > 472.0f || (f32)fabs(item->position.x) >= 200.0f;
 }
@@ -155,7 +155,7 @@ i32 ItemManager::on_tick_body()
     Item *item = inner.items;
     num_cancel_items_this_frame = 0;
     num_items_onscreen = 0;
-    for (i32 i = 0; i < 0x1258; i++, item++)
+    for (i32 i = 0; i < static_cast<i32>(sizeof(inner.items) / sizeof(inner.items[0])); i++, item++)
     {
         if (item->state == ITEM_STATE_FREE)
         {
@@ -394,7 +394,7 @@ i32 ItemManager::on_tick_body()
                     g_Globals.add_to_score(get_piv_rounded() / 100 * 10);
                     break;
                 }
-                case 16:
+                case ITEM_SEASON:
                     if (g_Globals.collect_season_item(0))
                     {
                         // Through the player local, not g_Player (matching).
@@ -489,7 +489,7 @@ i32 __fastcall ItemManager::on_draw_1_callback(ItemManager *mgr)
 i32 ItemManager::on_draw_body(i32 layer)
 {
     Item *item = inner.items;
-    for (i32 i = 0; i < 0x1258; i++, item++)
+    for (i32 i = 0; i < static_cast<i32>(sizeof(inner.items) / sizeof(inner.items[0])); i++, item++)
     {
         if (item->state == ITEM_STATE_FREE || !(item->vm.flags_lo & ANM_VM_VISIBLE) || item->intangibility_frames > 0)
         {
@@ -573,21 +573,15 @@ void ItemManager::destroy_all()
     for (i32 i = 0; i < 0x258; i++)
     {
         Item *item = &inner.items[i];
-        item->node.next = NULL;
-        item->node.head = list;
-        item->node.prev = NULL;
-        item->node.unk_c = NULL;
+        item->node.init(list);
         item->release_to(list);
     }
     list = &inner.cancel_freelist;
     list->init(NULL);
-    for (i32 i = 0x258; i < 0x1258; i++)
+    for (i32 i = 0x258; i < static_cast<i32>(sizeof(inner.items) / sizeof(inner.items[0])); i++)
     {
         Item *item = &inner.items[i];
-        item->node.next = NULL;
-        item->node.head = list;
-        item->node.prev = NULL;
-        item->node.unk_c = NULL;
+        item->node.init(list);
         item->release_to(list);
     }
     inner.slowdown = 1.0f;
