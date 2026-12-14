@@ -325,6 +325,38 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `30482d997a649f893be72794588ba737bfc1fa03a4b57cadb3c46144e7085b12`.
   No new complete exact owner, Factory acceptance or full-project cold replay.
 
+## Latest r100 focused checkpoint
+
+- Source commits: `4ab2eeb` (readonly effect descriptors and explicit
+  initialization callback capture), `aa0d576` (curve motion wrapping and
+  named wait flags), `d90a04f` (transformed billboard XYZ and fog RHW fields).
+  The effect scope preserves 98 results, the Laser scope 164, and the
+  drawing scope 139. These are source-level recoveries, not new exact
+  owner passes.
+- `LaserLineInf::on_tick` retains 1435/1473 matched bytes. Capturing old Y
+  before the explicit movement stores gives 654/1473; the two origin-X
+  bound controls give 1476 bytes; the displacement constructor gives
+  1432/1473. None improves the retained complete owner. The curve's shared
+  angle wrapping preserves `get_state` at 962/1164. Sharing its polar step
+  between the acceleration modes shrinks it to 1153. Reusing the same
+  wrapper in the line/infinite draw paths loses 17 matched bytes in each
+  formerly exact owner. Only the curve-state wrapper and named wait-bit
+  tests are retained.
+- Both effect creators retain the callback-copy allocation residual:
+  161/171 matched for world and 175/180 bytes for UI. Named outer color
+  in `draw_circle` retains 570/588. Replacing transformed-vertex aliases
+  throughout `render_sprite_2d` changes 1936 to 1944 bytes; the culling-only
+  control gives 1940. Retain typed XYZ/RHW fields only in the independently
+  checked billboard and fog paths. Failed source trials are restored.
+- Final incremental report: `.analysis/gpt-web-20261214-r100/final.json`.
+  299 owners: 255 local exact, 35 incomplete and nine mismatch. All 299
+  verdicts, extents and matched counts agree with the preceding applicable
+  reports. Both ECL switch diagnostics retain their r99 results. All four
+  artifact hashes verified. Input SHA-256:
+  `f50665accfd03dc5d467e05797d67621fa6eb6527538c073418d619ea27f80c9`;
+  EXE SHA-256: `b6443a8ae7d989d72eabc124b229c2a11a851ec3b73e97f0ee7709d6a1c2e9e5`.
+  No new complete exact owner, full cold replay or Factory acceptance.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
