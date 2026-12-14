@@ -708,7 +708,7 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
             // The id follows the subroutine name.
             case ECL_OP_CALL_ASYNC_ID:
                 vm->create_async(
-                    pop_int_arg_given_value(1, ins->args[(ins->call_name().length + sizeof(i32)) / sizeof(EclStackItem)].i),
+                    pop_int_arg_given_value(1, ins->async_call_id()),
                     1);
                 goto next_instr;
             case ECL_OP_KILL_ASYNC:

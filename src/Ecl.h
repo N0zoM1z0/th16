@@ -93,6 +93,13 @@ struct EclRawInstr
     {
         return length_prefixed_string_arg(0);
     }
+
+    // CALL_ASYNC_ID has an integer operand after the variable-length
+    // name. Its payload is in the word following the encoded string.
+    i32 async_call_id() const
+    {
+        return args[(call_name().length + sizeof(i32)) / sizeof(EclStackItem)].i;
+    }
 };
 
 // The instructions every ECL VM runs (EclRunContext::ecl_run). Names follow
