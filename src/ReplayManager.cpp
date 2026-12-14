@@ -219,11 +219,11 @@ int ReplayManager::on_tick_record()
         chunk->next_fps_count_write_pos++;
         input = g_InputState.input;
     }
+    RpyChunk *chunk = currently_recording_chunk->entry;
     RpyFrameInput frame;
     frame.input = input;
-    frame.input_rising = g_InputState.input_rising;
     frame.input_falling = g_InputState.input_falling;
-    RpyChunk *chunk = currently_recording_chunk->entry;
+    frame.input_rising = g_InputState.input_rising;
     chunk->next_input_write_pos->input = frame.input;
     chunk->next_input_write_pos->input_rising = frame.input_rising;
     chunk->next_input_write_pos->input_falling = frame.input_falling;
