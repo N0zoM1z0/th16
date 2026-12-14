@@ -96,3 +96,31 @@ A manual `stepi`/re-enable loop was not stable and caused a Wine-side fault;
 do not reuse it as a filtering mechanism. The next useful debugger target is
 the C2 function/work-item metadata reached through the list nodes, not the
 link command-line string.
+
+## 2026-12-14 — shared expression-stack operations
+
+The earlier integer getter boundary issue is resolved locally by the retained
+`EclStack::peek` implementation (175/175 bytes at 0x473e40). The four
+argument-pop routines now call the existing typed `pop_int` and `pop_float`
+operations instead of repeating their stack updates and conversions.
+The float getters at 0x473d40 and 0x473ef0 also use `peek`, with the original
+float-to-byte-offset conversion. Their complete 244- and 229-byte owners
+retain local exact comparisons. For the direct integer getter at 0x473c90,
+the same peek form produces 181 bytes instead of 172; retain its existing
+entry-relative access.
+
+The r73 ordinary XY pointer change preserves every byte of the upper
+interpreter at 21,408 bytes. The scalar Z accumulator is neutral; the
+direct-component variant gives 21,404 bytes and a 150-byte 416/417 arm,
+but changes the native sequence and loses the restored whole-owner extent.
+The vector addition variant gives a 157-byte arm. Neither is retained.
+The r74 ordinary call_sub stack-offset reference gives 607/632 bytes,
+down from 611, and loses two aligned instructions (136 to 134 of 177).
+The ordinary grouped-enemy do/while traversal gives 313/305 bytes,
+with poorer alignment. Both are restored.
+
+The final r75 79-owner Enemy/ECL comparison preserves 71 exact, seven
+incomplete and one mismatch; both large interpreters and call_sub retain
+their complete native bodies. The reports, trial sources and builds remain
+in .analysis/gpt-web-20261214-r73 through r75. No new complete exact owner
+is claimed.

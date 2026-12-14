@@ -75,14 +75,8 @@ HARNESS_CALLED f32 LTCG_VECTORCALL EclRunContext::get_float_arg(EclFloatArgIndex
         }
         if (value <= -1.0f && value >= -100.0f)
         {
-            EclStackEntry *entry =
-                stack.entry_at(stack.stack_offset - (i32)(-value * sizeof(EclStackEntry)));
-            EclStackItem item = entry->value;
-            if (entry->type != ECL_STACK_FLOAT && entry->type == ECL_STACK_INTEGER)
-            {
-                return (f32)item.i;
-            }
-            return item.f;
+            stack.peek(-(i32)(-value * sizeof(EclStackEntry)), &value, ECL_STACK_FLOAT);
+            return value;
         }
         return vm->get_float_global((i32)value);
     }
@@ -122,14 +116,8 @@ HARNESS_CALLED f32 EclRunContext::get_float_arg_given_value(int index, f32 value
         }
         if (value <= -1.0f && value >= -100.0f)
         {
-            EclStackEntry *entry =
-                stack.entry_at(stack.stack_offset - (i32)(-value * sizeof(EclStackEntry)));
-            EclStackItem item = entry->value;
-            if (entry->type != ECL_STACK_FLOAT && entry->type == ECL_STACK_INTEGER)
-            {
-                return (f32)item.i;
-            }
-            return item.f;
+            stack.peek(-(i32)(-value * sizeof(EclStackEntry)), &value, ECL_STACK_FLOAT);
+            return value;
         }
         return vm->get_float_global((i32)value);
     }
