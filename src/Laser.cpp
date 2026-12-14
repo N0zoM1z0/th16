@@ -2968,14 +2968,16 @@ static inline Float3 line_step_offset(const Float3 &tip, f32 speed)
 
 static inline void line_vm_set_width(AnmVm *vm, AnmManager *manager, f32 width)
 {
-    f32 scale = width / manager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id].sprite_width;
+    const AnmLoadedSprite &sprite = manager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id];
+    const f32 scale = width / sprite.sprite_width;
     vm->flags_lo |= ANM_VM_SCALE_CHANGED;
     vm->scale.x = scale;
 }
 
 static inline void line_vm_set_height(AnmVm *vm, AnmManager *manager, f32 height)
 {
-    f32 scale = height / manager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id].sprite_height;
+    const AnmLoadedSprite &sprite = manager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id];
+    const f32 scale = height / sprite.sprite_height;
     vm->flags_lo |= ANM_VM_SCALE_CHANGED;
     vm->scale.y = scale;
 }
