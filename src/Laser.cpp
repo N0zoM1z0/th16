@@ -2726,7 +2726,7 @@ void LaserCurveInf::run_ex()
         case BULLET_EX_OFFSCREEN:
             ex_flags |= ex->type;
             ex_state[11].timer.set_inline(ex->a);
-            ex_state[11].ints[0] = ex->b;
+            ex_state[11].offscreen_options.check_return_direction = ex->b;
             break;
         case BULLET_EX_SET_SPRITE:
         {

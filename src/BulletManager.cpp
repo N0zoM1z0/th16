@@ -889,7 +889,7 @@ void Bullet::run_ex()
         case BULLET_EX_OFFSCREEN:
             active_ex_flags |= ex->type;
             ex_state[11].timer.set(ex->a);
-            ex_state[11].ints[0] = ex->b;
+            ex_state[11].offscreen_options.check_return_direction = ex->b;
             ex_index++;
             continue;
         case BULLET_EX_PLAY_SOUND:
@@ -971,9 +971,9 @@ void Bullet::run_ex()
             break;
         case BULLET_EX_WRAP:
             active_ex_flags |= ex->type;
-            ex_state[6].ints[1] = ex->a;
-            ex_state[6].ints[0] = 0;
-            ex_state[6].ints[2] = ex->b;
+            ex_state[6].wrap_progress.limit = ex->a;
+            ex_state[6].wrap_progress.completed = 0;
+            ex_state[6].wrap_progress.sides = ex->b;
             break;
         case BULLET_EX_TAG:
             ex_tag = ex->a;
@@ -1070,8 +1070,8 @@ void Bullet::run_ex()
             }
             ex_state[8].move.speed = speed;
             target->z = 0.0f;
-            ex_state[8].ints[0] = ex->a;
-            ex_state[8].ints[1] = (u8)ex->b;
+            ex_state[8].move_progress.duration = ex->a;
+            ex_state[8].move_progress.method = static_cast<InterpMode>((u8)ex->b);
             ex_state[8].timer.reset_inline();
             ex_move_i.initial = pos;
             ex_move_i.goal = *target;
@@ -1656,20 +1656,20 @@ i32 Bullet::step_ex_12()
     if (outside_range(&pos.x, vm_sprite(&vm0)->sprite_width, -192.0f, 192.0f) ||
         outside_range(&pos.y, vm_sprite(&vm0)->sprite_height, 0.0f, 448.0f))
     {
-        i32 sides = ex_state[6].ints[2];
-        if ((sides & 1) && pos.y < 0.0f)
+        i32 sides = ex_state[6].wrap_progress.sides;
+        if ((sides & EX_WRAP_TOP) && pos.y < 0.0f)
         {
             pos.y = vm_sprite(&vm0)->sprite_height + 448.0f + pos.y;
         }
-        else if ((sides & 2) && pos.y > 448.0f)
+        else if ((sides & EX_WRAP_BOTTOM) && pos.y > 448.0f)
         {
             pos.y = pos.y - (vm_sprite(&vm0)->sprite_height + 448.0f);
         }
-        else if ((sides & 4) && pos.x < -192.0f)
+        else if ((sides & EX_WRAP_LEFT) && pos.x < -192.0f)
         {
             pos.x = vm_sprite(&vm0)->sprite_width + 384.0f + pos.x;
         }
-        else if ((sides & 8) && pos.x > 192.0f)
+        else if ((sides & EX_WRAP_RIGHT) && pos.x > 192.0f)
         {
             pos.x = pos.x - (vm_sprite(&vm0)->sprite_width + 384.0f);
         }
@@ -1677,12 +1677,12 @@ i32 Bullet::step_ex_12()
         {
             return 0;
         }
-        ex_state[6].ints[0]++;
+        ex_state[6].wrap_progress.completed++;
         if (bounce_sound >= 0)
         {
             g_SoundManager.play_sound_centered(bounce_sound, 0);
         }
-        if (ex_state[6].ints[0] >= ex_state[6].ints[1])
+        if (ex_state[6].wrap_progress.completed >= ex_state[6].wrap_progress.limit)
         {
             active_ex_flags ^= BULLET_EX_WRAP;
             return 1;
@@ -1694,7 +1694,7 @@ i32 Bullet::step_ex_12()
 // FUNCTION: TH16 0x415f90
 i32 Bullet::step_ex_17()
 {
-    if (ex_state[8].timer.current >= ex_state[8].ints[0])
+    if (ex_state[8].timer.current >= ex_state[8].move_progress.duration)
     {
         pos = ex_state[8].vector;
         active_ex_flags &= ~BULLET_EX_MOVE;
@@ -2058,7 +2058,7 @@ static __forceinline void decrement_timer_nested(ZunTimer *timer, i32 frames)
 HARNESS_CALLED i32 Bullet::step_ex_08()
 {
     decrement_timer_nested(&ex_state[11].timer, 1);
-    if (ex_state[11].ints[0] != 0 &&
+    if (ex_state[11].offscreen_options.check_return_direction != 0 &&
         (outside_range(&pos.x, vm_sprite(&vm0)->sprite_width, -192.0f, 192.0f) ||
          outside_range_val(pos.y, vm_sprite(&vm0)->sprite_height, 0.0f, 448.0f)))
     {

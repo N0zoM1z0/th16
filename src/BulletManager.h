@@ -205,6 +205,42 @@ struct BulletExAccelProgress
 static_assert(sizeof(BulletExAccelMotion) == 8, "acceleration parameters");
 static_assert(offsetof(BulletExAccelMotion, direction) == 4, "acceleration direction offset");
 
+// WRAP uses the same wall bits as bounce, but counts teleports.
+enum BulletExWrapSides
+{
+    EX_WRAP_TOP = 1 << 0,
+    EX_WRAP_BOTTOM = 1 << 1,
+    EX_WRAP_LEFT = 1 << 2,
+    EX_WRAP_RIGHT = 1 << 3,
+};
+
+struct BulletExWrapProgress
+{
+    i32 completed;
+    i32 limit;
+    i32 sides;
+};
+
+// MOVE stores the duration and the interpolation method independently
+// of the interpolator; the duration is used by the finishing step.
+struct BulletExMoveProgress
+{
+    i32 duration;
+    InterpMode method;
+};
+
+// OFFSCREEN can end early if the bullet is outside and its heading
+// cannot intersect the playfield. Lasers also store the command argument.
+struct BulletExOffscreenOptions
+{
+    i32 check_return_direction;
+};
+
+static_assert(sizeof(BulletExWrapProgress) == 12, "wrap progress extent");
+static_assert(offsetof(BulletExWrapProgress, sides) == 8, "wrap side mask offset");
+static_assert(sizeof(BulletExMoveProgress) == 8, "move progress extent");
+static_assert(offsetof(BulletExMoveProgress, method) == 4, "move method offset");
+
 // Running state of an active transform (bullets and lasers). ExpHP:
 // zBulletExState.
 struct BulletExState
@@ -228,6 +264,9 @@ struct BulletExState
     {
         i32 ints[5];
         BulletExAccelProgress accel_progress;
+        BulletExWrapProgress wrap_progress;
+        BulletExMoveProgress move_progress;
+        BulletExOffscreenOptions offscreen_options;
         BulletExTurnProgress turn_progress;
         BulletExBounceProgress bullet_bounce;
         LaserExBounceProgress laser_bounce;
@@ -250,6 +289,9 @@ static_assert(offsetof(BulletExState, laser_bounce) == offsetof(BulletExState, i
               "laser bounce progress starts at the shared integer storage");
 static_assert(offsetof(BulletExState, acceleration) == 0x14, "acceleration motion offset");
 static_assert(offsetof(BulletExState, accel_progress) == 0x34, "acceleration duration offset");
+static_assert(offsetof(BulletExState, wrap_progress) == 0x34, "wrap progress offset");
+static_assert(offsetof(BulletExState, move_progress) == 0x34, "move progress offset");
+static_assert(offsetof(BulletExState, offscreen_options) == 0x34, "offscreen option offset");
 static_assert(sizeof(BulletExState) == 0x48, "BulletExState byte size");
 
 // Bullet::state.
