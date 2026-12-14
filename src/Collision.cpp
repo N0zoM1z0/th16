@@ -150,8 +150,8 @@ static __forceinline f32 angle_diff(f32 a, f32 b)
 // Whether segments (x1, y1)-(x2, y2) and (x3, y3)-(x4, y4) touch.
 static __forceinline i32 segments_cross(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, f32 y3, f32 x4, f32 y4)
 {
-    f32 c1 = (y3 - y1) * (x1 - x2) + (x1 - x3) * (y1 - y2);
-    f32 c2 = (y4 - y1) * (x1 - x2) + (x1 - x4) * (y1 - y2);
+    const f32 c1 = (y3 - y1) * (x1 - x2) + (x1 - x3) * (y1 - y2);
+    const f32 c2 = (y4 - y1) * (x1 - x2) + (x1 - x4) * (y1 - y2);
     if (c2 * c1 > 0.0f)
     {
         return 0;
@@ -182,8 +182,8 @@ static __forceinline i32 segments_cross(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, 
     }
     const f32 dx = x3 - x4;
     const f32 dy = y3 - y4;
-    f32 c3 = (x3 - x1) * dy + (y1 - y3) * dx;
-    f32 c4 = (x3 - x2) * dy + (y2 - y3) * dx;
+    const f32 c3 = (x3 - x1) * dy + (y1 - y3) * dx;
+    const f32 c4 = (x3 - x2) * dy + (y2 - y3) * dx;
     if (c3 * c4 > 0.0f)
     {
         return 0;
@@ -219,8 +219,9 @@ HARNESS_CALLED i32 __stdcall collision_segment_intersection(f32 *out_x, f32 *out
     else
     {
         vertical1 = 0;
-        slope1 = (y2 - y1) / dx1;
-        intercept1 = y1 - (y2 - y1) * x1 / dx1;
+        const f32 dy = y2 - y1;
+        slope1 = dy / dx1;
+        intercept1 = y1 - dy * x1 / dx1;
     }
     f32 slope2;
     f32 intercept2;
@@ -235,8 +236,9 @@ HARNESS_CALLED i32 __stdcall collision_segment_intersection(f32 *out_x, f32 *out
     else
     {
         vertical2 = 0;
-        slope2 = (y4 - y3) / dx2;
-        intercept2 = y3 - (y4 - y3) * x3 / dx2;
+        const f32 dy = y4 - y3;
+        slope2 = dy / dx2;
+        intercept2 = y3 - dy * x3 / dx2;
     }
     if (!vertical1)
     {
