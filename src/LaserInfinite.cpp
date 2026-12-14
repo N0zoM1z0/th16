@@ -131,25 +131,7 @@ i32 LaserInfiniteInf::on_tick()
             hit_length = inner.target_length;
         }
     }
-    i32 i = 0;
-    f32 a = inner.laser_st_rotation * g_game_speed + angle;
-    while (a > ZUN_PI)
-    {
-        a -= ZUN_2PI;
-        if (i++ > 32)
-        {
-            break;
-        }
-    }
-    while (a < -ZUN_PI)
-    {
-        a += ZUN_2PI;
-        if (i++ > 32)
-        {
-            break;
-        }
-    }
-    angle = a;
+    angle = wrap_angle(inner.laser_st_rotation * g_game_speed + angle);
     if (inner.flags & 1)
     {
         EnemyRef boss;
