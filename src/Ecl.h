@@ -332,8 +332,7 @@ struct EclStack
         item.f = value;
         entry_at(stack_offset)->type = ECL_STACK_FLOAT;
         stack_offset += sizeof(EclStackItem);
-        word_at(stack_offset)->i = item.i;
-        stack_offset += sizeof(EclStackItem);
+        push_raw(item.i);
     }
     // Call frame words do not carry expression type tags.
     __forceinline void push_raw(i32 value)
