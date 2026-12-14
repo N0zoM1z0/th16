@@ -2942,24 +2942,7 @@ void LaserCurveNode::get_state(Float3 *out_pos, f32 *out_speed, f32 *out_angle, 
             do
             {
                 laser_sincosmul(&d, a, s);
-                i32 i = 0;
-                a += angle_delta;
-                while (a > ZUN_PI)
-                {
-                    a -= ZUN_2PI;
-                    if (i++ > 32)
-                    {
-                        break;
-                    }
-                }
-                while (a < -ZUN_PI)
-                {
-                    a += ZUN_2PI;
-                    if (i++ > 32)
-                    {
-                        break;
-                    }
-                }
+                a = wrap_angle(a + angle_delta);
                 // d uses the incoming speed; advance speed for the next frame.
                 s += speed_delta;
                 pos += d;
@@ -3049,7 +3032,7 @@ i32 LaserLineInf::on_tick()
         {
             again += step_ex_wrap();
         }
-        if ((i32)ex_flags < 0)
+        if (ex_flags & BULLET_EX_WAIT)
         {
             if (ex_state[5].timer.current <= 0)
             {
@@ -3185,7 +3168,7 @@ i32 LaserCurveInf::on_tick()
         {
             again += step_ex_offscreen();
         }
-        if ((i32)ex_flags < 0)
+        if (ex_flags & BULLET_EX_WAIT)
         {
             if (ex_state[5].timer.current <= 0)
             {
