@@ -98,14 +98,15 @@ i32 Scorefile::load_sections()
             i32 remaining = sf->file->size;
             while (remaining > 0)
             {
-                ScorefileSection *section = (ScorefileSection *)p;
+                ScorefileSection *section = reinterpret_cast<ScorefileSection *>(p);
                 if (section->magic == SCOREFILE_SECTION_CHARA)
                 {
                     if (section->version == SCOREFILE_SECTION_VERSION &&
                         section->compute_checksum(sizeof(ScorefileChara)) == section->checksum &&
                         section->size == sizeof(ScorefileChara))
                     {
-                        memcpy(&sf->characters[((ScorefileChara *)section)->character], section, sizeof(ScorefileChara));
+                        const ScorefileChara *character = reinterpret_cast<const ScorefileChara *>(section);
+                        memcpy(&sf->characters[character->character], character, sizeof(*character));
                     }
                 }
                 else if (section->magic == SCOREFILE_SECTION_STATUS)
@@ -114,7 +115,7 @@ i32 Scorefile::load_sections()
                         section->compute_checksum(sizeof(ScorefileStatus)) == section->checksum &&
                         section->size == sizeof(ScorefileStatus))
                     {
-                        sf->status = *(ScorefileStatus *)section;
+                        sf->status = *reinterpret_cast<const ScorefileStatus *>(section);
                     }
                 }
                 else
