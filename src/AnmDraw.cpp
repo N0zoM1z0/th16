@@ -388,8 +388,8 @@ i32 __stdcall AnmManager::write_billboard_corners(AnmVm *vm)
     f32 scale = D3DXVec3Length(&diff) * 0.5f;
     f32 width = vm->sprite_size.x * scale * vm->scale.x * vm->scale_2.x;
     f32 height = vm->sprite_size.y * scale * vm->scale.y * vm->scale_2.y;
-    g_sprite_temp_buffer[0].pos.z = g_sprite_temp_buffer[1].pos.z = g_sprite_temp_buffer[2].pos.z =
-        g_sprite_temp_buffer[3].pos.z = screen.z;
+    g_sprite_temp_buffer[0].position.xyz.z = g_sprite_temp_buffer[1].position.xyz.z = g_sprite_temp_buffer[2].position.xyz.z =
+        g_sprite_temp_buffer[3].position.xyz.z = screen.z;
     ZUN_ASM_SINCOS(angle, sine, cosine);
     f32 x0, x1, x2, x3;
     f32 y0, y1, y2, y3;
@@ -423,14 +423,14 @@ i32 __stdcall AnmManager::write_billboard_corners(AnmVm *vm)
         y2 = y3 = 0.0f;
         break;
     }
-    g_sprite_temp_buffer[0].pos.x = x0 * cosine - y0 * sine + x;
-    g_sprite_temp_buffer[0].pos.y = y0 * cosine + x0 * sine + y;
-    g_sprite_temp_buffer[1].pos.x = x1 * cosine - y1 * sine + x;
-    g_sprite_temp_buffer[1].pos.y = y1 * cosine + x1 * sine + y;
-    g_sprite_temp_buffer[2].pos.x = x2 * cosine - y2 * sine + x;
-    g_sprite_temp_buffer[2].pos.y = y2 * cosine + x2 * sine + y;
-    g_sprite_temp_buffer[3].pos.x = x3 * cosine - y3 * sine + x;
-    g_sprite_temp_buffer[3].pos.y = y3 * cosine + x3 * sine + y;
+    g_sprite_temp_buffer[0].position.xyz.x = x0 * cosine - y0 * sine + x;
+    g_sprite_temp_buffer[0].position.xyz.y = y0 * cosine + x0 * sine + y;
+    g_sprite_temp_buffer[1].position.xyz.x = x1 * cosine - y1 * sine + x;
+    g_sprite_temp_buffer[1].position.xyz.y = y1 * cosine + x1 * sine + y;
+    g_sprite_temp_buffer[2].position.xyz.x = x2 * cosine - y2 * sine + x;
+    g_sprite_temp_buffer[2].position.xyz.y = y2 * cosine + x2 * sine + y;
+    g_sprite_temp_buffer[3].position.xyz.x = x3 * cosine - y3 * sine + x;
+    g_sprite_temp_buffer[3].position.xyz.y = y3 * cosine + x3 * sine + y;
     return 0;
 }
 
@@ -604,8 +604,8 @@ HARNESS_CALLED i32 AnmManager::draw_sprite_fog(AnmVm *vm)
         i++;
     }
     i32 result = render_sprite_2d(vm, ANM_SPRITE_KEEP_COLORS);
-    g_sprite_temp_buffer[0].pos.w = g_sprite_temp_buffer[1].pos.w = g_sprite_temp_buffer[2].pos.w =
-        g_sprite_temp_buffer[3].pos.w = 1.0f;
+    g_sprite_temp_buffer[0].position.rhw = g_sprite_temp_buffer[1].position.rhw = g_sprite_temp_buffer[2].position.rhw =
+        g_sprite_temp_buffer[3].position.rhw = 1.0f;
     return result;
 }
 
