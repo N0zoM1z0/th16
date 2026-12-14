@@ -1060,7 +1060,7 @@ i32 LaserLineInf::step_ex_angle()
         }
         f32 a = ex_state[3].turn_motion.angle + angle;
         len = ex_state[3].turn_motion.target_length;
-        ++*(volatile i32 *)&ex_state[3].turn_progress.completed;
+        ++ex_state[3].turn_progress.completed;
         length = len;
         angle = a;
         ex_state[3].timer.reset();
@@ -1099,7 +1099,7 @@ i32 LaserCurveInf::step_ex_angle()
         }
         f32 a = ex_state[3].turn_motion.angle + angle;
         len = ex_state[3].turn_motion.target_length;
-        ++*(volatile i32 *)&ex_state[3].turn_progress.completed;
+        ++ex_state[3].turn_progress.completed;
         length = len;
         angle = a;
         ex_state[3].timer.reset();
