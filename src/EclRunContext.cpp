@@ -454,9 +454,8 @@ static_assert(offsetof(EclSavedFrame, return_subroutine) == 0xc, "ECL saved subr
 HARNESS_CALLED i32 EclRunContext::call_sub(EclRunContext *dest, i32 start, i32 unused)
 {
     const EclRawInstr *ins = current_instr();
-    i32 name_len = ins->call_name().length;
-    register i32 start_index = start;
-    i32 old_top = dest->stack.stack_offset;
+    const i32 name_len = ins->call_name().length;
+    const i32 old_top = dest->stack.stack_offset;
     // The callee's locals start after the saved frame (four values).
     i32 locals = old_top + sizeof(EclSavedFrame);
     if (old_top == 0)
@@ -470,11 +469,11 @@ HARNESS_CALLED i32 EclRunContext::call_sub(EclRunContext *dest, i32 start, i32 u
     // aligned offset from the instruction's argument area.
     const EclStackItem *arg_values = ins->args;
     const u8 *arg_base = reinterpret_cast<const u8 *>(arg_values);
-    i32 i = start_index + 1;
+    i32 i = start + 1;
     if (i < ins->param_count)
     {
-        register EclStackItem *local = dest->stack.word_at(locals);
-        register u32 arg_offset = name_len + (start_index + 2) * sizeof(i32);
+        EclStackItem *local = dest->stack.word_at(locals);
+        u32 arg_offset = name_len + (start + 2) * sizeof(i32);
         do
         {
             const EclCallArg &arg = *reinterpret_cast<const EclCallArg *>(
