@@ -425,6 +425,39 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `a671a1f279405504768478da571fb137a82ed06954db2b9e6cca5314b9bc52c0`.
   No newly closed complete owner, full-project cold replay or Factory acceptance.
 
+## Latest r103 focused checkpoint
+
+- `992105f` captures the gather spawn frame once, separates the new-frame
+  and spawn-limit checks, and reuses the clearing child-handle lookup.
+  `anm_gather_effect_on_tick` retains 1978/1973 bytes and 410/460
+  normalized aligned instructions. This source recovery does not close
+  the remaining color, timer and stack-home differences. The 92-owner
+  callback and snapshot scope preserves every earlier result.
+- `a82f933` recovers typed entry-relative sprite and instruction payload
+  decoding. The common texture-payload control changes `setup_entry`
+  from 734/734 to 713/734 matched bytes, so that expression is restored.
+  Sprite and script payload decoding together retain the complete 734-byte
+  owner, with all 39 scoped results unchanged.
+- Restored source controls under `.analysis/gpt-web-20261214-r103/`: gather
+  copy default-result, separate branch-writeback and selected-result forms
+  yield 151, 164 and 165 bytes against 146. The frame-only and simple
+  clearing-lookup controls give 1974 bytes but lose five aligned instructions;
+  the in-place complement controls also give 1974 with lower alignment.
+  Naming the random radius expands gather tick to 2018. The visible-corner
+  predicate leaves player bullet tick at 856/861. Referencing the float
+  interpolation records shrinks lower ECL to 6930 and reduces agreeing starts
+  to 34/67. Unsigned loader counts plus saved head reload give 446 bytes
+  with 79/133 aligned instructions (baseline 461 and 111/133). Restore these
+  controls rather than accepting extent-only improvements.
+- Final incremental report `.analysis/gpt-web-20261214-r103/final.json`:
+  168 owners, 147 local exact, 14 incomplete and seven mismatch. All 168
+  verdicts, extents and matched counts agree with their corresponding
+  baselines. Both ECL dispatch diagnostics are unchanged. All four artifact
+  hashes verified. Input SHA-256:
+  `cbbcfbd4c9b818d25a2794b1bdd69c53f1385c62f8870f0d84639279bfb6fb23`;
+  EXE SHA-256: `5c56d02122b138108f95039bbe2057b007cfc3dbef8feb70417a961cf8b03906`.
+  No newly closed complete owner, full-project cold replay or Factory acceptance.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
