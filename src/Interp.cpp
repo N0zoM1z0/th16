@@ -494,10 +494,9 @@ HARNESS_CALLED D3DXVECTOR2 InterpFloat2::step_radial_dist()
     return D3DXVECTOR2(self->current.x, self->current.y);
 }
 
-// The per-axis loop is a do-while: as a for loop the constant acceleration
-// case loaded bezier_2 before initial.
-// TODO: recover the acceleration integer copy and returned Z load order.
-// Earlier copy/store controls changed register allocation across the owner.
+// The vector and per-axis motion paths return the updated current position.
+// The per-axis acceleration path copies the updated position's float word
+// before storing the next velocity.
 // FUNCTION: TH16 0x4258b0
 D3DXVECTOR3 InterpStrange1::step()
 {
@@ -552,40 +551,39 @@ D3DXVECTOR3 InterpStrange1::step()
             f32 x = interp_common_methods(method_for_3d, time.current_f, (f32)end_time);
             current = (goal - initial) * x + initial;
         }
+        return current;
     }
-    else
+
+    i32 i = 0;
+    do
     {
-        i32 i = 0;
-        do
+        if (methods_1d[i] == INTERP_CONSTANT_VELOCITY)
         {
-            if (methods_1d[i] == INTERP_CONSTANT_VELOCITY)
-            {
-                initial[i] = goal[i] + initial[i];
-                current[i] = initial[i];
-            }
-            else if (methods_1d[i] == INTERP_CONSTANT_ACCEL)
-            {
-                // bezier_2 is the velocity here and goal the acceleration;
-                // the new velocity is computed before current is set.
-                initial[i] = bezier_2[i] + initial[i];
-                f32 velocity = bezier_2[i] + goal[i];
-                current[i] = initial[i];
-                bezier_2[i] = velocity;
-            }
-            else if (methods_1d[i] == INTERP_BEZIER)
-            {
-                f32 t = time.current_f / (f32)end_time;
-                current[i] = (t - 1.0f) * (t - 1.0f) * (2.0f * t + 1.0f) * initial[i] +
-                             t * t * (3.0f - 2.0f * t) * goal[i] + (1.0f - t) * (1.0f - t) * t * bezier_1[i] +
-                             (t - 1.0f) * t * t * bezier_2[i];
-            }
-            else
-            {
-                f32 x = interp_common_methods(methods_1d[i], time.current_f, (f32)end_time);
-                current[i] = (goal[i] - initial[i]) * x + initial[i];
-            }
-        } while (++i < 3);
-    }
+            initial[i] = goal[i] + initial[i];
+            current[i] = initial[i];
+        }
+        else if (methods_1d[i] == INTERP_CONSTANT_ACCEL)
+        {
+            // bezier_2 is the velocity here and goal the acceleration;
+            // the new velocity is computed before current is set.
+            initial[i] = bezier_2[i] + initial[i];
+            f32 velocity = bezier_2[i] + goal[i];
+            memcpy(&current[i], &initial[i], sizeof(f32));
+            bezier_2[i] = velocity;
+        }
+        else if (methods_1d[i] == INTERP_BEZIER)
+        {
+            f32 t = time.current_f / (f32)end_time;
+            current[i] = (t - 1.0f) * (t - 1.0f) * (2.0f * t + 1.0f) * initial[i] +
+                         t * t * (3.0f - 2.0f * t) * goal[i] + (1.0f - t) * (1.0f - t) * t * bezier_1[i] +
+                         (t - 1.0f) * t * t * bezier_2[i];
+        }
+        else
+        {
+            f32 x = interp_common_methods(methods_1d[i], time.current_f, (f32)end_time);
+            current[i] = (goal[i] - initial[i]) * x + initial[i];
+        }
+    } while (++i < 3);
     return current;
 }
 
