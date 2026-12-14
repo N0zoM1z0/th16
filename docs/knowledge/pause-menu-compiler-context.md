@@ -464,3 +464,27 @@ The slot-first controls instead move the recovered stack homes. The
 snapshot comparison and identical linked text, data, relocations and
 function map. Continue from the experimental branch only to resolve the
 remaining entry/source allocation; do not repeat the frame work.
+
+## 2026-12-14 — shared snapshot handle and surface storage
+
+The original uses the same four-byte stack word for the returned UI ANM
+handle and the source surface. A union with those two live values, direct
+construction of the returned handle in that word, and a reference to the
+source surface in the copy helper recover the target's 0x30-byte aligned
+frame. The VM/surface pointer, both rectangles, the loaded-animation slot,
+and the handle/source word now occupy the original offsets. Ordinary
+placement construction adds cleanup; passing the source pointer by value
+keeps a separate spill. Neither form is retained.
+
+The retained candidate is 463 bytes against the target's 464, and therefore
+does not pass the complete-owner boundary check. Its normalized instruction
+alignment advances from 103 to 121 of 125 original instructions. The
+remaining difference is the texture-entry and source-surface register
+selection and the placement of the index calculation (around 0x43f064).
+All frame and rectangle accesses before and after that sequence agree.
+Changing the slot/source declaration order or the helper parameter order
+does not recover the last instruction schedule. The r85
+`snapshot-retained.json` comparison preserves every previously exact
+owner in the overlapping affected scope; only this snapshot owner's
+verdict changes. This is a recovered storage lifetime, not a new exact
+owner.

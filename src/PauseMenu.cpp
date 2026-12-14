@@ -1,4 +1,5 @@
 #include <stddef.h>
+#include <new>
 #include <string.h>
 #include <time.h>
 
@@ -396,7 +397,7 @@ int PauseMenu::on_draw()
 }
 
 static __forceinline i32 copy_snapshot_surface(AnmManager *manager, i32 slot, i32 entry,
-                                              IDirect3DSurface9 *source, const RECT *src, const RECT *dst)
+                                              IDirect3DSurface9 *const &source, const RECT *src, const RECT *dst)
 {
     if (manager->loaded_anms[slot]->d3d[entry].texture == NULL)
     {
@@ -417,12 +418,27 @@ static __forceinline i32 copy_snapshot_surface(AnmManager *manager, i32 slot, i3
     return -1;
 }
 
+// Construct the returned handle directly in the caller's storage.
+inline void *operator new(size_t, AnmId *slot) noexcept
+{
+    return slot;
+}
+
 // TODO: recover the snapshot frame's temporary and rectangle slot reuse.
 // FUNCTION: TH16 0x43ef20
 void PauseMenu::take_snapshot()
 {
+    // The temporary UI handle is consumed before the source surface is
+    // selected. Both values occupy the same word in the original frame.
+    union SnapshotWord
+    {
+        AnmId handle;
+        IDirect3DSurface9 *source;
+        SnapshotWord() {}
+    } scratch;
     delete_vm_and_clear(snapshot_id);
-    snapshot_id = g_Supervisor.text_anm->create_ui_vm_at_origin(TEXT_SCRIPT_PAUSE_SNAPSHOT, 0);
+    snapshot_id = *::new (&scratch.handle) AnmId(
+        g_Supervisor.text_anm->create_ui_vm_at_origin(TEXT_SCRIPT_PAUSE_SNAPSHOT, 0));
     // get_vm_or_clear with g_AnmManager read once (see on_draw).
     AnmManager *anm_manager = g_AnmManager;
     AnmVm *vm = anm_manager->get_vm_with_id(snapshot_id);
@@ -444,8 +460,8 @@ void PauseMenu::take_snapshot()
     AnmLoaded *loaded = anm_manager->loaded_anms[vm->anm_loaded_index];
     i32 entry = loaded->sprites[vm->sprite_id].image_file_num_in_anm;
     i32 slot = loaded->slot_num;
-    IDirect3DSurface9 *src_surface = g_Supervisor.arcade_surface_1;
-    copy_snapshot_surface(anm_manager, slot, entry, src_surface, &src, &dst);
+    scratch.source = g_Supervisor.arcade_surface_1;
+    copy_snapshot_surface(anm_manager, slot, entry, scratch.source, &src, &dst);
 }
 
 // FUNCTION: TH16 0x43f0f0
