@@ -136,17 +136,18 @@ AnmLoaded *__stdcall AnmManager::preload_anm(i32 slot, const char *path)
 // FUNCTION: TH16 0x46d0c0
 i32 AnmLoaded::load_entry(i32 index, AnmRawEntry *entry)
 {
+    const AnmRawEntry &header = *entry;
     char buf[MAX_PATH];
     i32 size;
-    if (entry->version != 8)
+    if (header.version != 8)
     {
         // "Wrong animation version."
         g_GameErrorContext.fatal("\x83" "A\x83j\x83\x81\x82\xcc\x83o\x81[\x83W\x83\x87\x83\x93\x82\xaa\x88\xe1\x82\xa2\x82\xdc\x82\xb7\r\n");
         return -1;
     }
-    if (!entry->has_data)
+    if (!header.has_data)
     {
-        const char *image_path = entry->image_name();
+        const char *image_path = header.image_name();
         // Names starting with @ are render targets, not files.
         if (image_path[0] != '@')
         {
