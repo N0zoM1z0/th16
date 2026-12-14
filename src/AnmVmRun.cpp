@@ -922,8 +922,8 @@ i32 AnmVm::run()
             break;
         // The jump of ije ... fjge.
         jump:
-            script_time.set_value(ins->args[3].i);
-            instr_offset = ins->args[2].i;
+            script_time.set_value(ins->compare_jump.destination.time);
+            instr_offset = ins->compare_jump.destination.offset;
             continue;
         case ANM_OP_SPRITE:
         {

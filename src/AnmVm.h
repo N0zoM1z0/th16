@@ -615,6 +615,18 @@ static_assert(sizeof(AnmJumpOperands) == 8, "ANM jump operand extent");
 static_assert(offsetof(AnmCountedJumpOperands, destination) == 4, "ANM counted jump destination");
 static_assert(sizeof(AnmCountedJumpOperands) == 12, "ANM counted jump operand extent");
 
+// The integer and float conditional branches compare two operands and
+// share the same immediate jump destination. The variable mask applies
+// to the comparison operands, not to the destination.
+struct AnmCompareJumpOperands
+{
+    AnmInstrArg lhs;
+    AnmInstrArg rhs;
+    AnmJumpOperands destination;
+};
+static_assert(offsetof(AnmCompareJumpOperands, destination) == 8, "ANM comparison jump destination");
+static_assert(sizeof(AnmCompareJumpOperands) == 16, "ANM comparison jump operand extent");
+
 struct AnmRawInstr
 {
     AnmOpcode opcode;
@@ -626,6 +638,7 @@ struct AnmRawInstr
         AnmInstrArg args[10];
         AnmJumpOperands jump;
         AnmCountedJumpOperands counted_jump;
+        AnmCompareJumpOperands compare_jump;
     };
 };
 static_assert(sizeof(AnmOpcode) == sizeof(i16), "ANM opcode is a signed 16-bit value");
