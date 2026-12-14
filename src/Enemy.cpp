@@ -1224,21 +1224,24 @@ void EnemyManager::kill_all()
 
 // kill_all for the enemies in the given kill_group (ECL 551).
 // HARNESS_CALLED: its one caller is ecl_run_over_300 (ECL 551).
-// TODO: the loop node uses ECX instead of sharing EDI with its entry.
-// This also changes the flag-test register and EDI save/restore positions.
+// Skip protected enemies before testing membership in the requested group.
 // FUNCTION: TH16 0x41da30
 HARNESS_CALLED void __stdcall EnemyManager::kill_all_in_group(i32 value)
 {
-    register i32 kill_group = value;
+    const i32 kill_group = value;
     EnemyManager *mgr = g_EnemyManager;
-    // Keep the pending list link in memory while the kill group stays live.
-    EnemyList *volatile next;
-    register EnemyList *node = mgr->active_enemy_list_head;
+    EnemyList *next;
+    EnemyList *node = mgr->active_enemy_list_head;
     while (node != NULL)
     {
         next = node->next;
         EnemyInf *enemy = node->entry;
-        if ((!(enemy->enemy.flags_low & ENEMY_FLAGS_SURVIVE_KILL_ALL) || enemy->enemy.flags_low & ENEMY_FLAG_ALWAYS_KILLABLE) && enemy->enemy.kill_group == kill_group)
+        if ((enemy->enemy.flags_low & ENEMY_FLAGS_SURVIVE_KILL_ALL) && !(enemy->enemy.flags_low & ENEMY_FLAG_ALWAYS_KILLABLE))
+        {
+            node = next;
+            continue;
+        }
+        if (enemy->enemy.kill_group == kill_group)
         {
             enemy->enemy.drops.reset();
             enemy->enemy.last_damage_pos.x = 0.0f;
