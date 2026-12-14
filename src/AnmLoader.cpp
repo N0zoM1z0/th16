@@ -44,7 +44,7 @@ i32 AnmLoaded::load(const char *path)
     i32 num_entries = 1;
     for (AnmRawEntry *entry = data; entry->offset_to_next != 0; num_entries++)
     {
-        entry = (AnmRawEntry *)((u8 *)entry + entry->offset_to_next);
+        entry = entry->next_entry();
         num_scripts += entry->num_scripts;
         num_sprites += entry->num_sprites;
     }
@@ -75,7 +75,7 @@ i32 AnmLoaded::load(const char *path)
             memset(vms, 0, num_scripts * sizeof(AnmVm));
             break;
         }
-        entry = (AnmRawEntry *)((u8 *)entry + entry->offset_to_next);
+        entry = entry->next_entry();
     }
     return 0;
 }
@@ -146,7 +146,7 @@ i32 AnmLoaded::load_entry(i32 index, AnmRawEntry *entry)
     }
     if (!entry->has_data)
     {
-        const char *image_path = (const char *)entry + entry->image_path;
+        const char *image_path = entry->image_name();
         // Names starting with @ are render targets, not files.
         if (image_path[0] != '@')
         {
@@ -473,7 +473,7 @@ AnmLoaded *__stdcall AnmManager::load_next_entry(AnmLoaded *anm)
             break;
         }
         i++;
-        entry = (AnmRawEntry *)((u8 *)entry + entry->offset_to_next);
+        entry = entry->next_entry();
         if (i == anm->load_wait || loaded)
         {
             anm->load_wait++;

@@ -132,6 +132,18 @@ struct AnmRawEntry
     u8 unk_23;
     u32 offset_to_next;
     u32 unused[6];
+
+    // The file stores entry-relative byte offsets, not runtime pointers.
+    AnmRawEntry *next_entry()
+    {
+        return reinterpret_cast<AnmRawEntry *>(reinterpret_cast<u8 *>(this) + offset_to_next);
+    }
+
+    const char *image_name() const
+    {
+        return reinterpret_cast<const char *>(this) + image_path;
+    }
+
 };
 
 // One loaded ANM file: its entries (textures), sprites and scripts, and one
