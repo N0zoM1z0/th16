@@ -66,7 +66,7 @@ void LaserInfiniteInf::run_ex()
 // FUNCTION: TH16 0x436ef0
 i32 LaserInfiniteInf::touches_circle(Float3 *pos, f32 radius)
 {
-    Float3 d = *pos - position;
+    const Float3 d = *pos - position;
     f32 a = -angle;
     f32 s = zun_sinf(a);
     f32 c = zun_cosf(a);
@@ -85,14 +85,16 @@ i32 LaserInfiniteInf::touches_circle(Float3 *pos, f32 radius)
 // The two axes independently convert the laser size to sprite scale.
 static inline void infinite_vm_set_width(AnmVm *vm, AnmManager *manager, f32 width)
 {
-    f32 scale = width / manager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id].sprite_width;
+    const AnmLoadedSprite &sprite = manager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id];
+    f32 scale = width / sprite.sprite_width;
     vm->flags_lo |= ANM_VM_SCALE_CHANGED;
     vm->scale.x = scale;
 }
 
 static inline void infinite_vm_set_height(AnmVm *vm, AnmManager *manager, f32 height)
 {
-    f32 scale = height / manager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id].sprite_height;
+    const AnmLoadedSprite &sprite = manager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id];
+    f32 scale = height / sprite.sprite_height;
     vm->flags_lo |= ANM_VM_SCALE_CHANGED;
     vm->scale.y = scale;
 }
@@ -107,7 +109,7 @@ i32 LaserInfiniteInf::on_tick()
     run_ex();
     if (ex_flags != 0)
     {
-        if ((i32)ex_flags < 0)
+        if (ex_flags & BULLET_EX_WAIT)
         {
             if (ex_state[5].timer.current <= 0)
             {
