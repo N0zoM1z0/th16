@@ -7,9 +7,9 @@ the live scoped comparison and distinguishes older broad reports from it.
 The shared Factory snapshot remains inventory-only, with no Oracle results.
 
 Retained compiler evidence and private inputs live under `.analysis/`.
-The latest bulk reports and native/trace packets are archived losslessly;
-summaries, sources and selected reports remain directly available. Older
-cleanups permanently removed some historical payloads. Read
+The December 13–14 trial reports and native artifacts have a verified
+lossless archive; source snapshots, scripts and selected reports remain live.
+Several older private archives and payloads are absent from this worktree. Read
 [artifact availability and recovery](../ARTIFACTS.md) before rerunning a control.
 Earlier tracked notes remain searchable in Git history. `scripts/progress.py`
 requires an input-matched audit before reporting project totals.
@@ -18,6 +18,7 @@ requires an input-matched audit before reporting project totals.
 
 | Topic | Files |
 | --- | --- |
+| Pause snapshot storage | [Recovered handle/source lifetime and remaining texture-index schedule](pause-menu-compiler-context.md) |
 | Title return slots | [Shared background recreation result and the remaining first-show difference](title-menu-compiler-context.md#share-only-the-recreation-return-slot) |
 | Large ECL interpreters | [Beam result PHI extraction](ecl-boss-eh.md#where-the-beams-planar-additions-merge), [lower result tails](remapped-owner-scopes.md#2026-12-12--lower-ecl-result-tails) |
 | Player geometry, clocks and movement | [Box operands, scaled clock stores and effect handle lifetimes](player-tick-geometry.md) |

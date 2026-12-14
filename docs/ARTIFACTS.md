@@ -1,91 +1,89 @@
 # Local artifacts and storage
 
-Updated 2026-12-13. Keep the incremental build, private inputs and live
-handoff evidence in place. Restore older trial diagnostics from the verified
-local archives below. Do not commit these private inputs or outputs.
+Updated 2026-12-14. Keep private inputs, the current incremental build and
+active evidence in place. Never commit game binaries, private analysis or
+build outputs. Historical storage records are preserved in Git
+(`git show 1caca82:docs/ARTIFACTS.md`); their presence is not guaranteed.
 
-## Keep in place
+## Verified live inputs
 
 | Path | Purpose |
 | --- | --- |
-| `resources/th16.exe`, `../game_exe/` | Canonical private target and supplied game files |
-| `build/reference-candidate/` | Current PE/MAP/PDB, receipt, objects and incremental dependencies |
-| `.tools/`, `.venv/`, `ghidra-project/` | Game-owned Wine prefix, tool selections, Python and analyzer projects |
-| `_reference/johnthreekay-th16/` | Unmodified pinned reference checkout |
-| `.analysis/handoff-ready-20261213/` | Live 130-owner scoped report, build and audit logs, and artifact/owner verification |
-| `.analysis/handoff-ready-20261212/` | Historical 347-owner report and comparison with earlier scopes |
-| `.analysis/ecl-beam-flow/`, `.analysis/title-return-lifetimes/`, `.analysis/player-tick-axis-lifetimes/` | Retained linked guards and recent source trials; archived trial reports and observer PDBs can be restored on demand |
-| `.analysis/current-scan.json`, `.analysis/handoff-ready-20261203/` | Historical full local audit and December 3 scoped handoff; not current-tree evidence |
-| `.analysis/reference-audit.json`, `.analysis/handoff-current-20261203/` | Earlier reference and handoff comparison inputs still used by diagnostic controls |
-| `.analysis/step-back-compiler/`, `.analysis/claude-tools/` | Pinned C2 PDB, compiler symbol index and scripts; `p/stub.obj` is a diagnostic input |
-| `.analysis/factory-*`, `.analysis/ghidra/` | Local Factory registration, analyzer state and cached context |
-| `.analysis/th16-pilot-*`, `.analysis/th16-follow-up-state/` | Isolated historical pilot receipts |
+| `resources/th16.exe` | Canonical Japanese v1.00a target |
+| `../game_exe/` | Original supplied game files, if available on this host; not cleaned |
+| `build/reference-candidate/` | Current PE/MAP/PDB, receipt, objects, incremental dependencies and probe inputs |
+| `build/c2-14.10/` | Compiler Ghidra project and observer context |
+| `.tools/`, `.venv/`, `ghidra-project/` | Game-owned Wine prefix, tool selections, Python environment and analyzer project |
+| `_reference/johnthreekay-th16/` | Unmodified pinned reference |
+| `.analysis/factory-native-ghidra/`, `.analysis/factory-runtime/`, `.analysis/ghidra/` | Live Factory/Ghidra state and caches; not cleaned |
+| `.analysis/handoff-ready-20261214/` | Current scoped audit, pre-cleanup audit, scope, build receipts/logs, section verification and storage measurements |
+| `.analysis/gpt-web-20261214-r84-kF1LfU/` through `r87-wD8d9a/` | Selected retained report/image pairs, source trials and case listings |
+| `.analysis/gpt-web-20261214-r48/owner-score.py`, `.analysis/gpt-web-20261214-r65/{case-report,lower-cases}.py` | Reusable diagnostic scripts |
 
-The current handoff report, baseline and retained comparison reports stay
-in place, along with diagnostic source snapshots, scopes, scripts and
-response files. Bulky rejected trial reports, private relinks and some raw
-traces are archived under their original relative paths. Debug relinks are
-observer inputs, not substitutes for the live build.
+The current report is `handoff-ready-20261214/current-audit.json`, not the
+older `scoped-audit.json` from before comment cleanup. The live build receipt
+and report artifact hashes agree; see [NEXT_AGENT.md](NEXT_AGENT.md).
 
-## Evidence archives
+## Verified archive
 
-All entries below are relative to `.analysis/`. Each manifest lists the
-members, byte counts and checksums verified before unlinking the originals.
+| Archive (relative to `.analysis/`) | Manifest |
+| --- | --- |
+| `handoff-gpt-web-20261213-14.tar.zst` | `cleanup-gpt-web-20261214.json` |
 
-| Archive | Contents | Manifest |
-| --- | --- | --- |
-| `handoff-superseded-20261213.tar.zst` | Superseded ECL/title trial reports, observer PDBs and traces, and the older `build/c2-14.10-project/` | `cleanup-superseded-20261213.json` |
-| `handoff-native-20261212.tar.zst` | ECL, Player and title observer artifacts: trial PE/MAP/PDBs and large raw traces | `cleanup-native-20261212.json` |
-| `handoff-reports-20261212.tar.zst` | Superseded ECL, Player and title trial reports and case diagnostics | `cleanup-reports-20261212.json` |
-| `handoff-roi-native-20261203.tar.zst` | Recent Pause, Title, Bullet, Gui and related compiler packets: trial images, symbols, maps and large traces | `cleanup-roi-native-20261203.json` |
-| `handoff-roi-reports-20261203.tar.zst` | Superseded reports from those trials, including native link controls' ordinary comparison inputs | `cleanup-roi-reports-20261203.json` |
-| `handoff-evidence-20261203-later.tar.zst` | Earlier December 3 native artifacts and traces, including later line-laser controls | `cleanup-20261203-later.json` |
-| `handoff-reports-20261203-later.tar.zst` | Superseded earlier December 3 trial reports | `cleanup-20261203-later-reports.json` |
-| `handoff-evidence-20261203.tar.xz` | Status, snapshot, sound, player, blur and startup compiler packets | `cleanup-20261203-handoff.json` |
-| `handoff-evidence-20261202.tar.xz` | December 2 replay, blur, piercing, ANM loader and other packets | `cleanup-20261202-handoff.json` |
+The December 14 cleanup archived 1,112 superseded trial JSON/EXE/native
+artifacts (831,253,282 bytes) into a 66,490,497-byte zstd archive. Every
+decompressed member's path, size and SHA-256 was checked before the original
+files were unlinked; the manifest records the member checksums and archive
+hash. Net savings after the manifest are 764,574,558 bytes (about 729 MiB).
+The original target, candidate EXE/MAP/PDB, function map and build receipt
+were verified unchanged during archival. A subsequent incremental build
+refreshes the comment-only source identity without altering text, data or
+relocations. No toolchain, game/analyzer project, source snapshot, diagnostic
+script or live incremental object was removed.
 
-The December 13 cleanup reclaimed about **304 MiB** across `.analysis/`
-and `build/`. It archived 325 files (340 MiB) into a 36 MiB bundle after
-checking each decompressed member's size and SHA-256. Only regenerated
-Python caches and the unused root `vc140.pdb` were discarded outright. The
-target, live handoff and incremental build were checked byte for byte.
-The game Ghidra project, the newer compiler project at `build/c2-14.10/`,
-the C2 exports, tools, pinned reference and source snapshots stay in place.
+All older r1–r83 trial source snapshots, logs, assembly excerpts and scope
+lists remain available at their original paths. The bulk JSON and executable
+artifacts are now archive members. Selected r84–r87 retained checkpoints
+remain live; other reports and images in those directories are also archived.
+The archive is private ignored data, not part of Git and not a substitute
+for a current Oracle run.
 
-The separate December 12 cleanup archived 1,921 files (1,281 MiB) into
-two bundles (133 MiB combined), leaving about 1.31 GiB in `.analysis/` at
-that checkpoint.
+### Restore an archived member
 
-## Restore on demand
-
-Run from the repository root. Use the manifest or `tar -tf` to locate a
-member; extract only what the observer actually needs. Some packets use both
-native inputs and an archived ordinary comparison report. Restore both before
-running `control.py`. For example:
+Run from the repository root. Search the manifest or list archive members
+before extraction. Paths include the `.analysis/` prefix.
 
 ```sh
-# A historical title observer PDB, if needed by a debugger.
-tar --zstd -xf .analysis/handoff-superseded-20261213.tar.zst .analysis/title-return-lifetimes/observer/x.pdb
+tar --zstd -tf .analysis/handoff-gpt-web-20261213-14.tar.zst
 
-# The older compiler Ghidra project, only if its state is needed.
-tar --zstd -xf .analysis/handoff-superseded-20261213.tar.zst build/c2-14.10-project
-
-# Player state-clock observer: only its archived native relink artifacts.
-tar --zstd -xf .analysis/handoff-native-20261212.tar.zst --wildcards '.analysis/player-dec12-writeback/late-narrow/x.*'
-
-# One rejected upper-ECL case report.
-tar --zstd -xf .analysis/handoff-reports-20261212.tar.zst .analysis/ecl-boss-focus/dec12-sol-writeback-types/angle-direct-result.json
-
-# December 3 Bullet allocation observer: native images and ordinary comparison.
-tar --zstd -xf .analysis/handoff-roi-native-20261203.tar.zst --wildcards '.analysis/bullet-ex-afinl/*'
-tar --zstd -xf .analysis/handoff-roi-reports-20261203.tar.zst .analysis/bullet-ex-afinl/ordinary.json
-
-# An earlier compiler packet.
-tar -xJf .analysis/handoff-evidence-20261203.tar.xz --wildcards '.analysis/status-enter-cache/*'
+# Example: restore the historical Player movement baseline and image.
+tar --zstd -xf .analysis/handoff-gpt-web-20261213-14.tar.zst \
+    .analysis/gpt-web-20261214-r79/turn-copy-and-run-scope.json \
+    .analysis/gpt-web-20261214-r79/turn-copy-and-run.exe
 ```
 
-For older packets that span archives, restore in chronological order. The
-bundles recover the original files, not fresh Oracle results. Don't rewrite
-historical receipts to refer to a different build. Python bytecode caches and
-confirmed temporary outputs can be regenerated; check diagnostic dependencies
-before removing anything else from `.analysis/`.
+Restore only the members needed. Do not overwrite a newer live file with a
+historical artifact. Use the archived source snapshot and corresponding
+image/report together when interpreting a trial.
+
+### Older archives are not present in this worktree
+
+The December 2, 3, 12 and 13 archive bundles and manifests listed in the
+previous version of this document are absent from the live December 14
+inventory, as are the older `handoff-ready-20261213`,
+`handoff-ready-20261212`, `current-scan.json` and `reference-audit.json`
+payloads. Their tracked notes and prior source remain in Git. Recovery from
+an external copy has not been verified. Do not promise extraction of an
+absent archive or pass a historical report off as current. Reproduce only
+the needed control with the corresponding source and tools if no private
+copy is available.
+
+## Further cleanup policy
+
+Retain the current incremental graph and authoritative private inputs.
+Remove regenerated Python bytecode or confirmed disposable temporary outputs
+only. For substantive analysis evidence, archive with a verified checksum
+manifest before unlinking. Do not use blanket `git clean -fdx`, delete the
+Wine prefix, drop the reference checkout, or purge Ghidra projects. A
+historical note may reference a missing private input; explicitly document
+that limitation rather than inventing a new receipt.

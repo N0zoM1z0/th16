@@ -83,8 +83,9 @@ Ghidra provider `th16-ghidra`. Other registered games are readable under
 `/references/<id>` in Factory shells. Shared tools also work locally through
 `scripts/shared_runtime.py`.
 
-The ignored `.analysis/factory-registration.toml` and
-`.analysis/factory-validation.toml` retain the operator registration and local
-validation inputs. Registration changes load on the next call; coordinate any
+The historical private `.analysis/factory-registration.toml` and
+`.analysis/factory-validation.toml` are not present in the current worktree.
+Use the existing live Factory registration; do not recreate it just to recover
+old files. Registration changes load on the next call; coordinate any
 service-code restart with active Web work. See `docs/SHARED_TOOLS.md` and the
 historical setup in `docs/BOOTSTRAP.md`.

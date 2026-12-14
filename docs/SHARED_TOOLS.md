@@ -54,10 +54,11 @@ worktrees read-only at `/references/<id>`; other games can read this repository
 at `/references/th16`. Local scripts and MCP calls use the same shared tools
 and this game's own prefix and project.
 
-`.analysis/factory-registration.toml` retains the private registration blocks.
-`.analysis/factory-validation.toml` is an isolated one-game configuration for
-local discovery and query checks. Factory state and evidence live outside the
-game repository. The inventory adapter imports provisional boundaries.
+The historical private `.analysis/factory-registration.toml` and
+`.analysis/factory-validation.toml` are absent in the December 14 worktree.
+The live registration still works through the existing Factory endpoint.
+Factory state and evidence live outside the game repository. The inventory
+adapter imports provisional boundaries.
 
 Registration changes load on the next Factory call without restarting the
 service. Coordinate any implementation restart with active Web work.
