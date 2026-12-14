@@ -882,16 +882,22 @@ HARNESS_CALLED i32 Stage::update_std_vms()
     return 0;
 }
 
+// Instructions are variable-length records; STD offsets and sizes are bytes.
+static __forceinline const StdInstr *std_instruction_at(const StdInstr *base, i32 byte_offset)
+{
+    return reinterpret_cast<const StdInstr *>(reinterpret_cast<const u8 *>(base) + byte_offset);
+}
+
 // Jumps the script to the STD_INTERRUPT_LABEL instruction with this number.
 // FUNCTION: TH16 0x40c040
 HARNESS_CALLED void Stage::jump_to_label(i32 label)
 {
-    for (StdInstr *instr = script; instr->time >= 0; instr = (StdInstr *)((u8 *)instr + instr->size))
+    for (const StdInstr *instr = script; instr->time >= 0; instr = std_instruction_at(instr, instr->size))
     {
         if (instr->opcode == STD_INTERRUPT_LABEL && instr->args[0].i == label)
         {
-            inner.cur_instr_offset = (u8 *)instr - (u8 *)script;
-            inner.time_in_stage = ((StdInstr *)((u8 *)script + inner.cur_instr_offset))->time;
+            inner.cur_instr_offset = reinterpret_cast<const u8 *>(instr) - reinterpret_cast<const u8 *>(script);
+            inner.time_in_stage = std_instruction_at(script, inner.cur_instr_offset)->time;
             return;
         }
     }
@@ -1091,7 +1097,7 @@ void Stage::interrupt_vms(i32 n)
 // FUNCTION: TH16 0x40b3b0
 i32 StageInner::run_std()
 {
-    const StdInstr *ins = reinterpret_cast<const StdInstr *>(reinterpret_cast<const u8 *>(stage->script) + cur_instr_offset);
+    const StdInstr *ins = std_instruction_at(stage->script, cur_instr_offset);
     i32 now = time_in_stage.current;
     if (ins->time > now)
     {
@@ -1106,7 +1112,7 @@ i32 StageInner::run_std()
         case STD_JMP:
             time_in_stage.set_inline(ins->jump_operands().time);
             cur_instr_offset = ins->jump_operands().offset;
-            ins = reinterpret_cast<const StdInstr *>(reinterpret_cast<const u8 *>(stage->script) + cur_instr_offset);
+            ins = std_instruction_at(stage->script, cur_instr_offset);
             continue;
         // Also keeps how far the camera moved.
         case STD_POS:
@@ -1301,7 +1307,7 @@ i32 StageInner::run_std()
             break;
         }
         cur_instr_offset += ins->size;
-        ins = reinterpret_cast<const StdInstr *>(reinterpret_cast<const u8 *>(stage->script) + cur_instr_offset);
+        ins = std_instruction_at(stage->script, cur_instr_offset);
     } while (ins->time <= time_in_stage.current);
 ticked:
     time_in_stage.tick();
