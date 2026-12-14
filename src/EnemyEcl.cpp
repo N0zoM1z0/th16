@@ -971,17 +971,20 @@ int EnemyData::ecl_run_over_300()
         f32 initial = pv->angle.value;
         // The goal as an offset from the current angle, the short way round.
         f32 delta;
-        if (angle - initial > ZUN_PI)
+        if (angle - initial <= ZUN_PI)
         {
-            delta = angle - (initial + ZUN_2PI);
-        }
-        else if (initial - angle > ZUN_PI)
-        {
-            delta = angle - (initial - ZUN_2PI);
+            if (initial - angle > ZUN_PI)
+            {
+                delta = angle - (initial - ZUN_2PI);
+            }
+            else
+            {
+                delta = angle - initial;
+            }
         }
         else
         {
-            delta = angle - initial;
+            delta = angle - (initial + ZUN_2PI);
         }
         angle_i->end_time = get_int_arg(0);
         angle_i->method = mode;

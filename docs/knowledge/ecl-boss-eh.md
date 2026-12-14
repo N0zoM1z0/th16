@@ -2693,3 +2693,24 @@ The incremental restore in `.analysis/ecl-beam-flow/` reproduces both
 complete ECL bodies, their relocation sets, all 129 scoped results and
 2,929 bindings. The build took 28.40 s (293,352 KiB peak RSS), and the
 scoped audit took 8.03 s (158,788 KiB).
+
+
+## 2026-12-14 — narrow the MOVE_ANGLE_TIME dispatch offset
+
+The flat shortest-angle branch (`angle - initial > pi`, then `initial - angle > pi`)
+produced a 537-byte candidate case against the 531-byte target and left the
+subsequent movement cases at +18 bytes. Reshaping it to the target decomp's
+outer `angle - initial <= pi` branch with an inner `initial - angle > pi`
+branch produces a 525-byte case. `MOVE_ANGLE_TIME` still begins at +12, but
+`MOVE_SPEED`, `MOVE_SPEED_TIME`, `MOVE_CIRCLE`, `MOVE_CIRCLE_TIME`, `MOVE_ADD`,
+`MOVE_ELLIPSE`, `MOVE_RAND`, `MOVE_BOSS`, and `MOVE_ENM` now begin at +6 rather
+than +18. This removes 12 bytes of accumulated drift across the later movement
+frontier; the case itself is still 6 bytes shorter than target and is not exact.
+
+The incremental build is 21,404 bytes against the 21,408-byte owner. The 702-byte
+selector/remap payload remains byte-identical, shifted from target offset
+`0x50c0` to candidate offset `0x50bc`. The first dispatch still has 154/174
+case-offset mismatches (20 exact); the other two small dispatch tables remain
+unresolved. This is a real source/control-flow improvement, not an exact owner
+claim. Next compare a retained `delta = angle - initial` local before the nested
+branch to recover the remaining six bytes without regressing the laser cases.
