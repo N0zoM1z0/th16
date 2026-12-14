@@ -943,6 +943,41 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `f49fa54eff14a079d687c7331b5f62e58304cdb636f884fc90c430170e74b822`.
   No newly closed local exact owner, full cold replay or Factory acceptance.
 
+## Latest r118 focused checkpoint
+
+- `5e76610` uses the actual `RpyFrameInput` array for stage frame counts,
+  input byte lengths, and replay serialization. The 2058-byte save owner
+  retains 559/570 normalized aligned instructions against 2061 bytes.
+  The other 79 scoped replay and I/O results are unchanged. Reading the
+  stored header length for `user_offset` gives 2069 bytes and 501/570;
+  an advancing output pointer gives 2074 bytes and 493/570. A scoped
+  snapshot and frame count is neutral. The complete frame assignment in
+  `on_tick_record` retains 288 bytes but drops alignment to 43/87.
+  Preserve the typed counts and original separate frame stores.
+- `ae80fdb` recovers the guarded circle segment countdown traversal.
+  The 588-byte owner retains 570 matched bytes and 163/164 aligned
+  instructions. All 208 scoped outcomes are unchanged. Explicit angle
+  limits and computing the next angle immediately after the polar call
+  are neutral; neither changes the three initial loads at +0x96..+0xaa.
+  Retain the existing wrap helper and countdown.
+- `TitleInf::do_title_screen` still matches 3963/3964 bytes, with only
+  +0xa8 different. Naming either initial creation result fails the
+  reviewed switch mapping at the same extent; a banner creation helper
+  reproduces the one-byte residual. All these controls are restored.
+  Assigning the actual performance-counter delta into `now.QuadPart`
+  expands get_runtime to 338 bytes and is restored. The incoming r117
+  curve initialization and vertical UV trials were measured and restored
+  without overwriting the retained horizontal UV and laser input commits.
+- Final incremental report `.analysis/gpt-web-20261214-r118/final.json`:
+  373 owners, 309 local exact, 47 incomplete and 17 mismatch. All 373
+  overlap corresponding baselines with no strict-result change. The
+  r117 renderer retains 1944 bytes and 347/420 aligned instructions;
+  both ECL relative case reports agree. All four artifact hashes verified.
+  Input SHA-256:
+  `0f588a5704e50a9eb0da0db58a9ba09fe330dd47c35087409cd3a2ec06a0b02c`;
+  EXE SHA-256: `3dec2629ec79cfee1ca3767c6352d2c1733edae17fe0bdcc6bc74befe23d9669`.
+  No new full local exact owner, full cold replay or Factory acceptance.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
