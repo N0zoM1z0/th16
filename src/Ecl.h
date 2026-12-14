@@ -264,7 +264,10 @@ struct EclStack
             case ECL_STACK_INTEGER:
                 if (requested_type == ECL_STACK_FLOAT)
                 {
-                    *(f32 *)output = (f32)*(i32 *)output;
+                    i32 value;
+                    memcpy(&value, output, sizeof(value));
+                    const f32 result = static_cast<f32>(value);
+                    memcpy(output, &result, sizeof(result));
                 }
                 break;
             }

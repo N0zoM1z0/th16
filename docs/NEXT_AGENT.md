@@ -40,6 +40,20 @@ describe historical checkpoints, not the current executable.
 - See [stack inputs](knowledge/ecl-stack-inputs.md) for the retained lower
   interpreter tradeoffs and rejected source trials.
 
+## Latest r89 focused checkpoint
+
+- Source changes: `8c9d203`, `5da12f5`, and the subsequent float peek
+  conversion checkpoint. See [stack inputs](knowledge/ecl-stack-inputs.md).
+- Final incremental report: `.analysis/gpt-web-20261214-r89/final.json`.
+  88 owners: 75 exact, eight incomplete, five mismatch. Previous results,
+  extents and matched-byte counts are unchanged in this scope.
+- Lower ECL retains 7,046 bytes, 39/67 primary starts; opcode 90 (POINT_ROTATE)
+  again has full normalized instruction alignment across its 175-byte span.
+  The upper owner remains at 21,404/21,408 bytes.
+- Input SHA-256: `3087c8d9701e203d3a8c32f941d3ec4afd6352de8c59395ddfb0bfb057728e2f`.
+  EXE SHA-256: `7178572683ff8885d321c8a2d952f4f7d06cf12c584b88dd54fa041b2ff8455c`.
+  No new exact owner or Factory acceptance.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
@@ -86,7 +100,7 @@ Normalized instruction alignment is diagnostic only.
 | Target address / owner | Current frontier | Next useful question |
 | --- | --- | --- |
 | 0x41dcb0 `EnemyData::ecl_run_over_300` | extent 21404/21408; primary table +19972 vs +19976; 702 remap bytes unchanged; 20/174 primary starts agree, mean absolute drift 7.57 | Preserve the SDK vector add for MOVE_RESET (427, 292 bytes, all normalized instructions align) and the restored 150-byte 416/417 span. Recover the 502 loop alignment and 560 near exit without undoing those paths. Stack homes in 619/622 and 425/426, and the 441/443 angle result, remain open. [Upper ECL](knowledge/ecl-boss-eh.md) |
-| 0x472030 `EclRunContext::ecl_run` | extent 7046/7046; 39/67 primary starts agree, mean drift 12.15; switch mapping incomplete | Integer shared tails: ADD and EQ should own their pushes, NOT joins EQ's SETE, SUB and BIT_AND branch widths. Restore the EQF/NEQF and FLOAT_TIME regressions while retaining the typed shared stack operations and recovered extent. [Lower ECL](knowledge/remapped-owner-scopes.md) |
+| 0x472030 `EclRunContext::ecl_run` | extent 7046/7046; 39/67 primary starts agree, mean drift 12.15; switch mapping incomplete | Integer shared tails: ADD and EQ should own their pushes, NOT joins EQ's SETE, SUB and BIT_AND branch widths. Restore the EQF/NEQF regressions; POINT_ROTATE is recovered in r89. Retain the typed shared stack operations and recovered extent. [Lower ECL](knowledge/remapped-owner-scopes.md) |
 | 0x441cf0 `Player::move` | matched 1228/1676 (not the older 1036) | Preserve focus effect creation, right-turn/right-idle shared tail and named velocity conversions. Focus scaling merges two adds; turn-path experiments with 346/362 aligned instructions still fail the boundary. [Player geometry](knowledge/player-tick-geometry.md) |
 | 0x442560 `Player::on_tick_body` | matched 2980/4540 | Preserve geometry span +0x8f5 and clock span target +0xf00, candidate +0xf01. Recover real clock and box value lifetimes. [Player geometry](knowledge/player-tick-geometry.md) |
 | 0x44b5f0 `TitleInf::do_title_screen` | matched 3963/3964 | Only first-show banner's return storage at +0xa8 differs (candidate 24, target 28). Do not waive the older ratchet. [Title context](knowledge/title-menu-compiler-context.md#share-only-the-recreation-return-slot) |

@@ -136,7 +136,7 @@ and case diagnostics. The common integer expression writeback now uses
 owner reaches the target 7,046 bytes (previously 7,042); 39/67 primary
 case starts agree rather than 22/67, with mean absolute drift 12.15 rather
 than 12.52. The reviewed switch mapping still fails. The EQF and NEQF
-arms shrink from 146 to 142 bytes and the FLOAT_TIME arm's normalized
+arms shrink from 146 to 142 bytes and the POINT_ROTATE arm's normalized
 instruction alignment regresses, so the extent and dispatch improvement
 is a tradeoff, not a complete match. The other 25 scoped owners retain
 their verdicts and extents, including 22 local exact owners.
@@ -158,3 +158,31 @@ report `local-word-address.json` preserves all verdicts, extents and
 matched-byte counts from `typed-push-expression.json`. Explicit ANM
 screen-copy manager receiver variants give 118/119 bytes and are restored
 (the 121-byte baseline remains). No new exact owner is claimed.
+
+## 2026-12-14 — r89 operand representation and payload writes
+
+ADDF and SUBF now publish their existing raw payload through `push_raw`.
+The lower interpreter retains its 7,046-byte extent and 39/67 matching
+primary starts. Its 175-byte POINT_ROTATE (opcode 90, not FLOAT_TIME)
+span recovers full normalized instruction alignment; ADD and NEQ also
+improve from 0.7059 to 0.7451 and 0.8462 to 0.9231, respectively. EQF
+and NEQF remain short, and reviewed switch ownership still fails. Applying
+the same write to NEGF in combination, or to the other tested float
+operations, regresses integer comparison cases and is not retained.
+
+The call decoder now uses a readonly view of the argument area for both
+the byte-addressed type tags and aligned payload words. This preserves
+the complete candidate bytes of `call_sub` and both ECL interpreters.
+`EclStack::peek` copies the integer payload into a typed scalar before
+converting it to a float and publishing the result. The reverse conversion
+retains its previous source because the analogous scalar-copy control
+reduces the integer given-value getter to 168/175 matched bytes. Both float
+getters and the integer getter retain their local exact results in the
+retained version.
+
+The final incremental report `final.json` in
+`.analysis/gpt-web-20261214-r89/` compares 88 affected and guard owners:
+75 exact, eight incomplete, five mismatch. All prior scoped verdicts,
+extents and matched-byte counts are preserved. The source trials and
+case reports are in the same directory. No new complete exact owner or
+Factory acceptance is claimed.
