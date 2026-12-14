@@ -398,9 +398,10 @@ HARNESS_CALLED i32 __stdcall collision_line_rect(Float2 *near_point, Float2 *far
     }
     if (n == 2)
     {
-        // The first hit's distance written first: it is computed first.
-        if ((start_x - hits[0].x) * (start_x - hits[0].x) + (start_y - hits[0].y) * (start_y - hits[0].y) <
-            (start_x - hits[1].x) * (start_x - hits[1].x) + (start_y - hits[1].y) * (start_y - hits[1].y))
+        const Float2 first_offset(start_x - hits[0].x, start_y - hits[0].y);
+        const Float2 second_offset(start_x - hits[1].x, start_y - hits[1].y);
+        if (first_offset.x * first_offset.x + first_offset.y * first_offset.y <
+            second_offset.x * second_offset.x + second_offset.y * second_offset.y)
         {
             near_point->x = hits[0].x;
             near_point->y = hits[0].y;
