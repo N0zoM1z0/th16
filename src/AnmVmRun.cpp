@@ -1133,6 +1133,7 @@ i32 AnmVm::run()
             flag_bits_hi.filter_point = ins->args[0].i;
             break;
         case ANM_OP_POS_TIME:
+        {
             pos_i.end_time = ANM_INT(0);
             pos_i.bezier_1 = g_zero_vec;
             pos_i.bezier_2 = g_zero_vec;
@@ -1145,9 +1146,13 @@ i32 AnmVm::run()
             {
                 pos_i.initial = pos_2;
             }
-            pos_i.goal = Float3(ANM_FLOAT(2), ANM_FLOAT(3), ANM_FLOAT(4));
+            const f32 z = ANM_FLOAT(4);
+            const f32 y = ANM_FLOAT(3);
+            const f32 x = ANM_FLOAT(2);
+            pos_i.goal = Float3(x, y, z);
             pos_i.reset_timer();
             break;
+        }
         case ANM_OP_POS_TIME_POLAR:
         {
             pos_i.end_time = ANM_INT(0);
@@ -1221,7 +1226,11 @@ i32 AnmVm::run()
             break;
         case ANM_OP_ROTATE_TIME:
         {
-            Float3 goal(ANM_FLOAT(2), ANM_FLOAT(3), ANM_FLOAT(4));
+            // Variable reads may advance the RNG; evaluate Z, Y, then X.
+            const f32 z = ANM_FLOAT(4);
+            const f32 y = ANM_FLOAT(3);
+            const f32 x = ANM_FLOAT(2);
+            Float3 goal(x, y, z);
             rotate_i.end_time = ANM_INT(0);
             rotate_i.bezier_1 = g_zero_vec;
             rotate_i.bezier_2 = g_zero_vec;
