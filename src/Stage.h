@@ -119,6 +119,56 @@ struct StdSpriteOperands
 static_assert(sizeof(StdJumpOperands) == 8, "STD jump operand extent");
 static_assert(sizeof(StdSpriteOperands) == 12, "STD sprite operand extent");
 
+// Camera motion records use the same three consecutive float coordinates
+// for position, facing and up, with no vector constructor in the file.
+struct StdVectorOperands
+{
+    f32 x, y, z;
+};
+
+struct StdTimedVectorOperands
+{
+    i32 duration;
+    InterpMode method;
+    StdVectorOperands goal;
+};
+
+// Bezier commands fix the interpolation mode. The second word is not
+// consumed by TH16; the three following vectors are the curve inputs.
+struct StdBezierOperands
+{
+    i32 duration;
+    i32 unused;
+    StdVectorOperands bezier_1;
+    StdVectorOperands goal;
+    StdVectorOperands bezier_2;
+};
+
+struct StdFogOperands
+{
+    u8 color[4];
+    f32 begin_distance;
+    f32 end_distance;
+};
+
+struct StdTimedFogOperands
+{
+    i32 duration;
+    InterpMode method;
+    StdFogOperands goal;
+};
+
+static_assert(sizeof(StdVectorOperands) == 12, "STD vector operand extent");
+static_assert(sizeof(StdTimedVectorOperands) == 20, "STD timed vector operand extent");
+static_assert(offsetof(StdTimedVectorOperands, goal) == 8, "STD timed vector goal offset");
+static_assert(sizeof(StdBezierOperands) == 44, "STD Bezier operand extent");
+static_assert(offsetof(StdBezierOperands, bezier_1) == 8, "STD Bezier input offset");
+static_assert(offsetof(StdBezierOperands, goal) == 20, "STD Bezier goal offset");
+static_assert(offsetof(StdBezierOperands, bezier_2) == 32, "STD Bezier second control offset");
+static_assert(sizeof(StdFogOperands) == 12, "STD fog operand extent");
+static_assert(sizeof(StdTimedFogOperands) == 20, "STD timed fog operand extent");
+static_assert(offsetof(StdTimedFogOperands, goal) == 8, "STD timed fog goal offset");
+
 // A variable-length script instruction; the arguments follow.
 struct StdInstr
 {
@@ -136,6 +186,31 @@ struct StdInstr
     const StdSpriteOperands &sprite_operands() const
     {
         return *reinterpret_cast<const StdSpriteOperands *>(args);
+    }
+
+    const StdVectorOperands &vector_operands() const
+    {
+        return *reinterpret_cast<const StdVectorOperands *>(args);
+    }
+
+    const StdTimedVectorOperands &timed_vector_operands() const
+    {
+        return *reinterpret_cast<const StdTimedVectorOperands *>(args);
+    }
+
+    const StdBezierOperands &bezier_operands() const
+    {
+        return *reinterpret_cast<const StdBezierOperands *>(args);
+    }
+
+    const StdFogOperands &fog_operands() const
+    {
+        return *reinterpret_cast<const StdFogOperands *>(args);
+    }
+
+    const StdTimedFogOperands &timed_fog_operands() const
+    {
+        return *reinterpret_cast<const StdTimedFogOperands *>(args);
     }
 };
 

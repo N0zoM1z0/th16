@@ -1111,47 +1111,50 @@ i32 StageInner::run_std()
         // Also keeps how far the camera moved.
         case STD_POS:
             camera.position_delta = camera.position;
-            camera.position.x = ins->args[0].f;
-            camera.position.y = ins->args[1].f;
-            camera.position.z = ins->args[2].f;
+            camera.position.x = ins->vector_operands().x;
+            camera.position.y = ins->vector_operands().y;
+            camera.position.z = ins->vector_operands().z;
             camera.position_delta = camera.position - camera.position_delta;
             break;
         // Time, method, goal.
         case STD_POS_TIME:
         {
-            Float3 goal(ins->args[2].f, ins->args[3].f, ins->args[4].f);
-            camera_pos_i.end_time = ins->args[0].i;
-            camera_pos_i.method = static_cast<InterpMode>(ins->args[1].i);
+            const StdTimedVectorOperands &motion = ins->timed_vector_operands();
+            Float3 goal(motion.goal.x, motion.goal.y, motion.goal.z);
+            camera_pos_i.end_time = motion.duration;
+            camera_pos_i.method = motion.method;
             camera_pos_i.initial = camera.position;
             camera_pos_i.goal = goal;
             camera_pos_i.reset_timer();
             break;
         }
         case STD_FACING:
-            camera.facing.x = ins->args[0].f;
-            camera.facing.y = ins->args[1].f;
-            camera.facing.z = ins->args[2].f;
+            camera.facing.x = ins->vector_operands().x;
+            camera.facing.y = ins->vector_operands().y;
+            camera.facing.z = ins->vector_operands().z;
             break;
         case STD_FACING_TIME:
         {
-            Float3 goal(ins->args[2].f, ins->args[3].f, ins->args[4].f);
-            camera_facing_i.end_time = ins->args[0].i;
-            camera_facing_i.method = static_cast<InterpMode>(ins->args[1].i);
+            const StdTimedVectorOperands &motion = ins->timed_vector_operands();
+            Float3 goal(motion.goal.x, motion.goal.y, motion.goal.z);
+            camera_facing_i.end_time = motion.duration;
+            camera_facing_i.method = motion.method;
             camera_facing_i.initial = camera.facing;
             camera_facing_i.goal = goal;
             camera_facing_i.reset_timer();
             break;
         }
         case STD_UP:
-            camera.up.x = ins->args[0].f;
-            camera.up.y = ins->args[1].f;
-            camera.up.z = ins->args[2].f;
+            camera.up.x = ins->vector_operands().x;
+            camera.up.y = ins->vector_operands().y;
+            camera.up.z = ins->vector_operands().z;
             break;
         case STD_UP_TIME:
         {
-            Float3 goal(ins->args[2].f, ins->args[3].f, ins->args[4].f);
-            camera_up_i.end_time = ins->args[0].i;
-            camera_up_i.method = static_cast<InterpMode>(ins->args[1].i);
+            const StdTimedVectorOperands &motion = ins->timed_vector_operands();
+            Float3 goal(motion.goal.x, motion.goal.y, motion.goal.z);
+            camera_up_i.end_time = motion.duration;
+            camera_up_i.method = motion.method;
             camera_up_i.initial = camera.up;
             camera_up_i.goal = goal;
             camera_up_i.reset_timer();
@@ -1161,38 +1164,40 @@ i32 StageInner::run_std()
             camera.field_of_view = ins->args[0].f;
             break;
         case STD_FOG:
-            memcpy(camera.sky.color_bytes, ins->args[0].bytes, sizeof(camera.sky.color_bytes));
+            memcpy(camera.sky.color_bytes, ins->fog_operands().color, sizeof(camera.sky.color_bytes));
             camera.sky.color_components[0] = camera.sky.color_channel(0);
             camera.sky.color_components[1] = camera.sky.color_channel(1);
             camera.sky.color_components[2] = camera.sky.color_channel(2);
             camera.sky.color_components[3] = camera.sky.color_channel(3);
-            camera.sky.begin_distance = ins->args[1].f;
-            camera.sky.end_distance = ins->args[2].f;
+            camera.sky.begin_distance = ins->fog_operands().begin_distance;
+            camera.sky.end_distance = ins->fog_operands().end_distance;
             break;
         // Time, method, color, begin and end distance.
         case STD_FOG_TIME:
         {
+            const StdTimedFogOperands &fog_motion = ins->timed_fog_operands();
             CameraSky goal;
-            goal.begin_distance = ins->args[3].f;
-            goal.end_distance = ins->args[4].f;
-            goal.color_components[0] = ins->args[2].bytes[0];
-            goal.color_components[1] = ins->args[2].bytes[1];
-            goal.color_components[2] = ins->args[2].bytes[2];
-            goal.color_components[3] = ins->args[2].bytes[3];
+            goal.begin_distance = fog_motion.goal.begin_distance;
+            goal.end_distance = fog_motion.goal.end_distance;
+            goal.color_components[0] = fog_motion.goal.color[0];
+            goal.color_components[1] = fog_motion.goal.color[1];
+            goal.color_components[2] = fog_motion.goal.color[2];
+            goal.color_components[3] = fog_motion.goal.color[3];
             for (i32 i = 0; i < 4; i++)
             {
                 goal.color_channel(i) = goal.color_components[i];
             }
-            set_sky_interp(ins->args[0].i, static_cast<InterpMode>(ins->args[1].i), goal);
+            set_sky_interp(fog_motion.duration, fog_motion.method, goal);
             break;
         }
         // Time, then bezier_1, goal and bezier_2 (from the current value).
         case STD_POS_BEZIER:
         {
-            Float3 bezier_1(ins->args[2].f, ins->args[3].f, ins->args[4].f);
-            Float3 goal(ins->args[5].f, ins->args[6].f, ins->args[7].f);
-            Float3 bezier_2(ins->args[8].f, ins->args[9].f, ins->args[10].f);
-            camera_pos_i.end_time = ins->args[0].i;
+            const StdBezierOperands &curve = ins->bezier_operands();
+            Float3 bezier_1(curve.bezier_1.x, curve.bezier_1.y, curve.bezier_1.z);
+            Float3 goal(curve.goal.x, curve.goal.y, curve.goal.z);
+            Float3 bezier_2(curve.bezier_2.x, curve.bezier_2.y, curve.bezier_2.z);
+            camera_pos_i.end_time = curve.duration;
             camera_pos_i.initial = camera.position;
             camera_pos_i.bezier_1 = bezier_1;
             camera_pos_i.goal = goal;
@@ -1203,10 +1208,11 @@ i32 StageInner::run_std()
         }
         case STD_FACING_BEZIER:
         {
-            Float3 bezier_1(ins->args[2].f, ins->args[3].f, ins->args[4].f);
-            Float3 goal(ins->args[5].f, ins->args[6].f, ins->args[7].f);
-            Float3 bezier_2(ins->args[8].f, ins->args[9].f, ins->args[10].f);
-            camera_facing_i.end_time = ins->args[0].i;
+            const StdBezierOperands &curve = ins->bezier_operands();
+            Float3 bezier_1(curve.bezier_1.x, curve.bezier_1.y, curve.bezier_1.z);
+            Float3 goal(curve.goal.x, curve.goal.y, curve.goal.z);
+            Float3 bezier_2(curve.bezier_2.x, curve.bezier_2.y, curve.bezier_2.z);
+            camera_facing_i.end_time = curve.duration;
             camera_facing_i.initial = camera.facing;
             camera_facing_i.bezier_1 = bezier_1;
             camera_facing_i.goal = goal;
