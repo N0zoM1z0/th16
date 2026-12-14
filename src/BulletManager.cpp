@@ -62,10 +62,7 @@ Bullet::~Bullet()
 __forceinline void BulletManager::reset_lists()
 {
     ZunList<Bullet> *head = &freelist_head;
-    head->entry = NULL;
-    head->next = NULL;
-    head->prev = NULL;
-    head->unk_c = NULL;
+    head->init(NULL);
     for (i32 i = 0; i < BULLET_COUNT; i++)
     {
         // The free list node is cleared through bullets[i] before the local
@@ -83,10 +80,7 @@ __forceinline void BulletManager::reset_lists()
         b->index = i;
         head->insert_after(&b->freelist_node);
     }
-    tick_list_head.entry = NULL;
-    tick_list_head.next = NULL;
-    tick_list_head.prev = NULL;
-    tick_list_head.unk_c = NULL;
+    tick_list_head.init(NULL);
 }
 
 // Takes on_tick_callback's address for initialize: the original's callback
