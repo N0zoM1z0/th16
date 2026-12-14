@@ -362,9 +362,11 @@ int SptResourceInf::load_ecl_data(void *data)
     {
         i32 count = subroutine_count - file_data_pointers[file_count]->sub_count;
         memcpy(subroutines, old, count * sizeof(EclSubroutinePtrs));
-        if (old != NULL)
+        // Keep the retail loader's post-copy null guard observable.
+        EclSubroutinePtrs * volatile old_to_free = old;
+        if (old_to_free != NULL)
         {
-            free(old);
+            free(old_to_free);
         }
         for (i32 i = 0; i < file_data_pointers[file_count]->sub_count; i++)
         {

@@ -1017,3 +1017,14 @@ interpreter, player bullet aging, ANM loading and the sound queue. Use the
 [knowledge index](knowledge/README.md) to avoid rerunning failed controls.
 Dated `HANDOFF_*.md` files are historical. For archived payloads and the
 private inputs that must remain in place, see [ARTIFACTS.md](ARTIFACTS.md).
+
+
+## 2026-12-14 — ECL resource loader follow-up
+
+`SptResourceInf::load_ecl_data` (0x474530, `src/EclRunContext.cpp`) now has a
+523-byte candidate against the 523-byte target after retaining the post-copy
+old-table null guard through a volatile pointer snapshot. The focused audit is
+still `mismatch`, not exact: candidate `this`/name registers are EBX/EDI rather
+than target EDI/EBX, and the null test reads the stack snapshot rather than ESI.
+See `docs/knowledge/ecl-resource-loader.md`; next recover the register and
+local-lifetime choices naturally.
