@@ -612,8 +612,7 @@ static __forceinline EclRawInstr *advance_instruction(EclRawInstr *instruction, 
 // Preserve the popped word for the floating-point result's writeback.
 static __forceinline f32 pop_float_word(EclStack &stack, EclStackItem &word)
 {
-    stack.stack_offset -= sizeof(word);
-    const i32 value = stack.word_at(stack.stack_offset)->i;
+    const i32 value = stack.pop_raw();
     stack.stack_offset -= sizeof(word);
     word.i = value;
     const EclStackValueKind tag = stack.entry_at(stack.stack_offset)->type;
