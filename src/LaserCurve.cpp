@@ -167,10 +167,10 @@ i32 LaserCurveInf::cancel_as_bomb_rectangle(Float3 *center, Float3 *size, f32 re
             if (run >= 4)
             {
                 LaserCurveInner params = inner;
-                params.segment_count = run;
                 params.shot_sfx = -1;
                 params.source_nodes = &nodes;
                 params.source_time = segment_timer.current_f - (f32)start;
+                params.segment_count = run;
                 allocate_curve_laser_inline(&params);
             }
         }
