@@ -865,6 +865,46 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `d53aabb22b80e4ece6d4d5cdabe5b101fdcbd4ccd9db7cd1e2d3ca8a4ee65ad2`.
   No new full local exact owner, full cold replay or Factory acceptance.
 
+## Latest r116 focused checkpoint
+
+- `b438e2f` captures the packed texture index after flushing sprites in
+  `AnmManager::render_sprite_2d` (0x465280), then decodes both parts from
+  the captured word. The 1936-byte candidate against 1937 retains its
+  extent and improves normalized instruction alignment from 328 to
+  333 of 420. The 238-owner drawing and caller scope preserves every
+  strict outcome. Explicit UV origin/span/scroll inputs improve alignment
+  further (342/420; combined with the packed index, 347/420), but expand
+  the owner to 1944 bytes. Preserve those experiments for a future UV
+  layout recovery rather than retaining the increased boundary difference.
+  Wide color channels shrink the owner to 1892 bytes and align only
+  301/420. The UV scalar helper is 1936 bytes and 326/420. A typed cached
+  texture record alone retains 1936 and 328/420. Restore these controls.
+- `2b6efc6` recovers readonly neighbor pointers in both text color bleed
+  formats and a readonly source sample cursor in alpha blur; the combined
+  transparency/column guard preserves the original short circuit. The
+  933-byte bleed and 389-byte blur candidates retain 187/331 and 85/124
+  normalized aligned instructions respectively. The row-byte-offset
+  control gives 391 bytes and 80/124, so that expression is restored.
+  The 129-owner text scope has 124 unchanged overlapping results and
+  five additional measured local passes, not new reconstruction passes.
+- Other restored controls in `.analysis/gpt-web-20261214-r116/`: the line
+  endpoint center-component and direction-order variants retain 723 and
+  722 of 947 matched bytes, with 201/223 aligned instructions (retained
+  205/223). Capturing the curve continuation time separately retains
+  1395 bytes and 309/367. The direct typed piercing index gives 41 bytes
+  against 39; copying the six effect callbacks as a block gives 141 and
+  136 bytes against 171 and 180, respectively. Keep the existing field
+  updates. None of these controls improves a strict owner result.
+- Final incremental report `.analysis/gpt-web-20261214-r116/final.json`:
+  368 owners, 305 local exact, 47 incomplete and 16 mismatch. All 362
+  overlapping prior outcomes retain verdict, extent and matched count.
+  Six additional measured owners are already exact, not new closures.
+  The r115 line and curve improvements survive. Both ECL relative case
+  reports agree. All four artifact hashes verified. Input SHA-256:
+  `e99cbe72f6eebd341ec803e0f38a3111de675efe26920599a31808ccb186c104`;
+  EXE SHA-256: `d43da15e4f231505af6bf6cfb5d75410c12754f6281cf71b8994af73dabc09bc`.
+  No new full local exact owner, full cold replay or Factory acceptance.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
