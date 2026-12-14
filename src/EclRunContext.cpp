@@ -24,7 +24,7 @@ static __forceinline EclStackItem *local_word(EclStack &stack, i32 offset)
 // FUNCTION: TH16 0x473c90
 i32 EclRunContext::get_int_arg(int index)
 {
-    EclRawInstr *ins = current_instr();
+    const EclRawInstr *ins = current_instr();
     if (ins->variable_mask & (1 << index))
     {
         i32 value = ins->args[index].i;
@@ -65,7 +65,7 @@ i32 EclRunContext::get_int_arg(int index)
 // FUNCTION: TH16 0x473d40
 HARNESS_CALLED f32 LTCG_VECTORCALL EclRunContext::get_float_arg(EclFloatArgIndex index)
 {
-    EclRawInstr *ins = current_instr();
+    const EclRawInstr *ins = current_instr();
     if (ins->variable_mask & (1 << index.value))
     {
         f32 value = ins->args[index.value].f;
@@ -87,7 +87,7 @@ HARNESS_CALLED f32 LTCG_VECTORCALL EclRunContext::get_float_arg(EclFloatArgIndex
 // FUNCTION: TH16 0x473e40 NATURAL_LINK
 i32 EclRunContext::get_int_arg_given_value(int index, i32 value)
 {
-    EclRawInstr *ins = current_instr();
+    const EclRawInstr *ins = current_instr();
     if (ins->variable_mask & (1 << index))
     {
         if (value >= 0)
@@ -107,7 +107,7 @@ i32 EclRunContext::get_int_arg_given_value(int index, i32 value)
 // FUNCTION: TH16 0x473ef0
 HARNESS_CALLED f32 EclRunContext::get_float_arg_given_value(int index, f32 value)
 {
-    EclRawInstr *ins = current_instr();
+    const EclRawInstr *ins = current_instr();
     if (ins->variable_mask & (1 << index))
     {
         if (value >= 0.0f)
@@ -128,7 +128,7 @@ HARNESS_CALLED f32 EclRunContext::get_float_arg_given_value(int index, f32 value
 // FUNCTION: TH16 0x473fe0
 HARNESS_CALLED i32 EclRunContext::pop_int_arg(int index)
 {
-    EclRawInstr *ins = current_instr();
+    const EclRawInstr *ins = current_instr();
     if (ins->variable_mask & (1 << index))
     {
         i32 value = ins->args[index].i;
@@ -150,7 +150,7 @@ HARNESS_CALLED i32 EclRunContext::pop_int_arg(int index)
 // FUNCTION: TH16 0x474090
 HARNESS_CALLED f32 EclRunContext::pop_float_arg(int index)
 {
-    EclRawInstr *ins = current_instr();
+    const EclRawInstr *ins = current_instr();
     if (ins->variable_mask & (1 << index))
     {
         f32 value = ins->args[index].f;
@@ -170,7 +170,7 @@ HARNESS_CALLED f32 EclRunContext::pop_float_arg(int index)
 // FUNCTION: TH16 0x474180
 i32 EclRunContext::pop_int_arg_given_value(int index, i32 value)
 {
-    EclRawInstr *ins = current_instr();
+    const EclRawInstr *ins = current_instr();
     if (ins->variable_mask & (1 << index))
     {
         if (value >= 0)
@@ -189,7 +189,7 @@ i32 EclRunContext::pop_int_arg_given_value(int index, i32 value)
 // FUNCTION: TH16 0x474240
 HARNESS_CALLED f32 EclRunContext::pop_float_arg_given_value(int index, f32 value)
 {
-    EclRawInstr *ins = current_instr();
+    const EclRawInstr *ins = current_instr();
     if (ins->variable_mask & (1 << index))
     {
         if (value >= 0.0f)
@@ -208,7 +208,7 @@ HARNESS_CALLED f32 EclRunContext::pop_float_arg_given_value(int index, f32 value
 // FUNCTION: TH16 0x474330
 HARNESS_CALLED i32 *EclRunContext::get_int_arg_ptr(int index)
 {
-    EclRawInstr *ins = current_instr();
+    const EclRawInstr *ins = current_instr();
     if (ins->variable_mask & (1 << index))
     {
         i32 value = ins->args[index].i;
@@ -224,7 +224,7 @@ HARNESS_CALLED i32 *EclRunContext::get_int_arg_ptr(int index)
 // FUNCTION: TH16 0x4743a0
 f32 *EclRunContext::get_float_arg_ptr(int index)
 {
-    EclRawInstr *ins = current_instr();
+    const EclRawInstr *ins = current_instr();
     if (ins->variable_mask & (1 << index))
     {
         f32 value = ins->args[index].f;
@@ -256,9 +256,9 @@ int SptResourceInf::load_ecl_data(void *data)
         file_data_pointers[file_count] = NULL;
         return -1;
     }
-    u32 *offsets = file->subroutine_offsets();
+    const u32 *offsets = file->subroutine_offsets();
     const i32 total = subroutine_count + file->sub_count;
-    char *name = reinterpret_cast<char *>(offsets + file->sub_count);
+    const char *name = reinterpret_cast<const char *>(offsets + file->sub_count);
     subroutine_count = total;
     EclSubroutinePtrs *old = subroutines;
     subroutines = (EclSubroutinePtrs *)malloc(total * sizeof(EclSubroutinePtrs));
@@ -451,7 +451,7 @@ static_assert(offsetof(EclSavedFrame, return_subroutine) == 0xc, "ECL saved subr
 // FUNCTION: TH16 0x471db0
 HARNESS_CALLED i32 EclRunContext::call_sub(EclRunContext *dest, i32 start, i32 unused)
 {
-    EclRawInstr *ins = current_instr();
+    const EclRawInstr *ins = current_instr();
     i32 name_len = ins->call_name().length;
     register i32 start_index = start;
     i32 old_top = dest->stack.stack_offset;
