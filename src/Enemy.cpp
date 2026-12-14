@@ -1197,6 +1197,13 @@ int EnemyInf::die()
     return 1;
 }
 
+// The same enemy protection applies to the ordinary, grouped and
+// no-death-script cleanup operations.
+static inline bool survives_enemy_cleanup(const EnemyData &enemy)
+{
+    return (enemy.flags_low & ENEMY_FLAGS_SURVIVE_KILL_ALL) && !(enemy.flags_low & ENEMY_FLAG_ALWAYS_KILLABLE);
+}
+
 // Kills every enemy not protected by ENEMY_FLAGS_SURVIVE_KILL_ALL: death
 // effects, drops and set_death, then ENEMY_FLAG_DELETE.
 // The stage timer ticks with tick_goto, which gives the original's registers.
@@ -1209,7 +1216,7 @@ void EnemyManager::kill_all()
     {
         next = node->next;
         EnemyInf *enemy = node->entry;
-        if (!(enemy->enemy.flags_low & ENEMY_FLAGS_SURVIVE_KILL_ALL) || enemy->enemy.flags_low & ENEMY_FLAG_ALWAYS_KILLABLE)
+        if (!survives_enemy_cleanup(enemy->enemy))
         {
             enemy->enemy.drops.reset();
             enemy->enemy.last_damage_pos.x = 0.0f;
@@ -1236,7 +1243,7 @@ HARNESS_CALLED void __stdcall EnemyManager::kill_all_in_group(i32 value)
     {
         next = node->next;
         EnemyInf *enemy = node->entry;
-        if ((enemy->enemy.flags_low & ENEMY_FLAGS_SURVIVE_KILL_ALL) && !(enemy->enemy.flags_low & ENEMY_FLAG_ALWAYS_KILLABLE))
+        if (survives_enemy_cleanup(enemy->enemy))
         {
             node = next;
             continue;
@@ -1267,7 +1274,7 @@ void EnemyManager::kill_all_no_set_death()
     {
         next = node->next;
         EnemyInf *enemy = node->entry;
-        if (!(enemy->enemy.flags_low & ENEMY_FLAGS_SURVIVE_KILL_ALL) || enemy->enemy.flags_low & ENEMY_FLAG_ALWAYS_KILLABLE)
+        if (!survives_enemy_cleanup(enemy->enemy))
         {
             enemy->enemy.drops.reset();
             enemy->enemy.last_damage_pos.x = 0.0f;
