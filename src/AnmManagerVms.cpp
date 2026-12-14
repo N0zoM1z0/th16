@@ -773,15 +773,9 @@ HARNESS_CALLED void AnmManager::save_vm_tree(AnmVm *dst, AnmVm *src, i32 *size)
     }
     memcpy(dst, src, sizeof(AnmVm));
     u8 *cursor = reinterpret_cast<u8 *>(dst) + sizeof(AnmVm);
-    dst->node_as_child.entry = dst;
-    dst->node_as_child.next = NULL;
-    dst->node_as_child.prev = NULL;
-    dst->node_as_child.unk_c = NULL;
+    dst->node_as_child.init(dst);
     *size += sizeof(AnmVm);
-    dst->list_of_children.entry = dst;
-    dst->list_of_children.next = NULL;
-    dst->list_of_children.prev = NULL;
-    dst->list_of_children.unk_c = NULL;
+    dst->list_of_children.init(dst);
     if (src->extra_data_size != 0)
     {
         memcpy(cursor, src->extra_data, src->extra_data_size);
