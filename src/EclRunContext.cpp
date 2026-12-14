@@ -30,7 +30,7 @@ i32 EclRunContext::get_int_arg(int index)
         i32 value = ins->args[index].i;
         if (value >= 0)
         {
-            return *(i32 *)((u8 *)stack.data + stack.base_offset + value);
+            return reinterpret_cast<EclStackItem *>(reinterpret_cast<u8 *>(stack.data) + stack.base_offset + value)->i;
         }
         // The first bound reads the argument again: on the same variable
         // both bounds merge into one unsigned range check, while the
@@ -134,7 +134,7 @@ HARNESS_CALLED i32 EclRunContext::pop_int_arg(int index)
         i32 value = ins->args[index].i;
         if (value >= 0)
         {
-            return *(i32 *)((u8 *)stack.data + stack.base_offset + value);
+            return reinterpret_cast<EclStackItem *>(reinterpret_cast<u8 *>(stack.data) + stack.base_offset + value)->i;
         }
         // As in get_int_arg (matching).
         if (ins->args[index].i <= -1 && value >= -100)

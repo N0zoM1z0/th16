@@ -5,7 +5,7 @@ Updated 2026-12-14. Start with [AGENTS.md](../AGENTS.md), then this page and
 preserved in Git: `git show 1caca82:docs/NEXT_AGENT.md`. Its measurements
 describe historical checkpoints, not the current executable.
 
-## Current verified baseline
+## Verified pre-r88 baseline
 
 - Source checkpoint: `e880e19` (comment-only cleanup after `1caca82`).
 - Original: Japanese v1.00a, SHA-256
@@ -15,7 +15,7 @@ describe historical checkpoints, not the current executable.
 - Candidate EXE SHA-256:
   `8c5fc9461c40bc72f85a53f90f2ce898a8925a64f19839bb71d0c17c19b71a56`.
 - Live scoped report: `.analysis/handoff-ready-20261214/current-audit.json`.
-  **574 owners: 499 local exact, 55 incomplete, 20 mismatch.**
+  **574 owners: 499 local exact, 55 incomplete, 20 mismatch.** (Pre-r88.)
   The current build receipt and all four artifact hashes were verified.
   Every scoped address, extent, verdict and matching-byte count agrees with
   the pre-cleanup r87 report. PE text, data and relocations are unchanged;
@@ -23,6 +23,22 @@ describe historical checkpoints, not the current executable.
 - Factory acceptance: not submitted. The shared accepted snapshot is
   inventory-only. The chart, annotation CSVs and earlier full audits are
   historical, not a live acceptance ledger.
+
+## Latest r88 focused checkpoint
+
+- The ECL location and stack source checkpoints are `2edf731`, `2034161`,
+  and the subsequent typed local-word commit.
+- Latest incremental report: `.analysis/gpt-web-20261214-r88/local-word-address.json`.
+  26 owners: 22 local exact, four incomplete. The complete lower ECL owner
+  has the target extent, but switch ownership is still unresolved. The two
+  direct integer getters are raw-equal, with their typed local reads restored.
+- The input SHA-256 is
+  `a3dc415efa48ab522a3d97076e639d140c6408ef6790989c0a882c79e68b641d`;
+  EXE SHA-256 is
+  `4e6d842708ba6bce166534a0325ba57e8a5ac01a92f9567367acc51489ecf580`.
+  Do not infer a new 574-owner result or Factory acceptance from this scope.
+- See [stack inputs](knowledge/ecl-stack-inputs.md) for the retained lower
+  interpreter tradeoffs and rejected source trials.
 
 ## How to resume
 
@@ -70,7 +86,7 @@ Normalized instruction alignment is diagnostic only.
 | Target address / owner | Current frontier | Next useful question |
 | --- | --- | --- |
 | 0x41dcb0 `EnemyData::ecl_run_over_300` | extent 21404/21408; primary table +19972 vs +19976; 702 remap bytes unchanged; 20/174 primary starts agree, mean absolute drift 7.57 | Preserve the SDK vector add for MOVE_RESET (427, 292 bytes, all normalized instructions align) and the restored 150-byte 416/417 span. Recover the 502 loop alignment and 560 near exit without undoing those paths. Stack homes in 619/622 and 425/426, and the 441/443 angle result, remain open. [Upper ECL](knowledge/ecl-boss-eh.md) |
-| 0x472030 `EclRunContext::ecl_run` | extent 7042/7046; 94 remap bytes unchanged, 22/67 primary starts agree, mean drift 12.52 | Integer shared tails: ADD and EQ should own their pushes, NOT joins EQ's SETE, SUB and BIT_AND branch widths. Preserve the floating word lifetimes and ring/rotation paths. [Lower ECL](knowledge/remapped-owner-scopes.md) |
+| 0x472030 `EclRunContext::ecl_run` | extent 7046/7046; 39/67 primary starts agree, mean drift 12.15; switch mapping incomplete | Integer shared tails: ADD and EQ should own their pushes, NOT joins EQ's SETE, SUB and BIT_AND branch widths. Restore the EQF/NEQF and FLOAT_TIME regressions while retaining the typed shared stack operations and recovered extent. [Lower ECL](knowledge/remapped-owner-scopes.md) |
 | 0x441cf0 `Player::move` | matched 1228/1676 (not the older 1036) | Preserve focus effect creation, right-turn/right-idle shared tail and named velocity conversions. Focus scaling merges two adds; turn-path experiments with 346/362 aligned instructions still fail the boundary. [Player geometry](knowledge/player-tick-geometry.md) |
 | 0x442560 `Player::on_tick_body` | matched 2980/4540 | Preserve geometry span +0x8f5 and clock span target +0xf00, candidate +0xf01. Recover real clock and box value lifetimes. [Player geometry](knowledge/player-tick-geometry.md) |
 | 0x44b5f0 `TitleInf::do_title_screen` | matched 3963/3964 | Only first-show banner's return storage at +0xa8 differs (candidate 24, target 28). Do not waive the older ratchet. [Title context](knowledge/title-menu-compiler-context.md#share-only-the-recreation-return-slot) |

@@ -148,3 +148,13 @@ case or instruction alignment. Those controls are restored. Evidence and
 trial sources are in `.analysis/gpt-web-20261214-r88/`, including
 `typed-location-scope.json`, `typed-push-expression.json` and the
 corresponding case reports. No Factory acceptance is claimed.
+
+The direct integer getter and pop getter now read the existing
+`EclStackItem::i` member at the local byte address, preserving the original
+base-address calculation order. Unlike routing that address through
+`local_word` or the local-pointer accessor, this keeps both complete owners
+raw-equal: 172/172 at 0x473c90 and 171/171 at 0x473fe0. The final 26-owner
+report `local-word-address.json` preserves all verdicts, extents and
+matched-byte counts from `typed-push-expression.json`. Explicit ANM
+screen-copy manager receiver variants give 118/119 bytes and are restored
+(the 121-byte baseline remains). No new exact owner is claimed.
