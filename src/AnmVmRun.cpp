@@ -588,15 +588,15 @@ i32 AnmVm::run()
         switch (ins->opcode)
         {
         case ANM_OP_JMP:
-            script_time.set_value(ins->args[1].i);
-            instr_offset = ins->args[0].i;
+            script_time.set_value(ins->jump.time);
+            instr_offset = ins->jump.offset;
             continue;
         case ANM_OP_JMP_DEC:
-            (*(!ANM_IS_VAR(0) ? &ins->args[0].i : get_int_var_ptr(&ins->args[0].i)))--;
+            (*(!ANM_IS_VAR(0) ? &ins->counted_jump.counter : get_int_var_ptr(&ins->counted_jump.counter)))--;
             if (ANM_INT(0) > 0)
             {
-                script_time.set_value(ins->args[2].i);
-                instr_offset = ins->args[1].i;
+                script_time.set_value(ins->counted_jump.destination.time);
+                instr_offset = ins->counted_jump.destination.offset;
                 continue;
             }
             break;

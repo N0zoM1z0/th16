@@ -596,13 +596,37 @@ union AnmInstrArg
 };
 static_assert(sizeof(AnmInstrArg) == 4, "ANM argument word");
 
+// Jump destinations are byte offsets from the start of the script,
+// paired with the frame to which the script clock is reset.
+struct AnmJumpOperands
+{
+    i32 offset;
+    i32 time;
+};
+
+// A counted jump first decrements its integer argument (which may refer
+// to a script variable), then jumps while the result is positive.
+struct AnmCountedJumpOperands
+{
+    i32 counter;
+    AnmJumpOperands destination;
+};
+static_assert(sizeof(AnmJumpOperands) == 8, "ANM jump operand extent");
+static_assert(offsetof(AnmCountedJumpOperands, destination) == 4, "ANM counted jump destination");
+static_assert(sizeof(AnmCountedJumpOperands) == 12, "ANM counted jump operand extent");
+
 struct AnmRawInstr
 {
     AnmOpcode opcode;
     u16 offset_to_next;
     i16 time;
     u16 var_mask;
-    AnmInstrArg args[10];
+    union
+    {
+        AnmInstrArg args[10];
+        AnmJumpOperands jump;
+        AnmCountedJumpOperands counted_jump;
+    };
 };
 static_assert(sizeof(AnmOpcode) == sizeof(i16), "ANM opcode is a signed 16-bit value");
 static_assert(offsetof(AnmRawInstr, time) == 4, "ANM instruction time offset");
