@@ -266,8 +266,12 @@ void AnmVm::update_special_vertices()
         f32 v_step = (f32)int_vars[1] / n;
         Float3 pos;
         get_own_transformed_pos(&pos);
-        D3DCOLOR color_outer = color_1.d3d;
-        D3DCOLOR color_inner = (flags_lo & ANM_VM_COLOR_MODE_MASK) ? color_2.d3d : color_1.d3d;
+        const D3DCOLOR color_outer = color_1.d3d;
+        D3DCOLOR color_inner = color_outer;
+        if (flags_lo & ANM_VM_COLOR_MODE_MASK)
+        {
+            color_inner = color_2.d3d;
+        }
         f32 half_width = scale.x * 0.5f;
         f32 outer = scale.y + half_width;
         f32 inner = scale.y - half_width;
@@ -387,8 +391,9 @@ void AnmVm::update_special_vertices()
     case ANM_RENDER_TEX_CYLINDER_3D:
     case ANM_RENDER_TEX_RING_3D: {
         f32 width = float_vars[0];
-        f32 angle = wrap_angle(float_vars[3] - width * 0.5f);
+        f32 angle = float_vars[3] - width * 0.5f;
         i32 n = int_vars[0];
+        angle = wrap_angle(angle);
         f32 segment_count = static_cast<f32>(n - 1);
         f32 angle_step = width / segment_count;
         f32 v = 0.0f;
