@@ -309,8 +309,7 @@ struct EclStack
     // return (EclRunContext::pop_float_arg does the same).
     __forceinline f32 pop_float()
     {
-        stack_offset -= sizeof(EclStackItem);
-        i32 item = word_at(stack_offset)->i;
+        i32 item = pop_raw();
         stack_offset -= sizeof(EclStackItem);
         EclStackValueKind type = entry_at(stack_offset)->type;
         if (type != ECL_STACK_FLOAT && type == ECL_STACK_INTEGER)
