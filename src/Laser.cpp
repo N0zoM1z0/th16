@@ -2289,7 +2289,7 @@ i32 LaserInfiniteInf::cancel_as_bomb_rectangle(Float3 *center, Float3 *size, f32
 // FUNCTION: TH16 0x435050
 i32 LaserInfiniteInf::initialize(void *params)
 {
-    memcpy(&inner, params, sizeof(inner));
+    static_cast<LaserInfiniteInnerData &>(inner) = *static_cast<const LaserInfiniteInnerData *>(params);
     bullet_type = inner.type;
     state = LASER_STATE_WARNING;
     kind = LASER_INFINITE;
@@ -2344,7 +2344,7 @@ i32 LaserInfiniteInf::initialize(void *params)
 // FUNCTION: TH16 0x43a860
 i32 LaserBeamInf::initialize(void *params)
 {
-    inner = *(LaserBeamInner *)params;
+    inner = *static_cast<const LaserBeamInner *>(params);
     position = inner.start_pos;
     hit_length = inner.length;
     angle = inner.ang_aim;
@@ -2372,7 +2372,7 @@ i32 LaserBeamInf::initialize(void *params)
 // FUNCTION: TH16 0x4370a0
 i32 LaserCurveInf::initialize(void *params)
 {
-    inner = *(LaserCurveInner *)params;
+    inner = *static_cast<const LaserCurveInner *>(params);
     bullet_type = inner.type;
     state = LASER_STATE_ACTIVE;
     kind = LASER_CURVE;
@@ -3431,7 +3431,7 @@ DECOMP_NOINLINE void LaserLineInf::run_ex()
 // FUNCTION: TH16 0x431b30
 i32 LaserLineInf::initialize(void *params)
 {
-    inner = *(LaserLineInner *)params;
+    inner = *static_cast<const LaserLineInner *>(params);
     bullet_type = inner.bullet_type;
     state = LASER_STATE_ACTIVE;
     kind = LASER_LINE;
