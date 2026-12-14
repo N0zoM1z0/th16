@@ -35,12 +35,24 @@ enum AnmGatherParticleState : i32
     GATHER_PARTICLE_RETURNING = 2,
 };
 
+// The serialized child table occupies the live handle table's storage,
+// but records presence rather than VM IDs.
+enum AnmGatherSavedChild : i32
+{
+    ANM_GATHER_CHILD_ABSENT = 0,
+    ANM_GATHER_CHILD_PRESENT = 0xff,
+};
+
 // Extra data of the gather effect (EffectManager effect 1): up to 200
 // child VMs that fly in towards the VM.
 struct AnmGatherEffectData
 {
     static const i32 CHILD_COUNT = 200;
-    AnmId vm_ids[CHILD_COUNT];
+    union
+    {
+        AnmId vm_ids[CHILD_COUNT];
+        AnmGatherSavedChild saved_children[CHILD_COUNT];
+    };
     // Per child: where its first curve ended and the bezier term it ended
     // with, and how far along it is (0 new, 1 on the way out, 2 back).
     Float3 mids[CHILD_COUNT];
@@ -54,6 +66,8 @@ struct AnmGatherEffectData
     u8 unk_1924[4];
     ZunTimer timer;
 };
+static_assert(sizeof(AnmGatherSavedChild) == sizeof(AnmId), "serialized child entry extent");
+static_assert(offsetof(AnmGatherEffectData, mids) == 200 * sizeof(AnmId), "gather child table extent");
 
 // The position create_effect passes is not used.
 // FUNCTION: TH16 0x405670
@@ -237,7 +251,7 @@ int __fastcall anm_gather_effect_on_copy(AnmVm *vm, const AnmVm *other, i32 mode
 {
     AnmGatherEffectData *dst = (AnmGatherEffectData *)vm->extra_data;
     const AnmGatherEffectData *src = static_cast<const AnmGatherEffectData *>(other->extra_data);
-    if (mode == 0)
+    if (mode == ANM_COPY_TO_SNAPSHOT)
     {
         for (i32 i = 0; i < AnmGatherEffectData::CHILD_COUNT; i++)
         {
@@ -249,7 +263,7 @@ int __fastcall anm_gather_effect_on_copy(AnmVm *vm, const AnmVm *other, i32 mode
             dst->vm_ids[i] = id;
         }
     }
-    else if (mode == 1)
+    else if (mode == ANM_COPY_FROM_SNAPSHOT)
     {
         for (i32 i = 0; i < AnmGatherEffectData::CHILD_COUNT; i++)
         {
@@ -270,7 +284,7 @@ int __fastcall anm_gather_effect_on_serialize(AnmVm *vm, u8 *buffer, i32 *size, 
     AnmGatherEffectData *saved = (AnmGatherEffectData *)buffer;
     buffer += sizeof(AnmGatherEffectData);
     i32 child_size;
-    if (mode == 0)
+    if (mode == ANM_SNAPSHOT_WRITE)
     {
         for (i32 i = 0; i < AnmGatherEffectData::CHILD_COUNT; i++)
         {
@@ -281,19 +295,19 @@ int __fastcall anm_gather_effect_on_serialize(AnmVm *vm, u8 *buffer, i32 *size, 
                 g_AnmManager->save_vm_tree((AnmVm *)buffer, child, &child_size);
                 *size += child_size;
                 buffer += child_size;
-                saved->vm_ids[i].id = 0xff;
+                saved->saved_children[i] = ANM_GATHER_CHILD_PRESENT;
             }
             else
             {
-                saved->vm_ids[i].id = 0;
+                saved->saved_children[i] = ANM_GATHER_CHILD_ABSENT;
             }
         }
     }
-    else if (mode == 1)
+    else if (mode == ANM_SNAPSHOT_READ)
     {
         for (i32 i = 0; i < AnmGatherEffectData::CHILD_COUNT; i++)
         {
-            if (saved->vm_ids[i].id != 0)
+            if (saved->saved_children[i] != ANM_GATHER_CHILD_ABSENT)
             {
                 child_size = 0;
                 AnmId id = g_AnmManager->load_vm_tree((AnmVm *)buffer, NULL, &child_size);

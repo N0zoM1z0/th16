@@ -719,7 +719,7 @@ HARNESS_CALLED AnmId AnmLoaded::create_managed_root(i32 script, AnmVm *like, i32
 }
 
 // FUNCTION: TH16 0x46fd50
-void AnmVm::copy_from(const AnmVm &other, i32 arg)
+void AnmVm::copy_from(const AnmVm &other, i32 mode)
 {
     memcpy(this, &other, offsetof(AnmVm, id));
     ZunTimer timer = other.script_time;
@@ -759,7 +759,7 @@ void AnmVm::copy_from(const AnmVm &other, i32 arg)
         memcpy(extra_data, other.extra_data, extra_data_size);
         if (other.index_of_on_copy != 0)
         {
-            g_anm_on_copy_funcs[other.index_of_on_copy](this, &other, arg);
+            g_anm_on_copy_funcs[other.index_of_on_copy](this, &other, mode);
         }
     }
 }
@@ -789,7 +789,7 @@ HARNESS_CALLED void AnmManager::save_vm_tree(AnmVm *dst, AnmVm *src, i32 *size)
         if (src->index_of_on_serialize != 0)
         {
             i32 written = 0;
-            g_anm_serialize_funcs[src->index_of_on_serialize](src, cursor, &written, 0);
+            g_anm_serialize_funcs[src->index_of_on_serialize](src, cursor, &written, ANM_SNAPSHOT_WRITE);
             cursor += written;
             *size += written;
         }
@@ -899,7 +899,7 @@ HARNESS_CALLED void AnmVm::load_from(const u8 *src, i32 *size)
         if (vm->index_of_on_serialize != 0)
         {
             read = 0;
-            g_anm_serialize_funcs[vm->index_of_on_serialize](this, (u8 *)src, &read, 1);
+            g_anm_serialize_funcs[vm->index_of_on_serialize](this, (u8 *)src, &read, ANM_SNAPSHOT_READ);
             *size += read;
         }
         else
@@ -957,7 +957,7 @@ HARNESS_CALLED AnmId AnmManager::store_snapshot_of_vm(AnmVm *vm, AnmVm *parent, 
     }
     i32 id;
     AnmVm *copy = allocate_snapshot_vm(&id);
-    copy->copy_from(*vm, 0);
+    copy->copy_from(*vm, ANM_COPY_TO_SNAPSHOT);
     copy->flags_hi |= ANM_VM_IS_SNAPSHOT;
     copy->id.id = id;
     snapshot_list_head.insert_after(&copy->node_in_global_list);
@@ -1026,7 +1026,7 @@ AnmId AnmManager::restore_snapshot_vm(AnmVm *snapshot, AnmVm *parent)
     }
     ENTER_CS(CS_ANM_MANAGER);
     AnmVm *vm = g_AnmManager->allocate_vm();
-    vm->copy_from(*snapshot, 1);
+    vm->copy_from(*snapshot, ANM_COPY_FROM_SNAPSHOT);
     vm->flags_hi &= ~ANM_VM_IS_SNAPSHOT;
     AnmCreateMode mode = vm->mode_of_create_child;
     AnmId id;

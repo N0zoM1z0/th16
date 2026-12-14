@@ -727,14 +727,28 @@ extern AnmVmFunc const g_anm_on_draw_funcs[7];
 // index_of_sprite_mapping_func (ExpHP: ANM_ON_SPRITE_SET_FUNCS).
 typedef i32(__fastcall *AnmVmSpriteFunc)(AnmVm *vm, i32 sprite);
 extern AnmVmSpriteFunc const g_anm_sprite_mapping_funcs[4];
-// Called with the copy, the original and an extra argument when a VM with
-// extra data is copied (ExpHP: ANM_ON_COPY_FUNC_2).
-typedef i32(__fastcall *AnmVmCopyFunc)(AnmVm *vm, const AnmVm *other, i32 arg);
+// Copy callbacks translate managed child handles between the live VM pool
+// and the snapshot pool. Keep their 32-bit mode argument at the boundary.
+enum AnmSnapshotCopyMode : i32
+{
+    ANM_COPY_TO_SNAPSHOT = 0,
+    ANM_COPY_FROM_SNAPSHOT = 1,
+};
+
+// Called with the copy, the original and the snapshot copy mode when a VM
+// with extra data is copied (ExpHP: ANM_ON_COPY_FUNC_2).
+typedef i32(__fastcall *AnmVmCopyFunc)(AnmVm *vm, const AnmVm *other, i32 mode);
 extern AnmVmCopyFunc const g_anm_on_copy_funcs[2];
-// Write (load 0) or read back (load 1) a VM's extra data in a save buffer,
-// adding the bytes used to *size; selected by index_of_on_serialize (ExpHP:
-// ANM_ON_COPY_FUNC_1).
-typedef i32(__fastcall *AnmVmSerializeFunc)(AnmVm *vm, u8 *buffer, i32 *size, i32 load);
+
+// The serialized tree's extra-data callback either writes or reads its
+// child records, adding the bytes consumed to *size.
+enum AnmSnapshotIoMode : i32
+{
+    ANM_SNAPSHOT_WRITE = 0,
+    ANM_SNAPSHOT_READ = 1,
+};
+// Selected by index_of_on_serialize (ExpHP: ANM_ON_COPY_FUNC_1).
+typedef i32(__fastcall *AnmVmSerializeFunc)(AnmVm *vm, u8 *buffer, i32 *size, i32 mode);
 extern AnmVmSerializeFunc const g_anm_serialize_funcs[2];
 
 // One running ANM script: a sprite (or shape) with its position, rotation,
@@ -1073,7 +1087,7 @@ struct AnmVm
     void set_sprite(i32 sprite);
     // 0x46fd50 (ExpHP: AnmVm::constructor(const AnmVm&, int)). Copies
     // another VM's state, but not its place in any list.
-    void copy_from(const AnmVm &other, i32 arg);
+    void copy_from(const AnmVm &other, i32 mode);
     // 0x46ffb0 (ExpHP: AnmVm::constructor(const AnmVm&, uhh, erm)). The same
     // for a VM written by AnmManager::save_vm_tree, whose extra data follows
     // it; adds the bytes read to *size.
