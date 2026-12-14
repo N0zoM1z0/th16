@@ -390,6 +390,41 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `2252e96b7460c98cb53fee6afa428dd5a2460f75ad98f57dce5d742ede32d4f3`.
   No newly closed complete owner, full-project cold replay or Factory acceptance.
 
+## Latest r102 focused checkpoint
+
+- `3aa1ace` explicitly resolves the ANM Bezier goal in Z/Y/X order and
+  the polar interpolation distance before direction. These reads may
+  consume RNG-backed operands; the complete 14177-byte interpreter remains
+  locally exact. Applying the same explicit coordinate form to both
+  immediate-position branches expands the owner to 14181 and is restored.
+- `5fc592c` names the infinite laser WAIT condition and uses readonly sprite
+  geometry for the two independent scale conversions. The infinite tick
+  retains 792/800 bytes and 200/210 normalized aligned instructions; the
+  circle query and EX dispatcher retain 219 and 195 byte local passes.
+- Rejected title controls: sharing the banner return with the recreation
+  object drops 3963/3964 to 3930; naming the two field references or copying
+  the scalar banner ID leaves the residual at +0xa8. Replacing the special
+  recreation object with an ordinary AnmId fixes that slot but drops to
+  3911/3964, moving many other slots. Keep the retained title source.
+- Upper ECL trials: indexed shot offsets produce 21396 bytes and mean drift
+  9.93; the named position value reaches 21408 but drift 8.30; rank speed
+  pairs retain the extent but lose 427 alignment. Separate line origin
+  components shrink to 21372 bytes and drift 15.89. The retained r101
+  21404-byte case report is unchanged. The Bullet spawning coordinate
+  snapshot expands the 1568-byte candidate to 1672, losing aligned
+  instructions. Reload texture named image inputs reduce 100 to 95 bytes;
+  screen-copy named destination dimensions expand 121 to 130. Restore all
+  rejected source variants; trial snapshots and reports are in
+  `.analysis/gpt-web-20261214-r102/`.
+- Final incremental report `.analysis/gpt-web-20261214-r102/final.json`:
+  381 owners, 322 local exact, 41 incomplete and 18 mismatch. All 381
+  overlapping verdicts, extents and matched counts agree with prior reports.
+  Both ECL case reports reproduce the r101 diagnostics; all four artifact
+  hashes verified. Input SHA-256:
+  `a037127152c2e00dab06425f4de4857a6c8fd484dda9ead08503083cc6fe3e3d`;
+  EXE SHA-256: `a671a1f279405504768478da571fb137a82ed06954db2b9e6cca5314b9bc52c0`.
+  No newly closed complete owner, full-project cold replay or Factory acceptance.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
