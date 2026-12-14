@@ -2740,3 +2740,33 @@ Rejected controls: the mode-first 405 rewrite produces a 781-byte arm (target
 natural lifetime produces a 488-byte 441 arm. Neither is retained.
 Evidence: `.analysis/gpt-web-20261214-r42/`, particularly
 `angle-inplace.json`, `angle-inplace-scope.json` and the baseline case report.
+
+## 2026-12-14 — ordinary spell activation and restored complete extent
+
+Set the existing `EnemyLife::spell_flags.active` member when starting
+a spell instead of writing the flag word through a volatile cast. This
+preserves the other bits, including pending kill. The original sets bit 0
+at 0x421844, then loads current life and initializes the sevenfold counter.
+The ordinary member assignment emits the same bit update, but schedules
+the life load first. A typed enum mask and an inline begin_spell method
+produce the same case diagnostics; retain the direct member assignment.
+
+The complete candidate returns to 21,408 bytes and its primary table to
+offset 19,976, with the unchanged 702-byte remap. The 502 and 560 case
+spans recover 56 and 55 bytes respectively (previously 60 and 52).
+The 416/417 span instead grows from 150 to 154; the spell case itself
+retains 265 bytes but its normalized instruction score falls from 0.8936
+to 0.8794. Mean absolute dispatch displacement rises from 7.57 to 8.30,
+with 20 of 174 starts matching in both builds. This is a natural-source
+checkpoint with an extent improvement and a dispatch tradeoff, not an
+exact owner. The reviewed switch mapping still fails.
+
+The final incremental 258-owner report under
+`.analysis/gpt-web-20261214-r72/final.json` retains all 226 local exact
+owners, 24 incomplete and eight mismatch. The only changed result
+metadata is the upper interpreter extent and rejection reason. The
+preceding turn-counter checkpoint removes the volatile increments in
+both laser angle steps while retaining every scoped verdict and extent.
+Other volatile-removal controls (curve angle reads, infinite laser
+position updates, and the rising burst angle store) lose local passes
+and are restored.
