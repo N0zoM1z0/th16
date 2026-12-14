@@ -1104,8 +1104,8 @@ i32 StageInner::run_std()
         case STD_STOP:
             goto stopped;
         case STD_JMP:
-            time_in_stage.set_inline(ins->args[1].i);
-            cur_instr_offset = ins->args[0].i;
+            time_in_stage.set_inline(ins->jump_operands().time);
+            cur_instr_offset = ins->jump_operands().offset;
             ins = (StdInstr *)((u8 *)stage->script + cur_instr_offset);
             continue;
         // Also keeps how far the camera moved.
@@ -1236,10 +1236,11 @@ i32 StageInner::run_std()
         // its script.
         case STD_SPRITE:
         {
-            i32 script = ins->args[1].i;
+            const StdSpriteOperands &sprite = ins->sprite_operands();
+            i32 script = sprite.script;
             if (script >= 0)
             {
-                AnmVm *vm = &anm_vms[ins->args[0].i];
+                AnmVm *vm = &anm_vms[sprite.slot];
                 stage->stage_anm->copy_vm(vm, script);
                 vm->parent_vm = NULL;
                 vm->root_vm = NULL;
@@ -1249,16 +1250,16 @@ i32 StageInner::run_std()
             // -1 branch's shared flag store, as in the original.
             else if (script == -2)
             {
-                AnmVm *vm = &anm_vms[ins->args[0].i];
+                AnmVm *vm = &anm_vms[sprite.slot];
                 vm->flags_lo &= ~1;
             }
             else if (script == -1)
             {
-                AnmVm *vm = &anm_vms[ins->args[0].i];
+                AnmVm *vm = &anm_vms[sprite.slot];
                 vm->instr_offset = script;
                 vm->flags_lo &= ~1;
             }
-            anm_vm_layers[ins->args[0].i] = ins->args[2].i;
+            anm_vm_layers[sprite.slot] = sprite.layer;
             break;
         }
         case STD_DISTORTION:

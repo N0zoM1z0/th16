@@ -100,7 +100,26 @@ union StdArg
 };
 static_assert(sizeof(StdArg) == 4, "stage argument word size");
 
-// A script instruction; the arguments follow.
+// The jump restarts execution at a byte offset from the start of the
+// stage script and sets the stage clock to the destination frame.
+struct StdJumpOperands
+{
+    i32 offset;
+    i32 time;
+};
+
+// The sprite command selects an extra VM slot and its script and layer.
+// Negative scripts either hide or stop the VM.
+struct StdSpriteOperands
+{
+    i32 slot;
+    i32 script;
+    i32 layer;
+};
+static_assert(sizeof(StdJumpOperands) == 8, "STD jump operand extent");
+static_assert(sizeof(StdSpriteOperands) == 12, "STD sprite operand extent");
+
+// A variable-length script instruction; the arguments follow.
 struct StdInstr
 {
     // Negative ends the script.
@@ -108,6 +127,16 @@ struct StdInstr
     StdOpcode opcode;
     i16 size;
     StdArg args[1];
+
+    const StdJumpOperands &jump_operands() const
+    {
+        return *reinterpret_cast<const StdJumpOperands *>(args);
+    }
+
+    const StdSpriteOperands &sprite_operands() const
+    {
+        return *reinterpret_cast<const StdSpriteOperands *>(args);
+    }
 };
 
 // STD instruction opcodes. Names from truth's TH14-TH17 stdmap where it has
