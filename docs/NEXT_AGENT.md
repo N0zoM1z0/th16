@@ -357,6 +357,39 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `b6443a8ae7d989d72eabc124b229c2a11a851ec3b73e97f0ee7709d6a1c2e9e5`.
   No new complete exact owner, full cold replay or Factory acceptance.
 
+## Latest r101 focused checkpoint
+
+- `53ea0b9` explicitly resolves normal setNext operands in time, life,
+  index order, preserving stack-consuming argument evaluation. Upper ECL
+  retains 21404/21408 bytes, 20/174 primary starts and mean drift 7.57.
+  Its normalized case scores improve for 601 (0.7727 to 0.8182) and 702
+  (0.7733 to 0.8000); every other case score, start and span is unchanged.
+  These are incidental compiler scheduling improvements, not new strict
+  matches. The normal 514 span remains 286 bytes. The explicit practice
+  branch argument control loses the previously aligned 427 sequence, and
+  the explicit shake arguments expand 517 from 50 to 62 bytes despite
+  reducing mean drift to 6.92. Both controls are restored.
+- `e091a58` uses the existing clearing VM lookup in the Fog constructor
+  and a readonly source cursor for the mesh-to-strip vertex copies.
+  Fog construction, set_rect, update_vms and draw callback retain the
+  complete local exact results (382, 326, 149, 14 bytes respectively).
+- Rejected controls in `.analysis/gpt-web-20261214-r101/`: moving the snapshot
+  payload cursor after allocation or before the header copy gives 639 and
+  647 bytes instead of the 650-byte owner (647 matched). Disc fog component
+  assignments give 2140/2156 bytes and 369/522 normalized aligned instructions,
+  down from 486/522. Enemy kill-without-death timer split and explicit scaled
+  step give 305 and 307 bytes against 301. Restore all four source areas;
+  do not repeat these cursor or expression forms as new hypotheses.
+- Final incremental report `.analysis/gpt-web-20261214-r101/final.json`:
+  182 owners, 160 local exact, 19 incomplete, three mismatch. All 178
+  overlapping previous verdicts, extents and matched counts agree; four
+  additional checked Fog owners are already exact, not newly closed.
+  Both ECL case reports are retained; lower remains 7046 bytes and 39/67
+  correct starts. All four build artifact hashes verified. Input SHA-256:
+  `fbb8985ac070d44a95d24dc85ef6a08826b668babd0dac705c3c3d105e4a6caa`;
+  EXE SHA-256: `2252e96b7460c98cb53fee6afa428dd5a2460f75ad98f57dce5d742ede32d4f3`.
+  No newly closed complete owner, full-project cold replay or Factory acceptance.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
