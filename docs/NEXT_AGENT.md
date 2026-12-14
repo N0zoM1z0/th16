@@ -458,6 +458,39 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `5c56d02122b138108f95039bbe2057b007cfc3dbef8feb70417a961cf8b03906`.
   No newly closed complete owner, full-project cold replay or Factory acceptance.
 
+## Latest r104 focused checkpoint
+
+- `1a134bc` recovers the Item pool bounds from its actual array, the named
+  season-item dispatch, readonly offscreen input and common free-list node
+  initialization. The Item tick retains 3112/3100 bytes and 575/641
+  normalized aligned instructions. The 259-byte `destroy_all`, 329-byte
+  draw body and power pickups remain locally exact. The 151-owner scope
+  preserves all corresponding earlier results.
+- `cf24830` captures the replay chunk before the frame input and samples
+  falling before rising, as in the original. Record tick retains 288/337
+  bytes and improves normalized alignment from 48/87 to 49/87 instructions.
+  The original still needs its aligned frame and saved receiver lifetime.
+  All 43 related outcomes are preserved. Using typed end-pointer comparison
+  together with separate edge scalars instead shrinks the owner to 271
+  bytes and loses alignment; that control is restored.
+- Restored controls in `.analysis/gpt-web-20261214-r104/`: popup draw input
+  snapshots reach 1086 bytes but align only 130/243 instructions (baseline
+  1087 and 140/243); active-only spacing and an early cursor are neutral.
+  InterpStrange1 mode cursor expands 1232 to 1256 bytes despite improved
+  normalized alignment (257/313 versus 201/313). Named axis mode and
+  component return expand to 1245 and 1250 bytes with worse alignment.
+  Item rising coordinate snapshots reach 3104 bytes but reduce alignment
+  to 554/641. Naming the second spawn ANM receiver is neutral at 805/812.
+  None of these extent-only or allocation controls is retained.
+- Final incremental report `.analysis/gpt-web-20261214-r104/final.json`:
+  202 owners, 177 local exact, 19 incomplete and six mismatch. All 202
+  verdicts, extents and matched counts agree with corresponding baselines
+  and retained reports. The upper ECL case report is unchanged. All four
+  artifact hashes verified. Input SHA-256:
+  `0539dc12054df01a0b8c4cf1d52655a1148559445821bdc85807ad7ae95209ae`;
+  EXE SHA-256: `8a2804063d7c6b5f33922bd1ef29bef73a374350fb0d1fe08b3edd2bf9010246`.
+  No newly closed complete owner, full-project cold replay or Factory acceptance.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
