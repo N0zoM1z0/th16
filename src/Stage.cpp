@@ -1170,7 +1170,7 @@ i32 StageInner::run_std()
             camera.field_of_view = ins->args[0].f;
             break;
         case STD_FOG:
-            memcpy(camera.sky.color_bytes, ins->fog_operands().color, sizeof(camera.sky.color_bytes));
+            camera.sky.color = ins->fog_operands().color.d3d;
             camera.sky.color_components[0] = camera.sky.color_channel(0);
             camera.sky.color_components[1] = camera.sky.color_channel(1);
             camera.sky.color_components[2] = camera.sky.color_channel(2);
@@ -1185,10 +1185,10 @@ i32 StageInner::run_std()
             CameraSky goal;
             goal.begin_distance = fog_motion.goal.begin_distance;
             goal.end_distance = fog_motion.goal.end_distance;
-            goal.color_components[0] = fog_motion.goal.color[0];
-            goal.color_components[1] = fog_motion.goal.color[1];
-            goal.color_components[2] = fog_motion.goal.color[2];
-            goal.color_components[3] = fog_motion.goal.color[3];
+            goal.color_components[0] = fog_motion.goal.color.b;
+            goal.color_components[1] = fog_motion.goal.color.g;
+            goal.color_components[2] = fog_motion.goal.color.r;
+            goal.color_components[3] = fog_motion.goal.color.a;
             for (i32 i = 0; i < 4; i++)
             {
                 goal.color_channel(i) = goal.color_components[i];

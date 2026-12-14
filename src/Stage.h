@@ -146,7 +146,7 @@ struct StdBezierOperands
 
 struct StdFogOperands
 {
-    u8 color[4];
+    ZunColor color;
     f32 begin_distance;
     f32 end_distance;
 };
