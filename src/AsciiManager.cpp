@@ -105,10 +105,10 @@ void AsciiInf::tick()
     AsciiStr *dst = strings;
     if (i < num_strings)
     {
-        i32 *remaining_time = &dst->remaining_time;
+        AsciiStr *src = strings;
         do
         {
-            if (--*remaining_time >= 0)
+            if (--src->remaining_time >= 0)
             {
                 if (kept != i)
                 {
@@ -118,7 +118,7 @@ void AsciiInf::tick()
                 dst++;
             }
             i++;
-            remaining_time = (i32 *)((u8 *)remaining_time + sizeof(AsciiStr));
+            ++src;
         } while (i < num_strings);
     }
     num_strings = kept;
