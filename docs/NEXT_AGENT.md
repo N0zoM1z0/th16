@@ -54,6 +54,25 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `7178572683ff8885d321c8a2d952f4f7d06cf12c584b88dd54fa041b2ff8455c`.
   No new exact owner or Factory acceptance.
 
+## Latest r90 focused checkpoint
+
+- Source checkpoints: `54afc32` (shared float push payload write),
+  `c3e81a2` (shared float pop payload read), and `e2092cc` (readonly STD
+  instruction cursor). The two stack changes preserve all 26 scoped raw
+  owner bodies; the STD change preserves all 57 scoped raw owner bodies.
+- Final incremental Stage/ECL report: `.analysis/gpt-web-20261214-r90/stage-const.json`.
+  57 owners: 49 exact, eight incomplete. Input SHA-256:
+  `c0565f2c8ff145b79d3f9bb14f0b569b604dc34543d26160f7085c43dd45d992`;
+  EXE SHA-256: `2e32ae5e28635253a7176a9f8f64c903a16281206b7029c63961307ba65d2bfd`.
+- Upper/lower ECL and Stage remain at 21404/21408, 7046/7046, and
+  3200/3204 bytes, respectively. No new exact owner or acceptance.
+- Rejected controls: explicit EQF/NEQF tag branches expand the lower owner
+  to 7122 bytes (22/67 starts); integer shared raw pushes/pops regress
+  comparison arms; float payload-copy conversion loses two exact pops.
+  Upper ECL return-ID, EX record, shared laser vector, Stage SDK subtraction
+  and timer variants did not improve the complete-owner frontier. See
+  `.analysis/gpt-web-20261214-r90/` for trial sources, logs, and case reports.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing

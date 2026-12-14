@@ -186,3 +186,19 @@ The final incremental report `final.json` in
 extents and matched-byte counts are preserved. The source trials and
 case reports are in the same directory. No new complete exact owner or
 Factory acceptance is claimed.
+
+## 2026-12-14 — r90 shared float stack payload operations
+
+`EclStack::push_float` publishes the raw payload through `push_raw` and
+`EclStack::pop_float` obtains it through `pop_raw` before the existing tag
+conversion. Each checkpoint retains all 26 complete scoped raw owner
+bodies, including 22 exact owners. The lower interpreter keeps its
+7,046-byte extent and 39/67 primary starts; the upper interpreter remains
+21,404 bytes. No new exact owner is claimed.
+
+Applying the shared raw operations to integer pushes or pops regresses
+comparison cases. The alternate float payload memcpy conversion loses
+local exactness for the two 229-byte float pop owners. Explicit second
+operand tag branches for EQF/NEQF expand the lower owner to 7,122 bytes and
+reduce matching primary starts to 22/67. These controls were restored.
+The trial snapshots and reports are in `.analysis/gpt-web-20261214-r90/`.
