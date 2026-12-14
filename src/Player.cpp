@@ -1463,7 +1463,7 @@ static __forceinline void interrupt_tree_inline(AnmId id, i32 interrupt)
 // FUNCTION: TH16 0x4440e0
 void PlayerInner::repopulate_options()
 {
-    i32 *layout = g_main_option_layouts[g_Globals.character + g_Globals.subshot];
+    const i32 *layout = g_main_option_layouts[g_Globals.character + g_Globals.subshot];
     i32 level = g_Globals.power / g_Globals.power_per_level;
     options_power_level = level;
     if (g_Globals.power >= g_Globals.max_power)
@@ -1500,14 +1500,14 @@ void PlayerInner::repopulate_options()
             g_AnmManager->delete_vm_inline(option->anm_id);
             option->anm_id.id = 0;
             option->index = i;
-            Float2 *positions = player->sht_file->option_pos;
+            const Float2 *positions = player->sht_file->option_pos;
             option->scaled_preferred_pos_rel_to_player[0].x = (i32)(positions[layout[level - 1] + i].x * 128.0f);
             option->scaled_preferred_pos_rel_to_player[0].y = (i32)(positions[layout[level - 1] + i].y * 128.0f);
             option->scaled_preferred_pos_rel_to_player[1].x =
                 (i32)(positions[layout[level - 1] + i + SHT_OPTION_POS_COUNT].x * 128.0f);
             option->scaled_preferred_pos_rel_to_player[1].y =
                 (i32)(positions[layout[level - 1] + i + SHT_OPTION_POS_COUNT].y * 128.0f);
-            Int2 *rel = player->inner.is_focused ? &option->scaled_preferred_pos_rel_to_player[1]
+            const Int2 *rel = player->inner.is_focused ? &option->scaled_preferred_pos_rel_to_player[1]
                                                  : &option->scaled_preferred_pos_rel_to_player[0];
             Int2 preferred;
             preferred.x = player->inner.pos_subpixel.x + rel->x;
@@ -1545,14 +1545,14 @@ void PlayerInner::repopulate_options()
             g_AnmManager->delete_vm_inline(option->anm_id);
             option->anm_id.id = 0;
             option->index = i;
-            Float2 *positions = player->sht_file_subseason->option_pos;
+            const Float2 *positions = player->sht_file_subseason->option_pos;
             option->scaled_preferred_pos_rel_to_player[0].x = (i32)(positions[layout[season_level - 1] + i].x * 128.0f);
             option->scaled_preferred_pos_rel_to_player[0].y = (i32)(positions[layout[season_level - 1] + i].y * 128.0f);
             option->scaled_preferred_pos_rel_to_player[1].x =
                 (i32)(positions[layout[season_level - 1] + i + SHT_OPTION_POS_COUNT].x * 128.0f);
             option->scaled_preferred_pos_rel_to_player[1].y =
                 (i32)(positions[layout[season_level - 1] + i + SHT_OPTION_POS_COUNT].y * 128.0f);
-            Int2 *rel = player->inner.is_focused ? &option->scaled_preferred_pos_rel_to_player[1]
+            const Int2 *rel = player->inner.is_focused ? &option->scaled_preferred_pos_rel_to_player[1]
                                                  : &option->scaled_preferred_pos_rel_to_player[0];
             Int2 preferred;
             preferred.x = player->inner.pos_subpixel.x + rel->x;
@@ -1736,8 +1736,9 @@ i32 Player::on_tick_body()
             {
                 angle = ZUN_PI / 2;
             }
-            // Seven power items (item type 1).
-            i32 items[7] = {1, 1, 1, 1, 1, 1, 1};
+            // Seven power items spread around the death position.
+            ItemType items[7] = {ITEM_POWER, ITEM_POWER, ITEM_POWER, ITEM_POWER,
+                                 ITEM_POWER, ITEM_POWER, ITEM_POWER};
             for (i32 i = 0; i < 7; i++)
             {
                 g_ItemManager->spawn_item(items[i], pos, 0, i * ZUN_PI / 28.0f + angle - ZUN_PI / 8, 3.0f, 0,
