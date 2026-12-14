@@ -2036,7 +2036,7 @@ int EnemyData::ecl_run_over_300()
     case ECL_OP_ET_EX_SUB:
     {
         i32 idx = get_int_arg(0);
-        bullet_props[idx].ex[get_int_arg(1)].string = instr->string_arg(3);
+        bullet_props[idx].ex[get_int_arg(1)].string = instr->length_prefixed_string_arg(2).text;
         break;
     }
     // laserNew(et, a, b, c, d).
@@ -2065,7 +2065,7 @@ int EnemyData::ecl_run_over_300()
     // ends its card when the interrupt fires, and escapes on timeout.
     case ECL_OP_SET_NEXT:
     {
-        const char *sub = instr->string_arg(4);
+        const char *sub = instr->length_prefixed_string_arg(3).text;
         if (g_Globals.flags_45c_fields.game_mode == GAME_MODE_SPELL_PRACTICE && (flags_low & ENEMY_FLAG_BOSS))
         {
             if (own_boss_id == 0)
@@ -2097,11 +2097,11 @@ int EnemyData::ecl_run_over_300()
     }
     // setTimeout(index, sub).
     case ECL_OP_SET_TIMEOUT:
-        full->set_timeout(get_int_arg(0), instr->string_arg(2));
+        full->set_timeout(get_int_arg(0), instr->length_prefixed_string_arg(1).text);
         break;
     // setDeath(sub).
     case ECL_OP_SET_DEATH:
-        strcpy(set_death, instr->string_arg(1));
+        strcpy(set_death, instr->length_prefixed_string_arg(0).text);
         break;
     // etClearAll().
     case ECL_OP_ET_CLEAR_ALL:
@@ -2768,7 +2768,7 @@ int EnemyData::ecl_run_over_300()
         {
             enemy->free_all_async();
             enemy->reset_run_context();
-            enemy->load_sub_by_name(instr->string_arg(2));
+            enemy->load_sub_by_name(instr->length_prefixed_string_arg(1).text);
         }
         break;
     }

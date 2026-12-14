@@ -93,12 +93,6 @@ struct EclRawInstr
     {
         return length_prefixed_string_arg(0);
     }
-
-    // String operands are stored directly in the instruction payload.
-    const char *string_arg(i32 index) const
-    {
-        return reinterpret_cast<const char *>(&args[index]);
-    }
 };
 
 // The instructions every ECL VM runs (EclRunContext::ecl_run). Names follow
