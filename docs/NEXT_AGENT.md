@@ -905,6 +905,44 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `d43da15e4f231505af6bf6cfb5d75410c12754f6281cf71b8994af73dabc09bc`.
   No new full local exact owner, full cold replay or Factory acceptance.
 
+## Latest r117 focused checkpoint
+
+- `7369137` isolates the horizontal UV origin, extent and scroll inputs in
+  `AnmManager::render_sprite_2d` (0x465280). Both horizontal scaled-edge
+  instruction sequences now follow the original operand roles. Normalized
+  alignment improves from 333 to 347 of 420 instructions. The candidate
+  expands from 1936 to 1944 bytes against the 1937-byte target. This is an
+  intentional partial-source checkpoint with an extent tradeoff, not a
+  strict-byte gain or an exact closure. The other 237 scoped drawing
+  outcomes are unchanged. The vertical-only form is neutral; the last-X
+  control gives 1940 bytes and 339/420. Wide RGB inputs give 1908 bytes
+  and 312/420, while the four vector-corner outputs give 1996 and 298/420.
+  Preserve the horizontal sequence while investigating the remaining
+  vertical UV and inherited-color stack lifetimes.
+- `376fc51` removes legacy register declarations from the line laser
+  circle-cancellation center and EX instruction index. The ordinary
+  readonly inputs preserve all 147 outcomes in the affected laser scope.
+- Rejected controls under `.analysis/gpt-web-20261214-r117/`: the Marisa
+  beam world-position early return shrinks 595 to 580 bytes and reduces
+  alignment from 99/150 to 93/150. The local vector form is neutral.
+  Branch-local laser allocation remains 248/252 bytes. Curve-state sum
+  inputs, SDK step, displacement, straight components and initial-step
+  variants give 1167, 1160, 1166, 1158 and 1174 bytes respectively;
+  reversed translation retains 962/1164. Preserve the 1164-byte extent.
+  Supervisor filter return is neutral at 682/693; camera-first return
+  shrinks to 689 bytes. Using the common tick/free-node initializer alone
+  reduces BulletManager::initialize to 299/315 and 300/315 matched bytes;
+  both controls are restored to the earlier complete 315-byte pass.
+- Final incremental report `.analysis/gpt-web-20261214-r117/final.json`:
+  291 owners, 242 local exact, 34 incomplete and 15 mismatch. All overlap
+  earlier results; only 0x465280 changes extent (1936 to 1944), with its
+  incomplete verdict unchanged. No other extent, matched count or verdict
+  changes. Both ECL relative case reports agree; all four artifact hashes
+  verified. Input SHA-256:
+  `5b34ee1eb206d28aa4c0893d0d3080755e23f61148b04cb6220b8bc685154601`;
+  EXE SHA-256: `f49fa54eff14a079d687c7331b5f62e58304cdb636f884fc90c430170e74b822`.
+  No newly closed local exact owner, full cold replay or Factory acceptance.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
