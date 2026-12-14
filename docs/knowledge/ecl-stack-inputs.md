@@ -124,3 +124,27 @@ incomplete and one mismatch; both large interpreters and call_sub retain
 their complete native bodies. The reports, trial sources and builds remain
 in .analysis/gpt-web-20261214-r73 through r75. No new complete exact owner
 is claimed.
+
+## 2026-12-14 — typed interpolation and expression stack operations
+
+The saved interpolation loop now walks `EclLocation` records directly,
+rather than copying two fields through a byte cursor. All 26 ECL and
+associated enemy owners retain their previous local results. Reusing
+`pop_raw` for MULF/DIVF's payload preserves the lower interpreter's extent
+and case diagnostics. The common integer expression writeback now uses
+`EclStack::push_int`, like the other integer pushes. The complete lower
+owner reaches the target 7,046 bytes (previously 7,042); 39/67 primary
+case starts agree rather than 22/67, with mean absolute drift 12.15 rather
+than 12.52. The reviewed switch mapping still fails. The EQF and NEQF
+arms shrink from 146 to 142 bytes and the FLOAT_TIME arm's normalized
+instruction alignment regresses, so the extent and dispatch improvement
+is a tradeoff, not a complete match. The other 25 scoped owners retain
+their verdicts and extents, including 22 local exact owners.
+
+The local integer-address accessor experiments lose both direct integer
+getter passes; the range-for visibility loops regress the upper owner;
+ordinary origin flag reads and the call-frame push variants also regress
+case or instruction alignment. Those controls are restored. Evidence and
+trial sources are in `.analysis/gpt-web-20261214-r88/`, including
+`typed-location-scope.json`, `typed-push-expression.json` and the
+corresponding case reports. No Factory acceptance is claimed.

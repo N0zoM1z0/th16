@@ -623,8 +623,7 @@ static __forceinline f32 pop_float_word(EclStack &stack, EclStackItem &word)
 // MULF and DIVF keep separate operand words and write the result over the left one.
 static __forceinline f32 pop_float_operand(EclStack &stack, EclStackItem &word)
 {
-    stack.stack_offset -= sizeof(word);
-    const i32 raw = stack.word_at(stack.stack_offset)->i;
+    const i32 raw = stack.pop_raw();
     const i32 cursor = stack.stack_offset - sizeof(word);
     stack.stack_offset = cursor;
     word.i = raw;
@@ -926,10 +925,7 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
                 stack_result = a == b;
             }
             push_expression_result:
-                stack.entry_at(stack.stack_offset)->type = ECL_STACK_INTEGER;
-                stack.stack_offset += sizeof(EclStackItem);
-                stack.word_at(stack.stack_offset)->i = stack_result;
-                stack.stack_offset += sizeof(EclStackItem);
+                stack.push_int(stack_result);
                 goto next_instr;
             case ECL_OP_NEQ:
             {
