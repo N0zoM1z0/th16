@@ -555,7 +555,7 @@ D3DXVECTOR3 InterpStrange1::step()
     }
     else
     {
-        register i32 i = 0;
+        i32 i = 0;
         do
         {
             if (methods_1d[i] == INTERP_CONSTANT_VELOCITY)
@@ -569,7 +569,7 @@ D3DXVECTOR3 InterpStrange1::step()
                 // the new velocity is computed before current is set.
                 initial[i] = bezier_2[i] + initial[i];
                 f32 velocity = bezier_2[i] + goal[i];
-                memcpy(&current[i], &initial[i], sizeof(f32));
+                current[i] = initial[i];
                 bezier_2[i] = velocity;
             }
             else if (methods_1d[i] == INTERP_BEZIER)
