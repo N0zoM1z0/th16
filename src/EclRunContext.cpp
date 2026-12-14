@@ -151,25 +151,7 @@ HARNESS_CALLED i32 EclRunContext::pop_int_arg(int index)
         // As in get_int_arg (matching).
         if (ins->args[index].i <= -1 && value >= -100)
         {
-            stack.stack_offset -= sizeof(EclStackItem);
-            EclStackItem item = *stack.word_at(stack.stack_offset);
-            stack.stack_offset -= sizeof(EclStackItem);
-            EclStackValueKind type = stack.entry_at(stack.stack_offset)->type;
-            // As in get_int_arg (matching).
-            i32 result;
-            if (type == ECL_STACK_FLOAT)
-            {
-                result = (i32)item.f;
-            }
-            else if (type == ECL_STACK_INTEGER)
-            {
-                result = item.i;
-            }
-            else
-            {
-                result = item.i;
-            }
-            return result;
+            return stack.pop_int();
         }
         return vm->get_int_global(value);
     }
@@ -190,25 +172,7 @@ HARNESS_CALLED f32 EclRunContext::pop_float_arg(int index)
         }
         if (value <= -1.0f && value >= -100.0f)
         {
-            // Read as an int, as in pop_float_arg_given_value.
-            stack.stack_offset -= 4;
-            i32 item = stack.word_at(stack.stack_offset)->i;
-            stack.stack_offset -= 4;
-            EclStackValueKind type = stack.entry_at(stack.stack_offset)->type;
-            f32 result;
-            if (type == ECL_STACK_FLOAT)
-            {
-                result = *(f32 *)&item;
-            }
-            else if (type == ECL_STACK_INTEGER)
-            {
-                result = (f32)item;
-            }
-            else
-            {
-                result = *(f32 *)&item;
-            }
-            return result;
+            return stack.pop_float();
         }
         return vm->get_float_global((i32)value);
     }
@@ -227,25 +191,7 @@ i32 EclRunContext::pop_int_arg_given_value(int index, i32 value)
         }
         if (value <= -1 && value >= -100)
         {
-            stack.stack_offset -= sizeof(EclStackItem);
-            EclStackItem item = *stack.word_at(stack.stack_offset);
-            stack.stack_offset -= sizeof(EclStackItem);
-            EclStackValueKind type = stack.entry_at(stack.stack_offset)->type;
-            // As in get_int_arg (matching).
-            i32 result;
-            if (type == ECL_STACK_FLOAT)
-            {
-                result = (i32)item.f;
-            }
-            else if (type == ECL_STACK_INTEGER)
-            {
-                result = item.i;
-            }
-            else
-            {
-                result = item.i;
-            }
-            return result;
+            return stack.pop_int();
         }
         return vm->get_int_global(value);
     }
@@ -264,26 +210,7 @@ HARNESS_CALLED f32 EclRunContext::pop_float_arg_given_value(int index, f32 value
         }
         if (value <= -1.0f && value >= -100.0f)
         {
-            // The entry is read as an int and reinterpreted for the float
-            // return; through EclStackItem the registers come out swapped.
-            stack.stack_offset -= 4;
-            i32 item = stack.word_at(stack.stack_offset)->i;
-            stack.stack_offset -= 4;
-            EclStackValueKind type = stack.entry_at(stack.stack_offset)->type;
-            f32 result;
-            if (type == ECL_STACK_FLOAT)
-            {
-                result = *(f32 *)&item;
-            }
-            else if (type == ECL_STACK_INTEGER)
-            {
-                result = (f32)item;
-            }
-            else
-            {
-                result = *(f32 *)&item;
-            }
-            return result;
+            return stack.pop_float();
         }
         return vm->get_float_global((i32)value);
     }
