@@ -698,15 +698,8 @@ void StageInner::step_fog()
             goto tick;
         }
         fog->set_rect(-192.0f, 320.0f, 384.0f, 128.0f);
-        f32 amplitude;
-        if (fog_timer.current_f < 60.0f)
-        {
-            amplitude = fog_timer.current_f * 6.0f / 60.0f;
-        }
-        else
-        {
-            amplitude = 6.0f;
-        }
+        const f32 elapsed = fog_timer.current_f;
+        const f32 amplitude = elapsed < 60.0f ? elapsed * 6.0f / 60.0f : 6.0f;
         FogVertex *vertex = fog->vertices;
         for (i32 i = 0; i < fog->strip_count; i++)
         {
@@ -721,7 +714,7 @@ void StageInner::step_fog()
                     // Through a pointer to the position: pos.y is then loaded
                     // before d.y is added, as in the original.
                     D3DXVECTOR3 *pos = &vertex->pos;
-                    pos->x = pos->x + d.x;
+                    pos->x = d.x + pos->x;
                     pos->y = pos->y + d.y;
                     pos->z = 0.0f;
                     point->z = 0.0f;
