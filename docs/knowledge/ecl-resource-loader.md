@@ -44,3 +44,21 @@ passing owner. No new exact credit is claimed.
 
 Evidence: `.analysis/gpt-web-20261214-r41/base.json`,
 `loader-ordered.json`, and `loader-ordered-scope.json`.
+
+
+## 2026-12-14 — separate allocation branches close the owner (r109)
+
+The successful natural source keeps the first-load branch and the merge
+branch separate. The first branch allocates its new table directly; the
+merge branch first captures the old table, then allocates the replacement.
+The compiler combines the allocations while preserving the original
+receiver and name-cursor registers, delayed argument cleanup, and the
+post-copy null check before `free`. A shared named allocation result is
+neutral at 522 bytes; no volatile snapshot is needed.
+
+Commit `7f4048f` recovers all 523 bytes, with all 182 normalized instructions
+aligned. The 137-owner incremental report `ecl-retained.json` under
+`.analysis/gpt-web-20261214-r109/` preserves the other 136 local outcomes.
+The final 172-owner report retains the loader and the r108 interpolation
+pass. This supersedes the older extent and mismatch descriptions above;
+Factory acceptance remains unsubmitted.

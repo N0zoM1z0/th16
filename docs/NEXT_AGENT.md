@@ -640,6 +640,41 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `0291c00814d37d2e61994f0d3553b5ed2ab43bca83158081759424b77d83af0c`.
   One newly closed local exact owner; no full cold replay or Factory acceptance.
 
+## Latest r109 focused checkpoint
+
+- `7f4048f` closes `SptResourceInf::load_ecl_data` (0x474530) at 523/523
+  bytes and 182/182 normalized aligned instructions. Allocate the table
+  independently in the first-load and merge branches, capturing the old
+  table in the merge branch before replacing it. LTCG folds the allocation
+  calls into the original common sequence and retains the post-copy null
+  guard. The named new-table value with a shared allocation remains
+  522 bytes and 106/182 aligned instructions. Keep the successful natural
+  branch structure instead of introducing forced pointer accesses.
+  All other results in the 137-owner ECL/Stage/Enemy scope are preserved.
+- `4a508e1` removes the legacy register declarations and redundant start
+  index alias in call_sub, retaining immutable decoded length and old
+  stack-top inputs. The call owner stays 611/632 bytes with 136/177
+  normalized aligned instructions. Binding the call-name record grows it
+  to 626 bytes and reduces alignment to 120/177. Separate initial/ordinary
+  local-frame branches give 620 bytes and 129/177. Both are restored.
+- Other restored controls in `.analysis/gpt-web-20261214-r109/`: elapsed
+  counter sampling and shared seconds result retain get_runtime at 330/332;
+  fallback-first control retains 332 bytes but matches only 83. The initial
+  sampling-helper compile used a nonexistent i64 typedef; the corrected
+  LONGLONG trial compiled before comparison. The named bullet visibility
+  test is neutral at 856/861. Upper ECL flag range traversal gives 21420
+  bytes and 37/174 agreeing starts but worsens the 427, 502 and 503 sequences;
+  the bounce rectangle aggregate retains 21404 bytes but reduces agreeing
+  starts to 17/174, with mean drift 10.65. Neither is retained.
+- Final incremental report `.analysis/gpt-web-20261214-r109/final.json`:
+  172 owners, 152 local exact, 15 incomplete and five mismatch. All 172
+  overlap the earlier reports; only 0x474530 changes, from incomplete to
+  exact. `InterpStrange1::step` remains 1232/1232. Both ECL dispatch reports
+  are unchanged. All four artifact hashes verified. Input SHA-256:
+  `5c09b1178ab6c76a4c9638b79210905db3730a53a3a9f2ffc51e75d9cd2ee0a5`;
+  EXE SHA-256: `445889e60466fac0306ee51cba0222be9ae5d7c935ae0ef8fd2cf5f1f184c7a5`.
+  One newly closed local exact owner; no full cold replay or Factory acceptance.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
@@ -704,7 +739,7 @@ Normalized instruction alignment is diagnostic only.
 | 0x46f720 `AnmManager::allocate_snapshot_vm` | matched 227/235 | Heap discriminator copy before member store. Packed/local/bitfield assignment variants fail. [Discriminator](knowledge/anm-snapshot-discriminator.md) |
 | 0x46ffb0 `AnmVm::load_from` | matched 647/650 | Coupled stack homes for the reader and callback pointer. [Snapshot read](knowledge/anm-snapshot-read-inputs.md) |
 | 0x4456d0 `Player::tick_bullets` | matched 856/861 | Stack colors for the VM and age counter. [Player bullet age](knowledge/player-bullet-age-compiler.md) |
-| 0x474530 `SptResourceInf::load_ecl_data` | extent 522/523 | Ordinary pointer retained, first guard and count/name lifetime unresolved. The older volatile checkpoint actually builds 538 bytes. [ECL loader](knowledge/ecl-resource-loader.md) |
+| 0x474530 `SptResourceInf::load_ecl_data` | closed locally in r109, 523/523 | Separate first-load and merge allocation branches recover the original null guard and register allocation. [ECL loader](knowledge/ecl-resource-loader.md) |
 | 0x46c8b0 `AnmManager::reload_texture` | extent 100/101 | Reload the current texture after Release; receiver and input allocation remain open. [ANM loader](knowledge/anm-loader-compiler-inputs.md) |
 
 Other remaining owners are in the live scoped report and [roadmap](ROADMAP.md).
