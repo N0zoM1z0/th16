@@ -180,6 +180,31 @@ static_assert(sizeof(BulletExBounceMotion) == 0x10, "bounce motion extent");
 static_assert(offsetof(BulletExBounceProgress, flags) == 0xc, "bullet bounce flags offset");
 static_assert(offsetof(LaserExBounceProgress, flags) == 8, "laser bounce flags offset");
 
+// ACCEL and VELTIME resolve a polar velocity increment when the command
+// starts; ANGLE_ACCEL instead changes speed and angle independently.
+// For lasers the first scalar changes the length rather than bullet speed.
+struct BulletExAccelMotion
+{
+    union
+    {
+        f32 speed_delta;
+        f32 length_delta;
+    };
+    union
+    {
+        f32 direction;
+        f32 angle_delta;
+    };
+};
+
+struct BulletExAccelProgress
+{
+    i32 duration;
+};
+
+static_assert(sizeof(BulletExAccelMotion) == 8, "acceleration parameters");
+static_assert(offsetof(BulletExAccelMotion, direction) == 4, "acceleration direction offset");
+
 // Running state of an active transform (bullets and lasers). ExpHP:
 // zBulletExState.
 struct BulletExState
@@ -189,6 +214,7 @@ struct BulletExState
     {
         f32 floats[5];
         BulletExSavedMotion saved_motion;
+        BulletExAccelMotion acceleration;
         BulletExTurnMotion turn_motion;
         BulletExBounceMotion bounce_motion;
         struct
@@ -201,6 +227,7 @@ struct BulletExState
     union
     {
         i32 ints[5];
+        BulletExAccelProgress accel_progress;
         BulletExTurnProgress turn_progress;
         BulletExBounceProgress bullet_bounce;
         LaserExBounceProgress laser_bounce;
@@ -221,6 +248,8 @@ static_assert(offsetof(BulletExState, bullet_bounce) == offsetof(BulletExState, 
               "bullet bounce progress starts at the shared integer storage");
 static_assert(offsetof(BulletExState, laser_bounce) == offsetof(BulletExState, ints),
               "laser bounce progress starts at the shared integer storage");
+static_assert(offsetof(BulletExState, acceleration) == 0x14, "acceleration motion offset");
+static_assert(offsetof(BulletExState, accel_progress) == 0x34, "acceleration duration offset");
 static_assert(sizeof(BulletExState) == 0x48, "BulletExState byte size");
 
 // Bullet::state.

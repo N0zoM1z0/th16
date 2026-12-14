@@ -794,15 +794,15 @@ void Bullet::run_ex()
         case BULLET_EX_ACCEL:
         {
             active_ex_flags |= BULLET_EX_ACCEL;
-            ex_state[1].floats[0] = ex->r;
-            ex_state[1].floats[1] =
+            ex_state[1].acceleration.speed_delta = ex->r;
+            ex_state[1].acceleration.direction =
                 (ex->s <= -999990.0f
                      ? angle_ref()
                      : ZunAngle(ex->s >= 999990.0f ? g_Player->angle_to_player(&pos) + ex->m : ex->s))
                     .value;
             ex_state[1].timer.set_value(0);
-            ex_state[1].ints[0] = ex->a;
-            bullet_sincosmul(&ex_state[1].vector, ex_state[1].floats[1], ex_state[1].floats[0]);
+            ex_state[1].accel_progress.duration = ex->a;
+            bullet_sincosmul(&ex_state[1].vector, ex_state[1].acceleration.direction, ex_state[1].acceleration.speed_delta);
             if (ex_index != 0 && bounce_sound >= 0)
             {
                 g_SoundManager.play_sound_centered(bounce_sound, 0);
@@ -811,10 +811,10 @@ void Bullet::run_ex()
         }
         case BULLET_EX_ANGLE_ACCEL:
             active_ex_flags |= BULLET_EX_ANGLE_ACCEL;
-            ex_state[2].floats[0] = ex->r;
-            ex_state[2].floats[1] = ex->s;
+            ex_state[2].acceleration.speed_delta = ex->r;
+            ex_state[2].acceleration.angle_delta = ex->s;
             ex_state[2].timer.set_value(0);
-            ex_state[2].ints[0] = ex->a;
+            ex_state[2].accel_progress.duration = ex->a;
             if (ex_index != 0 && bounce_sound >= 0)
             {
                 g_SoundManager.play_sound_centered(bounce_sound, 0);
@@ -1113,15 +1113,15 @@ void Bullet::run_ex()
             // The original copies both angle arms into temporaries as here,
             // and LTCG inlined ZunAngle(f32) at this site only.
             active_ex_flags |= BULLET_EX_VELTIME;
-            ex_state[10].floats[0] = (ex->r - speed) / (f32)ex->a;
-            ex_state[10].floats[1] =
+            ex_state[10].acceleration.speed_delta = (ex->r - speed) / (f32)ex->a;
+            ex_state[10].acceleration.direction =
                 (ex->s <= -999990.0f
                      ? angle_ref()
                      : zun_angle_inline(ex->s >= 999990.0f ? g_Player->angle_to_player(&pos) + ex->m : ex->s))
                     .value;
             ex_state[10].timer.reset_inline();
-            ex_state[10].ints[0] = ex->a;
-            bullet_sincosmul(&ex_state[10].vector, ex_state[10].floats[1], ex_state[10].floats[0]);
+            ex_state[10].accel_progress.duration = ex->a;
+            bullet_sincosmul(&ex_state[10].vector, ex_state[10].acceleration.direction, ex_state[10].acceleration.speed_delta);
             if (ex_index != 0 && bounce_sound >= 0)
             {
                 g_SoundManager.play_sound_centered(bounce_sound, 0);
@@ -1520,13 +1520,13 @@ static void add_angle_twice(ZunAngle *a, f32 delta)
 // FUNCTION: TH16 0x4153e0
 i32 Bullet::step_ex_03()
 {
-    if (ex_state[2].timer.current >= ex_state[2].ints[0])
+    if (ex_state[2].timer.current >= ex_state[2].accel_progress.duration)
     {
         active_ex_flags &= ~BULLET_EX_ANGLE_ACCEL;
         return 1;
     }
-    add_angle_twice(&angle_ref(), ex_state[2].floats[1] * g_game_speed);
-    speed += ex_state[2].floats[0] * g_game_speed;
+    add_angle_twice(&angle_ref(), ex_state[2].acceleration.angle_delta * g_game_speed);
+    speed += ex_state[2].acceleration.speed_delta * g_game_speed;
     bullet_sincosmul(&velocity, angle, speed);
     ex_state[2].timer.tick_mixed();
     return 0;
@@ -1582,12 +1582,12 @@ i32 Bullet::step_ex_04()
 // FUNCTION: TH16 0x414fb0
 i32 Bullet::step_ex_02()
 {
-    if (ex_state[1].timer.current >= ex_state[1].ints[0])
+    if (ex_state[1].timer.current >= ex_state[1].accel_progress.duration)
     {
         active_ex_flags &= ~BULLET_EX_ACCEL;
         return 1;
     }
-    speed += ex_state[1].floats[0] * g_game_speed;
+    speed += ex_state[1].acceleration.speed_delta * g_game_speed;
     velocity += ex_state[1].vector * g_game_speed;
     if (fabsf(velocity.x) > 0.0001f || fabsf(velocity.y) > 0.0001f)
     {
@@ -1601,12 +1601,12 @@ i32 Bullet::step_ex_02()
 // FUNCTION: TH16 0x4151e0
 i32 Bullet::step_ex_21()
 {
-    if (ex_state[10].timer.current >= ex_state[10].ints[0])
+    if (ex_state[10].timer.current >= ex_state[10].accel_progress.duration)
     {
         active_ex_flags &= ~BULLET_EX_VELTIME;
         return 1;
     }
-    speed += ex_state[10].floats[0] * g_game_speed;
+    speed += ex_state[10].acceleration.speed_delta * g_game_speed;
     velocity += ex_state[10].vector * g_game_speed;
     if (fabsf(velocity.x) > 0.0001f || fabsf(velocity.y) > 0.0001f)
     {

@@ -891,12 +891,12 @@ i32 LaserLineInf::on_draw()
 i32 LaserCurveInf::step_ex_accel()
 {
     BulletExState *st = &ex_state[1];
-    if (st->timer.current >= st->ints[0])
+    if (st->timer.current >= st->accel_progress.duration)
     {
         ex_flags &= ~BULLET_EX_ACCEL;
         return 1;
     }
-    length += st->floats[0] * g_game_speed;
+    length += st->acceleration.length_delta * g_game_speed;
     Float3 v = st->vector * g_game_speed;
     D3DXVec3Add(&tip_offset, &tip_offset, &v);
     if (fabsf(tip_offset.x) > 0.0001f || fabsf(tip_offset.y) > 0.0001f)
@@ -913,13 +913,13 @@ i32 LaserCurveInf::step_ex_accel()
 i32 LaserCurveInf::step_ex_angle_accel()
 {
     BulletExState *st = &ex_state[2];
-    if (st->timer.current >= st->ints[0])
+    if (st->timer.current >= st->accel_progress.duration)
     {
         ex_flags &= ~BULLET_EX_ANGLE_ACCEL;
         return 1;
     }
     i32 i = 0;
-    f32 a = st->floats[1] * g_game_speed + angle;
+    f32 a = st->acceleration.angle_delta * g_game_speed + angle;
     while (a > ZUN_PI)
     {
         a -= ZUN_2PI;
@@ -3307,12 +3307,12 @@ DECOMP_NOINLINE void LaserLineInf::run_ex()
             break;
         case BULLET_EX_ACCEL:
             ex_flags |= BULLET_EX_ACCEL;
-            ex_state[1].floats[0] = ex->r;
-            ex_state[1].floats[1] =
+            ex_state[1].acceleration.length_delta = ex->r;
+            ex_state[1].acceleration.direction =
                 -990.0f >= ex->s ? angle : (ex->s >= 990.0f ? g_Player->angle_to_player(&position) : ex->s);
             ex_state[1].timer.set_value(0);
-            ex_state[1].ints[0] = ex->a;
-            laser_sincosmul(&ex_state[1].vector, ex_state[1].floats[1], ex_state[1].floats[0]);
+            ex_state[1].accel_progress.duration = ex->a;
+            laser_sincosmul(&ex_state[1].vector, ex_state[1].acceleration.direction, ex_state[1].acceleration.length_delta);
             if (ex_index != 0 && inner.shot_transform_sfx >= 0)
             {
                 g_SoundManager.play_sound_centered(inner.shot_transform_sfx, 0);
@@ -3320,10 +3320,10 @@ DECOMP_NOINLINE void LaserLineInf::run_ex()
             break;
         case BULLET_EX_ANGLE_ACCEL:
             ex_flags |= BULLET_EX_ANGLE_ACCEL;
-            ex_state[2].floats[0] = ex->r;
-            ex_state[2].floats[1] = ex->s;
+            ex_state[2].acceleration.length_delta = ex->r;
+            ex_state[2].acceleration.angle_delta = ex->s;
             ex_state[2].timer.set_value(0);
-            ex_state[2].ints[0] = ex->a;
+            ex_state[2].accel_progress.duration = ex->a;
             if (ex_index != 0 && inner.shot_transform_sfx >= 0)
             {
                 g_SoundManager.play_sound_centered(inner.shot_transform_sfx, 0);

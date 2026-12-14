@@ -48,12 +48,12 @@ i32 LaserLineInf::touches_circle(Float3 *pos, f32 radius)
 i32 LaserLineInf::step_ex_accel()
 {
     BulletExState *st = &ex_state[1];
-    if (st->timer.current >= st->ints[0])
+    if (st->timer.current >= st->accel_progress.duration)
     {
         ex_flags &= ~BULLET_EX_ACCEL;
         return 1;
     }
-    length += st->floats[0] * g_game_speed;
+    length += st->acceleration.length_delta * g_game_speed;
     Float3 v = st->vector * g_game_speed;
     D3DXVec3Add(&tip_offset, &tip_offset, &v);
     if (fabsf(tip_offset.x) > 0.0001f || fabsf(tip_offset.y) > 0.0001f)
