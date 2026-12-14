@@ -74,14 +74,24 @@ i32 AnmManager::render_sprite_2d(AnmVm *vm, i32 flags)
     vm->last_rendered_quad_in_surface_space[3] = g_sprite_temp_buffer[3].position.xyz;
     g_sprite_temp_buffer[0].uv.x = vm->uv_scroll_pos.x + vm->uv_quad_of_sprite[0].x;
     g_sprite_temp_buffer[0].uv.y = vm->uv_quad_of_sprite[0].y + vm->uv_scroll_pos.y;
-    g_sprite_temp_buffer[1].uv.x = (vm->uv_quad_of_sprite[1].x - vm->uv_quad_of_sprite[0].x) * vm->uv_scale.x +
-                                   (vm->uv_scroll_pos.x + vm->uv_quad_of_sprite[0].x);
+    {
+        const f32 origin = vm->uv_quad_of_sprite[0].x;
+        const f32 extent = vm->uv_quad_of_sprite[1].x - origin;
+        const f32 scroll = vm->uv_scroll_pos.x;
+        const f32 base = scroll + origin;
+        g_sprite_temp_buffer[1].uv.x = extent * vm->uv_scale.x + base;
+    }
     g_sprite_temp_buffer[1].uv.y = vm->uv_quad_of_sprite[1].y + vm->uv_scroll_pos.y;
     g_sprite_temp_buffer[2].uv.x = vm->uv_quad_of_sprite[2].x + vm->uv_scroll_pos.x;
     g_sprite_temp_buffer[2].uv.y = (vm->uv_quad_of_sprite[2].y - vm->uv_quad_of_sprite[0].y) * vm->uv_scale.y +
                                    (vm->uv_scroll_pos.y + vm->uv_quad_of_sprite[0].y);
-    g_sprite_temp_buffer[3].uv.x = (vm->uv_quad_of_sprite[3].x - vm->uv_quad_of_sprite[2].x) * vm->uv_scale.x +
-                                   (vm->uv_scroll_pos.x + vm->uv_quad_of_sprite[2].x);
+    {
+        const f32 origin = vm->uv_quad_of_sprite[2].x;
+        const f32 extent = vm->uv_quad_of_sprite[3].x - origin;
+        const f32 scroll = vm->uv_scroll_pos.x;
+        const f32 base = scroll + origin;
+        g_sprite_temp_buffer[3].uv.x = extent * vm->uv_scale.x + base;
+    }
     g_sprite_temp_buffer[3].uv.y = (vm->uv_quad_of_sprite[3].y - vm->uv_quad_of_sprite[1].y) * vm->uv_scale.y +
                                    (vm->uv_scroll_pos.y + vm->uv_quad_of_sprite[1].y);
     D3DVIEWPORT9 *viewport = &g_Supervisor.current_camera->viewport;
