@@ -1321,11 +1321,7 @@ i32 Player::move()
     vertical.value = (f32)(speed_y * vertical.value - (i32)(inner.push_velocity.y * -128.0f)) * inner.speed_multiplier;
     if (horizontal.value < 0 && attempted_velocity.x >= 0)
     {
-        AnmVm *vm = &this->vm;
-        anm_file->copy_vm(vm, PLAYER_SCRIPT_TURN_LEFT);
-        vm->parent_vm = NULL;
-        vm->root_vm = NULL;
-        vm->run();
+        anm_file->copy_vm_and_run(&vm, PLAYER_SCRIPT_TURN_LEFT);
     }
     i32 right_script;
     if (horizontal.value > 0 && attempted_velocity.x <= 0)
@@ -1335,21 +1331,13 @@ i32 Player::move()
     }
     if (horizontal.value == 0 && attempted_velocity.x < 0)
     {
-        AnmVm *vm = &this->vm;
-        anm_file->copy_vm(vm, PLAYER_SCRIPT_LEFT_TO_IDLE);
-        vm->parent_vm = NULL;
-        vm->root_vm = NULL;
-        vm->run();
+        anm_file->copy_vm_and_run(&vm, PLAYER_SCRIPT_LEFT_TO_IDLE);
     }
     if (horizontal.value == 0 && attempted_velocity.x > 0)
     {
         right_script = PLAYER_SCRIPT_RIGHT_TO_IDLE;
     run_right:
-        AnmVm *vm = &this->vm;
-        anm_file->copy_vm(vm, right_script);
-        vm->parent_vm = NULL;
-        vm->root_vm = NULL;
-        vm->run();
+        anm_file->copy_vm_and_run(&vm, right_script);
     }
     attempted_velocity.x = horizontal.value;
     attempted_velocity.y = vertical.value;
