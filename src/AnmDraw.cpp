@@ -114,8 +114,8 @@ i32 AnmManager::render_sprite_2d(AnmVm *vm, i32 flags)
     {
         last_texture_id = texture;
         flush_sprites();
-        g_Supervisor.d3d_device->SetTexture(
-            0, loaded_anms[last_texture_id.slot()]->d3d[last_texture_id.entry_byte()].texture);
+        const i32 index = last_texture_id.value;
+        g_Supervisor.d3d_device->SetTexture(0, loaded_anms[index >> 8]->d3d[index & 0xff].texture);
     }
     if (last_vertex_setup != ANM_VERTEX_SETUP_DIFFUSE)
     {
