@@ -27,7 +27,7 @@ void AnmManager::draw_text(AnmVm *vm, D3DCOLOR color, i32 shadow_color, i32 font
     i32 height = g_text_font_heights[font];
     vsprintf(buf, fmt, args);
     va_end(args);
-    AnmLoadedSprite *sprite = &g_AnmManager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id];
+    const AnmLoadedSprite *sprite = &g_AnmManager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id];
     for (i32 i = 0; i < 4; i++)
     {
         (&rect.left)[i] = (&sprite->start_pixel_inclusive.x)[i];
@@ -67,7 +67,7 @@ void AnmManager::draw_text_right(AnmVm *vm, D3DCOLOR color, D3DCOLOR shadow_colo
     va_start(args, fmt);
     vsprintf(buf, fmt, args);
     va_end(args);
-    AnmLoadedSprite *sprite = &g_AnmManager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id];
+    const AnmLoadedSprite *sprite = &g_AnmManager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id];
     for (i32 i = 0; i < 4; i++)
     {
         (&rect.left)[i] = (&sprite->start_pixel_inclusive.x)[i];
@@ -108,7 +108,7 @@ void AnmManager::draw_text_centered(AnmVm *vm, D3DCOLOR color, D3DCOLOR shadow_c
     va_start(args, fmt);
     vsprintf(buf, fmt, args);
     va_end(args);
-    AnmLoadedSprite *sprite = &g_AnmManager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id];
+    const AnmLoadedSprite *sprite = &g_AnmManager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id];
     for (i32 i = 0; i < 4; i++)
     {
         (&rect.left)[i] = (&sprite->start_pixel_inclusive.x)[i];
