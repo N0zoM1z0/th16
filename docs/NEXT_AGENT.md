@@ -598,6 +598,48 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `f49f22aecf073eea359eb95316de3da35b6d384a9bc5bfd654c99e028932b811`.
   No newly closed complete owner, full-project cold replay or Factory acceptance.
 
+## Latest r108 focused checkpoint
+
+- `998822a` closes `InterpStrange1::step` (0x4258b0) at all 1232 original
+  bytes. Separating the whole-vector return from the per-axis loop first
+  recovers the Z-before-XY return load (311/313 normalized instructions,
+  extent 1231). Copying the updated scalar position word with `memcpy`
+  before the next velocity store in that control recovers the original
+  integer copy without exchanging the receiver and axis cursor registers.
+  Both changes together give 313/313 aligned instructions and a complete
+  strict local exact result. The other 146 interpolation-scope outcomes
+  are unchanged. The r106 1113/1232-byte match and r107 one-byte-short
+  candidate are superseded by this result. Do not remerge the return paths
+  or reintroduce the old register-allocation workaround.
+- `92b3025` recovers the shared Y delta in each segment equation and
+  readonly orientation products. All 159 collision and caller outcomes
+  are retained, including the 661-byte points predicate and the 400-byte
+  circle predicate. Passing endpoints as four vector values instead
+  gives 837/860 and 2275/2168-byte candidate extents and worsens alignment;
+  that control is restored.
+- `eba52e0` recovers readonly neighboring texels and typed row addressing
+  for texture color bleed. `convert_texture` retains 2014/2014 bytes;
+  all 26 loader and texture outcomes are unchanged. The typed template
+  replacement for the whole macro expands the owner to 2230 bytes and
+  changes reload_texture to 98 bytes, so it is restored.
+- Remaining restored interpolation trials: velocity-before-position
+  and position-before-velocity forms align 200 and 307 of 313 instructions;
+  compound position assignment aligns 201. Separate returns with the
+  velocity member written first align 310/313 and remain one byte short.
+  One interrupted incremental build was resumed before comparison. The
+  successful word-copy and return-path combination is retained instead.
+  Supervisor setup was rechecked at 682/693 matched; no source change.
+  All trial snapshots and logs are under `.analysis/gpt-web-20261214-r108/`.
+- Final incremental report `.analysis/gpt-web-20261214-r108/final.json`:
+  328 owners, 278 local exact, 34 incomplete and 16 mismatch. Among 327
+  overlapping baseline results, only 0x4258b0 changes, from incomplete
+  to exact. The additionally checked 982-byte line-intersection owner
+  is exact but not a new reconstruction pass. Both ECL dispatch reports
+  remain unchanged. All four artifact hashes verified. Input SHA-256:
+  `702b49f23858ad407e55788ad2b588106bbd8883ec992e74b424a37c9a8ab64f`;
+  EXE SHA-256: `0291c00814d37d2e61994f0d3553b5ed2ab43bca83158081759424b77d83af0c`.
+  One newly closed local exact owner; no full cold replay or Factory acceptance.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
