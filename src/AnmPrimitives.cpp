@@ -294,10 +294,11 @@ HARNESS_CALLED i32 AnmManager::draw_circle(f32 x, f32 y, f32 radius, f32 angle, 
     vertices->position.rhw = 1.0f;
     vertices++;
     f32 step = ZUN_2PI / count;
-    if (count + 1 > 0)
+    i32 remaining = count + 1;
+    if (remaining > 0)
     {
         f32 a = angle;
-        for (i32 i = 0; i < count + 1; i++)
+        do
         {
             primitive_sincosmul(&vertices->position.xyz, a, radius);
             vertices->position.xyz.x = vertices->position.xyz.x + x;
@@ -307,7 +308,7 @@ HARNESS_CALLED i32 AnmManager::draw_circle(f32 x, f32 y, f32 radius, f32 angle, 
             vertices->position.xyz.y = vertices->position.xyz.y + y;
             vertices++;
             a = wrap_angle(a + step);
-        }
+        } while (--remaining != 0);
     }
     if (g_Supervisor.zwrite_enabled != 0)
     {
