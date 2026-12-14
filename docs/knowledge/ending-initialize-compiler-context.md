@@ -81,3 +81,25 @@ Resolve the source and complete graph together; a new pointer binding would
 not repair the body. `review-linked-frontier-bodies.py` and
 `linked-frontier-body-diagnostic.json` retain both diagnostics, explicitly
 marked as lacking EH graph validation.
+
+## 2026-12-14 — typed STD traversal and fractional clock input
+
+The interpreter and the label lookup share a const byte-offset instruction
+accessor. The 141-byte `Stage::jump_to_label` remains locally exact; the
+105-owner Stage/Player/ECL scope keeps its previous verdicts, extents and
+matched counts. The clock now captures the current fractional frame before
+choosing the unit-speed or scaled advance and publishes both real results at
+the join. This brings `run_std` from 3,200 to the target 3,204 bytes. Both
+jump-table offsets (3,084 and 3,168) now agree. The first table still has
+20/21 matching starts; the second table's entries are two bytes early rather
+than four. The default/timer case has a 129-byte span against 131, and its
+normalized instruction alignment falls slightly (0.8308 to 0.8182). The
+candidate loads the fraction earlier than the original. This is a partial
+boundary and dispatch improvement, not exactness; the EH field at +0x19
+remains unbound. The other 104 scoped owner verdicts, lengths and match
+counts are unchanged (89 exact, 13 incomplete and three mismatch overall).
+
+Evidence: `.analysis/gpt-web-20261214-r91/stage-shared-cursor.json`,
+`stage-clock-current.json`, `stage-clock-current-cases.txt`, and corresponding
+incremental builds and images. The related Player focus vector and shared
+option-origin trials did not improve their native owners and are restored.

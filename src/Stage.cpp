@@ -1310,7 +1310,25 @@ i32 StageInner::run_std()
         ins = std_instruction_at(stage->script, cur_instr_offset);
     } while (ins->time <= time_in_stage.current);
 ticked:
-    time_in_stage.tick();
+    {
+        f32 *speed = time_in_stage.speed();
+        time_in_stage.previous = time_in_stage.current;
+        i32 frame = time_in_stage.current;
+        const f32 current_fraction = time_in_stage.current_f;
+        f32 fraction;
+        if (speed == NULL || (*speed > 0.99f && *speed < 1.01f))
+        {
+            ++frame;
+            fraction = current_fraction + 1.0f;
+        }
+        else
+        {
+            fraction = current_fraction + *speed;
+            frame = static_cast<i32>(fraction);
+        }
+        time_in_stage.current = frame;
+        time_in_stage.current_f = fraction;
+    }
 stopped:
     if (camera_facing_i.end_time != 0)
     {
