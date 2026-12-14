@@ -1061,10 +1061,12 @@ HARNESS_CALLED void Gui::show_notice(i32 bonus, i32 kind)
         i32 shown = 0;
         AnmManager *anm;
         AnmVm *vm;
-        for (i32 i = 0; i < 8; i++)
+        AnmId *digit_id = bonus_digit_ids;
+        for (i32 i = 0; i < 8; i++, digit_id++)
         {
-            delete_vm_and_clear(bonus_digit_ids[i]);
-            bonus_digit_ids[i] = create_effect_via_pointer(g_AsciiManager->ascii_anm,
+            AnmId &id = *digit_id;
+            delete_vm_and_clear(id);
+            id = create_effect_via_pointer(g_AsciiManager->ascii_anm,
                                                            i + ASCII_ANM_BONUS_DIGITS, -1, NULL);
             anm = g_AnmManager;
             i32 digit = rest / divisor;
@@ -1073,14 +1075,14 @@ HARNESS_CALLED void Gui::show_notice(i32 bonus, i32 kind)
             {
                 shown = 1;
             }
-            vm = anm->get_vm_with_id(bonus_digit_ids[i]);
+            vm = anm->get_vm_with_id(id);
             if (vm != NULL)
             {
                 anm->loaded_anms[vm->anm_loaded_index]->set_sprite(vm, digit + ASCII_ANM_SPRITE_DIGIT_0);
             }
             if (!shown)
             {
-                vm = anm->get_vm_with_id(bonus_digit_ids[i]);
+                vm = anm->get_vm_with_id(id);
                 if (vm != NULL)
                 {
                     vm->hide_tree_inline();
@@ -1088,7 +1090,7 @@ HARNESS_CALLED void Gui::show_notice(i32 bonus, i32 kind)
             }
             else
             {
-                vm = anm->get_vm_with_id(bonus_digit_ids[i]);
+                vm = anm->get_vm_with_id(id);
                 if (vm != NULL)
                 {
                     vm->show_tree_inline();
