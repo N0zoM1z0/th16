@@ -547,6 +547,20 @@ HARNESS_CALLED i32 StdObject::is_culled(D3DXVECTOR3 *pos, f32 max_distance_sq, C
     return 1;
 }
 
+// A quad's size is the byte stride of its variable-length STD record.
+static inline StdQuad *next_std_quad(StdQuad *quad)
+{
+    return reinterpret_cast<StdQuad *>(reinterpret_cast<u8 *>(quad) + quad->size);
+}
+
+// STD object and placement flags belong to separate records.
+enum StdObjectFlags
+{
+    STD_OBJECT_RUNNING = 1,
+    STD_OBJECT_DRAWN = 2,
+};
+const u16 STD_INSTANCE_DRAWN = 1;
+
 // Draws the instances of objects on a layer, culling those out of view;
 // quads with a 3D render mode are moved to the instance and scaled.
 // FUNCTION: TH16 0x40af70
@@ -569,18 +583,18 @@ i32 Stage::draw_layer(i32 layer)
         if (object->is_culled(&pos, inner.draw_distance_sq, &g_Supervisor.cameras[3]))
         {
             instances_culled++;
-            instance->flags &= 0xfffe;
+            instance->flags &= ~STD_INSTANCE_DRAWN;
             continue;
         }
-        object->flags |= 2;
-        for (StdQuad *quad = object->quads; quad->type >= 0; quad = (StdQuad *)((u8 *)quad + quad->size))
+        object->flags |= STD_OBJECT_DRAWN;
+        for (StdQuad *quad = object->quads; quad->type >= 0; quad = next_std_quad(quad))
         {
             AnmVm *vm = &vms[quad->vm_index];
             if (quad->type != STD_QUAD_SPRITE)
             {
                 continue;
             }
-            if ((vm->flags_lo & (0x1f << ANM_VM_RENDER_MODE_SHIFT)) >= (4 << ANM_VM_RENDER_MODE_SHIFT))
+            if ((vm->flags_lo & (0x1f << ANM_VM_RENDER_MODE_SHIFT)) >= (ANM_RENDER_BILLBOARD << ANM_VM_RENDER_MODE_SHIFT))
             {
                 vm->entity_pos.x = quad->pos.x + instance->pos.x;
                 vm->entity_pos.y = quad->pos.y + instance->pos.y;
@@ -599,7 +613,7 @@ i32 Stage::draw_layer(i32 layer)
                 }
             }
             u32 mode = vm->flags_lo & (0x1f << ANM_VM_RENDER_MODE_SHIFT);
-            if (mode == (8 << ANM_VM_RENDER_MODE_SHIFT) || mode == (24 << ANM_VM_RENDER_MODE_SHIFT))
+            if (mode == (ANM_RENDER_3D << ANM_VM_RENDER_MODE_SHIFT) || mode == (ANM_RENDER_TEX_CYLINDER_3D << ANM_VM_RENDER_MODE_SHIFT))
             {
                 g_Supervisor.enable_d3d_fog_inline();
             }
@@ -607,7 +621,7 @@ i32 Stage::draw_layer(i32 layer)
             {
                 g_Supervisor.disable_d3d_fog_inline();
             }
-            if (vm->flags_lo & 0x2000)
+            if (vm->flags_lo & ANM_VM_Z_WRITE_DISABLE)
             {
                 g_Supervisor.disable_zwrite_inline();
             }
@@ -618,7 +632,7 @@ i32 Stage::draw_layer(i32 layer)
             g_AnmManager->draw_vm(vm);
             quads_drawn++;
         }
-        instance->flags |= 1;
+        instance->flags |= STD_INSTANCE_DRAWN;
         instances_drawn++;
     }
     g_Supervisor.disable_zwrite_inline();
@@ -840,8 +854,8 @@ HARNESS_CALLED void Stage::start_std_vms()
     stage->on_draw_func_2->flags |= UPDATE_FUNC_ACTIVE;
     for (i32 i = 0; i < stage->std->num_objects; i++)
     {
-        stage->objects[i]->flags = 1;
-        for (StdQuad *quad = stage->objects[i]->quads; quad->type >= 0; quad = (StdQuad *)((u8 *)quad + quad->size))
+        stage->objects[i]->flags = STD_OBJECT_RUNNING;
+        for (StdQuad *quad = stage->objects[i]->quads; quad->type >= 0; quad = next_std_quad(quad))
         {
             stage->stage_anm->copy_vm_and_run(&stage->vms[vm_index], quad->script);
             quad->vm_index = vm_index++;
@@ -858,7 +872,7 @@ HARNESS_CALLED i32 Stage::update_std_vms()
     for (i32 i = 0; i < std->num_objects; i++)
     {
         StdObject *object = objects[i];
-        if (!(object->flags & 1))
+        if (!(object->flags & STD_OBJECT_RUNNING))
         {
             continue;
         }
@@ -868,7 +882,7 @@ HARNESS_CALLED i32 Stage::update_std_vms()
         {
             AnmVm *vm = &vms[quad->vm_index];
             vm->run();
-            quad = (StdQuad *)((u8 *)quad + quad->size);
+            quad = next_std_quad(quad);
             if (vm->instr_offset >= 0)
             {
                 running++;
@@ -876,7 +890,7 @@ HARNESS_CALLED i32 Stage::update_std_vms()
         }
         if (!running)
         {
-            object->flags &= ~1;
+            object->flags &= ~STD_OBJECT_RUNNING;
         }
     }
     return 0;
