@@ -1258,7 +1258,10 @@ i32 AnmVm::run()
         }
         case ANM_OP_SCALE_TIME:
         {
-            Float2 goal(ANM_FLOAT(2), ANM_FLOAT(3));
+            // Resolve Y before X, including RNG-backed script variables.
+            const f32 y = ANM_FLOAT(3);
+            const f32 x = ANM_FLOAT(2);
+            Float2 goal(x, y);
             set_scale_interp(ANM_INT(0), (u8)ins->args[1].i, &scale, &goal);
             flags_lo |= ANM_VM_SCALE_CHANGED;
             break;
