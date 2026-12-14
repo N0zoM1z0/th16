@@ -237,8 +237,11 @@ i32 AnmManager::draw_vertex_strip(AnmVm *vm, RenderVertex144 *vertices, i32 vert
     i32 texture = g_AnmManager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id].image_file_num_in_all.value;
     if (last_texture_id.value != texture)
     {
+        const i32 slot = texture >> 8;
+        const i32 entry = texture & 0xff;
         last_texture_id.value = texture;
-        supervisor_d3d_device()->SetTexture(0, loaded_anms[texture >> 8]->d3d[texture & 0xff].texture);
+        const AnmLoadedD3D &image = loaded_anms[slot]->d3d[entry];
+        supervisor_d3d_device()->SetTexture(0, image.texture);
     }
     if (last_vertex_setup != ANM_VERTEX_SETUP_SCREEN_TEXTURED)
     {
@@ -277,8 +280,11 @@ i32 AnmManager::draw_vertex_fan(AnmVm *vm, RenderVertex144 *vertices, i32 vertex
     i32 texture = g_AnmManager->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id].image_file_num_in_all.value;
     if (last_texture_id.value != texture)
     {
+        const i32 slot = texture >> 8;
+        const i32 entry = texture & 0xff;
         last_texture_id.value = texture;
-        g_Supervisor.d3d_device->SetTexture(0, loaded_anms[texture >> 8]->d3d[texture & 0xff].texture);
+        const AnmLoadedD3D &image = loaded_anms[slot]->d3d[entry];
+        supervisor_d3d_device()->SetTexture(0, image.texture);
     }
     g_Supervisor.disable_zwrite();
     if (last_vertex_setup != ANM_VERTEX_SETUP_DIFFUSE)
