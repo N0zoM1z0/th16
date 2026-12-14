@@ -280,7 +280,7 @@ HARNESS_CALLED i32 AnmManager::reload_texture(AnmLoadedD3D *d3d, void *data, u32
     texture->GetSurfaceLevel(0, &surface);
     D3DXLoadSurfaceFromFileInMemory(surface, NULL, NULL, data, size, NULL, D3DX_FILTER_NONE, 0, NULL);
     surface->Release();
-    convert_texture(texture);
+    convert_texture(d3d->texture);
     d3d->bytes_per_pixel = 4;
     return 0;
 }
