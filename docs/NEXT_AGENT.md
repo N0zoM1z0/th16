@@ -158,6 +158,42 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `b70a722dbfe3de452ae46bf5c474d83dc65c61f01c85e61472b2eaffdb37935d`.
   Factory acceptance is not submitted; no full-project cold replay was run.
 
+## Latest r94 focused checkpoint
+
+- Source commits: `6898ffc` (typed Player death drops and readonly option
+  inputs), `265ca92` (typed intrusive list initialization in ANM snapshot
+  saving), `01b6489` (BulletManager list head initialization and reset tail).
+- The Player scope retains all 113 verdicts, extents and matched counts;
+  `on_tick_body` remains 2980/4540 matched bytes and `move` 1228/1676.
+  The snapshot scope retains all 92 results, including the complete
+  361-byte `save_vm_tree` owner. Neither type recovery grants new exact credit.
+- Initializing only the two BulletManager list heads through `ZunList::init`
+  recovers the original store/pop ordering at owner offsets 0xea through
+  0x108. `destroy_all` rises from 62 to 64 aligned original instructions
+  out of 71 (normalized diagnostic against a fresh baseline), but remains
+  297/300 bytes, with the original frame and sentinel addressing still open.
+  `initialize` remains 315/315 bytes and all 119 scoped results are preserved.
+  See `bullet-fresh-baseline.asm`, `bullet-reset-heads.asm` and
+  `bullet-retained.json` in `.analysis/gpt-web-20261214-r94/`.
+- Rejected source controls: the life-state reference, separate selected
+  damage and interrupt lifetimes, and planar collision offset do not improve
+  the complete `EnemyData::step_logic` frontier (2195/2207). A single Player
+  speed shrinks `move` to 1636 bytes; boolean-indexed option offsets grow
+  `repopulate_options` to 2277. Direct ECL beam virtual dispatch and paired
+  rank-count inputs regress other cases, even when the latter restores
+  21408 bytes. ANM timer-copy calls and typed snapshot-return IDs lose
+  existing owner boundaries. Reinitializing every BulletManager list node
+  loses 16 matching bytes in `initialize`; only the two head operations
+  are retained. All rejected source trials are restored.
+- Final incremental report: `.analysis/gpt-web-20261214-r94/final.json`.
+  221 owners: 201 local exact, 13 incomplete and seven mismatch; all 220
+  overlapping previous verdicts, extents and matched counts are unchanged.
+  `ZunTimer::set_from` (68 bytes) is an additional checked owner, not a new
+  reconstruction pass. All four build artifact hashes were verified.
+- Input SHA-256: `4847794fd3ff695e9a6ef7841e0642ac532c96a202045ee1c9bd9eed3d461307`.
+  EXE SHA-256: `21b73eb25f040be8a0c220a7d4321a22383bf14f73e78c93fbc2d2ac098c4a79`.
+  No full-project cold replay or Factory acceptance submission.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
