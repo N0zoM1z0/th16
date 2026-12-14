@@ -355,6 +355,15 @@ struct AnmRawScriptEntry
 static_assert(sizeof(AnmRawScriptEntry) == 8, "ANM script table stride");
 static_assert(offsetof(AnmRawScriptEntry, instruction_offset) == 4, "ANM script offset word");
 
+// Texture, sprite and script payload locations are relative to the entry
+// header, not to the offset table or the start of the entire ANM file.
+template <typename T>
+static inline T *entry_payload(AnmRawEntry *entry, u32 offset)
+{
+    return reinterpret_cast<T *>(reinterpret_cast<u8 *>(entry) + offset);
+}
+
+
 // FUNCTION: TH16 0x46d3b0
 HARNESS_CALLED i32 AnmManager::setup_entry(AnmLoaded *anm, i32 index, i32 first_sprite, i32 first_script,
                                            AnmRawEntry *entry)
@@ -422,7 +431,7 @@ HARNESS_CALLED i32 AnmManager::setup_entry(AnmLoaded *anm, i32 index, i32 first_
     const u32 *offsets = reinterpret_cast<const u32 *>(entry + 1);
     for (i32 i = 0; i < entry->num_sprites; i++, offsets++)
     {
-        const AnmRawSprite *raw = reinterpret_cast<const AnmRawSprite *>(reinterpret_cast<const u8 *>(entry) + *offsets);
+        const AnmRawSprite *raw = entry_payload<const AnmRawSprite>(entry, *offsets);
         sprite.anm_slot = anm->slot_num;
         sprite.image_file_num_in_all.set(anm->slot_num, index);
         sprite.image_file_num_in_anm = index;
@@ -439,7 +448,7 @@ HARNESS_CALLED i32 AnmManager::setup_entry(AnmLoaded *anm, i32 index, i32 first_
     const AnmRawScriptEntry *script = reinterpret_cast<const AnmRawScriptEntry *>(offsets);
     for (i32 i = 0; i < entry->num_scripts; i++, script++)
     {
-        anm->scripts[first_script++] = reinterpret_cast<AnmRawInstr *>(reinterpret_cast<u8 *>(entry) + script->instruction_offset);
+        anm->scripts[first_script++] = entry_payload<AnmRawInstr>(entry, script->instruction_offset);
     }
     return 1;
 }
