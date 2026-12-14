@@ -1052,19 +1052,19 @@ i32 LaserLineInf::step_ex_bounce()
 i32 LaserLineInf::step_ex_angle()
 {
     f32 len;
-    if (ex_state[3].timer.current >= ex_state[3].ints[0])
+    if (ex_state[3].timer.current >= ex_state[3].turn_progress.interval)
     {
         if (inner.shot_transform_sfx >= 0)
         {
             g_SoundManager.play_sound_centered(inner.shot_transform_sfx, 0);
         }
-        f32 a = ex_state[3].floats[1] + angle;
-        len = ex_state[3].floats[0];
-        ++*(volatile i32 *)&ex_state[3].ints[2];
+        f32 a = ex_state[3].turn_motion.angle + angle;
+        len = ex_state[3].turn_motion.target_length;
+        ++*(volatile i32 *)&ex_state[3].turn_progress.completed;
         length = len;
         angle = a;
         ex_state[3].timer.reset();
-        if (ex_state[3].ints[2] >= ex_state[3].ints[1])
+        if (ex_state[3].turn_progress.completed >= ex_state[3].turn_progress.repetitions)
         {
             laser_sincosmul(&tip_offset, angle, len);
             ex_flags &= ~BULLET_EX_ANGLE;
@@ -1073,7 +1073,7 @@ i32 LaserLineInf::step_ex_angle()
     }
     else
     {
-        len = length - ex_state[3].timer.current_f * length / ex_state[3].ints[0];
+        len = length - ex_state[3].timer.current_f * length / ex_state[3].turn_progress.interval;
     }
     laser_sincosmul(&tip_offset, angle, len);
     ex_state[3].timer.tick_goto();
@@ -1091,19 +1091,19 @@ i32 LaserLineInf::step_ex_angle()
 i32 LaserCurveInf::step_ex_angle()
 {
     f32 len;
-    if (ex_state[3].timer.current >= ex_state[3].ints[0])
+    if (ex_state[3].timer.current >= ex_state[3].turn_progress.interval)
     {
         if (inner.shot_transform_sfx >= 0)
         {
             g_SoundManager.play_sound_centered(inner.shot_transform_sfx, 0);
         }
-        f32 a = ex_state[3].floats[1] + angle;
-        len = ex_state[3].floats[0];
-        ++*(volatile i32 *)&ex_state[3].ints[2];
+        f32 a = ex_state[3].turn_motion.angle + angle;
+        len = ex_state[3].turn_motion.target_length;
+        ++*(volatile i32 *)&ex_state[3].turn_progress.completed;
         length = len;
         angle = a;
         ex_state[3].timer.reset();
-        if (ex_state[3].ints[2] >= ex_state[3].ints[1])
+        if (ex_state[3].turn_progress.completed >= ex_state[3].turn_progress.repetitions)
         {
             laser_sincosmul(&tip_offset, angle, len);
             ex_flags &= ~BULLET_EX_ANGLE;
@@ -1112,7 +1112,7 @@ i32 LaserCurveInf::step_ex_angle()
     }
     else
     {
-        len = length - ex_state[3].timer.current_f * length / ex_state[3].ints[0];
+        len = length - ex_state[3].timer.current_f * length / ex_state[3].turn_progress.interval;
     }
     laser_sincosmul(&tip_offset, angle, len);
     ex_state[3].timer.tick_goto();
@@ -2694,13 +2694,13 @@ void LaserCurveInf::run_ex()
         }
         case BULLET_EX_ANGLE:
             ex_flags |= ex->type;
-            ex_state[3].floats[1] = ex->r;
-            ex_state[3].floats[0] = ex->s > -999.0f ? ex->s : length;
+            ex_state[3].turn_motion.angle = ex->r;
+            ex_state[3].turn_motion.target_length = ex->s > -999.0f ? ex->s : length;
             ex_state[3].timer.set_value(0);
-            ex_state[3].ints[0] = ex->a;
-            ex_state[3].ints[1] = ex->b;
-            ex_state[3].ints[2] = 0;
-            ex_state[3].ints[3] = ex->c;
+            ex_state[3].turn_progress.interval = ex->a;
+            ex_state[3].turn_progress.repetitions = ex->b;
+            ex_state[3].turn_progress.completed = 0;
+            ex_state[3].turn_progress.mode = ex->c;
             break;
         case BULLET_EX_BOUNCE:
             if (ex->a > 0)
@@ -3028,7 +3028,7 @@ i32 LaserLineInf::on_tick()
         }
         if (ex_flags & BULLET_EX_ANGLE)
         {
-            switch (ex_state[3].ints[3])
+            switch (ex_state[3].turn_progress.mode)
             {
             case 0:
                 again += step_ex_angle();
@@ -3160,7 +3160,7 @@ i32 LaserCurveInf::on_tick()
         }
         if (ex_flags & BULLET_EX_ANGLE)
         {
-            switch (ex_state[3].ints[3])
+            switch (ex_state[3].turn_progress.mode)
             {
             case 0:
                 again += step_ex_angle();
@@ -3331,13 +3331,13 @@ DECOMP_NOINLINE void LaserLineInf::run_ex()
             break;
         case BULLET_EX_ANGLE:
             ex_flags |= ex->type;
-            ex_state[3].floats[1] = ex->r;
-            ex_state[3].floats[0] = ex->s > -999.0f ? ex->s : length;
+            ex_state[3].turn_motion.angle = ex->r;
+            ex_state[3].turn_motion.target_length = ex->s > -999.0f ? ex->s : length;
             ex_state[3].timer.set_value(0);
-            ex_state[3].ints[0] = ex->a;
-            ex_state[3].ints[1] = ex->b;
-            ex_state[3].ints[2] = 0;
-            ex_state[3].ints[3] = ex->c;
+            ex_state[3].turn_progress.interval = ex->a;
+            ex_state[3].turn_progress.repetitions = ex->b;
+            ex_state[3].turn_progress.completed = 0;
+            ex_state[3].turn_progress.mode = ex->c;
             break;
         case BULLET_EX_BOUNCE:
             if (ex->a > 0)

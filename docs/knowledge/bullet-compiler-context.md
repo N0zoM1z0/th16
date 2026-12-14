@@ -796,3 +796,28 @@ explanation alone does not identify the original source boundary; preserve both 
 
 `final-restored.json` retains all preceding passes and the original source
 input identity after these controls; no game source change is retained.
+
+## 2026-12-14 — recover the repeated-turn transform record
+
+The ANGLE transform (state slot 3) shares a two-word motion parameter record
+between bullets and lasers. `BulletExTurnMotion` exposes the first word as
+target speed or target length, and the second as the resolved angle. The
+integer block is `BulletExTurnProgress`: interval, repetition limit,
+completed count, mode, and the fifth argument written by the bullet
+dispatcher but not consumed by its turn step in this version.
+
+This layout follows the assignments in the original Bullet and Laser EX
+dispatchers and the matching reads in their per-frame ANGLE handlers. Both
+views overlay the existing storage at the same offsets; the complete
+`BulletExState` remains 0x48 bytes. All state-3 uses in BulletManager.cpp
+and Laser.cpp now use the typed views, including the curve/line mode
+dispatch and the repetition counter.
+
+The incremental before/after audit of 181 Bullet/Laser/Enemy/ECL owners
+(`.analysis/gpt-web-20261214-r45/base.json` and `turn-layout.json`)
+preserves 161 local exact, 16 incomplete and four mismatch outcomes,
+with unchanged owner extents and matching-byte counts. In particular
+Bullet::run_ex (5,436 bytes), Bullet::step_ex_04 (532), the curve EX
+dispatcher (1,548), and the line/curve angle steps (412 each) remain
+locally exact. No new exact owner is claimed; this checkpoint recovers
+the source-level state representation and its producer/consumer roles.

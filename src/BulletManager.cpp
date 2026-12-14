@@ -823,7 +823,7 @@ void Bullet::run_ex()
         case BULLET_EX_ANGLE:
         {
             active_ex_flags |= ex->type;
-            ex_state[3].floats[0] = ex->s > -999990.0f ? ex->s : speed;
+            ex_state[3].turn_motion.target_speed = ex->s > -999990.0f ? ex->s : speed;
             f32 r = ex->r;
             f32 resolved_angle =
                 (r <= -999990.0f
@@ -837,33 +837,33 @@ void Bullet::run_ex()
             case 0:
             case 1:
             case 4:
-                ex_state[3].floats[1] = resolved_angle;
+                ex_state[3].turn_motion.angle = resolved_angle;
                 break;
             case 2:
-                ex_state[3].floats[1] =
+                ex_state[3].turn_motion.angle =
                     normalize_angle(g_Player->angle_to_player(&ex_state[12].saved_motion.position) + resolved_angle);
                 break;
             case 3:
-                ex_state[3].floats[1] = normalize_angle(ex_state[12].saved_motion.angle + resolved_angle);
+                ex_state[3].turn_motion.angle = normalize_angle(ex_state[12].saved_motion.angle + resolved_angle);
                 break;
             case 5:
             case 6:
-                ex_state[3].floats[1] = g_replay_safe_rng.randf_neg_1_to_1() * ex->r;
+                ex_state[3].turn_motion.angle = g_replay_safe_rng.randf_neg_1_to_1() * ex->r;
                 break;
             case 7:
-                ex_state[3].floats[1] =
+                ex_state[3].turn_motion.angle =
                     (ex->r <= -999990.0f ? angle_ref()
                                          : ZunAngle(ex->r >= 990.0f ? g_Player->angle_to_player(&pos) : ex->r))
                         .value;
-                ex_state[3].floats[0] = speed + g_replay_safe_rng.randf_neg_1_to_1() * ex->s;
+                ex_state[3].turn_motion.target_speed = speed + g_replay_safe_rng.randf_neg_1_to_1() * ex->s;
                 break;
             }
             ex_state[3].timer.set_value(0);
-            ex_state[3].ints[0] = ex->a;
-            ex_state[3].ints[1] = ex->b;
-            ex_state[3].ints[2] = 0;
-            ex_state[3].ints[3] = ex->c;
-            ex_state[3].ints[4] = ex->d;
+            ex_state[3].turn_progress.interval = ex->a;
+            ex_state[3].turn_progress.repetitions = ex->b;
+            ex_state[3].turn_progress.completed = 0;
+            ex_state[3].turn_progress.mode = ex->c;
+            ex_state[3].turn_progress.extra_arg = ex->d;
             break;
         }
         case BULLET_EX_BOUNCE:
@@ -1537,33 +1537,33 @@ i32 Bullet::step_ex_03()
 i32 Bullet::step_ex_04()
 {
     f32 new_speed;
-    if (ex_state[3].timer.current >= ex_state[3].ints[0])
+    if (ex_state[3].timer.current >= ex_state[3].turn_progress.interval)
     {
         if (bounce_sound >= 0)
         {
             g_SoundManager.play_sound_centered(bounce_sound, 0);
         }
-        ex_state[3].ints[2]++;
-        switch (ex_state[3].ints[3])
+        ex_state[3].turn_progress.completed++;
+        switch (ex_state[3].turn_progress.mode)
         {
         case 0:
         case 5:
-            angle_ref() += ex_state[3].floats[1];
+            angle_ref() += ex_state[3].turn_motion.angle;
             break;
         case 1:
         case 6:
-            angle_ref() = g_Player->angle_to_player(&pos) + ex_state[3].floats[1];
+            angle_ref() = g_Player->angle_to_player(&pos) + ex_state[3].turn_motion.angle;
             break;
         case 2:
         case 3:
         case 4:
-            angle_ref() = ex_state[3].floats[1];
+            angle_ref() = ex_state[3].turn_motion.angle;
             break;
         }
-        new_speed = ex_state[3].floats[0];
+        new_speed = ex_state[3].turn_motion.target_speed;
         speed = new_speed;
         ex_state[3].timer.reset();
-        if (ex_state[3].ints[2] >= ex_state[3].ints[1])
+        if (ex_state[3].turn_progress.completed >= ex_state[3].turn_progress.repetitions)
         {
             bullet_sincosmul(&velocity, angle, new_speed);
             active_ex_flags &= ~BULLET_EX_ANGLE;
@@ -1572,7 +1572,7 @@ i32 Bullet::step_ex_04()
     }
     else
     {
-        new_speed = speed - ex_state[3].timer.current_f * speed / ex_state[3].ints[0];
+        new_speed = speed - ex_state[3].timer.current_f * speed / ex_state[3].turn_progress.interval;
     }
     bullet_sincosmul(&velocity, angle, new_speed);
     ex_state[3].timer.tick_goto();

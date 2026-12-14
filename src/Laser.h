@@ -158,7 +158,7 @@ class LaserDataInf
     virtual i32 check_graze_or_kill(i32 graze_only);
     // The et_ex steps (ExpHP: method_38 to method_60), as Bullet::step_ex_NN
     // for the BulletExType of the same name; BULLET_EX_ANGLE picks one of
-    // three by its mode (ex_state[3].ints[3]: 0, 1 or 4).
+    // three by its mode (ex_state[3].turn_progress.mode: 0, 1 or 4).
     virtual i32 step_ex_speedup();
     virtual i32 step_ex_accel();
     virtual i32 step_ex_angle_accel();

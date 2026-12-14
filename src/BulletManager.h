@@ -112,6 +112,33 @@ struct BulletExSavedMotion
 static_assert(sizeof(BulletExSavedMotion) == 5 * sizeof(f32), "saved bullet motion extent");
 static_assert(offsetof(BulletExSavedMotion, position) == 8, "saved bullet position offset");
 
+// The repeated-turn transform uses the first two float words for the
+// restored motion after each turn. Bullets restore speed; lasers restore length.
+struct BulletExTurnMotion
+{
+    union
+    {
+        f32 target_speed;
+        f32 target_length;
+    };
+    f32 angle;
+};
+
+// The integer words of the repeated-turn state are initialized by run_ex
+// and consumed by the turn steppers. The last argument is stored by bullets
+// but is not read by the turn step in this version.
+struct BulletExTurnProgress
+{
+    i32 interval;
+    i32 repetitions;
+    i32 completed;
+    i32 mode;
+    i32 extra_arg;
+};
+static_assert(sizeof(BulletExTurnMotion) == 8, "turn motion parameter extent");
+static_assert(sizeof(BulletExTurnProgress) == 0x14, "turn progress extent");
+static_assert(offsetof(BulletExTurnProgress, mode) == 0xc, "turn mode offset");
+
 // Running state of an active transform (bullets and lasers). ExpHP:
 // zBulletExState.
 struct BulletExState
@@ -121,6 +148,7 @@ struct BulletExState
     {
         f32 floats[5];
         BulletExSavedMotion saved_motion;
+        BulletExTurnMotion turn_motion;
         struct
         {
             f32 speed;
@@ -128,13 +156,21 @@ struct BulletExState
         } move;
     };
     D3DXVECTOR3 vector;
-    i32 ints[5];
+    union
+    {
+        i32 ints[5];
+        BulletExTurnProgress turn_progress;
+    };
 
     BulletExState() {}
 };
 
 static_assert(offsetof(BulletExState, vector) == 0x28, "BulletExState vector offset");
 static_assert(offsetof(BulletExState, ints) == 0x34, "BulletExState integer arguments offset");
+static_assert(offsetof(BulletExState, turn_motion) == offsetof(BulletExState, floats),
+              "turn motion starts at the shared float storage");
+static_assert(offsetof(BulletExState, turn_progress) == offsetof(BulletExState, ints),
+              "turn progress starts at the shared integer storage");
 static_assert(sizeof(BulletExState) == 0x48, "BulletExState byte size");
 
 // Bullet::state.
