@@ -377,7 +377,7 @@ HARNESS_CALLED i32 AnmManager::setup_entry(AnmLoaded *anm, i32 index, i32 first_
     anm->d3d[index].entry = entry;
     if (!entry->has_data)
     {
-        const char *image_path = (const char *)entry + entry->image_path;
+        const char *image_path = entry->image_name();
         if (image_path[0] == '@')
         {
             if (image_path[1] == 'R')
@@ -419,10 +419,10 @@ HARNESS_CALLED i32 AnmManager::setup_entry(AnmLoaded *anm, i32 index, i32 first_
     }
     anm->d3d[index].texture->GetLevelDesc(0, &desc);
 
-    u32 *offsets = (u32 *)(entry + 1);
+    const u32 *offsets = reinterpret_cast<const u32 *>(entry + 1);
     for (i32 i = 0; i < entry->num_sprites; i++, offsets++)
     {
-        AnmRawSprite *raw = (AnmRawSprite *)((u8 *)entry + *offsets);
+        const AnmRawSprite *raw = reinterpret_cast<const AnmRawSprite *>(reinterpret_cast<const u8 *>(entry) + *offsets);
         sprite.anm_slot = anm->slot_num;
         sprite.image_file_num_in_all.set(anm->slot_num, index);
         sprite.image_file_num_in_anm = index;
