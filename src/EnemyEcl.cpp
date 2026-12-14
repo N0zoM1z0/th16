@@ -2089,7 +2089,10 @@ int EnemyData::ecl_run_over_300()
         }
         else
         {
-            set_next(full, get_int_arg(0), get_int_arg(1), get_int_arg(2), sub);
+            const i32 time = get_int_arg(2);
+            const i32 life = get_int_arg(1);
+            const i32 index = get_int_arg(0);
+            set_next(full, index, life, time, sub);
         }
         break;
     }
