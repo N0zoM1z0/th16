@@ -978,6 +978,32 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `3dec2629ec79cfee1ca3767c6352d2c1733edae17fe0bdcc6bc74befe23d9669`.
   No new full local exact owner, full cold replay or Factory acceptance.
 
+## Latest r119 focused checkpoint
+
+- `88d8f28` recovers the wave amplitude input and horizontal displacement
+  operand order in `StageInner::step_fog` (0x40c4a0). The 2172-byte
+  candidate against 2156 improves normalized alignment from 486 to 490
+  of 522 instructions. All 77 scoped stage and caller results are unchanged.
+  Moving the disc radius squared outside the inner loop retains 2172
+  bytes but drops alignment to 394/522. Named color channel differences
+  expand the owner to 2185 bytes and align 408/522. Both are restored.
+- `7ea0eaa` names the packed texture slot and entry and selects the actual
+  readonly image record in the vertex strip and fan draws. They retain
+  316/339 and 309/313 matched bytes respectively. The complete typed
+  handle-copy control gives 311/339 and 281/313 and is restored. The
+  device/vtable register pair remains exchanged. All 192 scoped drawing
+  outcomes are unchanged. The screen-copy slot/index control is neutral
+  at 121 bytes and 27/42 aligned instructions; restored. One initial
+  focused audit used an unannotated address and was corrected before
+  measurement. The bullet cleanup baseline remains 297/300 bytes.
+- Final incremental report `.analysis/gpt-web-20261214-r119/final.json`:
+  218 owners, 175 local exact, 33 incomplete and ten mismatch. All 218
+  agree with their corresponding baselines. Both ECL relative case reports
+  agree. All four build artifact hashes verified. Input SHA-256:
+  `a2696649803d244f7283574f078dc1074a07406cf25e136cfb81fa7428bd7873`;
+  EXE SHA-256: `effbd66f3c626b588e7feec9d7e68f34506663e3bb9f136d6e1ca48884ee9683`.
+  No newly closed local exact owner, full cold replay or Factory acceptance.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
