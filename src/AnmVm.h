@@ -1131,4 +1131,4 @@ static_assert(offsetof(AnmVm, mode_of_create_child) == 0x51c,
 extern Float3 g_zero_vec;
 
 // out = in / (640, 480), clamped at 0.
-void LTCG_FASTCALL divide_vec2_by_640_480(Float2 *out, Float2 *in);
+void LTCG_FASTCALL divide_vec2_by_640_480(Float2 *out, const Float3 *in);

@@ -217,7 +217,7 @@ HARNESS_CALLED i32 *AnmVm::get_int_var_ptr(i32 *value)
 }
 
 // FUNCTION: TH16 0x45f940
-void LTCG_FASTCALL divide_vec2_by_640_480(Float2 *out, Float2 *in)
+void LTCG_FASTCALL divide_vec2_by_640_480(Float2 *out, const Float3 *in)
 {
     out->x = in->x / 640.0f;
     out->y = in->y / 480.0f;
@@ -1322,10 +1322,10 @@ i32 AnmVm::run()
         case ANM_OP_UV_FROM_CORNERS:
         {
             write_sprite_corners(corners);
-            divide_vec2_by_640_480(&uv_quad_of_sprite[0], (Float2 *)&corners[0]);
-            divide_vec2_by_640_480(&uv_quad_of_sprite[1], (Float2 *)&corners[1]);
-            divide_vec2_by_640_480(&uv_quad_of_sprite[2], (Float2 *)&corners[2]);
-            divide_vec2_by_640_480(&uv_quad_of_sprite[3], (Float2 *)&corners[3]);
+            divide_vec2_by_640_480(&uv_quad_of_sprite[0], &corners[0]);
+            divide_vec2_by_640_480(&uv_quad_of_sprite[1], &corners[1]);
+            divide_vec2_by_640_480(&uv_quad_of_sprite[2], &corners[2]);
+            divide_vec2_by_640_480(&uv_quad_of_sprite[3], &corners[3]);
             break;
         }
         case ANM_OP_UV_FROM_CORNERS_ALWAYS:
@@ -1476,10 +1476,10 @@ done:
     if (flags_hi & ANM_VM_UV_QUAD_FROM_CORNERS)
     {
         write_sprite_corners(corners);
-        divide_vec2_by_640_480(&uv_quad_of_sprite[0], (Float2 *)&corners[0]);
-        divide_vec2_by_640_480(&uv_quad_of_sprite[1], (Float2 *)&corners[1]);
-        divide_vec2_by_640_480(&uv_quad_of_sprite[2], (Float2 *)&corners[2]);
-        divide_vec2_by_640_480(&uv_quad_of_sprite[3], (Float2 *)&corners[3]);
+        divide_vec2_by_640_480(&uv_quad_of_sprite[0], &corners[0]);
+        divide_vec2_by_640_480(&uv_quad_of_sprite[1], &corners[1]);
+        divide_vec2_by_640_480(&uv_quad_of_sprite[2], &corners[2]);
+        divide_vec2_by_640_480(&uv_quad_of_sprite[3], &corners[3]);
     }
     step_interpolators();
     update_special_vertices();
