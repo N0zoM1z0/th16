@@ -194,6 +194,42 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `21b73eb25f040be8a0c220a7d4321a22383bf14f73e78c93fbc2d2ac098c4a79`.
   No full-project cold replay or Factory acceptance submission.
 
+## Latest r95/r96 focused checkpoint
+
+- Incoming r95 source commits: `6fea489` (typed transformed vertex
+  position and RHW writes), `07d67f8` (typed ANM script table and traversal).
+  Their local reports are `typed-vertices.json` and `anm-script-retained.json`
+  in `.analysis/gpt-web-20261214-r95/`. The pending ECL return-location
+  aggregate and absolute-origin reference controls are restored: the former
+  loses three correct primary starts and the latter shrinks the upper owner
+  to 21380 bytes. Preserve their archived sources and case reports.
+- r96 commits: `5eeb7a5` (readonly ECL argument and resource decoding),
+  `c1a2ae4` (typed ANM UV corner projection), and `ef1a0b6` (special vertex
+  color selection and segment inputs). The ECL readonly checkpoint preserves
+  79 scoped results; the UV projection takes the actual 3D corners and reads
+  X/Y, removing eight unsafe planar pointer casts. Both the 62-byte projection
+  and 14177-byte `AnmVm::run` retain complete local exact comparisons.
+- `update_special_vertices` now selects the inner color from the already read
+  outer color unless a second color is active; the 3D path reads the segment
+  count before wrapping its angle. This retains 2097/2101 bytes and advances
+  the per-case normalized instruction alignment (excluding table data) from
+  283 to 292 of 501 original instructions. The four primary case offsets
+  change from [67, 770, 1532, 2053] to [67, 764, 1516, 2053]; the target is
+  [67, 765, 1514, 2059]. Three main case spans move closer to target lengths.
+  Switch ownership and the complete extent remain unresolved. Count-first
+  alone produces 2113 bytes; color selection alone produces 2081. Preserve
+  the combined source, not the individual trial forms. The initial UV header
+  dependency rebuild was interrupted at the command limit; the resumed
+  incremental build completed and all artifact hashes were verified.
+- Final report: `.analysis/gpt-web-20261214-r96/special-retained.json`.
+  239 owners: 201 exact, 26 incomplete, 12 mismatch. Every verdict, extent
+  and matched count agrees with the preceding `uv-scope.json`, which agrees
+  with the latest available overlapping retained reports. Upper ECL remains
+  21404/21408 with 20/174 correct starts; lower remains 7046/7046 with 39/67.
+  Input SHA-256: `57d243e9e0e72de476d16d1e5378e0c1d66c5323d6a64bff8e12e5adb8d23b5b`.
+  EXE SHA-256: `3278a9e080867299cdce38369036a97ecea72ffff2519c16476912da2b316d08`.
+  No new complete exact owner, Factory acceptance or full cold replay.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing

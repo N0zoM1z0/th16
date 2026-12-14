@@ -111,3 +111,22 @@ and `.analysis/special-vertices-regression-check.json`. Control logs use
 `.analysis/special-vertices-{static-controls,oracle-controls,linkage-controls,focused-controls,switch-controls,constructor-eh-controls,empty-eh-controls}.log`.
 Source-origin review remains open, Factory acceptance remains unsubmitted and
 nothing is published.
+
+## 2026-12-14 — recover color selection and angular inputs
+
+`ef1a0b6` selects the circle's inner color from the saved outer color and
+reads the 3D segment count before angle wrapping. Both operations represent
+real rendering inputs. Comparing each executable case separately (excluding
+the table bytes), normalized instruction alignment improves from 283/501 to
+292/501. The circle, arc and cylinder/ring spans become 697, 752 and 537 bytes
+against 698, 749 and 545; previously they were 703, 762 and 521. The complete
+candidate is still 2097 bytes against 2101, and the switch mapping does not
+match. The 239-owner focused scope retains all preceding verdicts and matched
+counts, including the exact 14177-byte interpreter.
+
+The evidence is `.analysis/gpt-web-20261214-r96/`: `uv-scope.json`,
+`special-retained.json`, `special-retained-cases.txt` and the read-only
+case diagnostic `special-case-report.py`. Separate count-first and color-only
+forms produce 2113 and 2081 bytes, respectively; neither is retained alone.
+The remaining receiver, vertex cursor and stack-slot differences still need
+source recovery.
