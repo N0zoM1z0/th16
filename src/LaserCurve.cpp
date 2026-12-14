@@ -33,7 +33,7 @@ i32 LaserCurveInf::on_destroy()
 
 // allocate_new_laser(LASER_CURVE, params) as LTCG inlined it into the bomb
 // cancel, constructor included.
-static __forceinline void allocate_curve_laser_inline(void *params)
+static __forceinline void allocate_curve_laser_inline(LaserCurveInner *params)
 {
     LaserManager *mgr = g_LaserManager;
     if (mgr->list_length < 0x200)
@@ -48,6 +48,24 @@ static __forceinline void allocate_curve_laser_inline(void *params)
         mgr->append(laser);
         laser->initialize(params);
     }
+}
+
+// Test a sampled segment in the rectangle's coordinate system.
+static __forceinline bool curve_segment_in_rect(const Float3 &seg_pos, const Float3 *center, const Float3 *size,
+                                                f32 rect_angle)
+{
+    const Float2 rect_size(size->x, size->y);
+    Float2 offset(seg_pos.x - center->x, seg_pos.y - center->y);
+    if (rect_angle != 0.0f)
+    {
+        f32 neg_angle = -rect_angle;
+        f32 s = zun_sinf(neg_angle);
+        f32 c = zun_cosf(neg_angle);
+        f32 rx = offset.x * c - offset.y * s;
+        offset.y = offset.y * c + offset.x * s;
+        offset.x = rx;
+    }
+    return rect_size.x * 0.5f >= (f32)fabs(offset.x) && rect_size.y * 0.5f >= (f32)fabs(offset.y);
 }
 
 // Cancels the segments inside a bomb's rectangle (an effect and items on
@@ -70,22 +88,7 @@ i32 LaserCurveInf::cancel_as_bomb_rectangle(Float3 *center, Float3 *size, f32 re
     for (i = 0; i < inner.segment_count; i++, segment++)
     {
         Float3 seg_pos = segment->pos;
-        Float2 half_size;
-        half_size.x = size->x;
-        half_size.y = size->y;
-        Float2 offset;
-        offset.x = seg_pos.x - center->x;
-        offset.y = seg_pos.y - center->y;
-        if (rect_angle != 0.0f)
-        {
-            f32 neg_angle = -rect_angle;
-            f32 s = zun_sinf(neg_angle);
-            f32 c = zun_cosf(neg_angle);
-            f32 rx = offset.x * c - offset.y * s;
-            offset.y = offset.y * c + offset.x * s;
-            offset.x = rx;
-        }
-        if (half_size.x * 0.5f >= (f32)fabs(offset.x) && half_size.y * 0.5f >= (f32)fabs(offset.y))
+        if (curve_segment_in_rect(seg_pos, center, size, rect_angle))
         {
             count++;
             hit[i] = 1;
