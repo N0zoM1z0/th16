@@ -124,34 +124,38 @@ int __fastcall anm_gather_effect_on_tick(AnmVm *vm)
     gather_sincosmul(&offset, vm->float_vars_4_to_6.z + vm->rotation.z, 150.0f);
     offset.z = 0.0f;
     data->mid_center += offset;
-    if (data->timer.current != data->timer.previous && data->timer.current < 50)
+    i32 frame = data->timer.current;
+    if (frame != data->timer.previous)
     {
-        i32 n = data->timer.current * 4;
-        data->vm_ids[n] = create_effect_via_pointer(g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT],
-                                                    EFFECT_SCRIPT_GATHER_PARTICLE, -1, NULL);
-        data->vm_ids[n + 1] = create_effect_via_pointer(g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT],
+        i32 n = frame;
+        if (n < 50)
+        {
+            n *= 4;
+            data->vm_ids[n] = create_effect_via_pointer(g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT],
                                                         EFFECT_SCRIPT_GATHER_PARTICLE, -1, NULL);
-        data->vm_ids[n + 2] = create_effect_via_pointer(g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT],
-                                                        EFFECT_SCRIPT_GATHER_PARTICLE, -1, NULL);
-        data->vm_ids[n + 3] = create_effect_via_pointer(g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT],
-                                                        EFFECT_SCRIPT_GATHER_PARTICLE_2, -1, NULL);
-        ZunColor color = vm->color_1;
-        gather_setup_child(data->vm_ids[n], color, vm);
-        gather_setup_child(data->vm_ids[n + 1], color, vm);
-        gather_setup_child(data->vm_ids[n + 2], color, vm);
-        // The last one in the complementary color.
-        ZunColor complement = color;
-        complement.r = 0x2c - complement.r;
-        complement.g = 0x2c - complement.g;
-        complement.b = 0x2c - complement.b;
-        gather_setup_child(data->vm_ids[n + 3], complement, vm);
+            data->vm_ids[n + 1] = create_effect_via_pointer(g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT],
+                                                            EFFECT_SCRIPT_GATHER_PARTICLE, -1, NULL);
+            data->vm_ids[n + 2] = create_effect_via_pointer(g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT],
+                                                            EFFECT_SCRIPT_GATHER_PARTICLE, -1, NULL);
+            data->vm_ids[n + 3] = create_effect_via_pointer(g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT],
+                                                            EFFECT_SCRIPT_GATHER_PARTICLE_2, -1, NULL);
+            ZunColor color = vm->color_1;
+            gather_setup_child(data->vm_ids[n], color, vm);
+            gather_setup_child(data->vm_ids[n + 1], color, vm);
+            gather_setup_child(data->vm_ids[n + 2], color, vm);
+            // The last one in the complementary color.
+            ZunColor complement = color;
+            complement.r = 0x2c - complement.r;
+            complement.g = 0x2c - complement.g;
+            complement.b = 0x2c - complement.b;
+            gather_setup_child(data->vm_ids[n + 3], complement, vm);
+        }
     }
     for (i32 i = 0; i < AnmGatherEffectData::CHILD_COUNT; i++)
     {
-        AnmVm *child = g_AnmManager->get_vm_with_id(data->vm_ids[i]);
+        AnmVm *child = get_vm_or_clear(data->vm_ids[i]);
         if (child == NULL)
         {
-            data->vm_ids[i].id = 0;
             continue;
         }
         child->slowdown = vm->get_slowdown_factor();
