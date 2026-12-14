@@ -2156,8 +2156,9 @@ int EnemyData::ecl_run_over_300()
     case ECL_OP_SPELL_ID_PLUS_DIFFICULTY_MINUS_1:
     case ECL_OP_SPELL_ID_PLUS_DIFFICULTY_MINUS_2:
     {
-        i32 name_length = instr->args[3].i;
-        const char *encrypted_name = instr->string_arg(4);
+        const EclStringOperand &name = instr->length_prefixed_string_arg(3);
+        i32 name_length = name.length;
+        const char *encrypted_name = name.text;
         u8 key = 0x77;
         u8 key_step = 7;
         char spell_name[0x80];
