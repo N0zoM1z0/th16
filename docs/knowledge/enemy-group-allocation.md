@@ -54,3 +54,18 @@ normal/debug link and six complete walks are in `baseline-trace/`;
 `ncolor-control.json` binds the observer to the ordinary build and
 `allocation-summary.json` retains the selected lifetimes. No source variant
 closes the owner.
+
+
+## 2026-12-14 — ordinary traversal and protection guard close the owner
+
+Commit `763d91b` combines an ordinary next-link pointer and cursor with
+an early continue for protected enemies, followed by the group comparison.
+Unlike the earlier ordinary-pointer-only experiment, this source restores
+the original EDI node/entry lifetime and keeps the group in EBX. The entire
+305-byte owner passes the local strict comparison; all 72 normalized
+instructions align. Commit `87e3ab9` reuses the protection predicate in all
+three cleanup paths without changing their results. The complete 137-owner
+reports are `group-retained.json` and `cleanup-retained.json` under
+`.analysis/gpt-web-20261214-r110/`. The no-death-script timer residual remains
+open. These results supersede the incomplete grouped-owner baseline above;
+Factory acceptance remains unsubmitted.

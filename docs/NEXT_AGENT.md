@@ -675,6 +675,43 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `445889e60466fac0306ee51cba0222be9ae5d7c935ae0ef8fd2cf5f1f184c7a5`.
   One newly closed local exact owner; no full cold replay or Factory acceptance.
 
+## Latest r110 focused checkpoint
+
+- `763d91b` closes `EnemyManager::kill_all_in_group` (0x41da30) at
+  305/305 bytes and 72/72 normalized aligned instructions. Use ordinary
+  list and next-link pointers and skip protected entries before testing
+  group membership. This combination recovers the original EDI cursor
+  and entry lifetime, EBX group value, next-link spill, and register
+  restoration order. It removes the old volatile pointer and register
+  declarations. The earlier 301-byte candidate aligned 60/72 instructions.
+  All other results in the 137-owner ECL/Enemy/Stage scope are unchanged.
+- `87e3ab9` shares the readonly protection predicate between all three
+  enemy cleanup paths. The ordinary and grouped owners retain their
+  complete local passes (298 and 305 bytes); the no-death-script owner
+  remains 305 bytes against 301. All 137 scoped outcomes survive.
+- Restored controls in `.analysis/gpt-web-20261214-r110/`: reversing the
+  circle X addition is neutral at 696/700 matched; separating the circle
+  return expands the owner to 732 bytes. Passing the loaded ANM and sprite
+  records to the snapshot helper gives 466 bytes and 107/125 aligned
+  instructions, versus the retained 463 and 121/125. The scoped raw boss
+  damage calculation produces 2199 bytes and 476/534 aligned instructions;
+  the branch-local life pointer produces 2208 and 475/534, both below the
+  retained 2195-byte owner's 489/534. The no-death-script early filter is
+  neutral, and explicit timer value updates expand it to 307 bytes with
+  63/72 aligned instructions. Explicit alpha interpolation operands expand
+  the ANM interpreter to 14237 bytes; either individual goal snapshot
+  retains its extent but loses two matched bytes. Restore these controls.
+- Final incremental report `.analysis/gpt-web-20261214-r110/final.json`:
+  188 owners, 171 local exact, 15 incomplete and two mismatch. All 188
+  overlap prior reports; only 0x41da30 changes, from incomplete to exact.
+  The r108 and r109 complete passes (1232 and 523 bytes) and the 14177-byte
+  ANM interpreter remain exact. Both ECL dispatch diagnostics agree after
+  excluding relocated candidate addresses. All four build artifact hashes
+  verified. Input SHA-256:
+  `5fc4ed436dd6aa5911eef20f4aaee6c3ada11e1d59c65d31ca253e48108e48c0`;
+  EXE SHA-256: `2e59118176034064f99f7619c5c441bba62a38096f52eaa50f52e0bb6d7a7f87`.
+  One newly closed local exact owner; no full cold replay or Factory acceptance.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
