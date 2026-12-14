@@ -125,6 +125,39 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `e187691a0016c8a15b3bfc74cc735d499ae52e13a61416f0e2d1e5caba3235ad`.
   Factory acceptance has not been submitted. No cold replay was run.
 
+## Latest r93 focused checkpoint
+
+- Source commits: `d732430` (completed the incoming dirty Bezier control
+  vector reconstruction), `582b30f` (shared typed ECL resource initialization
+  and subroutine start), and `93bbb56` (typed ASCII string lifetime traversal).
+  The resource-start helper is a natural source hypothesis shared by enemy
+  initialization and `call_sub`, not proof of the original helper boundary.
+  The constructor retains its 1161-byte exact owner; `call_sub` remains
+  611/632 bytes. `AsciiInf::tick` and its callback remain exact at 120/120
+  and 21/21 bytes, respectively.
+- Final incremental report: `.analysis/gpt-web-20261214-r93/final.json`.
+  103 owners: 88 exact, 12 incomplete, three mismatch. All 103 rows retain
+  the verdict, extent and matched-byte count of the latest available
+  overlapping retained reports. No new complete exact owner is claimed.
+  The resource-start scope contains 79 owners (71 exact, seven incomplete,
+  one mismatch); the ASCII scope contains 18 (17 exact, one incomplete).
+- The upper ECL owner remains 21404/21408, lower ECL 7046/7046, and Stage
+  3204/3204, with the existing switch/EH blockers. Bezier 425/426 retains
+  its 442-byte span; upper case 711 normalized alignment improves from
+  0.6471 to 0.6618 in the incoming Bezier trial. This is diagnostic only.
+- Rejected and restored trials: sharing floating equality and arithmetic
+  result payload pushes regresses integer comparison cases or expands the
+  lower owner to 7074 bytes; explicit ANM VM byte offsets reduce
+  `load_next_entry` matching from 467 to 453 of 485 bytes; direct STD vector
+  construction grows the owner to 3256 bytes, and the scaled-first clock
+  branch shrinks it to 3200. ECL resource count/guard variants do not improve
+  the 522-byte loader; in-place EnemyDrop scaling loses matched bytes; the
+  direct screen ID member lookup shrinks the screen-copy owner to 108 bytes.
+  Trial sources, build logs and reports are in the r93 directory.
+- Input SHA-256: `c2cdcb558a9430d49da8df81a37c1eaeccb53a196adf4a54339416153246402c`.
+  EXE SHA-256: `b70a722dbfe3de452ae46bf5c474d83dc65c61f01c85e61472b2eaffdb37935d`.
+  Factory acceptance is not submitted; no full-project cold replay was run.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
