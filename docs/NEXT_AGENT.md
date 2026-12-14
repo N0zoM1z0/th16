@@ -73,6 +73,28 @@ describe historical checkpoints, not the current executable.
   and timer variants did not improve the complete-owner frontier. See
   `.analysis/gpt-web-20261214-r90/` for trial sources, logs, and case reports.
 
+## Latest r91 focused checkpoint
+
+- Source checkpoints: `4912b72` (typed STD traversal and label lookup),
+  `177cfac` (fractional clock input), `cb0d79b` (Player velocity and
+  readonly bullet geometry).
+- Verified incremental report: `.analysis/gpt-web-20261214-r91/retained.json`.
+  109 owners: 90 exact, 14 incomplete, five mismatch. All 104 other rows
+  of the original 105-owner Stage/Player/ECL scope retain their prior verdicts,
+  extents and matched-byte counts. `run_std` reaches 3204/3204 bytes and
+  both jump-table offsets agree; the second table's case starts remain
+  two bytes early, and the EH binding is unresolved. See
+  `retained-stage-cases.txt` and [Stage linkage](knowledge/ending-initialize-compiler-context.md).
+- `Player::move` and `tick_bullets` retain 1228/1676 and 856/861 matched
+  bytes. The separate right-turn call trial reaches 343/362 normalized
+  instructions but has an insufficient 1669-byte extent, so it is restored.
+  The two option-delta/cursor trials and shared option-origin experiment
+  regress complete extents. The direct laser-radius traversal remains 109
+  bytes and is restored. Trial inputs and reports are in the r91 directory.
+- Input SHA-256: `58a27237372a2fed99f6bc86539b8fcfefdaadb2180e740175644e5d9cc06eb8`.
+  EXE SHA-256: `1f9bcda34da0f7ec37dc00b3d31508a9efdeca40137b3f944913a11edf3b0d35`.
+  No new complete exact owner or Factory acceptance is claimed.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
@@ -123,7 +145,7 @@ Normalized instruction alignment is diagnostic only.
 | 0x441cf0 `Player::move` | matched 1228/1676 (not the older 1036) | Preserve focus effect creation, right-turn/right-idle shared tail and named velocity conversions. Focus scaling merges two adds; turn-path experiments with 346/362 aligned instructions still fail the boundary. [Player geometry](knowledge/player-tick-geometry.md) |
 | 0x442560 `Player::on_tick_body` | matched 2980/4540 | Preserve geometry span +0x8f5 and clock span target +0xf00, candidate +0xf01. Recover real clock and box value lifetimes. [Player geometry](knowledge/player-tick-geometry.md) |
 | 0x44b5f0 `TitleInf::do_title_screen` | matched 3963/3964 | Only first-show banner's return storage at +0xa8 differs (candidate 24, target 28). Do not waive the older ratchet. [Title context](knowledge/title-menu-compiler-context.md#share-only-the-recreation-return-slot) |
-| 0x40b3b0 `StageInner::run_std` | extent 3200/3204, unresolved EH linkage | Typed jump, sprite, vector, Bezier and fog operands now recovered. Preserve their layouts and address-based instruction cursor. Timer and inlined sprite-helper trials did not close the owner. [Stage linkage](knowledge/ending-initialize-compiler-context.md) |
+| 0x40b3b0 `StageInner::run_std` | extent 3204/3204, unresolved EH linkage; second table starts two bytes early | Preserve the captured fractional clock input and typed instruction traversal. Recover the remaining timer schedule, vector stores and EH graph. [Stage linkage](knowledge/ending-initialize-compiler-context.md) |
 | 0x41c330 `EnemyData::step_logic` | extent 2195/2207 | Raw/selected damage register roles, life record lifetime and season loop. The named recorded-damage trial regresses alignment. [Boss damage](knowledge/camera-sky-and-boss-query-trials.md) |
 | 0x410550 / 0x410de0 Reimu orb update / bomb tick | matched 959/1148 and 937/1145 | Orb receiver EDI vs ESI, orbit center copy and timer write order; update caller context. Avoid repeating the center-value and pointer-scope controls. |
 
