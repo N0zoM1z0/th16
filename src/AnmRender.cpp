@@ -438,12 +438,17 @@ i32 __fastcall anm_on_draw_masked(AnmVm *vm)
 // point's radius and its growth, and the texture scroll speed.
 struct AnmFanData
 {
-    RenderVertex144 vertices[33];
+    enum { OUTER_POINT_COUNT = 31, VERTEX_COUNT = 33, RADIUS_COUNT = 33, GROWTH_COUNT = 32 };
+    RenderVertex144 vertices[VERTEX_COUNT];
     u8 unk_39c[4];
     // The radii and their per-frame growth rates occupy one contiguous
     // float buffer. The growth region starts after the 33 radii.
-    enum { RADIUS_COUNT = 33, GROWTH_COUNT = 32 };
     f32 radial_values[RADIUS_COUNT + GROWTH_COUNT];
+
+    static f32 &growth_for_radius(f32 *radius)
+    {
+        return *(radius + RADIUS_COUNT);
+    }
     f32 uv_speed;
     // Randomized like uv_speed but never read: both directions scroll by
     // uv_speed.
@@ -481,7 +486,7 @@ int __fastcall anm_fan_init(AnmVm *vm)
     vm->alloc_extra_data(sizeof(AnmFanData));
     vm->index_of_on_tick = ANM_ON_TICK_FAN;
     vm->index_of_on_draw = ANM_ON_DRAW_FAN;
-    AnmFanData *data = (AnmFanData *)vm->extra_data;
+    AnmFanData *data = static_cast<AnmFanData *>(vm->extra_data);
     data->uv_speed = g_replay_safe_rng.randf_neg_1_to_1() * (1.0f / 120.0f);
     data->unk_4a8 = g_replay_safe_rng.randf_neg_1_to_1() * (1.0f / 120.0f);
     f32 angle = -ZUN_PI;
@@ -507,7 +512,7 @@ int __fastcall anm_fan_init(AnmVm *vm)
         vertex->uv.y = uv.y + 0.5f;
         *radius = g_replay_safe_rng.randf_neg_1_to_1() * 8.0f + 80.0f;
         // Growth for the same point, within the contiguous float buffer.
-        *(radius + AnmFanData::RADIUS_COUNT) = speed;
+        AnmFanData::growth_for_radius(radius) = speed;
         speed += g_replay_safe_rng.randf_neg_1_to_1() * (1.0f / 30.0f);
         if (speed < -(1.0f / 15.0f))
         {
@@ -519,10 +524,10 @@ int __fastcall anm_fan_init(AnmVm *vm)
         }
         fan_sincosmul(&vertex->position.xyz, angle, *radius);
         vertex->position.xyz += vm->pos + vm->entity_pos;
-        angle += ZUN_2PI / 31.0f;
+        angle += ZUN_2PI / static_cast<f32>(AnmFanData::OUTER_POINT_COUNT);
         vertex++;
         radius++;
-    } while (++i < 31);
+    } while (++i < AnmFanData::OUTER_POINT_COUNT);
     return 0;
 }
 
@@ -532,7 +537,7 @@ static inline void fan_scroll_u(AnmFanData *data, RenderVertex144 *vertex)
     vertex->uv.x += data->uv_speed;
     if (vertex->uv.x < 0.0f)
     {
-        for (i32 i = 0; i < 33; i++)
+        for (i32 i = 0; i < AnmFanData::VERTEX_COUNT; i++)
         {
             data->vertices[i].uv.x += 1.0f;
         }
@@ -544,7 +549,7 @@ static inline void fan_scroll_v(AnmFanData *data, RenderVertex144 *vertex)
     vertex->uv.y += data->uv_speed;
     if (vertex->uv.y < 0.0f)
     {
-        for (i32 i = 0; i < 33; i++)
+        for (i32 i = 0; i < AnmFanData::VERTEX_COUNT; i++)
         {
             data->vertices[i].uv.y += 1.0f;
         }
@@ -562,7 +567,7 @@ static inline void fan_scroll_v(AnmFanData *data, RenderVertex144 *vertex)
 // FUNCTION: TH16 0x46a0b0
 i32 __fastcall anm_on_tick_fan(AnmVm *vm)
 {
-    AnmFanData *data = (AnmFanData *)vm->extra_data;
+    AnmFanData *data = static_cast<AnmFanData *>(vm->extra_data);
     f32 angle = -ZUN_PI;
     data->vertices[0].position.xyz = vm->entity_pos + vm->pos;
     fan_scroll_u(data, &data->vertices[0]);
@@ -571,16 +576,16 @@ i32 __fastcall anm_on_tick_fan(AnmVm *vm)
     RenderVertex144 *first = &data->vertices[1];
     RenderVertex144 *vertex = first;
     f32 *radius = data->radial_values;
-    for (i32 i = 31; i != 0; i--)
+    for (i32 i = AnmFanData::OUTER_POINT_COUNT; i != 0; i--)
     {
         fan_scroll_u(data, vertex);
         fan_scroll_v(data, vertex);
         vertex->diffuse = vm->color_1.d3d;
         vertex->diffuse_color.a = 0;
         // Growth for the same point, within the contiguous float buffer.
-        *radius = *(radius + AnmFanData::RADIUS_COUNT) + *radius;
+        *radius = AnmFanData::growth_for_radius(radius) + *radius;
         fan_sincosmul(&vertex->position.xyz, angle, *radius);
-        angle += ZUN_2PI / 31.0f;
+        angle += ZUN_2PI / static_cast<f32>(AnmFanData::OUTER_POINT_COUNT);
         vertex->position.xyz += vm->entity_pos + vm->pos;
         vertex++;
         radius++;
@@ -594,7 +599,8 @@ i32 __fastcall anm_on_tick_fan(AnmVm *vm)
 // FUNCTION: TH16 0x46a330
 i32 __fastcall anm_on_draw_fan(AnmVm *vm)
 {
-    g_AnmManager->draw_vertex_fan(vm, (RenderVertex144 *)vm->extra_data, 0x21);
+    AnmFanData *data = static_cast<AnmFanData *>(vm->extra_data);
+    g_AnmManager->draw_vertex_fan(vm, data->vertices, AnmFanData::VERTEX_COUNT);
     return 0;
 }
 
