@@ -44,7 +44,7 @@ struct TexelA8R3G3B2
 #define BLEED_TRANSPARENT_TEXELS(T, ZERO_SUMS)                                                                     \
     for (u32 y = 0; y < desc.Height; y++)                                                                           \
     {                                                                                                               \
-        T *texel = (T *)((u8 *)locked.pBits + locked.Pitch * y);                                                    \
+        T *texel = reinterpret_cast<T *>(static_cast<u8 *>(locked.pBits) + locked.Pitch * y);                                                    \
         for (u32 x = 0; x < desc.Width; texel++, x++)                                                               \
         {                                                                                                           \
             if (texel->a != 0)                                                                                      \
@@ -55,7 +55,7 @@ struct TexelA8R3G3B2
             ZERO_SUMS;                                                                                              \
             if (x != 0)                                                                                             \
             {                                                                                                       \
-                T *left = texel - 1;                                                                                \
+                const T *left = texel - 1;                                                                                \
                 if (left->a != 0)                                                                                   \
                 {                                                                                                   \
                     r = left->r;                                                                                    \
@@ -73,7 +73,7 @@ struct TexelA8R3G3B2
             }                                                                                                       \
             if (y > 0)                                                                                              \
             {                                                                                                       \
-                T *above = texel - locked.Pitch / (i32)sizeof(T);                                                   \
+                const T *above = texel - locked.Pitch / (i32)sizeof(T);                                                   \
                 if (above->a != 0)                                                                                  \
                 {                                                                                                   \
                     r += above->r;                                                                                  \
@@ -84,7 +84,7 @@ struct TexelA8R3G3B2
             }                                                                                                       \
             if (y < desc.Height - 1)                                                                                \
             {                                                                                                       \
-                T *below = texel + locked.Pitch / (i32)sizeof(T);                                                   \
+                const T *below = texel + locked.Pitch / (i32)sizeof(T);                                                   \
                 if (below->a != 0)                                                                                  \
                 {                                                                                                   \
                     r += below->r;                                                                                  \
