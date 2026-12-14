@@ -821,3 +821,34 @@ Bullet::run_ex (5,436 bytes), Bullet::step_ex_04 (532), the curve EX
 dispatcher (1,548), and the line/curve angle steps (412 each) remain
 locally exact. No new exact owner is claimed; this checkpoint recovers
 the source-level state representation and its producer/consumer roles.
+
+
+## 2026-12-14 — recover the wall-bounce transform records
+
+The BOUNCE transform (state slot 4) uses a speed word and, for bullets,
+the rectangle width and height at float indices 2 and 3. The integer
+record differs between bullets and lasers: bullets track completed
+contacts, a limit and the wall mask at integer index 3, while laser
+dispatchers decrement the command's remaining count and store their wall
+mask at index 2. The new motion and separate progress views preserve the
+existing 0x48-byte state. The named wall flags retain the no-reflection
+behavior (contact still counts) and the bullet custom-rectangle flag.
+The laser fallback from a negative speed parameter to the current length
+is intentionally preserved.
+
+Using named dimension members in all four directional Bullet::bounce_*
+leaves changes their optimizer scheduling and reduces each complete body
+by four bytes. Keeping the integer mask view but using the original
+float-array dimension reads in those four leaves restores all four
+original extents and strict comparisons. This is an outstanding
+source-form question, not evidence of a different data layout. The
+dispatcher, step_ex_06, and laser consumers use the named records.
+
+The focused reports under .analysis/gpt-web-20261214-r46/ record the
+all-typed trial (157 exact, 20 incomplete, four mismatch), the isolated
+flag/dimension trials, and final.json. The final 181-owner audit retains
+all 161 local exact outcomes, 16 incomplete and four mismatch with
+unchanged extents and matching-byte counts. In particular the four
+directional leaves remain 309, 306, 207 and 202 bytes, step_ex_06 is
+454 bytes, and LaserLineInf::step_ex_bounce is 1,534 bytes. Bullet::run_ex
+and the curve dispatcher remain exact; no new exact owner is claimed.

@@ -963,9 +963,9 @@ static __forceinline void allocate_line_laser_inline(void *params)
 }
 
 // The wall bounce et_ex step (ex_flags 0x40): once the tip leaves the
-// playfield through a wall enabled in ex_state[4].ints[2] (1 top, 2 bottom,
-// 4 left, 8 right), a mirrored laser starts where the laser crosses that
-// wall, with ex_state[4].floats[0] as its speed (none with bit 0x10), and
+// playfield through an enabled wall, a mirrored laser starts where the laser
+// crosses that wall, using the stored bounce speed. EX_BOUNCE_NO_REFLECTION
+// suppresses the mirrored laser but still counts the contact, and
 // the step ends. 1 if the laser bounced.
 // FUNCTION: TH16 0x432620
 i32 LaserLineInf::step_ex_bounce()
@@ -977,57 +977,57 @@ i32 LaserLineInf::step_ex_bounce()
     if (tip.x + 0.0f <= -192.0f || tip.x - 0.0f >= 192.0f || tip.y + 0.0f <= 0.0f || tip.y - 0.0f >= 448.0f)
     {
         i32 bounced = 0;
-        if ((ex_state[4].ints[2] & 1) && tip.y < 0.0f)
+        if ((ex_state[4].laser_bounce.flags & EX_BOUNCE_TOP) && tip.y < 0.0f)
         {
-            if (!(ex_state[4].ints[2] & 0x10))
+            if (!(ex_state[4].laser_bounce.flags & EX_BOUNCE_NO_REFLECTION))
             {
                 collision_segment_intersection(&inner.start_pos.x, &inner.start_pos.y, -256.0f, 0.0f, 256.0f, 0.0f,
                                                tip.x, tip.y, position.x, position.y);
                 inner.start_pos.z = 0.0f;
                 inner.ang_aim = -angle;
-                inner.speed = ex_state[4].floats[0];
+                inner.speed = ex_state[4].bounce_motion.speed;
                 inner.distance = 0.0f;
                 allocate_line_laser_inline(&inner);
             }
             bounced = 1;
         }
-        if ((ex_state[4].ints[2] & 2) && tip.y > 448.0f)
+        if ((ex_state[4].laser_bounce.flags & EX_BOUNCE_BOTTOM) && tip.y > 448.0f)
         {
-            if (!(ex_state[4].ints[2] & 0x10))
+            if (!(ex_state[4].laser_bounce.flags & EX_BOUNCE_NO_REFLECTION))
             {
                 collision_segment_intersection(&inner.start_pos.x, &inner.start_pos.y, -256.0f, 448.0f, 256.0f,
                                                448.0f, tip.x, tip.y, position.x, position.y);
                 inner.start_pos.z = 0.0f;
                 inner.ang_aim = -angle;
-                inner.speed = ex_state[4].floats[0];
+                inner.speed = ex_state[4].bounce_motion.speed;
                 inner.distance = 0.0f;
                 allocate_line_laser_inline(&inner);
             }
             bounced = 1;
         }
-        if ((ex_state[4].ints[2] & 4) && tip.x < -192.0f)
+        if ((ex_state[4].laser_bounce.flags & EX_BOUNCE_LEFT) && tip.x < -192.0f)
         {
-            if (!(ex_state[4].ints[2] & 0x10))
+            if (!(ex_state[4].laser_bounce.flags & EX_BOUNCE_NO_REFLECTION))
             {
                 collision_segment_intersection(&inner.start_pos.x, &inner.start_pos.y, -192.0f, -192.0f, -192.0f,
                                                640.0f, tip.x, tip.y, position.x, position.y);
                 inner.start_pos.z = 0.0f;
                 inner.ang_aim = normalize_angle(-angle - ZUN_PI);
-                inner.speed = ex_state[4].floats[0];
+                inner.speed = ex_state[4].bounce_motion.speed;
                 inner.distance = 0.0f;
                 allocate_line_laser_inline(&inner);
             }
             bounced = 1;
         }
-        if ((ex_state[4].ints[2] & 8) && tip.x > 192.0f)
+        if ((ex_state[4].laser_bounce.flags & EX_BOUNCE_RIGHT) && tip.x > 192.0f)
         {
-            if (!(ex_state[4].ints[2] & 0x10))
+            if (!(ex_state[4].laser_bounce.flags & EX_BOUNCE_NO_REFLECTION))
             {
                 collision_segment_intersection(&inner.start_pos.x, &inner.start_pos.y, 192.0f, -192.0f, 192.0f,
                                                640.0f, tip.x, tip.y, position.x, position.y);
                 inner.start_pos.z = 0.0f;
                 inner.ang_aim = normalize_angle(-angle - ZUN_PI);
-                inner.speed = ex_state[4].floats[0];
+                inner.speed = ex_state[4].bounce_motion.speed;
                 inner.distance = 0.0f;
                 allocate_line_laser_inline(&inner);
             }
@@ -2708,16 +2708,16 @@ void LaserCurveInf::run_ex()
                 ex_flags |= ex->type;
                 if (ex->r >= 0.0f)
                 {
-                    ex_state[4].floats[0] = ex->r;
+                    ex_state[4].bounce_motion.speed = ex->r;
                 }
                 else
                 {
-                    ex_state[4].floats[0] = length;
+                    ex_state[4].bounce_motion.speed = length;
                 }
                 ex->a--;
-                ex_state[4].ints[1] = ex->a;
-                ex_state[4].ints[0] = 0;
-                ex_state[4].ints[2] = ex->b;
+                ex_state[4].laser_bounce.remaining = ex->a;
+                ex_state[4].laser_bounce.initial_count = 0;
+                ex_state[4].laser_bounce.flags = ex->b;
             }
             break;
         case BULLET_EX_INVULN:
@@ -3345,16 +3345,16 @@ DECOMP_NOINLINE void LaserLineInf::run_ex()
                 ex_flags |= ex->type;
                 if (ex->r >= 0.0f)
                 {
-                    ex_state[4].floats[0] = ex->r;
+                    ex_state[4].bounce_motion.speed = ex->r;
                 }
                 else
                 {
-                    ex_state[4].floats[0] = length;
+                    ex_state[4].bounce_motion.speed = length;
                 }
                 ex->a--;
-                ex_state[4].ints[1] = ex->a;
-                ex_state[4].ints[0] = 0;
-                ex_state[4].ints[2] = ex->b;
+                ex_state[4].laser_bounce.remaining = ex->a;
+                ex_state[4].laser_bounce.initial_count = 0;
+                ex_state[4].laser_bounce.flags = ex->b;
             }
             break;
         case BULLET_EX_INVULN:

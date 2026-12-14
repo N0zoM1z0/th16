@@ -139,6 +139,47 @@ static_assert(sizeof(BulletExTurnMotion) == 8, "turn motion parameter extent");
 static_assert(sizeof(BulletExTurnProgress) == 0x14, "turn progress extent");
 static_assert(offsetof(BulletExTurnProgress, mode) == 0xc, "turn mode offset");
 
+// BOUNCE selects the walls to test. The no-reflection flag still counts
+// contact; for bullets the custom rectangle flag selects the input size.
+enum BulletExBounceFlags
+{
+    EX_BOUNCE_TOP = 1 << 0,
+    EX_BOUNCE_BOTTOM = 1 << 1,
+    EX_BOUNCE_LEFT = 1 << 2,
+    EX_BOUNCE_RIGHT = 1 << 3,
+    EX_BOUNCE_NO_REFLECTION = 1 << 4,
+    EX_BOUNCE_CUSTOM_RECT = 1 << 5,
+};
+
+struct BulletExBounceMotion
+{
+    f32 speed;
+    f32 unknown_1;
+    f32 width;
+    f32 height;
+};
+
+struct BulletExBounceProgress
+{
+    i32 completed;
+    i32 limit;
+    i32 unknown_2;
+    i32 flags;
+};
+
+// A laser propagates the remaining bounce count in its command record.
+// Its wall mask is stored one word earlier than the bullet's mask.
+struct LaserExBounceProgress
+{
+    i32 initial_count;
+    i32 remaining;
+    i32 flags;
+};
+static_assert(offsetof(BulletExBounceMotion, width) == 8, "bounce rectangle offset");
+static_assert(sizeof(BulletExBounceMotion) == 0x10, "bounce motion extent");
+static_assert(offsetof(BulletExBounceProgress, flags) == 0xc, "bullet bounce flags offset");
+static_assert(offsetof(LaserExBounceProgress, flags) == 8, "laser bounce flags offset");
+
 // Running state of an active transform (bullets and lasers). ExpHP:
 // zBulletExState.
 struct BulletExState
@@ -149,6 +190,7 @@ struct BulletExState
         f32 floats[5];
         BulletExSavedMotion saved_motion;
         BulletExTurnMotion turn_motion;
+        BulletExBounceMotion bounce_motion;
         struct
         {
             f32 speed;
@@ -160,6 +202,8 @@ struct BulletExState
     {
         i32 ints[5];
         BulletExTurnProgress turn_progress;
+        BulletExBounceProgress bullet_bounce;
+        LaserExBounceProgress laser_bounce;
     };
 
     BulletExState() {}
@@ -171,6 +215,12 @@ static_assert(offsetof(BulletExState, turn_motion) == offsetof(BulletExState, fl
               "turn motion starts at the shared float storage");
 static_assert(offsetof(BulletExState, turn_progress) == offsetof(BulletExState, ints),
               "turn progress starts at the shared integer storage");
+static_assert(offsetof(BulletExState, bounce_motion) == offsetof(BulletExState, floats),
+              "bounce motion starts at the shared float storage");
+static_assert(offsetof(BulletExState, bullet_bounce) == offsetof(BulletExState, ints),
+              "bullet bounce progress starts at the shared integer storage");
+static_assert(offsetof(BulletExState, laser_bounce) == offsetof(BulletExState, ints),
+              "laser bounce progress starts at the shared integer storage");
 static_assert(sizeof(BulletExState) == 0x48, "BulletExState byte size");
 
 // Bullet::state.

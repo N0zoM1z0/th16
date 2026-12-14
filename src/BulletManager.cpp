@@ -868,20 +868,20 @@ void Bullet::run_ex()
         }
         case BULLET_EX_BOUNCE:
             active_ex_flags |= ex->type;
-            ex_state[4].floats[0] = ex->r;
-            if (ex->b & 0x20)
+            ex_state[4].bounce_motion.speed = ex->r;
+            if (ex->b & EX_BOUNCE_CUSTOM_RECT)
             {
-                ex_state[4].floats[2] = ex->s;
-                ex_state[4].floats[3] = ex->m;
+                ex_state[4].bounce_motion.width = ex->s;
+                ex_state[4].bounce_motion.height = ex->m;
             }
             else
             {
-                ex_state[4].floats[2] = 384.0f;
-                ex_state[4].floats[3] = 448.0f;
+                ex_state[4].bounce_motion.width = 384.0f;
+                ex_state[4].bounce_motion.height = 448.0f;
             }
-            ex_state[4].ints[1] = ex->a;
-            ex_state[4].ints[0] = 0;
-            ex_state[4].ints[3] = ex->b;
+            ex_state[4].bullet_bounce.limit = ex->a;
+            ex_state[4].bullet_bounce.completed = 0;
+            ex_state[4].bullet_bounce.flags = ex->b;
             break;
         case BULLET_EX_INVULN:
             ex_invuln_remaining_frames = ex->a;
@@ -1347,7 +1347,7 @@ i32 Bullet::bounce_left()
     }
     if (width * -0.5f > pos[0])
     {
-        if (!(ex_state[4].ints[3] & 0x10))
+        if (!(ex_state[4].bullet_bounce.flags & EX_BOUNCE_NO_REFLECTION))
         {
             angle = wrap_angle(-angle - ZUN_PI);
             angle = wrap_angle(wrap_angle(angle + 0.0f));
@@ -1368,7 +1368,7 @@ i32 Bullet::bounce_right()
     }
     if (pos[0] >= width * 0.5f)
     {
-        if (!(ex_state[4].ints[3] & 0x10))
+        if (!(ex_state[4].bullet_bounce.flags & EX_BOUNCE_NO_REFLECTION))
         {
             angle = wrap_angle(-angle - ZUN_PI);
             angle = wrap_angle(wrap_angle(angle + 0.0f));
@@ -1389,7 +1389,7 @@ i32 Bullet::bounce_top()
     }
     if (pos[1] < 224.0f - height * 0.5f)
     {
-        if (!(ex_state[4].ints[3] & 0x10))
+        if (!(ex_state[4].bullet_bounce.flags & EX_BOUNCE_NO_REFLECTION))
         {
             angle = wrap_angle(-angle);
             pos[1] = 448.0f - height - pos[1];
@@ -1409,7 +1409,7 @@ i32 Bullet::bounce_bottom()
     }
     if (pos[1] >= height * 0.5f + 224.0f)
     {
-        if (!(ex_state[4].ints[3] & 0x10))
+        if (!(ex_state[4].bullet_bounce.flags & EX_BOUNCE_NO_REFLECTION))
         {
             angle = wrap_angle(-angle);
             pos[1] = height + 448.0f - pos[1];
@@ -1441,53 +1441,53 @@ i32 Bullet::step_ex_06()
 {
     BulletManager *mgr = g_BulletManager;
     if ((mgr->bounce_rect_size_override.width <= 0.0f &&
-         outside_bounce_rect(&pos, 0.0f, ex_state[4].floats[2], ex_state[4].floats[3])) ||
+         outside_bounce_rect(&pos, 0.0f, ex_state[4].bounce_motion.width, ex_state[4].bounce_motion.height)) ||
         (mgr->bounce_rect_size_override.width > 0.0f &&
          outside_bounce_rect(&pos, 0.0f, mgr->bounce_rect_size_override.width, mgr->bounce_rect_size_override.height)))
     {
         i32 bounced = 0;
-        if (ex_state[4].ints[3] & 1)
+        if (ex_state[4].bullet_bounce.flags & EX_BOUNCE_TOP)
         {
             if (bounce_top())
             {
                 bounced = 1;
             }
         }
-        if (ex_state[4].ints[3] & 2)
+        if (ex_state[4].bullet_bounce.flags & EX_BOUNCE_BOTTOM)
         {
             if (bounce_bottom())
             {
                 bounced = 1;
             }
         }
-        if (ex_state[4].ints[3] & 8)
+        if (ex_state[4].bullet_bounce.flags & EX_BOUNCE_RIGHT)
         {
             if (bounce_right())
             {
                 bounced = 1;
             }
         }
-        if (ex_state[4].ints[3] & 4)
+        if (ex_state[4].bullet_bounce.flags & EX_BOUNCE_LEFT)
         {
             if (bounce_left())
             {
                 bounced = 1;
             }
         }
-        if (ex_state[4].floats[0] > -990.0f)
+        if (ex_state[4].bounce_motion.speed > -990.0f)
         {
-            speed = ex_state[4].floats[0];
+            speed = ex_state[4].bounce_motion.speed;
         }
         bullet_sincosmul(&velocity, angle, speed);
         if (bounced)
         {
-            ex_state[4].ints[0]++;
+            ex_state[4].bullet_bounce.completed++;
             if (bounce_sound >= 0)
             {
                 g_SoundManager.play_sound_centered(bounce_sound, 0);
             }
         }
-        if (ex_state[4].ints[0] >= ex_state[4].ints[1])
+        if (ex_state[4].bullet_bounce.completed >= ex_state[4].bullet_bounce.limit)
         {
             active_ex_flags &= ~BULLET_EX_BOUNCE;
             return 1;
