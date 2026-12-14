@@ -754,6 +754,43 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `c72441556825adfbdb693afac024f431423de5b86bddf6cee2b886b3184ca176`.
   No new full local exact owner, full cold replay or Factory acceptance.
 
+## Latest r113 focused checkpoint
+
+- `b84d438` recovers readonly sprite geometry inputs in the two independent
+  straight-laser scale calculations, consistent with the infinite-laser
+  inputs. The line tick retains 1435/1473 matched bytes; all 282 scoped
+  outcomes agree with their baselines. Copying the entire old position before
+  movement instead expands the tick to 1506 bytes (307/356 aligned
+  instructions); using the SDK addition on the copied position gives 1493
+  (332/356). Neither is retained.
+- `7777835` names the readonly ANM entry header in `AnmLoaded::load_entry`,
+  preserving the complete 247-byte owner and all 39 scoped outcomes. Binding
+  the writable texture record at the same time shrinks the owner to 227
+  bytes; the separate typed-record control is restored. The preload slot
+  snapshot and explicit wait loop gives 148 bytes against 147.
+- Restored controls in `.analysis/gpt-web-20261214-r113/`: timer null-first
+  form retains 301 bytes but matches 224; sampled fraction, scaled local
+  and whole-frame fraction forms retain the earlier 298/301. Spell page
+  character reference gives 1030 bytes and 235/268 aligned instructions
+  (baseline 1016 and 245/268); the seen-only digit index is neutral and
+  unseen-only gives 1012 and 242/268. The season-item early filter expands
+  extra drops to 506 bytes with poor alignment. The sound name copy cursor
+  retains 1425/1428; counted pan loop shrinks to 1420 and aligns 354/379.
+  The boss hit-damage initialization gives 2183 bytes and 469/534 aligned
+  instructions; the shared subroutine restart gives 2199 and 476/534,
+  versus retained 2195 and 489/534. Direct position/interpolator pointer
+  selection in upper ECL moves mean case drift from 7.57 to 78.09; restore
+  the existing source and pointer-to-member selection. None of these
+  controls improves a complete strict result.
+- Final incremental report `.analysis/gpt-web-20261214-r113/final.json`:
+  326 owners, 281 local exact, 35 incomplete and ten mismatch. All 326
+  overlap preceding reports with no verdict, extent or matched-count
+  change. Both ECL relative case reports agree. All four build artifact
+  hashes verified. Input SHA-256:
+  `f2f19b071c549c6db0c54643528b95e0c9546e00e2f94a0f831cb9ab715c97b0`;
+  EXE SHA-256: `a8ee5f2e8f139d0d6e7a3e45e0519595573769c65d5e6d91bdf264553a92b9dd`.
+  No new full local exact owner, full cold replay or Factory acceptance.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
