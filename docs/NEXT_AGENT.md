@@ -712,6 +712,48 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `2e59118176034064f99f7619c5c441bba62a38096f52eaa50f52e0bb6d7a7f87`.
   One newly closed local exact owner; no full cold replay or Factory acceptance.
 
+## Latest r111–r112 focused checkpoint
+
+- `3e4aa92` recovers the stage timer update in `kill_all_no_set_death`
+  (0x41db70). Sampling the speed once in the non-null branch and preserving
+  the integer/fractional writeback recovers the complete 301-byte extent
+  (previously 305) and 298/301 strict matched bytes. Only the whole-frame
+  SSE register differs: target XMM0, candidate XMM1 at offsets 0x10d,
+  0x116 and 0x124. The scaled branch and all other instructions agree.
+  The incoming fraction-first trial was measured and restored; it gives
+  305 bytes. The separate writeback, scaled-return, shared-integer and
+  frame-result controls under r111/r112 give 312, 307, 312 and 301 bytes
+  respectively. The frame-result and shared whole-frame entry controls
+  retain 298/301; neither closes the last three bytes.
+- `9375ed3` replaces legacy register declarations on moveRand/moveRandRel
+  boundary inputs with readonly scalar values. All 137 scoped outcomes
+  and every relative upper ECL case diagnostic survive. The earlier
+  random-motion input trial gives 21396 bytes and mean drift 10.33;
+  the retained bounds-only form retains 21404 and drift 7.57.
+- The paired 2D interpolation natural-addition controls in r112 do not
+  replace the existing volatile workaround: ordinary scalar addition
+  gives 590/757 for each owner, explicit position copy 743/757, and a
+  separate acceleration return 769-byte extents. Restore both complete
+  757-byte local passes. The first baseline audit contained an incorrect
+  unannotated address, corrected before the actual trials.
+- Additional r111 controls remain in `.analysis/gpt-web-20261214-r111/`:
+  sound queue/copy shapes, texture ID reads, text blur format test, sky
+  interpolation, curve stepping, laser radius cancellation, and bomb
+  vector writes. These do not replace the retained source. In particular
+  the 1428-byte sound thread retains 1425 matched bytes and the 1164-byte
+  curve state retains 962. The laser-radius filter reaches 119 bytes but
+  matches only 59. Preserve the earlier code rather than counting extent
+  alone as a complete pass.
+- Final incremental report `.analysis/gpt-web-20261214-r112/final.json`:
+  157 owners, 130 local exact, 16 incomplete and 11 mismatch. All 157
+  overlap earlier reports; the sole changed verdict is 0x41db70,
+  incomplete to mismatch (301 bytes, 298 matched). All four build
+  artifact hashes verified. Both ECL dispatch reports retain their
+  relative diagnostics. Input SHA-256:
+  `7ea079f1a7804d5f22f22274cad065eb96d692c8a5cdbc25dcf5aa6caf5e384a`;
+  EXE SHA-256: `c72441556825adfbdb693afac024f431423de5b86bddf6cee2b886b3184ca176`.
+  No new full local exact owner, full cold replay or Factory acceptance.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing

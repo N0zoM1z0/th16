@@ -69,3 +69,14 @@ reports are `group-retained.json` and `cleanup-retained.json` under
 `.analysis/gpt-web-20261214-r110/`. The no-death-script timer residual remains
 open. These results supersede the incomplete grouped-owner baseline above;
 Factory acceptance remains unsubmitted.
+
+
+## 2026-12-14 — sampled no-death-script timer
+
+Commit `3e4aa92` recovers the 301-byte extent of `kill_all_no_set_death`
+with 298 matched bytes. The sampled multiplier and common result stores
+retain the scaled branch's original XMM1 addition. The whole-frame path
+still chooses XMM1 rather than XMM0 for its fractional load, addition and
+store. The r112 separate-return, branch-writeback, common integer and
+aggregate-result trials do not close this difference. Preserve the ordinary
+source at the 301-byte checkpoint; do not force a register or insert padding.
