@@ -289,6 +289,42 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `2486e6926073f8739884f5445bb13aa8c3dbbb518f3d593e3ac1b0dd762ea908`.
   No new complete exact owner, full cold replay or Factory acceptance.
 
+## Latest r99 focused checkpoint
+
+- Source commits: `cd9913b` (explicit Y/X operand evaluation in the primary
+  ANM scale interpolation), `6e5ba9a` (shared angle wrapping in infinite
+  laser update), `e99ad32` (shared wrapping in the two math entry points).
+  The primary scale instruction resolves Y before X, which matters for
+  RNG-backed variables. `AnmVm::run` retains its full 14177-byte local exact
+  owner. Applying the same source form to all three scale interpolation
+  cases loses eight matched bytes in the camera-follow tail; the two-scale
+  control loses two. Only the primary scale case is retained.
+- `LaserInfiniteInf::on_tick` now uses the same bounded angle-normalization
+  operation as the math entry points. It retains 792/800 bytes and 200/210
+  normalized original instructions; the unresolved boss lookup still
+  differs in NULL initialization and loop alignment. The direct boss loop
+  and helper controls yield 788 and 792 bytes, respectively, with worse
+  instruction alignment. `add_normalize_angle` and `normalize_angle`
+  retain complete local exact comparisons of 82 and 71 bytes. The angle
+  subtraction and motion guards remain 142/142 and 696/700 matched.
+- Other rejected controls: packed STD fog goal shrinks `run_std` to 3172;
+  shared vector interpolation helper outlines to 3012, or expands to 3428
+  when inlined. Explicit Player option VM position writes leave the
+  485-byte owner unchanged, and shared bullet damage-source lookup loses
+  the 861-byte owner boundary. Typed fast snapshot ID construction grows
+  allocation to 243 bytes. All these trials were restored. Preserve the
+  source snapshots and reports in `.analysis/gpt-web-20261214-r99/`.
+- Final incremental report: `.analysis/gpt-web-20261214-r99/final.json`.
+  402 owners: 343 local exact, 42 incomplete, 17 mismatch. All 401 overlapping
+  verdicts, extents and matched counts agree with their retained reports;
+  `InterpFloat3::reset_timer` is an additional checked 63-byte exact owner,
+  not a new reconstruction pass. All four artifact hashes verified.
+  Upper and lower ECL retain 21404/21408 and 7046/7046 bytes and 20/174,
+  39/67 matching primary starts. Stage retains 3204/3204 with unresolved EH.
+- Input SHA-256: `0f96a42bcd40e0abc3ccd476d868e9a400bd81161cd0eeac27eeb523f18d9625`.
+  EXE SHA-256: `30482d997a649f893be72794588ba737bfc1fa03a4b57cadb3c46144e7085b12`.
+  No new complete exact owner, Factory acceptance or full-project cold replay.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
