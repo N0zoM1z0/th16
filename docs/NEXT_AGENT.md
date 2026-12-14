@@ -791,6 +791,43 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `a8ee5f2e8f139d0d6e7a3e45e0519595573769c65d5e6d91bdf264553a92b9dd`.
   No new full local exact owner, full cold replay or Factory acceptance.
 
+## Latest r114 focused checkpoint
+
+- `56e54a9` removes the legacy register declaration in moveVelTime and
+  recovers readonly interpolation mode, initial speed and duration inputs.
+  The 137-owner ECL scope is unchanged. The complete upper dispatch retains
+  21404 bytes, 20/174 agreeing primary starts and mean drift 7.57.
+  The hide-only ANM cursor control retains the owner extent but reduces
+  case 502 alignment from 0.9655 to 0.6429 and changes the case 503 span.
+  Keep the indexed traversal rather than that cursor.
+- `c13e648` uses readonly typed character and status section payloads after
+  the existing section validation. The full 374-byte scorefile loader and
+  all 55 related outcomes remain unchanged. Capturing the compressed data
+  pointer before decryption in the combined control gives 373 bytes;
+  restore the original cursor lifetime while retaining the record types.
+- Restored controls in `.analysis/gpt-web-20261214-r114/`: the timer
+  null-first branch yields 224/301; the sampled fraction, scoped scaled
+  value and compound fraction controls retain 298/301. The snapshot heap
+  discriminator bitfield update expands 235 to 251 bytes. The callback-local
+  count gives 643/650 and early exits give 603/650; keep the 647/650
+  snapshot read. ANM count-loop guard with saved owner fields gives 433
+  bytes, but only 77/133 aligned instructions (retained 461 and 111/133).
+  The shared texture downscale predicate, with either inline form, loses
+  the two existing 572- and 459-byte texture-loader passes. Restore it.
+  Player damage target-ID capture is neutral at 767 bytes; common boolean
+  and integer intersection results give 751 and 744 bytes with worse
+  alignment. Runtime clock-sample union retains 323/332, not 330/332.
+  The guarded direct laser radius traversal retains 109 bytes against 119.
+  These trials do not improve a complete strict result.
+- Final incremental report `.analysis/gpt-web-20261214-r114/final.json`:
+  225 owners, 193 local exact, 23 incomplete and nine mismatch. All 225
+  agree with corresponding earlier or newly measured pre-edit baselines.
+  Both ECL relative case reports agree. All four build artifact hashes
+  verified. Input SHA-256:
+  `ba4f0985dade7f63b341fce279c62b5dd80ffd88dc2a9a223318d42bfdaf23cf`;
+  EXE SHA-256: `7ad215bf1d4460f3826ee6a238acae020032259cf5a76ff9036a9e969ff3fc66`.
+  No new full local exact owner, full cold replay or Factory acceptance.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
