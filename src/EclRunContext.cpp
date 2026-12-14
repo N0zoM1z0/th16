@@ -240,7 +240,8 @@ f32 *EclRunContext::get_float_arg_ptr(int index)
 // Adds an .ecl file: merges its subroutines into the table, kept sorted by
 // name, and loads its includes. Returns the file's index, -1 if it is not
 // an ECL file.
-// TODO: this and name swap registers (edi/ebx), and the original keeps the NULL check before free.
+// Allocate the table in the first-load or merge branch, retaining the old
+// table only for the merge.
 // FUNCTION: TH16 0x474530
 int SptResourceInf::load_ecl_data(void *data)
 {
@@ -260,10 +261,9 @@ int SptResourceInf::load_ecl_data(void *data)
     const i32 total = subroutine_count + file->sub_count;
     const char *name = reinterpret_cast<const char *>(offsets + file->sub_count);
     subroutine_count = total;
-    EclSubroutinePtrs *old = subroutines;
-    subroutines = (EclSubroutinePtrs *)malloc(total * sizeof(EclSubroutinePtrs));
-    if (old == NULL)
+    if (subroutines == NULL)
     {
+        subroutines = static_cast<EclSubroutinePtrs *>(malloc(total * sizeof(EclSubroutinePtrs)));
         for (i32 i = 0; i < subroutine_count; i++)
         {
             subroutines[i].subroutine = file_data_pointers[file_count]->subroutine_at(*offsets);
@@ -274,6 +274,8 @@ int SptResourceInf::load_ecl_data(void *data)
     }
     else
     {
+        EclSubroutinePtrs *old = subroutines;
+        subroutines = static_cast<EclSubroutinePtrs *>(malloc(total * sizeof(EclSubroutinePtrs)));
         i32 count = subroutine_count - file_data_pointers[file_count]->sub_count;
         memcpy(subroutines, old, count * sizeof(EclSubroutinePtrs));
         if (old != NULL)
