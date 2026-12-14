@@ -576,13 +576,10 @@ i32 SptInf::create_async(i32 id, i32 start)
 }
 
 // Resolve an argument in the interpolation's saved instruction.
-static __forceinline f32 *interp_float_destination(EclStack &stack, SptInf *vm, const u8 *offset_cursor, int index)
+static __forceinline f32 *interp_float_destination(EclStack &stack, SptInf *vm, const EclLocation &location, int index)
 {
-    i32 subroutine;
-    memcpy(&subroutine, offset_cursor - offsetof(EclLocation, offset_from_first_instruction), sizeof(subroutine));
-    i32 offset;
-    memcpy(&offset, offset_cursor, sizeof(offset));
-    EclRawInstr *ins = vm->file_manager->subroutines[subroutine].instruction_at(offset);
+    EclRawInstr *ins = vm->file_manager->subroutines[location.subroutine_index].instruction_at(
+        location.offset_from_first_instruction);
     if (ins->variable_mask & (1 << index))
     {
         f32 value = ins->args[index].f;
@@ -1295,19 +1292,16 @@ HARNESS_CALLED i32 EclRunContext::ecl_run(f32 speed)
     time += speed;
 step_float_i:
     InterpFloat *interp = float_i;
-    const u8 *context_bytes = reinterpret_cast<const u8 *>(this);
-    // In each saved location, the subroutine word precedes the instruction offset.
-    const u8 *offset_cursor = context_bytes + offsetof(EclRunContext, float_i_locs) +
-                              offsetof(EclLocation, offset_from_first_instruction);
+    const EclLocation *location = float_i_locs;
     for (i32 left = 8; left != 0; --left)
     {
         if (interp->end_time != 0)
         {
             SptInf *owner = vm;
-            f32 *dst = interp_float_destination(stack, owner, offset_cursor, 1);
+            f32 *dst = interp_float_destination(stack, owner, *location, 1);
             *dst = interp->step();
         }
-        offset_cursor += sizeof(EclLocation);
+        ++location;
         ++interp;
     }
     return 0;
