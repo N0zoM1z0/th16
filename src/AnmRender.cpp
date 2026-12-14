@@ -306,10 +306,10 @@ HARNESS_CALLED i32 AnmManager::draw_triangle_fan(i32 count, Float3 *center, Floa
     mgr->flush_sprites();
     for (i32 i = 0; i < count; i++)
     {
-        vertices->pos.x = center->x + offsets->x;
-        vertices->pos.y = offsets->y + center->y;
-        vertices->pos.z = 0.0f;
-        vertices->pos.w = 1.0f;
+        vertices->position.xyz.x = center->x + offsets->x;
+        vertices->position.xyz.y = offsets->y + center->y;
+        vertices->position.xyz.z = 0.0f;
+        vertices->position.rhw = 1.0f;
         vertices->diffuse = colors->d3d;
         vertices++;
         offsets++;
@@ -487,7 +487,7 @@ int __fastcall anm_fan_init(AnmVm *vm)
     f32 angle = -ZUN_PI;
     RenderVertex144 *vertex = &data->vertices[1];
     data->vertices[0].position.xyz = vm->entity_pos + vm->pos;
-    data->vertices[0].pos.w = 1.0f;
+    data->vertices[0].position.rhw = 1.0f;
     data->vertices[0].uv.x = 0.5f;
     data->vertices[0].uv.y = 0.5f;
     f32 speed = g_replay_safe_rng.randf_neg_1_to_1() * (1.0f / 15.0f);
@@ -499,10 +499,10 @@ int __fastcall anm_fan_init(AnmVm *vm)
         {
             angle -= ZUN_2PI;
         }
-        vertex->pos.w = 1.0f;
+        vertex->position.rhw = 1.0f;
         Float3 uv;
         fan_sincosmul(&uv, angle, 0.5f);
-        vertex->pos.z = 0.0f;
+        vertex->position.xyz.z = 0.0f;
         vertex->uv.x = uv.x + 0.5f;
         vertex->uv.y = uv.y + 0.5f;
         *radius = g_replay_safe_rng.randf_neg_1_to_1() * 8.0f + 80.0f;
@@ -661,10 +661,10 @@ HARNESS_CALLED i32 AnmManager::draw_mode_5(AnmVm *vm)
 {
     build_world_matrix(vm);
     i32 result = render_sprite_2d(vm, 0);
-    g_sprite_temp_buffer[3].pos.w = 1.0f;
-    g_sprite_temp_buffer[2].pos.w = 1.0f;
-    g_sprite_temp_buffer[1].pos.w = 1.0f;
-    g_sprite_temp_buffer[0].pos.w = 1.0f;
+    g_sprite_temp_buffer[3].position.rhw = 1.0f;
+    g_sprite_temp_buffer[2].position.rhw = 1.0f;
+    g_sprite_temp_buffer[1].position.rhw = 1.0f;
+    g_sprite_temp_buffer[0].position.rhw = 1.0f;
     return result;
 }
 
@@ -719,8 +719,8 @@ AnmManager::AnmManager()
     g_unit_quad_rhw[2].uv.y = 1.0f;
     g_unit_quad_rhw[3].uv.x = 1.0f;
     g_unit_quad_rhw[3].uv.y = 1.0f;
-    g_sprite_temp_buffer[0].pos.w = g_sprite_temp_buffer[1].pos.w = g_sprite_temp_buffer[2].pos.w =
-        g_sprite_temp_buffer[3].pos.w = 1.0f;
+    g_sprite_temp_buffer[0].position.rhw = g_sprite_temp_buffer[1].position.rhw = g_sprite_temp_buffer[2].position.rhw =
+        g_sprite_temp_buffer[3].position.rhw = 1.0f;
     g_sprite_temp_buffer[0].uv.x = 0.0f;
     g_sprite_temp_buffer[0].uv.y = 0.0f;
     g_sprite_temp_buffer[1].uv.x = 1.0f;
