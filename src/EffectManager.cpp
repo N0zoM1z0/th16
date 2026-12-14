@@ -182,7 +182,7 @@ HARNESS_CALLED i32 EffectManager::create_tracked(i32 effect, D3DXVECTOR3 *pos, i
 // FUNCTION: TH16 0x418af0
 AnmId EffectManager::create_effect(i32 effect, D3DXVECTOR3 *pos, AnmVm *vm)
 {
-    EffectData *data = &g_effect_table[effect];
+    const EffectData *data = &g_effect_table[effect];
     AnmId id;
     if (data->script < 0)
     {
@@ -200,9 +200,10 @@ AnmId EffectManager::create_effect(i32 effect, D3DXVECTOR3 *pos, AnmVm *vm)
     {
         id.id = 0;
     }
-    if (data->init != NULL)
+    auto init = data->init;
+    if (init != NULL)
     {
-        data->init(vm, pos);
+        init(vm, pos);
     }
     vm->index_of_on_tick = data->index_of_on_tick;
     vm->index_of_on_draw = data->index_of_on_draw;
@@ -218,7 +219,7 @@ AnmId EffectManager::create_effect(i32 effect, D3DXVECTOR3 *pos, AnmVm *vm)
 // FUNCTION: TH16 0x418ba0
 HARNESS_CALLED AnmId EffectManager::create_ui_effect(i32 effect, D3DXVECTOR3 *pos, AnmVm *vm)
 {
-    EffectData *data = &g_effect_table[effect];
+    const EffectData *data = &g_effect_table[effect];
     AnmId id;
     if (data->script < 0)
     {
@@ -233,9 +234,10 @@ HARNESS_CALLED AnmId EffectManager::create_ui_effect(i32 effect, D3DXVECTOR3 *po
     {
         id.id = 0;
     }
-    if (data->init != NULL)
+    auto init = data->init;
+    if (init != NULL)
     {
-        data->init(vm, pos);
+        init(vm, pos);
     }
     vm->index_of_on_tick = data->index_of_on_tick;
     vm->index_of_on_draw = data->index_of_on_draw;
