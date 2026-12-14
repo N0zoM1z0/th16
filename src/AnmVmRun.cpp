@@ -1168,7 +1168,9 @@ i32 AnmVm::run()
                 pos_i.initial = pos_2;
             }
             Float3 goal;
-            anm_sincosmul(&goal, ANM_FLOAT(2), ANM_FLOAT(3));
+            const f32 distance = ANM_FLOAT(3);
+            const f32 direction = ANM_FLOAT(2);
+            anm_sincosmul(&goal, direction, distance);
             goal.z = 0.0f;
             pos_i.goal = goal;
             pos_i.reset_timer();
@@ -1196,7 +1198,11 @@ i32 AnmVm::run()
             {
                 pos_i.initial = pos_2;
             }
-            pos_i.goal = Float3(ANM_FLOAT(4), ANM_FLOAT(5), ANM_FLOAT(6));
+            // Keep the script variable reads sequenced, including random operands.
+            const f32 z = ANM_FLOAT(6);
+            const f32 y = ANM_FLOAT(5);
+            const f32 x = ANM_FLOAT(4);
+            pos_i.goal = Float3(x, y, z);
             pos_i.reset_timer();
             break;
         }
