@@ -207,7 +207,7 @@ HARNESS_CALLED bool TextHelper::bleed_color(i32 rows)
                 n = 0;
                 if (x > 0)
                 {
-                    A4R4G4B4 *left = p - 1;
+                    const A4R4G4B4 *left = p - 1;
                     if (left->value >= 0x1000)
                     {
                         r = left->red;
@@ -225,7 +225,7 @@ HARNESS_CALLED bool TextHelper::bleed_color(i32 rows)
                 }
                 if (y > 0)
                 {
-                    A4R4G4B4 *q = p - g_TextHelper.pitch / 2;
+                    const A4R4G4B4 *q = p - g_TextHelper.pitch / 2;
                     if (q->value >= 0x1000)
                     {
                         r += q->red;
@@ -236,7 +236,7 @@ HARNESS_CALLED bool TextHelper::bleed_color(i32 rows)
                 }
                 if (y < (u32)g_TextHelper.height - 1)
                 {
-                    A4R4G4B4 *q = p + g_TextHelper.pitch / 2;
+                    const A4R4G4B4 *q = p + g_TextHelper.pitch / 2;
                     if (q->value >= 0x1000)
                     {
                         r += q->red;
@@ -274,7 +274,7 @@ HARNESS_CALLED bool TextHelper::bleed_color(i32 rows)
                 n = 0;
                 if (x > 0)
                 {
-                    u8 *left = p - 4;
+                    const u8 *left = p - 4;
                     if (left[3] != 0)
                     {
                         r = left[2];
@@ -292,7 +292,7 @@ HARNESS_CALLED bool TextHelper::bleed_color(i32 rows)
                 }
                 if (y > 0)
                 {
-                    u8 *q = p - g_TextHelper.pitch / 4 * 4;
+                    const u8 *q = p - g_TextHelper.pitch / 4 * 4;
                     if (q[3] != 0)
                     {
                         r += q[2];
@@ -303,7 +303,7 @@ HARNESS_CALLED bool TextHelper::bleed_color(i32 rows)
                 }
                 if (y < (u32)g_TextHelper.height - 1)
                 {
-                    u8 *q = p + g_TextHelper.pitch / 4 * 4;
+                    const u8 *q = p + g_TextHelper.pitch / 4 * 4;
                     if (q[3] != 0)
                     {
                         r += q[2];
@@ -350,14 +350,10 @@ HARNESS_CALLED bool TextHelper::blur_alpha(i32 rows)
     i32 up_left = -w - 1;
     i32 down_right = g_TextHelper.width + 1;
     i32 down_left = g_TextHelper.width - 1;
-    u16 *src = copy + w;
+    const u16 *src = copy + w;
     for (i32 i = 0; i < (rows - 2) * g_TextHelper.width; i++, src++)
     {
-        if (*src >= 0x1000)
-        {
-            continue;
-        }
-        if (i % g_TextHelper.width == 0)
+        if (*src >= 0x1000 || i % g_TextHelper.width == 0)
         {
             continue;
         }
