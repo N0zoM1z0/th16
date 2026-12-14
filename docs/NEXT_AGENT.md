@@ -262,6 +262,33 @@ describe historical checkpoints, not the current executable.
   incremental logs and focused reports in r97. No new complete exact owner,
   full cold replay or Factory acceptance is claimed.
 
+## r98 final focused comparison
+
+- The segment and ordered argument checkpoints above were completed from
+  pending r97 source. `20bc1d3` and `c5588de` additionally give text rendering
+  and screen copying readonly sprite inputs. The exact right/center text
+  owners retain 362 and 353 bytes; the left owner remains 255/281 matched.
+  Screen-copy queue initialization retains 100/100, with its copy caller
+  still 121/119 bytes.
+- Restored source controls in `.analysis/gpt-web-20261214-r98/`: an independent
+  integer ADD writeback expands lower ECL from 7046 to 7106 and reduces
+  agreeing primary starts from 39 to 22. A destination-stack reference in
+  `call_sub` reaches 626/632 bytes but reduces normalized alignment from
+  136/177 to 116/177 instructions. Typed texture-ID extraction in text loses
+  both exact right/center owners; direct left RECT field writes shrink that
+  owner to 279 bytes. Range-for screen-copy traversal loses the 100-byte
+  queue pass. Capturing arc width and count before wrapping the initial
+  angle expands the special-vertex owner to 2113 bytes. These are rejected
+  source hypotheses; the retained versions preserve the earlier diagnostics.
+- Final incremental report: `.analysis/gpt-web-20261214-r98/final.json`.
+  364 owners: 317 local exact, 34 incomplete and 13 mismatch. All 364
+  verdicts, extents and matched counts agree with corresponding retained
+  reports. Both ECL case reports and the special-vertex dispatch offsets
+  are unchanged. All four artifact hashes verified. Input SHA-256:
+  `182e32052efe778b1ed6e136569ba994fabfc01dbf67284b83ba3f3d22607040`;
+  EXE SHA-256: `2486e6926073f8739884f5445bb13aa8c3dbbb518f3d593e3ac1b0dd762ea908`.
+  No new complete exact owner, full cold replay or Factory acceptance.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
