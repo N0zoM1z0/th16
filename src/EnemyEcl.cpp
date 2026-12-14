@@ -819,7 +819,7 @@ int EnemyData::ecl_run_over_300()
         InterpFloat *speed_i = (instr->opcode == ECL_OP_MOVE_VEL_TIME || instr->opcode == ECL_OP_MOVE_VEL_TIME_NM)
                                    ? &abs_speed_i
                                    : &rel_speed_i;
-        register f32 angle = full->context.current_context->get_float_arg(EclFloatArgIndex{2});
+        f32 angle = full->context.current_context->get_float_arg(EclFloatArgIndex{2});
         f32 speed = full->context.current_context->get_float_arg(EclFloatArgIndex{3});
         if (full->context.current_context->get_int_arg(0) <= 0)
         {
@@ -827,7 +827,7 @@ int EnemyData::ecl_run_over_300()
             speed_i->end_time = 0;
             break;
         }
-        InterpMode mode = static_cast<InterpMode>(full->context.current_context->get_int_arg(1));
+        const InterpMode mode = static_cast<InterpMode>(full->context.current_context->get_int_arg(1));
         f32 goal_speed;
         if (mode != INTERP_CONSTANT_VELOCITY)
         {
@@ -866,7 +866,7 @@ int EnemyData::ecl_run_over_300()
         }
 
         f32 initial_angle = pv->angle.value;
-        f32 initial_speed = pv->speed;
+        const f32 initial_speed = pv->speed;
         if (zun_fabsf(initial_angle - angle) >= ZUN_PI)
         {
             if (angle > initial_angle)
@@ -881,7 +881,7 @@ int EnemyData::ecl_run_over_300()
 
         // The two interpolators each read their own duration, then write
         // initial, duration, method, tangents and goal before resetting.
-        i32 angle_duration = full->context.current_context->get_int_arg(0);
+        const i32 angle_duration = full->context.current_context->get_int_arg(0);
         angle_i->initial = initial_angle;
         angle_i->end_time = angle_duration;
         angle_i->method = mode;
@@ -890,7 +890,7 @@ int EnemyData::ecl_run_over_300()
         angle_i->goal = angle;
         angle_i->reset();
 
-        i32 speed_duration = get_int_arg(0);
+        const i32 speed_duration = get_int_arg(0);
         speed_i->initial = initial_speed;
         speed_i->end_time = speed_duration;
         speed_i->method = mode;
