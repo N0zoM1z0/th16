@@ -562,6 +562,42 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `4bf9f663a894ab3b2a002064bb75d67d05cd05c79ab1dccacf150efc13d50b87`.
   No newly closed complete owner, full-project cold replay or Factory acceptance.
 
+## Latest r107 focused checkpoint
+
+- `94ef3b1` replaces the scalar acceleration copy in `InterpStrange1::step`
+  with a natural floating-point assignment and ordinary axis index.
+  The 1232-byte baseline matched 1113 bytes, with 201/313 normalized aligned
+  instructions. The retained 1231-byte candidate aligns 310/313, including
+  the original ESI receiver and EDI per-axis cursor. This is a substantial
+  instruction-level improvement, not a complete strict match: the extent
+  is still one byte short. Remaining differences are the acceleration path
+  at original +0x3d2 (target loads the updated initial word through EAX
+  after computing velocity; candidate stores it early through XMM0) and
+  the return sequence at +0x4b9 (Z load and XY load exchanged).
+  All other outcomes in the 147-owner interpolation scope are preserved.
+- `4ac733c` recovers readonly typed initialization parameters, including
+  assignment through the common infinite-parameter base instead of an
+  untyped memcpy. All four initialization bodies retain complete local
+  passes (1132, 671, 1726 and 916 bytes). The 147-owner curve/caller scope
+  is unchanged from r106. The first expanded audit request did not run;
+  the existing affected-scope audit completed successfully instead.
+- Restored controls in `.analysis/gpt-web-20261214-r107/`: the axis countdown
+  retains 1232 bytes but drops to 1061 matched; naming both motion values
+  gives 1231 bytes and 306/313 aligned instructions, while reference-based
+  motion gives 1230 and 197/313. A vector rectangle form in curve damage
+  shrinks 1397 to 1391 bytes but reduces alignment from 261/341 to 248/341.
+  The sound-thread diagnostic remains 1425/1428 matched; its copy SIB and
+  count/pan loop comparison remain unresolved. No sound source was changed.
+- Final incremental report `.analysis/gpt-web-20261214-r107/final.json`:
+  298 owners, 258 local exact, 30 incomplete and ten mismatch. All 298
+  verdicts, extents and matched counts agree with the corresponding
+  retained reports, including the intentionally improved interpolation
+  owner. Both ECL dispatch reports are unchanged. All four artifact hashes
+  verified. Input SHA-256:
+  `632c0c709ccab71ab496dd892cc0c36e99f0e9df4ee1150b493bca38748878e6`;
+  EXE SHA-256: `f49f22aecf073eea359eb95316de3da35b6d384a9bc5bfd654c99e028932b811`.
+  No newly closed complete owner, full-project cold replay or Factory acceptance.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
