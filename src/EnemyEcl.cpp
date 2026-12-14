@@ -970,28 +970,24 @@ int EnemyData::ecl_run_over_300()
         }
         f32 initial = pv->angle.value;
         // The goal as an offset from the current angle, the short way round.
-        f32 delta;
-        if (angle - initial <= ZUN_PI)
+        if (angle - initial > ZUN_PI)
         {
-            if (initial - angle > ZUN_PI)
-            {
-                delta = angle - (initial - ZUN_2PI);
-            }
-            else
-            {
-                delta = angle - initial;
-            }
+            angle -= initial + ZUN_2PI;
+        }
+        else if (initial - angle > ZUN_PI)
+        {
+            angle -= initial - ZUN_2PI;
         }
         else
         {
-            delta = angle - (initial + ZUN_2PI);
+            angle -= initial;
         }
         angle_i->end_time = get_int_arg(0);
         angle_i->method = mode;
         angle_i->bezier_1 = 0.0f;
         angle_i->bezier_2 = 0.0f;
         angle_i->initial = initial;
-        angle_i->goal = delta + initial;
+        angle_i->goal = angle + initial;
         angle_i->reset();
         pv->flags &= ~POSVEL_MODE_MASK;
         break;

@@ -2714,3 +2714,29 @@ case-offset mismatches (20 exact); the other two small dispatch tables remain
 unresolved. This is a real source/control-flow improvement, not an exact owner
 claim. Next compare a retained `delta = angle - initial` local before the nested
 branch to recover the remaining six bytes without regressing the laser cases.
+
+
+## 2026-12-14 — restore the in-place angular displacement
+
+The 441/443 path now reuses the decoded angle as the wrapped displacement
+rather than introducing a separate delta. The target compares the difference
+against pi first (COMISS followed by JBE), then tests the opposite difference.
+The source restores that ordered greater-than test, including its unordered
+floating-point behavior, and keeps the subsequent additions and subtractions
+in their original order.
+
+The local 441 span is 530/531 bytes, compared with the prior 525/531.
+The original direction of the first comparison is restored. The final store
+sequence still differs: the candidate uses the angle's memory operand for
+the goal addition and stores the initial value early. The complete owner
+remains 21,404/21,408 bytes and incomplete. The 702-byte remap is unchanged;
+20/174 primary case starts agree. The mean absolute case-start displacement
+increases from 6.74 to 7.57 bytes, so this is a local control-flow and
+value-lifetime recovery, not an overall dispatch match. All 71 previously
+passing owners in the 79-owner Enemy/ECL scope retain their local verdicts.
+
+Rejected controls: the mode-first 405 rewrite produces a 781-byte arm (target
+773); removing all three legacy angle self-stores without recovering their
+natural lifetime produces a 488-byte 441 arm. Neither is retained.
+Evidence: `.analysis/gpt-web-20261214-r42/`, particularly
+`angle-inplace.json`, `angle-inplace-scope.json` and the baseline case report.
