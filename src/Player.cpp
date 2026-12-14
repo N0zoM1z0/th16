@@ -956,10 +956,10 @@ HARNESS_CALLED i32 Player::compute_damage_to_enemy(Float3 *pos, Float2 *size, f3
 
 // Whether a point lies outside the playfield (written as the negated
 // tests, which the original's comparisons follow).
-static __forceinline i32 is_off_screen(Float3 *pos)
+static __forceinline bool is_off_screen(const Float3 &pos)
 {
-    return pos->x <= g_early_arcade_offset_x || pos->x >= g_early_arcade_offset_x + 384.0f ||
-           pos->y <= g_early_arcade_offset_y || pos->y >= g_early_arcade_offset_y + 448.0f;
+    return pos.x <= g_early_arcade_offset_x || pos.x >= g_early_arcade_offset_x + 384.0f ||
+           pos.y <= g_early_arcade_offset_y || pos.y >= g_early_arcade_offset_y + 448.0f;
 }
 
 static __forceinline void tick_bullet_age(ZunTimer *timer)
@@ -996,7 +996,7 @@ i32 Player::tick_bullets()
         {
             continue;
         }
-        ShtShooter *shooter = g_Player->get_shooter(bullet->shooter_ref);
+        const ShtShooter *shooter = g_Player->get_shooter(bullet->shooter_ref);
         if (shooter->func_on_tick != NULL && shooter->func_on_tick(bullet) != 0)
         {
             continue;
@@ -1020,8 +1020,8 @@ i32 Player::tick_bullets()
             vm->write_sprite_corners(corners);
             // Bullets (other than lasers) older than 15 frames go away once
             // their sprite is entirely off screen.
-            if (bullet->age.current >= 15 && is_off_screen(&corners[0]) && is_off_screen(&corners[1]) &&
-                is_off_screen(&corners[2]) && is_off_screen(&corners[3]))
+            if (bullet->age.current >= 15 && is_off_screen(corners[0]) && is_off_screen(corners[1]) &&
+                is_off_screen(corners[2]) && is_off_screen(corners[3]))
             {
                 delete_vm_and_clear(bullet->anm_id);
                 bullet->state = PLAYER_BULLET_FREE;
@@ -1339,10 +1339,10 @@ i32 Player::move()
     run_right:
         anm_file->copy_vm_and_run(&vm, right_script);
     }
-    attempted_velocity.x = horizontal.value;
-    attempted_velocity.y = vertical.value;
-    inner.attempted_delta_pos_subpixel.x = horizontal.value * g_game_speed;
-    inner.attempted_delta_pos_subpixel.y = vertical.value * g_game_speed;
+    const Int2 attempted = {horizontal.value, vertical.value};
+    attempted_velocity = attempted;
+    inner.attempted_delta_pos_subpixel.x = attempted.x * g_game_speed;
+    inner.attempted_delta_pos_subpixel.y = attempted.y * g_game_speed;
     if (attempted_direction != 0)
     {
         inner.last_nonzero_delta_pos_subpixel = inner.attempted_delta_pos_subpixel;
