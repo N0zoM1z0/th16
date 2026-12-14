@@ -38,7 +38,7 @@ i32 AnmManager::queue_screen_copy(i32 anm_slot, i32 entry, i32 src_x, i32 src_y,
 HARNESS_CALLED i32 AnmManager::copy_screen_to_sprite(AnmId id, i32 src_x, i32 src_y, i32 src_width, i32 src_height)
 {
     AnmVm *vm = get_vm_or_clear(id);
-    AnmLoadedSprite *sprite = &loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id];
+    const AnmLoadedSprite *sprite = &loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id];
     return queue_screen_copy(vm->anm_loaded_index, sprite->image_file_num_in_anm, src_x, src_y, src_width,
                              src_height, (i32)sprite->start_pixel_inclusive.x, (i32)sprite->start_pixel_inclusive.y,
                              (i32)sprite->sprite_width, (i32)sprite->sprite_height);
