@@ -261,7 +261,7 @@ void AnmVm::update_special_vertices()
     case ANM_RENDER_TEX_CIRCLE: {
         i32 n = int_vars[0] - 1;
         f32 angle = rotation.z;
-        RenderVertex144 *vertex = (RenderVertex144 *)extra_data;
+        RenderVertex144 *vertex = static_cast<RenderVertex144 *>(extra_data);
         f32 angle_step = ZUN_2PI / n;
         f32 v_step = (f32)int_vars[1] / n;
         Float3 pos;
@@ -291,20 +291,20 @@ void AnmVm::update_special_vertices()
         {
             do
             {
-                vertex->pos.w = 1.0f;
+                vertex->position.rhw = 1.0f;
                 vertex->diffuse = color_outer;
                 vertex->uv.x = uv_scroll_pos.x + uv_quad_of_sprite[0].x;
                 vertex->uv.y = uv_scroll_pos.y + v;
                 anm_sincosmul(&vertex->position.xyz, angle, outer);
-                vertex->pos.z = 0.0f;
+                vertex->position.xyz.z = 0.0f;
                 vertex->position.xyz += pos;
                 vertex++;
-                vertex->pos.w = 1.0f;
+                vertex->position.rhw = 1.0f;
                 vertex->diffuse = color_inner;
                 vertex->uv.x = uv_quad_of_sprite[1].x + uv_scroll_pos.x;
                 vertex->uv.y = uv_scroll_pos.y + v;
                 anm_sincosmul(&vertex->position.xyz, angle, inner);
-                vertex->pos.z = 0.0f;
+                vertex->position.xyz.z = 0.0f;
                 vertex->position.xyz += pos;
                 v += v_step;
                 angle += angle_step;
@@ -312,10 +312,10 @@ void AnmVm::update_special_vertices()
                 angle = wrap_angle(angle);
             } while (--n != 0);
         }
-        RenderVertex144 *first = (RenderVertex144 *)extra_data;
+        RenderVertex144 *first = static_cast<RenderVertex144 *>(extra_data);
         vertex[0] = first[0];
         vertex[0].uv.y = uv_scroll_pos.y + v;
-        first = (RenderVertex144 *)extra_data;
+        first = static_cast<RenderVertex144 *>(extra_data);
         vertex[1] = first[1];
         vertex[1].uv.y = uv_scroll_pos.y + v;
         break;
@@ -325,7 +325,7 @@ void AnmVm::update_special_vertices()
         f32 start = wrap_angle(rotation.z - rotation.x * 0.5f);
         i32 n = int_vars[0];
         f32 v = 0.0f;
-        RenderVertex144 *vertex = (RenderVertex144 *)extra_data;
+        RenderVertex144 *vertex = static_cast<RenderVertex144 *>(extra_data);
         f32 angle_step = rotation.x / (n - 1);
         f32 v_step = (f32)int_vars[1] / (n - 1);
         Float3 pos;
@@ -362,19 +362,19 @@ void AnmVm::update_special_vertices()
         {
             do
             {
-                vertex[0].pos.w = 1.0f;
+                vertex[0].position.rhw = 1.0f;
                 vertex[0].diffuse = color;
                 vertex[0].uv.x = uv_scroll_pos.x + uv_quad_of_sprite[0].x;
                 vertex[0].uv.y = uv_scroll_pos.y + v;
                 anm_sincosmul(&vertex[0].position.xyz, angle, outer);
-                vertex[0].pos.z = 0.0f;
+                vertex[0].position.xyz.z = 0.0f;
                 vertex[0].position.xyz += pos;
-                vertex[1].pos.w = 1.0f;
+                vertex[1].position.rhw = 1.0f;
                 vertex[1].diffuse = color;
                 vertex[1].uv.x = uv_quad_of_sprite[1].x + uv_scroll_pos.x;
                 vertex[1].uv.y = uv_scroll_pos.y + v;
                 anm_sincosmul(&vertex[1].position.xyz, angle, inner);
-                vertex[1].pos.z = 0.0f;
+                vertex[1].position.xyz.z = 0.0f;
                 vertex[1].position.xyz += pos;
                 vertex += 2;
                 v = v_step + v;
@@ -392,7 +392,7 @@ void AnmVm::update_special_vertices()
         f32 segment_count = static_cast<f32>(n - 1);
         f32 angle_step = width / segment_count;
         f32 v = 0.0f;
-        RenderVertexXyzDiffuseTex *vertex = (RenderVertexXyzDiffuseTex *)extra_data;
+        RenderVertexXyzDiffuseTex *vertex = static_cast<RenderVertexXyzDiffuseTex *>(extra_data);
         f32 v_step = (f32)int_vars[1] / segment_count;
         D3DCOLOR color = (flags_lo & ANM_VM_COLOR_MODE_MASK) ? color_2.d3d : color_1.d3d;
         f32 y = float_vars[1] * 0.5f;

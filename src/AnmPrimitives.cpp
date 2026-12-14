@@ -66,17 +66,17 @@ HARNESS_CALLED i32 AnmManager::draw_rect(f32 x, f32 y, f32 width, f32 height, f3
         y2 = y3 = 0.0f;
         break;
     }
-    vertices[0].pos.x = x0 * c - y0 * s + x;
-    vertices[0].pos.y = x0 * s + y0 * c + y;
-    vertices[1].pos.x = x1 * c - y1 * s + x;
-    vertices[1].pos.y = x1 * s + y1 * c + y;
-    vertices[2].pos.x = x2 * c - y2 * s + x;
-    vertices[2].pos.y = x2 * s + y2 * c + y;
-    vertices[3].pos.x = x3 * c - y3 * s + x;
-    vertices[3].pos.y = x3 * s + y3 * c + y;
+    vertices[0].position.xyz.x = x0 * c - y0 * s + x;
+    vertices[0].position.xyz.y = x0 * s + y0 * c + y;
+    vertices[1].position.xyz.x = x1 * c - y1 * s + x;
+    vertices[1].position.xyz.y = x1 * s + y1 * c + y;
+    vertices[2].position.xyz.x = x2 * c - y2 * s + x;
+    vertices[2].position.xyz.y = x2 * s + y2 * c + y;
+    vertices[3].position.xyz.x = x3 * c - y3 * s + x;
+    vertices[3].position.xyz.y = x3 * s + y3 * c + y;
     vertices[0].diffuse = vertices[2].diffuse = color_1;
-    vertices[0].pos.z = vertices[1].pos.z = vertices[2].pos.z = vertices[3].pos.z = 0.0f;
-    vertices[0].pos.w = vertices[1].pos.w = vertices[2].pos.w = vertices[3].pos.w = 1.0f;
+    vertices[0].position.xyz.z = vertices[1].position.xyz.z = vertices[2].position.xyz.z = vertices[3].position.xyz.z = 0.0f;
+    vertices[0].position.rhw = vertices[1].position.rhw = vertices[2].position.rhw = vertices[3].position.rhw = 1.0f;
     vertices[1].diffuse = vertices[3].diffuse = color_2;
     if (g_Supervisor.zwrite_enabled != 0)
     {
@@ -152,18 +152,18 @@ HARNESS_CALLED i32 AnmManager::draw_rect_outline(f32 x, f32 y, f32 width, f32 he
         y2 = y3 = 0.0f;
         break;
     }
-    vertices[0].pos.x = x0 * c - y0 * s + x;
-    vertices[0].pos.y = x0 * s + y0 * c + y;
-    vertices[1].pos.x = x1 * c - y1 * s + x;
-    vertices[1].pos.y = x1 * s + y1 * c + y;
-    vertices[3].pos.x = x2 * c - y2 * s + x;
-    vertices[3].pos.y = x2 * s + y2 * c + y;
-    vertices[2].pos.x = x3 * c - y3 * s + x;
-    vertices[2].pos.y = x3 * s + y3 * c + y;
+    vertices[0].position.xyz.x = x0 * c - y0 * s + x;
+    vertices[0].position.xyz.y = x0 * s + y0 * c + y;
+    vertices[1].position.xyz.x = x1 * c - y1 * s + x;
+    vertices[1].position.xyz.y = x1 * s + y1 * c + y;
+    vertices[3].position.xyz.x = x2 * c - y2 * s + x;
+    vertices[3].position.xyz.y = x2 * s + y2 * c + y;
+    vertices[2].position.xyz.x = x3 * c - y3 * s + x;
+    vertices[2].position.xyz.y = x3 * s + y3 * c + y;
     *(D3DXVECTOR2 *)&vertices[4].pos = *(D3DXVECTOR2 *)&vertices[0].pos;
     vertices[0].diffuse = vertices[3].diffuse = vertices[4].diffuse = color_1;
-    vertices[0].pos.z = vertices[1].pos.z = vertices[2].pos.z = vertices[3].pos.z = vertices[4].pos.z = 0.0f;
-    vertices[0].pos.w = vertices[1].pos.w = vertices[2].pos.w = vertices[3].pos.w = vertices[4].pos.w = 1.0f;
+    vertices[0].position.xyz.z = vertices[1].position.xyz.z = vertices[2].position.xyz.z = vertices[3].position.xyz.z = vertices[4].position.xyz.z = 0.0f;
+    vertices[0].position.rhw = vertices[1].position.rhw = vertices[2].position.rhw = vertices[3].position.rhw = vertices[4].position.rhw = 1.0f;
     vertices[1].diffuse = vertices[2].diffuse = color_2;
     if (g_Supervisor.zwrite_enabled != 0)
     {
@@ -237,13 +237,13 @@ HARNESS_CALLED i32 AnmManager::draw_line(f32 x, f32 y, f32 length, f32 angle, D3
         end = 0.0f;
         break;
     }
-    vertices[0].pos.x = start * c - offset * s + x;
-    vertices[0].pos.y = start * s + offset * c + y;
-    vertices[1].pos.x = end * c - offset * s + x;
+    vertices[0].position.xyz.x = start * c - offset * s + x;
+    vertices[0].position.xyz.y = start * s + offset * c + y;
+    vertices[1].position.xyz.x = end * c - offset * s + x;
     vertices[1].pos[1] = end * s + offset * c + y;
     vertices[0].diffuse = color_1;
-    vertices[0].pos.z = vertices[1].pos.z = 0.0f;
-    vertices[0].pos.w = vertices[1].pos.w = vertices[2].pos.w = vertices[3].pos.w = vertices[4].pos.w = 1.0f;
+    vertices[0].position.xyz.z = vertices[1].position.xyz.z = 0.0f;
+    vertices[0].position.rhw = vertices[1].position.rhw = vertices[2].position.rhw = vertices[3].position.rhw = vertices[4].position.rhw = 1.0f;
     vertices[1].diffuse = color_2;
     if (g_Supervisor.zwrite_enabled != 0)
     {
@@ -288,10 +288,10 @@ HARNESS_CALLED i32 AnmManager::draw_circle(f32 x, f32 y, f32 radius, f32 angle, 
     }
     flush_sprites();
     vertices->diffuse = center_color;
-    vertices->pos.x = x;
-    vertices->pos.y = y;
-    vertices->pos.z = 0.0f;
-    vertices->pos.w = 1.0f;
+    vertices->position.xyz.x = x;
+    vertices->position.xyz.y = y;
+    vertices->position.xyz.z = 0.0f;
+    vertices->position.rhw = 1.0f;
     vertices++;
     f32 step = ZUN_2PI / count;
     if (count + 1 > 0)
@@ -300,11 +300,11 @@ HARNESS_CALLED i32 AnmManager::draw_circle(f32 x, f32 y, f32 radius, f32 angle, 
         for (i32 i = 0; i < count + 1; i++)
         {
             primitive_sincosmul(&vertices->position.xyz, a, radius);
-            vertices->pos.x = vertices->pos.x + x;
-            vertices->pos.z = 0.0f;
-            vertices->pos.w = 1.0f;
+            vertices->position.xyz.x = vertices->position.xyz.x + x;
+            vertices->position.xyz.z = 0.0f;
+            vertices->position.rhw = 1.0f;
             vertices->diffuse = edge_color;
-            vertices->pos.y = vertices->pos.y + y;
+            vertices->position.xyz.y = vertices->position.xyz.y + y;
             vertices++;
             a = wrap_angle(a + step);
         }
@@ -353,10 +353,10 @@ HARNESS_CALLED i32 AnmManager::draw_circle_outline(f32 x, f32 y, f32 radius, f32
     for (i32 i = 0; i < count + 1; i++)
     {
         primitive_sincosmul(&vertices->position.xyz, a, radius);
-        vertices->pos.x = x + vertices->pos.x;
-        vertices->pos.y = y + vertices->pos.y;
-        vertices->pos.z = 0.0f;
-        vertices->pos.w = 1.0f;
+        vertices->position.xyz.x = x + vertices->position.xyz.x;
+        vertices->position.xyz.y = y + vertices->position.xyz.y;
+        vertices->position.xyz.z = 0.0f;
+        vertices->position.rhw = 1.0f;
         vertices->diffuse = color;
         vertices++;
         a = wrap_angle(a + step);
@@ -402,18 +402,18 @@ HARNESS_CALLED i32 AnmManager::draw_ring(f32 x, f32 y, f32 radius, f32 width, f3
     for (i32 i = 0; i < count + 1; i++)
     {
         primitive_sincosmul(&vertices->position.xyz, a, inner);
-        vertices->pos.x = vertices->pos.x + x;
-        vertices->pos.z = 0.0f;
-        vertices->pos.w = 1.0f;
+        vertices->position.xyz.x = vertices->position.xyz.x + x;
+        vertices->position.xyz.z = 0.0f;
+        vertices->position.rhw = 1.0f;
         vertices->diffuse = color;
-        vertices->pos.y = vertices->pos.y + y;
+        vertices->position.xyz.y = vertices->position.xyz.y + y;
         vertices++;
         primitive_sincosmul(&vertices->position.xyz, a, outer);
-        vertices->pos.x = vertices->pos.x + x;
-        vertices->pos.z = 0.0f;
-        vertices->pos.w = 1.0f;
+        vertices->position.xyz.x = vertices->position.xyz.x + x;
+        vertices->position.xyz.z = 0.0f;
+        vertices->position.rhw = 1.0f;
         vertices->diffuse = color;
-        vertices->pos.y = vertices->pos.y + y;
+        vertices->position.xyz.y = vertices->position.xyz.y + y;
         vertices++;
         a = wrap_angle(a + step);
     }
