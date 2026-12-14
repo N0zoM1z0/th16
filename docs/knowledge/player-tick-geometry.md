@@ -280,3 +280,23 @@ effect creation. Keep the
 recovered call sequences while fixing the store order and constant
 lifetime. Source and disassembly controls are in
 `.analysis/player-move-turn-lifetimes/`.
+
+### 2026-12-14 — rightward animation tail and subpixel inputs
+
+The focused effect creation now names its ANM file before constructing the
+handle, as the timed-effect path already does. The right-turn and right-idle
+cases share the real animation initialization tail, rather than leaving the
+compiler to merge right-turn with left-idle. The two integer subpixel deltas
+are computed before publishing the velocity fields. The right-turn path
+skips the later zero-horizontal tests, which cannot hold for that path.
+
+Together these changes preserve the 1,676-byte complete owner and increase
+the locally matched bytes from 1,036 to 1,228. The normalized instruction
+alignment diagnostic rises from 324 to 340 of 362 original instructions;
+the full owner is still a mismatch. The 214-owner comparison retains 183
+local exact, 20 incomplete and 11 mismatch, with no other row's verdict,
+extent or matched-byte count changed. Evidence:
+`.analysis/gpt-web-20261214-r76/right-tail-scope.json` and the two linked
+images in that directory. The old frontier's individual residual offsets
+are not automatically superseded by the new aggregate count. The focus
+scale and remaining branch displacement differences still require work.

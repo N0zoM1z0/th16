@@ -1280,8 +1280,8 @@ i32 Player::move()
         if (inner.anm_id_focused_hitbox.id == 0)
         {
             // effect.anm's focused hitbox.
-            inner.anm_id_focused_hitbox = *::new (&horizontal.effect) AnmId(
-                g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT]->create_effect(0x1a, 0xe, NULL));
+            AnmLoaded *effect_file = g_EffectManager->anm_files[EFFECT_ANM_FILE_EFFECT];
+            inner.anm_id_focused_hitbox = *::new (&horizontal.effect) AnmId(effect_file->create_effect(0x1a, 0xe, NULL));
         }
         AnmVm *vm = get_vm_or_clear(inner.anm_id_focused_hitbox);
         if (vm != NULL)
@@ -1327,15 +1327,13 @@ i32 Player::move()
         vm->root_vm = NULL;
         vm->run();
     }
+    i32 right_script;
     if (horizontal.value > 0 && attempted_velocity.x <= 0)
     {
-        AnmVm *vm = &this->vm;
-        anm_file->copy_vm(vm, PLAYER_SCRIPT_TURN_RIGHT);
-        vm->parent_vm = NULL;
-        vm->root_vm = NULL;
-        vm->run();
+        right_script = PLAYER_SCRIPT_TURN_RIGHT;
+        goto run_right;
     }
-    else if (horizontal.value == 0 && attempted_velocity.x < 0)
+    if (horizontal.value == 0 && attempted_velocity.x < 0)
     {
         AnmVm *vm = &this->vm;
         anm_file->copy_vm(vm, PLAYER_SCRIPT_LEFT_TO_IDLE);
@@ -1345,8 +1343,10 @@ i32 Player::move()
     }
     if (horizontal.value == 0 && attempted_velocity.x > 0)
     {
+        right_script = PLAYER_SCRIPT_RIGHT_TO_IDLE;
+    run_right:
         AnmVm *vm = &this->vm;
-        anm_file->copy_vm(vm, PLAYER_SCRIPT_RIGHT_TO_IDLE);
+        anm_file->copy_vm(vm, right_script);
         vm->parent_vm = NULL;
         vm->root_vm = NULL;
         vm->run();
@@ -1361,8 +1361,10 @@ i32 Player::move()
     }
     Int2 &velocity = inner.velocity_subpixel;
     Int2 &position = inner.pos_subpixel;
-    velocity.y = (i32)inner.attempted_delta_pos_subpixel.y;
-    velocity.x = (i32)inner.attempted_delta_pos_subpixel.x;
+    i32 velocity_y = (i32)inner.attempted_delta_pos_subpixel.y;
+    i32 velocity_x = (i32)inner.attempted_delta_pos_subpixel.x;
+    velocity.y = velocity_y;
+    velocity.x = velocity_x;
     position.x += velocity.x;
     position.y += velocity.y;
     if (inner.pos_subpixel.x < PLAYER_MIN_X * 128)
