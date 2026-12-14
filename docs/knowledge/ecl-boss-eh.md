@@ -2770,3 +2770,24 @@ both laser angle steps while retaining every scoped verdict and extent.
 Other volatile-removal controls (curve angle reads, infinite laser
 position updates, and the rising burst angle store) lose local passes
 and are restored.
+
+## 2026-12-14 — SDK vector addition for moveReset
+
+The original 427 arm folds the relative coordinates into the absolute
+position using three interleaved loads/adds/stores, each loading the
+relative coordinate first. The existing SDK `D3DXVec3Add` with the absolute
+position as output and relative position as the first input recovers all
+three instructions per axis. Keep the existing subsequent reset order:
+removing the old volatile flag access moves the final velocity Z write
+after the flags. The retained 292-byte arm aligns all its instructions
+with the target (previous diagnostic ratio 0.9444).
+
+This changes global scheduling in the incomplete upper interpreter. The
+416/417 arm returns from 154 to the target 150 bytes, and 549's normalized
+instruction ratio reaches 1.0 (previously 0.6667). The 502 loop alignment
+now adds four bytes and 560 takes the short instead of the near exit.
+The full extent is 21,404 rather than 21,408; the primary table is four
+bytes early. The primary remap remains unchanged, 20/174 starts agree,
+and mean absolute start drift drops from 8.30 to 7.57. This is a local
+source recovery with a complete-owner extent tradeoff, not exact credit.
+See the r86 `move-reset-vector-old-flag-cases.txt` and `move-retained.json`.
