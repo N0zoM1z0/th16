@@ -1228,7 +1228,7 @@ i32 LaserLineInf::cancel_as_bomb_circle(Float3 *center, f32 radius, i32 mode, i3
         return 0;
     }
     Float3 origin = position;
-    register Float3 *center_ptr = center;
+    const Float3 *center_ptr = center;
     i32 count = 0;
     f32 dist = 8.0f;
     i32 i = 0;
@@ -3273,7 +3273,7 @@ DECOMP_NOINLINE void LaserLineInf::run_ex()
 {
     while (ex_index < 0x12)
     {
-        register i32 index = ex_index;
+        const i32 index = ex_index;
         BulletEx *ex = &inner.ex[index];
         if (ex->type == 0)
         {
