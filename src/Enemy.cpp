@@ -900,7 +900,8 @@ void EnemyDrop::eject_all_drops(D3DXVECTOR3 *pos)
 
 // The random distance is read again for the horizontal spread product, and
 // the drop origin X is captured before scaling the two offsets. These
-// operand lifetimes reproduce the target's local load/arithmetic order.
+// operand lifetimes recover the load order, but the horizontal product
+// and origin X still exchange registers (three differing bytes).
 // FUNCTION: TH16 0x41d700
 void EnemyDrop::eject_extra_drops(D3DXVECTOR3 *pos)
 {

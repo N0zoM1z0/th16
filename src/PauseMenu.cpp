@@ -424,7 +424,9 @@ inline void *operator new(size_t, AnmId *slot) noexcept
     return slot;
 }
 
-// TODO: recover the snapshot frame's temporary and rectangle slot reuse.
+// The temporary and rectangle stack homes now agree with the target.
+// Remaining difference: the texture index and source-surface scheduling
+// produce a 463-byte candidate for the 464-byte owner.
 // FUNCTION: TH16 0x43ef20
 void PauseMenu::take_snapshot()
 {
