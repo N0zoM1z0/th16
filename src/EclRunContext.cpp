@@ -466,8 +466,8 @@ HARNESS_CALLED i32 EclRunContext::call_sub(EclRunContext *dest, i32 start, i32 u
     // Call arguments follow the variable-length subroutine name. Their type
     // tags are byte-addressed, while the value word is read at a four-byte
     // aligned offset from the instruction's argument area.
-    register u8 *arg_base = (u8 *)ins;
-    EclStackItem *arg_values = ins->args;
+    const EclStackItem *arg_values = ins->args;
+    const u8 *arg_base = reinterpret_cast<const u8 *>(arg_values);
     i32 i = start_index + 1;
     if (i < ins->param_count)
     {
@@ -476,7 +476,7 @@ HARNESS_CALLED i32 EclRunContext::call_sub(EclRunContext *dest, i32 start, i32 u
         do
         {
             const EclCallArg &arg = *reinterpret_cast<const EclCallArg *>(
-                arg_base + arg_offset + offsetof(EclRawInstr, args) - offsetof(EclCallArg, value));
+                arg_base + arg_offset - offsetof(EclCallArg, value));
             if (arg.type_from == ECL_CALL_FLOAT || arg.type_from == ECL_CALL_GLOBAL_FLOAT)
             {
                 f32 value = pop_float_arg_given_value(
