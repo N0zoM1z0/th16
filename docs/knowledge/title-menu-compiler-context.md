@@ -719,3 +719,16 @@ loops and expands the replay owner to 1,448 bytes. Restricting a const name
 pointer to the save branch retains the original 1,432-byte mapping failure.
 Both are restored (`replay-name-cursor-strict.json` and
 `replay-save-name-binding-crypt-select-strict.json`).
+
+## 2026-12-14 — interrupt and immediate run
+
+`TitleInf::interrupt_child_and_run` (0x44a700) uses the existing
+`AnmVm::interrupt_and_run` operation. Its inline call boundary restores the
+one-word frame and the matching epilogue: the former 127-byte candidate
+now passes the local strict comparison of all 129 bytes. The temporary
+surface-lifetime experiment in the loader is restored. The focused
+173-owner report preserves the preceding exact owners in the overlapping
+scope; the menu helper is the only changed verdict there. The complete
+ANM interpreter remains a local exact owner at 14,177 bytes.
+See the r84 `title-leaf-scope.json` and ordinary linked images under
+`.analysis/`. Factory acceptance remains unsubmitted.

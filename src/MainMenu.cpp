@@ -85,8 +85,7 @@ HARNESS_CALLED void TitleInf::interrupt_child(i32 index, i32 script, i32 interru
 void TitleInf::interrupt_child_and_run(i32 index, i32 script, i32 interrupt)
 {
     AnmVm *vm = find_child_of(anm_ids[index], script);
-    vm->interrupt(interrupt);
-    vm->run();
+    vm->interrupt_and_run(interrupt);
 }
 
 // FUNCTION: TH16 0x44a790
