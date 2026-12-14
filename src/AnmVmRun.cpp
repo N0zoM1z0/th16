@@ -1211,7 +1211,11 @@ i32 AnmVm::run()
             AnmRgb initial;
             anm_rgb(&initial, color_1.r, color_1.g, color_1.b);
             AnmRgb goal;
-            anm_rgb(&goal, ANM_INT(2), ANM_INT(3), ANM_INT(4));
+            // Resolve B, G and R in order before constructing the RGB value.
+            const i32 b = ANM_INT(4);
+            const i32 g = ANM_INT(3);
+            const i32 r = ANM_INT(2);
+            anm_rgb(&goal, r, g, b);
             set_rgb1_time(ANM_INT(0), (u8)ins->args[1].i, &initial, &goal);
             break;
         }
