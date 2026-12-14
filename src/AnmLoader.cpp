@@ -52,7 +52,7 @@ i32 AnmLoaded::load(const char *path)
     d3d = (AnmLoadedD3D *)malloc(num_entries * sizeof(AnmLoadedD3D));
     memset(d3d, 0, num_entries * sizeof(AnmLoadedD3D));
     sprites = (AnmLoadedSprite *)malloc(num_sprites * sizeof(AnmLoadedSprite));
-    scripts = (u8 **)malloc(num_scripts * sizeof(u8 *));
+    scripts = static_cast<AnmRawInstr **>(malloc(num_scripts * sizeof(AnmRawInstr *)));
     script_count = num_scripts;
     sprite_count = num_sprites;
     AnmRawEntry *entry = data;
@@ -439,7 +439,7 @@ HARNESS_CALLED i32 AnmManager::setup_entry(AnmLoaded *anm, i32 index, i32 first_
     const AnmRawScriptEntry *script = reinterpret_cast<const AnmRawScriptEntry *>(offsets);
     for (i32 i = 0; i < entry->num_scripts; i++, script++)
     {
-        anm->scripts[first_script++] = (u8 *)entry + script->instruction_offset;
+        anm->scripts[first_script++] = reinterpret_cast<AnmRawInstr *>(reinterpret_cast<u8 *>(entry) + script->instruction_offset);
     }
     return 1;
 }

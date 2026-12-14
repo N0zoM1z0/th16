@@ -640,6 +640,18 @@ struct AnmRawInstr
         AnmCountedJumpOperands counted_jump;
         AnmCompareJumpOperands compare_jump;
     };
+
+    // Instructions are variable-length records; all script cursors and
+    // displacements are byte offsets, not indexes into a fixed array.
+    AnmRawInstr *at_offset(i32 byte_offset)
+    {
+        return reinterpret_cast<AnmRawInstr *>(reinterpret_cast<u8 *>(this) + byte_offset);
+    }
+
+    AnmRawInstr *next_instruction()
+    {
+        return at_offset(offset_to_next);
+    }
 };
 static_assert(sizeof(AnmOpcode) == sizeof(i16), "ANM opcode is a signed 16-bit value");
 static_assert(offsetof(AnmRawInstr, time) == 4, "ANM instruction time offset");

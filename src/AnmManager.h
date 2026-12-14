@@ -159,7 +159,7 @@ struct AnmLoaded
     i32 script_count;
     i32 sprite_count;
     AnmLoadedSprite *sprites;
-    u8 **scripts;
+    AnmRawInstr **scripts;
     // One per entry.
     AnmLoadedD3D *d3d;
     // Nonzero while the textures are still being created: the index (plus

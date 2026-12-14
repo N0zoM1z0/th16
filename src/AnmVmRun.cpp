@@ -539,7 +539,7 @@ i32 AnmVm::run()
         i32 fallback_offset = 0;
         i32 offset = 0;
         AnmRawInstr *fallback = NULL;
-        ins = (AnmRawInstr *)g_AnmManager->loaded_anms[anm_loaded_index]->scripts[script_id];
+        ins = g_AnmManager->loaded_anms[anm_loaded_index]->scripts[script_id];
         while (!(ins->opcode == ANM_OP_INTERRUPT_LABEL && pending_interrupt == ins->args[0].i) &&
                ins->opcode != ANM_OP_END)
         {
@@ -549,7 +549,7 @@ i32 AnmVm::run()
                 fallback_offset = offset;
             }
             offset += ins->offset_to_next;
-            ins = (AnmRawInstr *)((u8 *)ins + ins->offset_to_next);
+            ins = ins->next_instruction();
         }
         flags_lo &= ~ANM_VM_STOPPED;
         pending_interrupt = 0;
@@ -572,7 +572,7 @@ i32 AnmVm::run()
 
     for (;;)
     {
-        ins = (AnmRawInstr *)(g_AnmManager->loaded_anms[anm_loaded_index]->scripts[script_id] + instr_offset);
+        ins = reinterpret_cast<AnmRawInstr *>(reinterpret_cast<u8 *>(g_AnmManager->loaded_anms[anm_loaded_index]->scripts[script_id]) + instr_offset);
         if (ins->time > script_time.current)
         {
             goto done;
