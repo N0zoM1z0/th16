@@ -95,6 +95,36 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `1f9bcda34da0f7ec37dc00b3d31508a9efdeca40137b3f944913a11edf3b0d35`.
   No new complete exact owner or Factory acceptance is claimed.
 
+## Latest r92 focused checkpoint
+
+- Source checkpoints: `133ef15` (packed STD fog color operands),
+  `d6f2fb5` (typed ANM entry traversal and image-name access), and
+  `d732430` (explicit ECL Bezier control vectors, retaining argument
+  evaluation order).
+- Verified incremental report: `.analysis/gpt-web-20261214-r92/final.json`.
+  196 owners: 173 exact, 17 incomplete, six mismatch. Every overlapping
+  verdict, extent and matched-byte count agrees with the three retained
+  stage, ANM and upper-ECL trial reports. No newly exact owner is claimed.
+  Stage remains 3204/3204 bytes, upper ECL 21404/21408, and lower ECL
+  7046/7046, with unresolved EH/switch identities. Upper ECL Bezier
+  425/426 retains its 442-byte span and 0.8256 normalized alignment;
+  the stack homes remain unresolved. The primary starts remain 20/174.
+- `AnmLoaded::load_entry` and `AnmManager::setup_entry` remain exact
+  (247/247 and 734/734 bytes); `load_next_entry` remains 467/485 matched
+  bytes. The wider entry accessor trial lost 21 matched bytes in
+  `setup_entry` and was narrowed to entry traversal/image-name access.
+  At that checkpoint the 20 changed `.text` bytes were all within 18
+  relocation words; `.data` and `.reloc` were unchanged.
+- Rejected controls: branch-local STD clock read shrinks the Stage extent
+  to 3200; 502/503 do-while traversal degrades normalized case alignment;
+  typed call-sub argument value changes the extent to 609 and loses
+  aligned instructions; lower ECL EQF/NEQF shared tail expands the owner
+  to 7074 with only 22/67 primary starts agreeing. These are restored.
+  The trial inputs, build logs and focused reports are in the r92 directory.
+- Input SHA-256: `4dd1166797dd25a70445519bc93f0b3f39c6f39f1ebabe5bcb6a0b73ccc888b4`.
+  EXE SHA-256: `e187691a0016c8a15b3bfc74cc735d499ae52e13a61416f0e2d1e5caba3235ad`.
+  Factory acceptance has not been submitted. No cold replay was run.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
