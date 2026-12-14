@@ -529,6 +529,39 @@ describe historical checkpoints, not the current executable.
   EXE SHA-256: `45a6fb7d7f3d9526eedb166dc4bacc917778a8b497e9c7009f1d32f2fb6f77f0`.
   No newly closed complete owner, full-project cold replay or Factory acceptance.
 
+## Latest r106 focused checkpoint
+
+- `0db885c` recovers the typed rectangle geometry test for curve-laser
+  segments and the actual `LaserCurveInner` split-allocation input. The
+  rectangle owner retains 1395/1411 bytes and 307/367 normalized aligned
+  instructions. The explicit short-head cleanup return loses five aligned
+  instructions at the same extent and is restored. All 147 scoped outcomes
+  agree with the preceding reports where available; the circle cancellation
+  and tick owners retain their complete 812- and 1305-byte local passes.
+- `6bf9da1` records the fan's 31 outer points and 33 stored vertices,
+  common radial-growth region and typed draw buffer. The 641-byte fan
+  initialization and 23-byte draw callback remain locally exact; the tick
+  remains 583/639 matched bytes. All 170 related outcomes are preserved.
+- Restored controls in `.analysis/gpt-web-20261214-r106/`: manual BGM name
+  copying reduces sound-thread matching from 1425/1428 to 1416/1428;
+  an ID cursor expands it to 1448, and the pan accessor is neutral. A named
+  preload-name slot gives 471/472 bytes but lowers normalized alignment
+  from 121/147 to 107/147. Seen spell-page digit indexing is neutral;
+  unseen indexing gives 1012 bytes with 242/268 aligned instructions
+  versus 245/268 at 1016; the seen character-base pointer gives 1033 bytes.
+  Typed strip/fan texture accessors reduce matches to 311/339 and 281/313.
+  Explicit fan center components give 580/639, center U expansion gives
+  635 bytes, loop V expansion is neutral, and a named origin accumulator
+  expands to 652. These controls are not retained.
+- Final incremental report `.analysis/gpt-web-20261214-r106/final.json`:
+  237 owners, 189 local exact, 35 incomplete and 13 mismatch. All 237
+  verdicts, extents and matched counts agree with applicable baselines
+  and retained reports. Upper ECL dispatch diagnostics are unchanged.
+  All four artifact hashes verified. Input SHA-256:
+  `70f41bedbb6e0432d6b5e2ce0290a61312f9d2771cab362344bc093a773ce8fa`;
+  EXE SHA-256: `4bf9f663a894ab3b2a002064bb75d67d05cd05c79ab1dccacf150efc13d50b87`.
+  No newly closed complete owner, full-project cold replay or Factory acceptance.
+
 ## How to resume
 
 Use repository ID `th16` and analysis provider `th16-ghidra`. The existing
