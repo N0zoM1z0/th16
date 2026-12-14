@@ -1091,7 +1091,7 @@ void Stage::interrupt_vms(i32 n)
 // FUNCTION: TH16 0x40b3b0
 i32 StageInner::run_std()
 {
-    StdInstr *ins = (StdInstr *)((u8 *)stage->script + cur_instr_offset);
+    const StdInstr *ins = reinterpret_cast<const StdInstr *>(reinterpret_cast<const u8 *>(stage->script) + cur_instr_offset);
     i32 now = time_in_stage.current;
     if (ins->time > now)
     {
@@ -1106,7 +1106,7 @@ i32 StageInner::run_std()
         case STD_JMP:
             time_in_stage.set_inline(ins->jump_operands().time);
             cur_instr_offset = ins->jump_operands().offset;
-            ins = (StdInstr *)((u8 *)stage->script + cur_instr_offset);
+            ins = reinterpret_cast<const StdInstr *>(reinterpret_cast<const u8 *>(stage->script) + cur_instr_offset);
             continue;
         // Also keeps how far the camera moved.
         case STD_POS:
@@ -1301,7 +1301,7 @@ i32 StageInner::run_std()
             break;
         }
         cur_instr_offset += ins->size;
-        ins = (StdInstr *)((u8 *)stage->script + cur_instr_offset);
+        ins = reinterpret_cast<const StdInstr *>(reinterpret_cast<const u8 *>(stage->script) + cur_instr_offset);
     } while (ins->time <= time_in_stage.current);
 ticked:
     time_in_stage.tick();
