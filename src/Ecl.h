@@ -623,6 +623,16 @@ class SptInf
     // context at the start of the named subroutine.
     int load_sub_by_name(const char *name);
 
+    // Start a subroutine from a specified ECL resource. Unlike a restart,
+    // this operation also installs the resource on the VM.
+    __forceinline void start_subroutine(SptResourceInf *resources, const char *name)
+    {
+        file_manager = resources;
+        context.current_context->cur_location.subroutine_index = file_manager->find_sub_by_name(name);
+        context.current_context->cur_location.offset_from_first_instruction = 0;
+        context.current_context->time = 0.0f;
+    }
+
     virtual int run_over_300();
     virtual int get_int_global(int var);
     virtual int *get_int_global_ptr(int var);

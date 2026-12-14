@@ -99,10 +99,7 @@ EnemyInf::EnemyInf(const char *sub_name)
         g_EnemyManager->inner.next_enemy_id + 1 == 0 ? 1 : g_EnemyManager->inner.next_enemy_id + 1;
     enemy.slowdown = 0.0f;
     unk_5748 = 0;
-    file_manager = g_EnemyManager->file_manager;
-    context.current_context->cur_location.subroutine_index = file_manager->find_sub_by_name(sub_name);
-    context.current_context->cur_location.offset_from_first_instruction = 0;
-    context.current_context->time = 0.0f;
+    start_subroutine(g_EnemyManager->file_manager, sub_name);
     enemy.life.is_spell = static_cast<EnemyLifeFlags>(enemy.life.is_spell & ~ENEMY_LIFE_KILL);
     enemy.life.current = 0;
     enemy.life.maximum = 0;
