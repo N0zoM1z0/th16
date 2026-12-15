@@ -124,3 +124,30 @@ checking the explicit return PC. Local names require the VAR metadata
 indirection; there are also two distinct lifetimes named `_entry$1`, so names
 alone do not identify them. These observations add no exact owner or Factory
 acceptance.
+
+## 2026-12-15 — reload-texture input and register schedule
+
+`AnmManager::reload_texture` (`0x46c8b0`) remains a 100-byte candidate
+against the 101-byte target. The target keeps `d3d`, `data` and `size` in
+EBX, EDI and ESI respectively; the candidate keeps `d3d` in EDI and
+`size` in ESI, and pushes the image pointer directly from its incoming
+stack slot. The target loads the texture through EAX before the field
+stores, whereas the candidate caches it in ECX after loading the
+manager pointer.
+
+The following local source controls did not close the owner and are
+restored:
+
+- `__restrict` on both `d3d` and `data` leaves the 100-byte candidate
+  and register roles unchanged.
+- Grouping `data` and `size` in a local `ReloadInput` aggregate is
+  scalarized and produces the same schedule.
+- Reordering the texture/surface declarations and moving the null
+  initialization changes stack reuse but produces a shorter owner;
+  it is not retained.
+
+The retained source now expresses the read-only API contract as
+`const void *data` in both the declaration and definition. This is a
+type-correctness improvement only: the focused build still reports
+100 bytes and an incomplete owner (`reload-const-final.json`). It does
+not claim to recover the target's EBX/EDI/ESI allocation.

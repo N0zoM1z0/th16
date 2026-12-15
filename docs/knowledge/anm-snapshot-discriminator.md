@@ -27,3 +27,31 @@ the target's EAX-to-ECX copy. The control is restored; its source, incremental
 build log, disassembly and strict result use the
 `.analysis/snapshot-id-before-publish` prefix. The restored owner remains
 235/227 in `.analysis/lzss-input-baseline.json`.
+
+## 2026-12-15 — discriminator copy order
+
+The complete 235-byte `allocate_snapshot_vm` candidate still matches
+227 bytes. In the heap-allocation branch the target computes the next
+discriminator in EAX, applies the zero-to-one conditional move, pushes
+the allocation size, copies EAX to ECX, then stores EAX to
+`next_snapshot_discriminator`. It uses ECX for the packed output ID.
+The candidate stores EAX to the global first and only then copies it
+to ECX. The eight differing bytes are this value-copy/store schedule;
+the remaining body agrees.
+
+The 2026-12-15 controls are restored:
+
+- A scalar local discriminator used for both the member store and
+  output ID selects EDX and produces a 234-byte candidate.
+- Constructing the packed ID through the local `AnmId` bitfields
+  before publishing the discriminator expands the candidate to 257
+  bytes.
+- Changing the output parameter from `i32 *` to `AnmId *` leaves the
+  allocator at 235/227, while both `store_snapshot_of_vm` and
+  `load_vm_tree` lose their previous complete local extents.
+
+Keep the original `i32 *` output parameter and the existing bitfield
+handle construction. The next useful step is to explain the actual
+EAX-to-ECX copy as a source value lifetime without changing the two
+callers or adding an artificial local. Focused reports are under
+`.analysis/gpt-web-20261215-r120/snapshot-*`.

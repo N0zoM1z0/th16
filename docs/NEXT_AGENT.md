@@ -1120,3 +1120,44 @@ verified archive and its manifest. In particular the reusable scripts are
 Use original and candidate image/JSON pairs from the same checkpoint.
 Older pre-December-14 private archives listed in historical docs are not
 present here; do not assume their raw payload can be restored.
+
+## 2026-12-15 session checkpoint
+
+Two source/analysis checkpoints were committed on `main`: `ace6b7e`
+makes the ANM reload image input read-only (`const void *`); `b07badd`
+records the focused upper-ECL, boss-damage and motion-leaf experiments.
+The reload type correction builds but does not change the 100/101-byte
+owner. No cold replay was run.
+
+Current large-owner frontiers remain:
+
+- `EnemyData::ecl_run_over_300` (`0x41dcb0`): 21,404/21,408 bytes;
+  20/174 primary case starts agree. A memberwise Bezier-vector trial
+  restores total extent and the 560 case span but worsens dispatch
+  mapping; it is restored. The MOVE_RESET body is 292 bytes and
+  instruction-aligned. Keep the 702-byte remap and prior exact owners.
+- `EnemyData::step_logic` (`0x41c330`): 2,195/2,207 bytes. Moving
+  `life_damage` to block or function scope does not change the raw vs.
+  selected damage register roles.
+
+Current leaf frontiers remain:
+
+- `PosVel::step` (`0x403110`): 696/700; target loads polar offset X
+  before velocity X, candidate reverses those register roles.
+- `EnemyDrop::eject_extra_drops` (`0x41d700`): 497/500; reversing
+  the source addition operands does not alter origin/scaled-X allocation.
+- `AnmManager::reload_texture` (`0x46c8b0`): 100/101; read-only input
+  typing is committed, but the target EBX/EDI/ESI schedule remains open.
+- `AnmManager::allocate_snapshot_vm` (`0x46f720`): 227/235; target
+  copies EAX to ECX before publishing the discriminator, candidate
+  does so after. Do not repeat the scalar-local or `AnmId *` trials.
+- `PauseMenu::take_snapshot` (`0x43ef20`): 463/464; frame, rectangles
+  and handle/source storage are retained; texture-entry register
+  scheduling remains unresolved.
+
+The detailed negative and positive observations are in
+`knowledge/ecl-boss-eh.md`, `knowledge/bullet-compiler-context.md`,
+`knowledge/anm-loader-compiler-inputs.md` and
+`knowledge/anm-snapshot-discriminator.md`. Continue with new source
+lifetime hypotheses and focused owner/caller audits; do not retain
+the rejected trials as if they were progress.
