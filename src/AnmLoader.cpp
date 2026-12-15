@@ -270,7 +270,7 @@ HARNESS_CALLED i32 AnmManager::load_texture_from_file(AnmLoadedD3D *d3d, i32 for
 
 // TODO: the original keeps d3d, data and size in ebx/edi/esi and loads the texture before the stores.
 // FUNCTION: TH16 0x46c8b0
-HARNESS_CALLED i32 AnmManager::reload_texture(AnmLoadedD3D *d3d, void *data, u32 size, i32 unused_3,
+HARNESS_CALLED i32 AnmManager::reload_texture(AnmLoadedD3D *d3d, const void *data, u32 size, i32 unused_3,
                                               i32 unused_4, i32 unused_5)
 {
     IDirect3DSurface9 *surface = NULL;

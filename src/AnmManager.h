@@ -844,7 +844,7 @@ struct AnmManager
     // 0x46c8b0. Loads an image file in memory into the top level of an
     // existing texture. The last three arguments are the same at every call
     // site; LTCG folded them. Does not use this.
-    HARNESS_CALLED i32 reload_texture(AnmLoadedD3D *d3d, void *data, u32 size, i32 unused_3, i32 unused_4,
+    HARNESS_CALLED i32 reload_texture(AnmLoadedD3D *d3d, const void *data, u32 size, i32 unused_3, i32 unused_4,
                                        i32 unused_5);
 
     // Frees the ANM file in a slot, if one is loaded there.
