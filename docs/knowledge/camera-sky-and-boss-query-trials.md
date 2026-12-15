@@ -111,3 +111,27 @@ every address/extent, all image base relocations and the entire raw `.text`.
 All trial game source is restored. Source-origin review remains open; Factory
 acceptance is not submitted. Preserve the incremental build graph and ignored
 evidence. No contents are pushed or published.
+
+
+## Follow-up damage register lifetime controls (2026-12-15)
+
+The focused `EnemyData::step_logic` build remains 2,195/2,207 bytes. The
+target carries raw damage in ESI, creates the dialogue-filtered selected
+damage in EBX, then carries scaled life damage in ECX. The current candidate
+keeps raw damage in EBX and selected damage in ESI. The ESI/EBX exchange is
+inside the large owner; it is not a missing helper call or a frame-size issue.
+
+The following ordinary C++ lifetime/expression controls were built and compared
+against the complete owner: declare `life_damage` at function scope and assign
+it after statistics; initialize it from `damage` before statistics; use a
+`const recorded_damage` alias for the statistics path; use that alias for both
+the statistics predicate and counters; split the ECL bonus into a named
+`bonus_damage`; reverse the bonus and pending-damage addition operands; and
+move `damage` itself to function scope. None changes the ESI/EBX allocation
+to the target roles. The named bonus form adds four bytes without fixing the
+registers. Every control is restored.
+
+The next experiment should observe the actual selected-damage value and its
+allocator priority through the statistics branch before another declaration
+shuffle. Do not repeat the early-life, recorded-alias or bonus-temporary
+controls.

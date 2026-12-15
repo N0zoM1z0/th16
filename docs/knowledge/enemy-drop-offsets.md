@@ -57,3 +57,21 @@ Constructing actual XY input points and adding them as vectors expands the
 owner to 537 bytes. Both controls retain all 61 earlier passes and are
 restored. The remaining question is which real input or result definition
 changes ADD coalescing while preserving the early origin read.
+
+
+## Additional source-shape controls (2026-12-15)
+
+The restored 500-byte baseline remains 497/500. Its three-byte difference is
+still the origin-X/scaled-X register exchange: the target uses XMM0 for origin
+X and XMM1 for the horizontal product; the candidate uses XMM1 for origin X
+and XMM0 for the product. The vertical product remains in XMM2.
+
+Additional incremental controls reverse the horizontal multiplication
+operands, reverse the X/Y offset assignment order, use direct position-field
+expressions, replace the `Float3` offset with `Float2`, use scalar horizontal
+and vertical offset locals, construct the offset vector in one expression,
+make origin X `const`/`register`/volatile, and mix a direct horizontal write
+with a separate vertical offset. None improves on 497/500; several preserve
+the 500-byte extent but worsen the instruction match. All controls are
+restored. Keep the original captured-origin plus volatile-distance source
+shape until a new value-lifetime observation explains the XMM0/XMM1 exchange.

@@ -1055,7 +1055,7 @@ Normalized instruction alignment is diagnostic only.
 | 0x442560 `Player::on_tick_body` | matched 2980/4540 | Preserve geometry span +0x8f5 and clock span target +0xf00, candidate +0xf01. Recover real clock and box value lifetimes. [Player geometry](knowledge/player-tick-geometry.md) |
 | 0x44b5f0 `TitleInf::do_title_screen` | matched 3963/3964 | Only first-show banner's return storage at +0xa8 differs (candidate 24, target 28). Do not waive the older ratchet. [Title context](knowledge/title-menu-compiler-context.md#share-only-the-recreation-return-slot) |
 | 0x40b3b0 `StageInner::run_std` | extent 3204/3204, unresolved EH linkage; second table starts two bytes early | Preserve the captured fractional clock input and typed instruction traversal. Recover the remaining timer schedule, vector stores and EH graph. [Stage linkage](knowledge/ending-initialize-compiler-context.md) |
-| 0x41c330 `EnemyData::step_logic` | extent 2195/2207 | Raw/selected damage register roles, life record lifetime and season loop. The named recorded-damage trial regresses alignment. [Boss damage](knowledge/camera-sky-and-boss-query-trials.md) |
+| 0x41c330 `EnemyData::step_logic` | extent 2195/2207; target raw/selected/scaled damage in ESI/EBX/ECX, candidate in EBX/ESI | Observe selected-damage allocation through the statistics branch; early-life, recorded-alias, bonus-temporary and function-scope controls are restored. [Boss damage](knowledge/camera-sky-and-boss-query-trials.md) |
 | 0x410550 / 0x410de0 Reimu orb update / bomb tick | matched 959/1148 and 937/1145 | Orb receiver EDI vs ESI, orbit center copy and timer write order; update caller context. Avoid repeating the center-value and pointer-scope controls. |
 
 ## Leaf and medium-size leads
