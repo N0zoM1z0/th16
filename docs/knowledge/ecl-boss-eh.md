@@ -2791,3 +2791,57 @@ bytes early. The primary remap remains unchanged, 20/174 starts agree,
 and mean absolute start drift drops from 8.30 to 7.57. This is a local
 source recovery with a complete-owner extent tradeoff, not exact credit.
 See the r86 `move-reset-vector-old-flag-cases.txt` and `move-retained.json`.
+
+## 2026-12-15 — upper ECL and boss-damage scheduling follow-up
+
+The focused baseline for `EnemyData::ecl_run_over_300` remains 21,404 bytes
+against the 21,408-byte target. Its primary switch table is 19,972 bytes
+against 19,976, with 20 of 174 primary case starts matching and mean
+absolute start drift 7.57 bytes. The 702-byte selector/remap payload is
+unchanged. These are local measurements, not a complete-owner pass.
+
+A field-by-field `Float3` control-vector form for MOVE_BEZIER (425/426)
+restores the complete 442-byte case span and the 55-byte 560 exit, and
+keeps the MOVE_RESET body at 292 bytes. It changes the whole owner to
+21,408 bytes but worsens dispatch alignment to 17/174 exact starts and
+mean drift 8.41; MOVE_RESET's case start moves by three bytes despite
+its instruction body remaining identical. The switch-ownership audit
+still refuses the owner. The original constructor-based source is
+retained. Evidence: `.analysis/gpt-web-20261215-r120/boss-bezier-decl-order.json`
+and `boss-bezier-decl-order-cases.txt`.
+
+The following source controls were also restored:
+
+- Reversing the two `D3DXVec3Add` inputs in MOVE_RESET does not change
+  the emitted 427 instruction body or resolve the surrounding dispatch
+  displacement.
+- Aliasing `bullet_props[slot]` as a local reference in ET_SPEED_R2
+  (619) and ET_COUNT_R2 (622) does not change their schedules. The
+  target and candidate still differ in stack homes for the rank bounds;
+  the target's first speed lower bound is at EBP-0x41c and the second
+  at EBP-0x40c, while the candidate uses EBP-0x40c and EBP-0x418.
+- Moving `life_damage` to the beginning of its damage block, or to
+  function scope, leaves `EnemyData::step_logic` at 2,195 bytes against
+  2,207 and does not swap the raw/selected damage register roles.
+
+The 560 `BULLET_BOUNCE_RECT_SIZE` return-form trial did not produce a
+retained owner improvement. Do not treat a matching local exit length
+as a complete switch recovery.
+
+## 2026-12-15 — adjacent motion and drop leaves
+
+`EnemyDrop::eject_extra_drops` remains 497/500 bytes. Reversing the
+horizontal expression from `center_x + offset.x` to `offset.x + center_x`
+does not change the three differing bytes. The target loads origin X
+into XMM0 and the scaled horizontal offset into XMM1; the candidate
+assigns those roles in the opposite order. Earlier origin-capture and
+vector controls remain rejected. The experiment is under
+`.analysis/gpt-web-20261215-r120/enemy-drop-add-order.json`.
+
+The `PosVel::step` circle-X residual remains four bytes (696/700).
+Reversing the source X operand, reversing Y alone, assigning a temporary
+`Float3` member by member, and a direct SDK vector-add form did not
+recover the target register schedule. The target first loads the polar
+offset X into XMM2 and adds velocity X; the candidate first loads
+velocity X into XMM2 and adds the offset. Do not repeat scalar operand
+reordering without a new value-lifetime hypothesis.

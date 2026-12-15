@@ -852,3 +852,17 @@ unchanged extents and matching-byte counts. In particular the four
 directional leaves remain 309, 306, 207 and 202 bytes, step_ex_06 is
 454 bytes, and LaserLineInf::step_ex_bounce is 1,534 bytes. Bullet::run_ex
 and the curve dispatcher remain exact; no new exact owner is claimed.
+
+## 2026-12-15 — circle-X register identity follow-up
+
+The 700-byte `PosVel::step` owner remains 696 bytes in the candidate.
+The target circle path loads the polar offset X from its local into
+XMM2, loads velocity Y into XMM1, then adds velocity X to XMM2 and
+offset Y to XMM1. The candidate loads velocity X into XMM2 first and
+adds the offset X instead. Reversing the source X expression, reversing
+Y independently, constructing a temporary `Float3` with member stores,
+and using `D3DXVec3Add` directly did not recover this schedule. These
+controls are restored; retain the 696/700 baseline and investigate the
+polar result's value identity/lifetime rather than repeating commutative
+operand substitutions. Session reports are under
+`.analysis/gpt-web-20261215-r120/posvel-*`.
