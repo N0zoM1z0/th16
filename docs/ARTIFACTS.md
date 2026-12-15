@@ -1,89 +1,65 @@
 # Local artifacts and storage
 
-Updated 2026-12-14. Keep private inputs, the current incremental build and
-active evidence in place. Never commit game binaries, private analysis or
-build outputs. Historical storage records are preserved in Git
-(`git show 1caca82:docs/ARTIFACTS.md`); their presence is not guaranteed.
+Keep private inputs, the current incremental build, and active evidence in
+place. Nothing under `.analysis/` or `build/` belongs in Git. Archives listed
+here are local to this worktree; a fresh clone does not contain them.
 
-## Verified live inputs
+## Live inputs and evidence
 
 | Path | Purpose |
 | --- | --- |
-| `resources/th16.exe` | Canonical Japanese v1.00a target |
-| `../game_exe/` | Original supplied game files, if available on this host; not cleaned |
-| `build/reference-candidate/` | Current PE/MAP/PDB, receipt, objects, incremental dependencies and probe inputs |
-| `build/c2-14.10/` | Compiler Ghidra project and observer context |
-| `.tools/`, `.venv/`, `ghidra-project/` | Game-owned Wine prefix, tool selections, Python environment and analyzer project |
+| `resources/th16.exe`, `../game_exe/` | Canonical Japanese v1.00a target and original supplied data (if available) |
+| `build/reference-candidate/` | Current EXE/MAP/PDB, function map, receipt, and both incremental object trees (`obj/` and `sym/` with their dependency stamps) |
+| `.tools/`, `.venv/`, `ghidra-project/` | Game-owned Wine prefix, tool selections, Python environment and game analyzer project |
 | `_reference/johnthreekay-th16/` | Unmodified pinned reference |
-| `.analysis/factory-native-ghidra/`, `.analysis/factory-runtime/`, `.analysis/ghidra/` | Live Factory/Ghidra state and caches; not cleaned |
-| `.analysis/handoff-ready-20261214/` | Current scoped audit, pre-cleanup audit, scope, build receipts/logs, section verification and storage measurements |
-| `.analysis/gpt-web-20261214-r84-kF1LfU/` through `r87-wD8d9a/` | Selected retained report/image pairs, source trials and case listings |
-| `.analysis/gpt-web-20261214-r48/owner-score.py`, `.analysis/gpt-web-20261214-r65/{case-report,lower-cases}.py` | Reusable diagnostic scripts |
+| `.analysis/factory-native-ghidra/`, `.analysis/factory-runtime/`, `.analysis/ghidra/` | Factory/Ghidra working state |
+| `.analysis/gpt-web-20261215-r120/` | Five focused reports matching the live build receipt at cleanup, plus `final-ecl-boss-cases.txt` |
+| `.analysis/gpt-web-20261214-r119/final.json` | Broader historical comparison, not a report for the live executable |
+| `.analysis/handoff-ready-20261214/addresses.txt` | Reusable handoff scope; the old `current-audit.json` and its receipt are historical and archived |
 
-The current report is `handoff-ready-20261214/current-audit.json`, not the
-older `scoped-audit.json` from before comment cleanup. The live build receipt
-and report artifact hashes agree; see [NEXT_AGENT.md](NEXT_AGENT.md).
+Diagnostic scripts remain at their original paths, including
+`.analysis/gpt-web-20261214-r48/owner-score.py` and
+`.analysis/gpt-web-20261214-r65/{case-report,lower-cases}.py`. Use report and
+candidate image from the same build. See [NEXT_AGENT.md](NEXT_AGENT.md) for
+when to use the focused reports or run a new comparison.
 
-## Verified archive
+## Cold storage
 
-| Archive (relative to `.analysis/`) | Manifest |
-| --- | --- |
-| `handoff-gpt-web-20261213-14.tar.zst` | `cleanup-gpt-web-20261214.json` |
+Archive and manifest paths below are relative to `.analysis/`. Each manifest
+records the archived paths, byte counts, and SHA-256 hashes. Members were
+verified after decompression before removing the loose originals.
 
-The December 14 cleanup archived 1,112 superseded trial JSON/EXE/native
-artifacts (831,253,282 bytes) into a 66,490,497-byte zstd archive. Every
-decompressed member's path, size and SHA-256 was checked before the original
-files were unlinked; the manifest records the member checksums and archive
-hash. Net savings after the manifest are 764,574,558 bytes (about 729 MiB).
-The original target, candidate EXE/MAP/PDB, function map and build receipt
-were verified unchanged during archival. A subsequent incremental build
-refreshes the comment-only source identity without altering text, data or
-relocations. No toolchain, game/analyzer project, source snapshot, diagnostic
-script or live incremental object was removed.
+| Archive | Manifest | Contents |
+| --- | --- | --- |
+| `historical-trials-through-r120.tar.zst` | `historical-trials-through-r120.json` | Superseded r1–r120 trial files, pre-r88 handoff reports and receipts, and old build probes |
+| `handoff-gpt-web-20261213-14.tar.zst` | `cleanup-gpt-web-20261214.json` | Earlier sweep of r1–r87 reports and trial images; this archive was left intact |
+| `compiler-c2-14.10.tar.zst` | `compiler-c2-14.10.json` | Standalone `c2.dll` Ghidra project formerly under `build/c2-14.10/`; only needed for compiler IR investigation |
 
-All older r1–r83 trial source snapshots, logs, assembly excerpts and scope
-lists remain available at their original paths. The bulk JSON and executable
-artifacts are now archive members. Selected r84–r87 retained checkpoints
-remain live; other reports and images in those directories are also archived.
-The archive is private ignored data, not part of Git and not a substitute
-for a current Oracle run.
-
-### Restore an archived member
-
-Run from the repository root. Search the manifest or list archive members
-before extraction. Paths include the `.analysis/` prefix.
+Search the manifests for the original relative path, then extract only the
+members you need from the repository root. For example:
 
 ```sh
-tar --zstd -tf .analysis/handoff-gpt-web-20261213-14.tar.zst
-
-# Example: restore the historical Player movement baseline and image.
-tar --zstd -xf .analysis/handoff-gpt-web-20261213-14.tar.zst \
-    .analysis/gpt-web-20261214-r79/turn-copy-and-run-scope.json \
-    .analysis/gpt-web-20261214-r79/turn-copy-and-run.exe
+tar --zstd --keep-old-files -xf .analysis/historical-trials-through-r120.tar.zst \
+    .analysis/handoff-ready-20261214/current-audit.json
 ```
 
-Restore only the members needed. Do not overwrite a newer live file with a
-historical artifact. Use the archived source snapshot and corresponding
-image/report together when interpreting a trial.
+To resume compiler investigation, restore that project separately:
 
-### Older archives are not present in this worktree
+```sh
+tar --zstd --keep-old-files -xf .analysis/compiler-c2-14.10.tar.zst build/c2-14.10/
+```
 
-The December 2, 3, 12 and 13 archive bundles and manifests listed in the
-previous version of this document are absent from the live December 14
-inventory, as are the older `handoff-ready-20261213`,
-`handoff-ready-20261212`, `current-scan.json` and `reference-audit.json`
-payloads. Their tracked notes and prior source remain in Git. Recovery from
-an external copy has not been verified. Do not promise extraction of an
-absent archive or pass a historical report off as current. Reproduce only
-the needed control with the corresponding source and tools if no private
-copy is available.
+The December 2, 3, 12 and 13 archives named in older handoffs are not present
+in this worktree. Refer to Git for the notes and source, and reproduce only
+the needed control if the raw payload is unavailable.
 
-## Further cleanup policy
+## Cleanup policy
 
-Retain the current incremental graph and authoritative private inputs.
-Remove regenerated Python bytecode or confirmed disposable temporary outputs
-only. For substantive analysis evidence, archive with a verified checksum
-manifest before unlinking. Do not use blanket `git clean -fdx`, delete the
-Wine prefix, drop the reference checkout, or purge Ghidra projects. A
-historical note may reference a missing private input; explicitly document
-that limitation rather than inventing a new receipt.
+Keep the live incremental graph intact. `build/toolchain-smoke/` is disposable:
+`scripts/repo-python scripts/verify-toolchain.py --execute` regenerates it.
+Retain a few input-matched reports and the diagnostics that guide the next
+source change, not every trial image, log, or repeated source snapshot. Record
+useful failed approaches in the relevant knowledge page. Before unlinking
+substantive evidence that is not reproducible from Git, verify its cold copy.
+Do not use a blanket `git clean -fdx` or purge the game analyzer project, Wine
+prefix, reference checkout, or Factory working state.
