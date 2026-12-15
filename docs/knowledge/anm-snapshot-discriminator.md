@@ -55,3 +55,11 @@ handle construction. The next useful step is to explain the actual
 EAX-to-ECX copy as a source value lifetime without changing the two
 callers or adding an artificial local. Focused reports are under
 `.analysis/gpt-web-20261215-r120/snapshot-*`.
+
+A further 2026-12-15 control first packs the incremented discriminator
+into a local `AnmId::id`, then reads the discriminator back through
+`snapshot_fields` to publish the global. This expands the complete
+candidate to 247 bytes. The compiler shifts and masks the packed ID
+before the global store, then writes the output ID; it does not recover
+the target's direct EAX-to-ECX copy. The control is restored.
+Evidence: `.analysis/gpt-web-20261215-r120/snapshot-handle-only.json`.
