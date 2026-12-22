@@ -2044,7 +2044,8 @@ i32 Gui::on_tick_body()
     // while the player is close. No bar while the boss has 100000 life or
     // more, any of enemy flags 0x31 or an invulnerability timer, or while
     // dialogue runs.
-    if (g_EnemyManager != NULL && !g_EnemyManager->inner.life_bar_hidden)
+    enemies = g_EnemyManager;
+    if (enemies != NULL && !enemies->inner.life_bar_hidden)
     {
         for (i32 i = 0; i < 2; i++)
         {
@@ -2244,8 +2245,8 @@ i32 Gui::on_tick_body()
                     hud_flags &= ~6;
                 }
             }
-            vm->entity_pos.y = 960.0f;
             vm->entity_pos.x = (boss->enemy.final_pos.pos.x + 32.0f + 192.0f) * 2.0f;
+            vm->entity_pos.y = 960.0f;
             f32 distance = zun_fabsf(boss->enemy.final_pos.pos.x - g_Player->inner.pos.x);
             if (distance >= 64.0f)
             {
@@ -2289,7 +2290,7 @@ i32 Gui::on_tick_body()
         }
         release_ready = 0;
     }
-    time_in_stage.tick_goto();
+    time_in_stage.tick();
     return UPDATE_FUNC_CONTINUE;
 }
 
