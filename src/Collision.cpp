@@ -162,21 +162,21 @@ static __forceinline i32 segments_cross(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, 
         f32 t;
         if (x1 > x2)
         {
-            t = x1;
-            x1 = x2;
-            x2 = t;
-            t = y1;
-            y1 = y2;
-            y2 = t;
+            t = x2;
+            x2 = x1;
+            x1 = t;
+            t = y2;
+            y2 = y1;
+            y1 = t;
         }
         if (x3 > x4)
         {
-            t = x3;
-            x3 = x4;
-            x4 = t;
-            t = y3;
-            y3 = y4;
-            y4 = t;
+            t = x4;
+            x4 = x3;
+            x3 = t;
+            t = y4;
+            y4 = y3;
+            y3 = t;
         }
         return x4 >= x1 && y4 >= y1 && x2 >= x3 && y2 >= y3;
     }
