@@ -2892,7 +2892,8 @@ void LaserCurveNode::step_back(Float3 *out_pos, f32 *out_speed, f32 *out_angle, 
 }
 
 // Mode 2 uses a guarded countdown loop for the whole elapsed frames.
-// TODO: mode 2 local slots and mode 1 polar-vector scheduling still differ; the frame is aligned to 64.
+// Mode 1 adds the first velocity into the second, y before x, as the original
+// does. TODO: the mode 2 position and offset take other stack slots.
 // FUNCTION: TH16 0x437ee0
 void LaserCurveNode::get_state(Float3 *out_pos, f32 *out_speed, f32 *out_angle, f32 time)
 {
@@ -2920,13 +2921,12 @@ void LaserCurveNode::get_state(Float3 *out_pos, f32 *out_speed, f32 *out_angle, 
             b.z = 0.0f;
             laser_sincosmul(&a, angle, speed);
             laser_sincosmul(&b, angle_delta, speed_delta);
-            Float3 sum;
-            sum.y = b.y + a.y;
-            sum.x = b.x + a.x;
-            sum.z = b.z + a.z;
-            *out_pos = start + sum * elapsed;
-            *out_speed = (f32)sqrt(sum.x * sum.x + sum.y * sum.y);
-            *out_angle = atan2(sum.y, sum.x);
+            b.y += a.y;
+            b.x += a.x;
+            b.z += a.z;
+            *out_pos = start + b * elapsed;
+            *out_speed = (f32)sqrt(b.x * b.x + b.y * b.y);
+            *out_angle = atan2(b.y, b.x);
         }
         break;
     case LASER_CURVE_MOTION_ANGLE_ACCEL:
