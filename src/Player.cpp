@@ -101,10 +101,19 @@ HARNESS_CALLED void Player::set_position(f32 x, f32 y)
     inner.main_options[3].should_instajump = 1;
 }
 
+// The position lives in a helper: a vector local beside the struct passed to
+// set_entity_pos would give update_options a /GS cookie the original lacks.
+static __forceinline void place_option_sprites(PlayerOption *option)
+{
+    Float3 pos(option->scaled_cur_pos.x / 128.0f, option->scaled_cur_pos.y / 128.0f, 0.0f);
+    option->anm_id.set_entity_pos(&pos);
+    option->anm_id_full_power.set_entity_pos(&pos);
+}
+
 // With the stage over, the options instead head for the player and vanish
 // after 30 frames.
-// TODO: ours gets a /GS cookie (from pos and the inlined set_entity_pos)
-// and keeps the option pointer in esi, not edi+0x60.
+// TODO: the original walks the options with a pointer to another field and
+// keeps one more stack slot.
 // FUNCTION: TH16 0x442380
 HARNESS_CALLED i32 Player::update_options(PlayerOption *options, i32 count)
 {
@@ -145,8 +154,10 @@ HARNESS_CALLED i32 Player::update_options(PlayerOption *options, i32 count)
             {
                 goto place;
             }
-            i32 dx = (option->scaled_preferred_pos.x - option->scaled_cur_pos.x) * inner.percent_moved_by_options / 100;
-            i32 dy = (option->scaled_preferred_pos.y - option->scaled_cur_pos.y) * inner.percent_moved_by_options / 100;
+            Int2 step = {option->scaled_preferred_pos.x - option->scaled_cur_pos.x,
+                         option->scaled_preferred_pos.y - option->scaled_cur_pos.y};
+            i32 dx = step.x * inner.percent_moved_by_options / 100;
+            i32 dy = step.y * inner.percent_moved_by_options / 100;
             if (dx != 0 || dy != 0)
             {
                 option->scaled_cur_pos.x += dx;
@@ -160,9 +171,7 @@ HARNESS_CALLED i32 Player::update_options(PlayerOption *options, i32 count)
         }
         option->scaled_cur_pos = option->scaled_preferred_pos;
     place:
-        Float3 pos(option->scaled_cur_pos.x / 128.0f, option->scaled_cur_pos.y / 128.0f, 0.0f);
-        option->anm_id.set_entity_pos(&pos);
-        option->anm_id_full_power.set_entity_pos(&pos);
+        place_option_sprites(option);
     }
     return 0;
 }
