@@ -144,15 +144,16 @@ static __forceinline EnemyInf *get_boss_inline(EnemyManager *enemies, i32 i)
 {
     EnemyInf *e = NULL;
     i32 id = enemies->inner.boss_ids[i];
-    if (id)
+    if (!id)
     {
-        for (EnemyList *node = enemies->active_enemy_list_head; node != NULL; node = node->next)
+        return NULL;
+    }
+    for (EnemyList *node = enemies->active_enemy_list_head; node != NULL; node = node->next)
+    {
+        e = node->entry;
+        if (e->enemy_id == id)
         {
-            e = node->entry;
-            if (e->enemy_id == id)
-            {
-                return node->entry;
-            }
+            return node->entry;
         }
     }
     return e;

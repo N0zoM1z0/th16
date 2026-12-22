@@ -101,8 +101,7 @@ static inline void infinite_vm_set_height(AnmVm *vm, AnmManager *manager, f32 he
 
 // One frame: et_ex, growth and rotation, following the boss (flag 1),
 // moving, then the warning (3), grow (4), full (2) and fade (5) states.
-// Nonzero once the laser is done. The boss lookup's null initialization
-// and loop alignment still differ from the original.
+// Nonzero once the laser is done.
 // FUNCTION: TH16 0x4352f0
 i32 LaserInfiniteInf::on_tick()
 {
@@ -141,7 +140,10 @@ i32 LaserInfiniteInf::on_tick()
             position = g_EnemyManager->get_boss(0)->enemy.final_pos.pos;
         }
     }
-    Float3 v(inner.velocity.x * g_game_speed, inner.velocity.y * g_game_speed, inner.velocity.z * g_game_speed);
+    // y is computed first, as the original's register order shows.
+    const f32 step_y = inner.velocity.y * g_game_speed;
+    const f32 step_x = inner.velocity.x * g_game_speed;
+    Float3 v(step_x, step_y, inner.velocity.z * g_game_speed);
     position += v;
     switch (state)
     {
