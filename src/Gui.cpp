@@ -1817,27 +1817,6 @@ void Gui::show_lights_out()
     gui->lights_out_id = gui->front_anm->create_vm_inline(FRONT_ANM_LIGHTS_OUT, NULL, 0.0f, -1);
 }
 
-// EnemyManager::get_boss as LTCG inlined it into Gui::on_tick_body: the
-// boss with that index, NULL without one (and, like get_boss, the last
-// enemy of the list if the id is not found).
-static __forceinline EnemyInf *get_boss_inline(EnemyManager *enemies, i32 i)
-{
-    EnemyInf *e = NULL;
-    i32 id = enemies->inner.boss_ids[i];
-    if (id)
-    {
-        for (EnemyList *node = enemies->active_enemy_list_head; node != NULL; node = node->next)
-        {
-            e = node->entry;
-            if (e->enemy_id == id)
-            {
-                return node->entry;
-            }
-        }
-    }
-    return e;
-}
-
 // Deletes the seven VMs of a boss life bar.
 static __forceinline void delete_boss_bar_vms(GuiBossBar *bar)
 {

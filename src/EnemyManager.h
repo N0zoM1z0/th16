@@ -136,3 +136,24 @@ struct EnemyManager
     // argument it ignores.
     HARNESS_CALLED i32 reset_for_stage(i32 unused);
 };
+
+// EnemyManager::get_boss as LTCG inlined it into Gui::on_tick_body and
+// LaserInfiniteInf::on_tick: the boss with that index, NULL without one (and,
+// like get_boss, the last enemy of the list if the id is not found).
+static __forceinline EnemyInf *get_boss_inline(EnemyManager *enemies, i32 i)
+{
+    EnemyInf *e = NULL;
+    i32 id = enemies->inner.boss_ids[i];
+    if (id)
+    {
+        for (EnemyList *node = enemies->active_enemy_list_head; node != NULL; node = node->next)
+        {
+            e = node->entry;
+            if (e->enemy_id == id)
+            {
+                return node->entry;
+            }
+        }
+    }
+    return e;
+}

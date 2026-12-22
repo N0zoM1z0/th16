@@ -136,9 +136,7 @@ i32 LaserInfiniteInf::on_tick()
     angle = wrap_angle(inner.laser_st_rotation * g_game_speed + angle);
     if (inner.flags & 1)
     {
-        EnemyRef boss;
-        boss.id = g_EnemyManager->inner.boss_ids[0];
-        if (boss.get() != NULL)
+        if (get_boss_inline(g_EnemyManager, 0) != NULL)
         {
             position = g_EnemyManager->get_boss(0)->enemy.final_pos.pos;
         }
