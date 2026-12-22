@@ -1824,16 +1824,15 @@ static __forceinline EnemyInf *get_boss_inline(EnemyManager *enemies, i32 i)
 {
     EnemyInf *e = NULL;
     i32 id = enemies->inner.boss_ids[i];
-    if (!id)
+    if (id)
     {
-        return NULL;
-    }
-    for (EnemyList *node = enemies->active_enemy_list_head; node != NULL; node = node->next)
-    {
-        e = node->entry;
-        if (e->enemy_id == id)
+        for (EnemyList *node = enemies->active_enemy_list_head; node != NULL; node = node->next)
         {
-            return e;
+            e = node->entry;
+            if (e->enemy_id == id)
+            {
+                return node->entry;
+            }
         }
     }
     return e;
@@ -1854,6 +1853,44 @@ static __forceinline void delete_boss_bar_vms(GuiBossBar *bar)
     }
 }
 
+// The ring, its two parts and the four life markers around the boss.
+static __forceinline void place_boss_bar_vms(GuiBossBar *bar, EnemyInf *boss)
+{
+    AnmVm *vm = get_vm_or_clear(bar->ids[0]);
+    vm->rotation.x = bar->shown * -ZUN_2PI;
+    vm->flags_lo |= ANM_VM_ROTATION_CHANGED;
+    Float3 pos = boss->enemy.final_pos.pos;
+    pos.x *= 2.0f;
+    pos.y *= 2.0f;
+    vm->entity_pos = pos;
+    vm = get_vm_or_clear(bar->ids[1]);
+    vm->entity_pos = pos;
+    vm = get_vm_or_clear(bar->ids[2]);
+    vm->entity_pos = pos;
+    Float3 offset;
+    offset.z = 0.0f;
+    for (i32 j = 0; j < 4; j++)
+    {
+        AnmVm *marker = get_vm_or_clear(bar->ids[3 + j]);
+        if (bar->life_markers[j].position != 0.0f && bar->life_markers[j].position < bar->shown)
+        {
+            marker->show_tree_inline();
+            f32 angle = normalize_angle(-ZUN_PI - bar->life_markers[j].position * ZUN_2PI);
+            marker->flags_lo |= ANM_VM_ROTATION_CHANGED;
+            marker->rotation.z = angle;
+            f32 s = zun_sinf(angle);
+            f32 c = zun_cosf(angle);
+            offset.x = c * 0.0f - s * 112.0f;
+            offset.y = s * 0.0f + c * 112.0f;
+            marker->entity_pos = offset += pos;
+        }
+        else
+        {
+            marker->hide_tree_inline();
+        }
+    }
+}
+
 // The HUD's frame: the chapter result's count-up, the season gauge moving
 // out of the player's way, the boss timer, life bars and stars, the
 // dialogue, the enemy marker below the game area and the subseason
@@ -1864,7 +1901,7 @@ i32 Gui::on_tick_body()
 {
     if (hud_flags & GUI_STAGE_CLEAR_BONUS)
     {
-        notice_timer.tick_goto();
+        notice_timer.tick_nested_in_place();
     }
     if (hud_flags & GUI_CHAPTER_RESULT_MASK)
     {
@@ -1905,16 +1942,15 @@ i32 Gui::on_tick_body()
         spell_bonus_shown = 0;
     }
     // The season gauge (bottom left) moves away while the player is near it.
-    Player *player = g_Player;
     if (!(hud_flags & GUI_SEASON_GAUGE_AWAY))
     {
-        if (player != NULL && player->inner.pos.y > 400.0f && -64.0f > player->inner.pos.x)
+        if (g_Player != NULL && g_Player->inner.pos.y > 400.0f && -64.0f > g_Player->inner.pos.x)
         {
             AnmManager::interrupt_tree(season_gauge_id, 5);
             hud_flags |= GUI_SEASON_GAUGE_AWAY;
         }
     }
-    else if (player != NULL && (384.0f > player->inner.pos.y || player->inner.pos.x > -64.0f))
+    else if (g_Player != NULL && (384.0f > g_Player->inner.pos.y || g_Player->inner.pos.x > -64.0f))
     {
         AnmManager::interrupt_tree(season_gauge_id, 4);
         hud_flags &= ~GUI_SEASON_GAUGE_AWAY;
@@ -2012,119 +2048,84 @@ i32 Gui::on_tick_body()
     {
         for (i32 i = 0; i < 2; i++)
         {
-            GuiBossBar *bar = &boss_bars[i];
             EnemyInf *boss = get_boss_inline(g_EnemyManager, i);
-            if (boss == NULL)
+            if (boss != NULL)
             {
-                bar->shown = 0.0f;
-                bar->life_markers[0].position = 0.0f;
-                bar->life_markers[1].position = 0.0f;
-                bar->life_markers[2].position = 0.0f;
-                bar->life_markers[3].position = 0.0f;
-                delete_boss_bar_vms(bar);
-                if (i == 0)
+                if (boss->enemy.life.current < 100000 && !(boss->enemy.flags_low & ENEMY_FLAGS_UNDAMAGEABLE) &&
+                    boss->enemy.set_invuln.current <= 0 && msg == NULL)
                 {
-                    g_AnmManager->delete_vm(boss_marker_id);
-                    boss_marker_id.id = 0;
-                }
-                continue;
-            }
-            if (boss->enemy.life.current >= 100000 || (boss->enemy.flags_low & ENEMY_FLAGS_UNDAMAGEABLE) ||
-                boss->enemy.set_invuln.current > 0 || msg != NULL)
-            {
-                delete_boss_bar_vms(bar);
-                continue;
-            }
-            bar->life = boss->enemy.life.current;
-            f32 fill = (f32)boss->enemy.life.current / (f32)boss->enemy.life.maximum;
-            bar->fill = fill;
-            if (fill > bar->shown)
-            {
-                bar->shown += 0.025f;
-            }
-            if (bar->shown > fill)
-            {
-                bar->shown = fill;
-            }
-            if (bar->vms_created == 0)
-            {
-                bar->ids[0] = create_effect_via_pointer(front_anm, FRONT_ANM_BOSS_BAR, -1, NULL);
-                bar->ids[1] = create_effect_via_pointer(front_anm, FRONT_ANM_BOSS_BAR_2, -1, NULL);
-                bar->ids[2] = create_effect_via_pointer(front_anm, FRONT_ANM_BOSS_BAR_3, -1, NULL);
-                bar->ids[3] = create_effect_via_pointer(front_anm, FRONT_ANM_BOSS_BAR_MARKER, -1, NULL);
-                bar->ids[4] = create_effect_via_pointer(front_anm, FRONT_ANM_BOSS_BAR_MARKER, -1, NULL);
-                bar->ids[5] = create_effect_via_pointer(front_anm, FRONT_ANM_BOSS_BAR_MARKER, -1, NULL);
-                bar->ids[6] = create_effect_via_pointer(front_anm, FRONT_ANM_BOSS_BAR_MARKER, -1, NULL);
-                bar->vms_created = 1;
-            }
-            show_boss_marker();
-            AnmVm *vm = get_vm_or_clear(bar->ids[0]);
-            vm->rotation.x = bar->shown * -ZUN_2PI;
-            vm->flags_lo |= ANM_VM_ROTATION_CHANGED;
-            // Separate floats: a Float3 local gets a /GS cookie in our
-            // build.
-            f32 pos_x = boss->enemy.final_pos.pos.x * 2.0f;
-            f32 pos_y = boss->enemy.final_pos.pos.y * 2.0f;
-            f32 pos_z = boss->enemy.final_pos.pos.z;
-            vm->entity_pos.x = pos_x;
-            vm->entity_pos.y = pos_y;
-            vm->entity_pos.z = pos_z;
-            vm = get_vm_or_clear(bar->ids[1]);
-            vm->entity_pos.x = pos_x;
-            vm->entity_pos.y = pos_y;
-            vm->entity_pos.z = pos_z;
-            vm = get_vm_or_clear(bar->ids[2]);
-            vm->entity_pos.x = pos_x;
-            vm->entity_pos.y = pos_y;
-            vm->entity_pos.z = pos_z;
-            f32 marker_z = 0.0f;
-            for (i32 j = 0; j < 4; j++)
-            {
-                AnmVm *marker = get_vm_or_clear(bar->ids[3 + j]);
-                if (bar->life_markers[j].position != 0.0f && bar->life_markers[j].position < bar->shown)
-                {
-                    marker->show_tree_inline();
-                    f32 angle = normalize_angle(-ZUN_PI - bar->life_markers[j].position * ZUN_2PI);
-                    marker->flags_lo |= ANM_VM_ROTATION_CHANGED;
-                    marker->rotation.z = angle;
-                    f32 s = zun_sinf(angle);
-                    f32 c = zun_cosf(angle);
-                    marker_z += pos_z;
-                    marker->entity_pos.x = c * 0.0f - s * 112.0f + pos_x;
-                    marker->entity_pos.y = c * 112.0f + s * 0.0f + pos_y;
-                    marker->entity_pos.z = marker_z;
+                    GuiBossBar *bar = &boss_bars[i];
+                    bar->life = boss->enemy.life.current;
+                    f32 fill = (f32)boss->enemy.life.current / (f32)boss->enemy.life.maximum;
+                    bar->fill = fill;
+                    if (fill > bar->shown)
+                    {
+                        bar->shown += 0.025f;
+                    }
+                    if (bar->shown > fill)
+                    {
+                        bar->shown = fill;
+                    }
+                    if (bar->vms_created == 0)
+                    {
+                        bar->ids[0] = create_effect_via_pointer(front_anm, FRONT_ANM_BOSS_BAR, -1, NULL);
+                        bar->ids[1] = create_effect_via_pointer(front_anm, FRONT_ANM_BOSS_BAR_2, -1, NULL);
+                        bar->ids[2] = create_effect_via_pointer(front_anm, FRONT_ANM_BOSS_BAR_3, -1, NULL);
+                        bar->ids[3] = create_effect_via_pointer(front_anm, FRONT_ANM_BOSS_BAR_MARKER, -1, NULL);
+                        bar->ids[4] = create_effect_via_pointer(front_anm, FRONT_ANM_BOSS_BAR_MARKER, -1, NULL);
+                        bar->ids[5] = create_effect_via_pointer(front_anm, FRONT_ANM_BOSS_BAR_MARKER, -1, NULL);
+                        bar->ids[6] = create_effect_via_pointer(front_anm, FRONT_ANM_BOSS_BAR_MARKER, -1, NULL);
+                        bar->vms_created = 1;
+                    }
+                    show_boss_marker();
+                    place_boss_bar_vms(bar, boss);
+                    Player *near_player = g_Player;
+                    if (bar->faded != 0)
+                    {
+                        EnemyInf *b = g_EnemyManager->get_boss(i);
+                        f32 dx = b->enemy.final_pos.pos.x - near_player->inner.pos.x;
+                        f32 dy = b->enemy.final_pos.pos.y - near_player->inner.pos.y;
+                        if (dx * dx + dy * dy >= 9216.0f)
+                        {
+                            for (i32 j = 0; j < 7; j++)
+                            {
+                                AnmManager::interrupt_tree(bar->ids[j], 2);
+                            }
+                            bar->faded = 0;
+                        }
+                    }
+                    else
+                    {
+                        EnemyInf *b = g_EnemyManager->get_boss(i);
+                        f32 dy = b->enemy.final_pos.pos.y - near_player->inner.pos.y;
+                        f32 dx = b->enemy.final_pos.pos.x - near_player->inner.pos.x;
+                        if (6400.0f > dx * dx + dy * dy)
+                        {
+                            for (i32 j = 0; j < 7; j++)
+                            {
+                                AnmManager::interrupt_tree(bar->ids[j], 3);
+                            }
+                            bar->faded = 1;
+                        }
+                    }
                 }
                 else
                 {
-                    marker->hide_tree_inline();
-                }
-            }
-            if (bar->faded != 0)
-            {
-                EnemyInf *b = g_EnemyManager->get_boss(i);
-                f32 dx = b->enemy.final_pos.pos.x - g_Player->inner.pos.x;
-                f32 dy = b->enemy.final_pos.pos.y - g_Player->inner.pos.y;
-                if (dx * dx + dy * dy >= 9216.0f)
-                {
-                    for (i32 j = 0; j < 7; j++)
-                    {
-                        AnmManager::interrupt_tree(bar->ids[j], 2);
-                    }
-                    bar->faded = 0;
+                    delete_boss_bar_vms(&boss_bars[i]);
                 }
             }
             else
             {
-                EnemyInf *b = g_EnemyManager->get_boss(i);
-                f32 dy = b->enemy.final_pos.pos.y - g_Player->inner.pos.y;
-                f32 dx = b->enemy.final_pos.pos.x - g_Player->inner.pos.x;
-                if (6400.0f > dx * dx + dy * dy)
+                boss_bars[i].shown = 0.0f;
+                boss_bars[i].life_markers[0].position = 0.0f;
+                boss_bars[i].life_markers[1].position = 0.0f;
+                boss_bars[i].life_markers[2].position = 0.0f;
+                boss_bars[i].life_markers[3].position = 0.0f;
+                delete_boss_bar_vms(&boss_bars[i]);
+                if (i == 0)
                 {
-                    for (i32 j = 0; j < 7; j++)
-                    {
-                        AnmManager::interrupt_tree(bar->ids[j], 3);
-                    }
-                    bar->faded = 1;
+                    g_AnmManager->delete_vm(boss_marker_id);
+                    boss_marker_id.id = 0;
                 }
             }
         }
@@ -2155,22 +2156,7 @@ i32 Gui::on_tick_body()
     {
         if (message->run() == 0)
         {
-            ZunTimer &timer = message->time_alive;
-            f32 *speed = timer.speed();
-            i32 frame = timer.current;
-            timer.previous = frame;
-            if (speed == NULL || (*speed > 0.99f && *speed < 1.01f))
-            {
-                f32 next = timer.current_f + 1.0f;
-                timer.current = frame + 1;
-                timer.current_f = next;
-            }
-            else
-            {
-                f32 next = *speed + timer.current_f;
-                timer.current_f = next;
-                timer.current = static_cast<i32>(next);
-            }
+            message->time_alive.tick_nested_in_place();
         }
         else
         {
@@ -2191,10 +2177,9 @@ i32 Gui::on_tick_body()
         {
             AnmVm *vm = get_vm_or_clear(enemy_marker_id);
             vm->show_tree_inline();
-            u32 level = hud_flags & GUI_ENEMY_MARKER_LEVEL_MASK;
             if (g_Spellcard->flags & SPELLCARD_ACTIVE)
             {
-                if (level == 0)
+                if ((hud_flags & GUI_ENEMY_MARKER_LEVEL_MASK) == 0)
                 {
                     if (boss->enemy.life.remaining_for_cur_attack < 2000)
                     {
@@ -2202,7 +2187,7 @@ i32 Gui::on_tick_body()
                         hud_flags = hud_flags & ~4 | 2;
                     }
                 }
-                else if (level == 2)
+                else if ((hud_flags & GUI_ENEMY_MARKER_LEVEL_MASK) == 2)
                 {
                     if (boss->enemy.life.remaining_for_cur_attack < 1000)
                     {
@@ -2210,7 +2195,7 @@ i32 Gui::on_tick_body()
                         hud_flags = hud_flags & ~2 | 4;
                     }
                 }
-                else if (level == 4)
+                else if ((hud_flags & GUI_ENEMY_MARKER_LEVEL_MASK) == 4)
                 {
                     if (boss->enemy.life.remaining_for_cur_attack < 400)
                     {
@@ -2218,7 +2203,7 @@ i32 Gui::on_tick_body()
                         hud_flags |= 6;
                     }
                 }
-                else if (level == 6)
+                else if ((hud_flags & GUI_ENEMY_MARKER_LEVEL_MASK) == 6)
                 {
                     if (boss->enemy.life.remaining_for_cur_attack > 400)
                     {
@@ -2227,7 +2212,7 @@ i32 Gui::on_tick_body()
                     }
                 }
             }
-            else if (level == 0)
+            else if ((hud_flags & GUI_ENEMY_MARKER_LEVEL_MASK) == 0)
             {
                 if (boss->enemy.life.remaining_for_cur_attack < 700)
                 {
@@ -2235,7 +2220,7 @@ i32 Gui::on_tick_body()
                     hud_flags = hud_flags & ~4 | 2;
                 }
             }
-            else if (level == 2)
+            else if ((hud_flags & GUI_ENEMY_MARKER_LEVEL_MASK) == 2)
             {
                 if (boss->enemy.life.remaining_for_cur_attack < 400)
                 {
@@ -2243,7 +2228,7 @@ i32 Gui::on_tick_body()
                     hud_flags = hud_flags & ~2 | 4;
                 }
             }
-            else if (level == 4)
+            else if ((hud_flags & GUI_ENEMY_MARKER_LEVEL_MASK) == 4)
             {
                 if (boss->enemy.life.remaining_for_cur_attack < 200)
                 {
@@ -2251,7 +2236,7 @@ i32 Gui::on_tick_body()
                     hud_flags |= 6;
                 }
             }
-            else if (level == 6)
+            else if ((hud_flags & GUI_ENEMY_MARKER_LEVEL_MASK) == 6)
             {
                 if (boss->enemy.life.remaining_for_cur_attack > 200)
                 {

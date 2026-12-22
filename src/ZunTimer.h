@@ -299,6 +299,31 @@ struct ZunTimer
         current = cur;
     }
 
+    // tick_nested with the updates made in each branch.
+    void tick_nested_in_place()
+    {
+        f32 *speed = this->speed();
+        previous = current;
+        if (speed != NULL)
+        {
+            if (*speed > 0.99f && *speed < 1.01f)
+            {
+                current++;
+                current_f += 1.0f;
+            }
+            else
+            {
+                current_f += *speed;
+                current = (i32)current_f;
+            }
+        }
+        else
+        {
+            current++;
+            current_f += 1.0f;
+        }
+    }
+
     // tick with the whole-frame step written twice, once for a missing
     // speed and once for a speed close to 1. MSVC loads the 1.0f for the two
     // copies into a register early, then merges them into one block
