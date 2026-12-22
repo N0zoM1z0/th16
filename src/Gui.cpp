@@ -2273,6 +2273,18 @@ i32 Gui::on_tick_body()
     return UPDATE_FUNC_CONTINUE;
 }
 
+// value with its last digits cleared. The unit is built in a loop, which
+// leaves the division by it a real idiv, as in the original.
+static __forceinline i32 clear_low_digits(i32 value, i32 digits)
+{
+    i32 unit = 1;
+    for (i32 i = 0; i < digits; i++)
+    {
+        unit *= 10;
+    }
+    return value - value % unit;
+}
+
 // on_draw_2_body calls AsciiInf::create_number through this helper's
 // function pointer; the optimizer turns it back into the original's direct
 // calls. The percentage's double makes LTCG realign on_draw_2_body early,
@@ -2327,7 +2339,8 @@ i32 Gui::on_draw_2_body()
     else
     {
         AnmVm *vm = g_AnmManager->get_vm_with_id(overlay_ids[GUI_OVERLAY_CHAPTER_RESULT]);
-        if (vm != NULL && (vm->flags_lo >> 1) & 1)
+        const u32 shown = vm != NULL ? vm->flag_bits_lo.shown : 0;
+        if (shown)
         {
             pos.x = 300.0f;
             pos.y = 226.0f;
@@ -2428,9 +2441,7 @@ i32 Gui::on_draw_2_body()
     // Hiscore and score.
     ascii->color.d3d = 0xff808080;
     ascii->font_id = ASCII_FONT_LARGE;
-    pos.x = 620.0f;
-    pos.y = 42.0f;
-    pos.z = 0.0f;
+    pos = Float3(620.0f, 42.0f, 0.0f);
     ascii->color.a = life_counter_vms[0]->color_1.a;
     ascii->align_h = ASCII_ALIGN_END;
     ascii->align_v = ASCII_ALIGN_START;
@@ -2506,8 +2517,7 @@ i32 Gui::on_draw_2_body()
     ascii->align_v = ASCII_ALIGN_START;
     pos = Float3(620.0f, 204.0f, 0.0f);
     ascii->color.a = life_counter_vms[0]->color_1.a;
-    i32 piv = g_Globals.piv / 100;
-    create_number_func()(&pos, piv - piv % 10);
+    create_number_func()(&pos, clear_low_digits(g_Globals.piv / 100, 1));
     ascii = g_AsciiManager;
     ascii->color.d3d = 0xffffffff;
     pos = Float3(620.0f, 226.0f, 0.0f);
