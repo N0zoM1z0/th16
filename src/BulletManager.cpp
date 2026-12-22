@@ -131,7 +131,7 @@ void BulletManager::destroy_all()
     Bullet *first = mgr->bullets;
     memset(first, 0, sizeof(mgr->bullets));
     mgr->next_free = first;
-    first[BULLET_COUNT].state = BULLET_STATE_SENTINEL;
+    mgr->bullets[BULLET_COUNT].state = BULLET_STATE_SENTINEL;
     memset(mgr->anm_ids, 0, BULLET_COUNT * sizeof(AnmId));
     mgr->reset_lists();
     mgr->bounce_rect_size_override.width = 0.0f;
