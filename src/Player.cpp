@@ -1492,9 +1492,10 @@ void PlayerInner::repopulate_options()
     const i32 *layout = g_main_option_layouts[g_Globals.character + g_Globals.subshot];
     i32 level = g_Globals.power / g_Globals.power_per_level;
     options_power_level = level;
-    PlayerOption *option = main_options;
+    PlayerOption *option;
     if (g_Globals.power >= g_Globals.max_power)
     {
+        option = main_options;
         for (i32 i = 0; i < level; i++)
         {
             AnmId &full_power_id = option[i].anm_id_full_power;
@@ -1508,6 +1509,7 @@ void PlayerInner::repopulate_options()
     }
     else
     {
+        option = main_options;
         for (i32 i = 0; i < 4; i++)
         {
             AnmManager::interrupt_tree(option[i].anm_id_full_power, 1);
