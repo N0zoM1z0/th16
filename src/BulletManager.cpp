@@ -1153,9 +1153,7 @@ void Bullet::run_ex()
             params.score_reward = 0;
             params.item_drop = 0;
             memcpy(params.ecl_float_vars, &ex->r, 4 * sizeof(f32));
-            // The member call keeps the parameter block's GS classification; LTCG resolves it directly.
-            auto create_enemy = &EnemyManager::allocate_new_enemy;
-            (g_EnemyManager->*create_enemy)(ex->string, &params, 0);
+            g_EnemyManager->allocate_new_enemy(ex->string, &params, 0);
             break;
         }
         case BULLET_EX_LASER:

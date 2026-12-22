@@ -934,10 +934,10 @@ HARNESS_CALLED i32 GameThread::begin_stage()
     return 0;
 }
 
-// The target leaves memset's size argument on the stack in the unused enemy
-// allocator slot; the candidate pushes a separate zero, as in begin_stage.
-// The bgm_unlocked store also still exchanges the base and index registers
-// relative to the target.
+// memset's size argument stays on the stack in the unused enemy allocator
+// slot, as in the target. The bgm_unlocked store still exchanges the base and
+// index registers. begin_stage drops the slot the same way, but the target
+// pushes a separate register there.
 // FUNCTION: TH16 0x42dee0
 i32 GameThread::finish_stage_transition()
 {

@@ -76,7 +76,13 @@ def sources():
     # GameErrorContext.cpp provides _vsnprintf_l and AsciiManager.cpp sprintf
     # (both ahead of AnmLoader.cpp), matching where the original keeps them.
     first = [ROOT / "src" / name for name in ("Thread.cpp", "PosVel.cpp", "Stage.cpp", "GameErrorContext.cpp", "AsciiManager.cpp", "Supervisor.cpp")]
-    return [p for p in first if p in paths] + [p for p in paths if p not in first]
+    ordered = [p for p in first if p in paths] + [p for p in paths if p not in first]
+    # LTCG drops allocate_new_enemy's unused argument before it compiles
+    # Bullet::run_ex's direct call only when Enemy.obj precedes that caller.
+    enemy, bullets = ROOT / "src/Enemy.cpp", ROOT / "src/BulletManager.cpp"
+    ordered.remove(enemy)
+    ordered.insert(ordered.index(bullets), enemy)
+    return ordered
 
 
 def rel(p):
