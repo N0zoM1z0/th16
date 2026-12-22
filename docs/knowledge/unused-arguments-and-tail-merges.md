@@ -39,6 +39,26 @@ Swapping the operands in the source has no effect. An extra local elsewhere in
 the function can also flip unrelated commutative operations, so recheck the
 whole owner.
 
+## A helper that takes a member function's address keeps its parameters
+
+An inline function that returned `&AnmLoaded::create_vm_front` had no caller,
+yet LTCG treated the member as address-taken and stopped dropping knowledge of
+its dead parameters. Deleting the helper made the direct call sites push ECX
+again, as the original does.
+
+## Accumulating into an existing operand
+
+`LaserCurveNode::get_state` adds one velocity into the other (`b.y += a.y`,
+`b.x += a.x`) and uses `b` afterwards. A separate `sum` local reads the operands
+in the wrong order and assigns different slots.
+
+## Return slots are ranked by use
+
+In `TitleInf::do_title_screen`, a named placement slot sits below the compiler
+temporaries when three calls use it and above them when two do. The original
+needs three calls in the upper slot, so one byte remains: the source must give
+the temporaries more weight or the named slot less.
+
 ## Still open
 
 - `WinMain`: copying the fullscreen resolution into locals and writing
