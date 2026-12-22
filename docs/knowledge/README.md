@@ -28,6 +28,7 @@ requires an input-matched audit before reporting project totals.
 | Complete ASCII compaction | [Independent timer and indexed source traversal](ascii-position-compiler.md#matching-the-source-traversal) |
 | Startup loop and restart status | [WinMain helper boundaries, import allocation and EH caller dependency](winmain-loop-inputs.md) |
 | Call arguments and tail copies | [Unused stack arguments and stores that block merges](unused-arguments-and-tail-merges.md) |
+| Vector steps and inline lookups | [Component order and null returns](vector-component-order.md) |
 | Sound queue | [Count-cache induction and name-selection controls](audio-scalar-and-sound-data.md) |
 | Status initialization | [Lock-import register availability before allocation](status-and-replay-lock-inputs.md) |
 | Snapshot loading | [Coupled read and callback-pointer stack homes](anm-snapshot-read-inputs.md) |
