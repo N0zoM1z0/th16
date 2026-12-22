@@ -369,14 +369,14 @@ i32 ItemManager::on_tick_body()
                     item->collect_point();
                     break;
                 case ITEM_LIFE:
-                    if (g_Globals.collect_extend(0))
+                    if (g_Globals.collect_extend(item->item_type))
                     {
                         g_SoundManager.play_sound_centered(SE_EXTEND, 0);
                         g_Gui->show_notice(0, GUI_NOTICE_EXTEND);
                     }
                     break;
                 case ITEM_BOMB_PIECE:
-                    g_Globals.collect_bomb_fragment(0);
+                    g_Globals.collect_bomb_fragment(item->item_type);
                     break;
                 case ITEM_BOMB:
                     g_Globals.collect_bomb(0);
@@ -395,7 +395,7 @@ i32 ItemManager::on_tick_body()
                     break;
                 }
                 case ITEM_SEASON:
-                    if (g_Globals.collect_season_item(0))
+                    if (g_Globals.collect_season_item(item->item_type))
                     {
                         // Through the player local, not g_Player (matching).
                         player->inner.repopulate_options();
