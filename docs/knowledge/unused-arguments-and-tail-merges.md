@@ -1,6 +1,6 @@
 # Unused arguments and tail merges
 
-Two source-level levers found on 2026-12-22.
+Code generation levers found on 2026-12-22.
 
 ## A constant passed to an unused parameter is still pushed
 
@@ -18,6 +18,26 @@ callees from `/INCLUDE` instead drops the parameter and `ret 4` from them.
 tail. Storing into the function-wide `planar.x` scratch gives the original
 order, and all four `diffF` cases stay separate. A block-local `Float2`,
 `ZunAngle`, array or `const f32 &` helper does not.
+
+## Object order decides whether a caller knows a parameter is dead
+
+`EnemyManager::allocate_new_enemy` sits in a recursion cycle with its callers.
+With `BulletManager.obj` ahead of `Enemy.obj`, the inlined stage restart pushes
+a fresh `0` for the unused argument. Linking `Enemy.obj` first, together with a
+direct call in `Bullet::run_ex`, leaves `memset`'s size argument in that slot as
+the original does. Without the direct call the order alone changes nothing.
+
+A sweep moved each annotated object to the front or back of the link order
+(114 of the planned moves ran). Only the two moves that undo this pair changed
+any audited size or match count.
+
+## A local for the first product sets a float sum's operand order
+
+In `StageInner::step_fog`, `r2 - (d.x * d.x + d.y * d.y)` adds x into y's
+register. Naming `d.x * d.x` in a local adds y into x's, as the original does.
+Swapping the operands in the source has no effect. An extra local elsewhere in
+the function can also flip unrelated commutative operations, so recheck the
+whole owner.
 
 ## Still open
 
