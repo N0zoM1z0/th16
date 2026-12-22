@@ -180,8 +180,8 @@ static __forceinline i32 segments_cross(f32 x1, f32 y1, f32 x2, f32 y2, f32 x3, 
         }
         return x4 >= x1 && y4 >= y1 && x2 >= x3 && y2 >= y3;
     }
-    const f32 dx = x3 - x4;
     const f32 dy = y3 - y4;
+    const f32 dx = x3 - x4;
     const f32 c3 = (x3 - x1) * dy + (y1 - y3) * dx;
     const f32 c4 = (x3 - x2) * dy + (y2 - y3) * dx;
     if (c3 * c4 > 0.0f)
@@ -197,7 +197,6 @@ HARNESS_CALLED i32 __stdcall collision_test_points_in_rect(f32 x, f32 y, f32 w, 
     return points_in_rect(x, y, w, h, angle, points);
 }
 
-// TODO: the first segment's dx/intercept register and stack homes differ.
 // FUNCTION: TH16 0x403ec0
 HARNESS_CALLED i32 __stdcall collision_segment_intersection(f32 *out_x, f32 *out_y, f32 x1, f32 y1, f32 x2, f32 y2,
                                                             f32 x3, f32 y3, f32 x4, f32 y4)
@@ -246,10 +245,12 @@ HARNESS_CALLED i32 __stdcall collision_segment_intersection(f32 *out_x, f32 *out
         {
             *out_x = (intercept2 - intercept1) / (slope1 - slope2);
             *out_y = (intercept2 - intercept1) * slope1 / (slope1 - slope2) + intercept1;
-            return 1;
         }
-        *out_x = x3;
-        *out_y = slope1 * x3 + intercept1;
+        else
+        {
+            *out_x = x3;
+            *out_y = slope1 * x3 + intercept1;
+        }
         return 1;
     }
     if (vertical2)
