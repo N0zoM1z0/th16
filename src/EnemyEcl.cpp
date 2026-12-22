@@ -231,7 +231,7 @@ int EnemyData::ecl_run_over_300()
     EnemyInf *const full_vm = full;
     const EclRawInstr *const instr = full_vm->context.current_context->current_instr();
     EclLaserScratchStorage scratch;
-    // etOffsetRad and hitboxRect use the same planar scratch slot.
+    // etOffsetRad, hitboxRect and angleToPlayer use this planar scratch.
     Float2 planar;
     // Positioned play and front-list replacement share one result word.
     EclFrontListResult front_list_id;
@@ -2649,8 +2649,11 @@ int EnemyData::ecl_run_over_300()
         f32 player_y = g_Player->inner.pos.y;
         f32 x = get_float_arg(EclFloatArgIndex{1});
         f32 y = get_float_arg(EclFloatArgIndex{2});
-        f32 angle = zun_atan2f(player_y - y, player_x - x);
-        *get_float_arg_ptr(0) = angle;
+        // Through the function-wide scratch: the original pushes the index
+        // of get_float_arg_ptr before storing the angle. With a plain local
+        // the store comes first and diffF's easy case merges into this tail.
+        planar.x = zun_atan2f(player_y - y, player_x - x);
+        *get_float_arg_ptr(0) = planar.x;
         break;
     }
     // diffWait(easy, normal, hard, lunatic): waits the given number of
