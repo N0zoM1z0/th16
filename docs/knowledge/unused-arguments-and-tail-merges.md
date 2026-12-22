@@ -59,6 +59,15 @@ temporaries when three calls use it and above them when two do. The original
 needs three calls in the upper slot, so one byte remains: the source must give
 the temporaries more weight or the named slot less.
 
+## Where a switch loop keeps its shared tail
+
+In a probe, case blocks are laid out in source order and the merged loop tail
+follows the last case. The original `LaserLineInf::run_ex` keeps the tail after
+its first case instead, and `EclRunContext::ecl_run` keeps the result push in
+the ADD case. Moving the label or the shared statement does not change this.
+Giving `run_ex`'s first case its own increment and bound test moves part of the
+tail there; the full match is still open.
+
 ## Still open
 
 - `WinMain`: copying the fullscreen resolution into locals and writing
