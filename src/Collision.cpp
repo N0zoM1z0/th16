@@ -456,10 +456,10 @@ HARNESS_CALLED i32 __stdcall collision_test_rect_rect(f32 x1, f32 y1, f32 w1, f3
     }
     for (i32 i = 0; i < 4; i++)
     {
-        corners2[i].x += x2;
-        corners2[i].y += y2;
         corners1[i].x += x1;
         corners1[i].y += y1;
+        corners2[i].x += x2;
+        corners2[i].y += y2;
     }
     // A corner of the second inside the first? This call is inlined.
     if (points_in_rect(x1, y1, w1, h1, angle1, corners2))
