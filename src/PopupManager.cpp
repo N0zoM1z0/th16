@@ -213,11 +213,11 @@ static_assert(offsetof(PopupManager, strings) == 0x614, "PopupManager::strings")
 // FUNCTION: TH16 0x44a000
 int PopupManager::on_draw()
 {
+    PopupString *s = strings;
     if (!(g_Supervisor.config.flags & CONFIG_NO_FOG))
     {
         g_Supervisor.disable_d3d_fog_inline();
     }
-    PopupString *s = strings;
     for (i32 i = 0; i < 13; i++, s++)
     {
         f32 spacing = 8.0f;
