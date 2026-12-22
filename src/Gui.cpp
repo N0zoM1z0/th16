@@ -1851,7 +1851,7 @@ static __forceinline void place_boss_bar_vms(GuiBossBar *bar, EnemyInf *boss)
     for (i32 j = 0; j < 4; j++)
     {
         AnmVm *marker = get_vm_or_clear(bar->ids[3 + j]);
-        if (bar->life_markers[j].position != 0.0f && bar->life_markers[j].position < bar->shown)
+        if (bar->life_markers[j].position != 0.0f && !(bar->life_markers[j].position >= bar->shown))
         {
             marker->show_tree_inline();
             f32 angle = normalize_angle(-ZUN_PI - bar->life_markers[j].position * ZUN_2PI);
@@ -2063,8 +2063,8 @@ i32 Gui::on_tick_body()
                     if (bar->faded != 0)
                     {
                         EnemyInf *b = g_EnemyManager->get_boss(i);
-                        f32 dx = b->enemy.final_pos.pos.x - near_player->inner.pos.x;
                         f32 dy = b->enemy.final_pos.pos.y - near_player->inner.pos.y;
+                        f32 dx = b->enemy.final_pos.pos.x - near_player->inner.pos.x;
                         if (dx * dx + dy * dy >= 9216.0f)
                         {
                             for (i32 j = 0; j < 7; j++)
