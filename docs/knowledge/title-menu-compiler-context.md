@@ -544,6 +544,13 @@ matched `+0xa8` but missed many current matches. The four-byte pre-edit report
 already differs at `+0xa8`. `check-frontier.py` correctly rejects that offset
 against the older record; the record has not been overwritten.
 
+A later sweep confirmed that `+0xa8` is the slot the two recreation calls use.
+Sharing it with the first-show `0x65` call alone (not the recreation calls)
+repairs `+0xa8`; adding one recreation call leaves only the other one wrong.
+All three together reorder the slot ahead of the loop VM spill. Block-scoped
+result objects take other slots, and no tested subset of the seven
+`create_effect` calls closes all bytes, so the committed two-call form stays.
+
 ## The tick caller changes alignment throughout the menu chain
 
 The `menu-alignment-stages.jsonl` observation completes all ten global-stage
