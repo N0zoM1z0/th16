@@ -259,20 +259,6 @@ static __forceinline AnmId create_effect_via_pointer(AnmLoaded *anm, i32 script,
     return (anm->*anm_create_effect_func())(script, layer, out);
 }
 
-typedef AnmId (AnmLoaded::*AnmLoadedCreateVmFrontFunc)(i32 script, i32 layer, void *unused);
-static inline AnmLoadedCreateVmFrontFunc anm_create_vm_front_func()
-{
-    return &AnmLoaded::create_vm_front;
-}
-
-// The third ABI argument is unused by create_vm_front. Callers pass the
-// loaded file or their current ECL context; keep the member-pointer call edge
-// opaque to LTCG so it preserves each caller's value.
-static __forceinline AnmId create_vm_front_via_pointer(AnmLoaded *file, i32 script, i32 layer)
-{
-    return (file->*anm_create_vm_front_func())(script, layer, file);
-}
-
 // A sprite as stored in an .anm entry.
 struct AnmRawSprite
 {
