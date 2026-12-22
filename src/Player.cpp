@@ -1212,7 +1212,8 @@ inline void *operator new(size_t, AnmId *slot) noexcept
 }
 
 // The inlined turn scripts' run calls require the original aligned frame.
-// TODO: match the focus scale writes and the turn calls' shared tails.
+// Idle and left-turn scripts are chosen in the else of the right turn, and
+// each focus scale axis computes its own value, as in the original.
 // FUNCTION: TH16 0x441cf0
 i32 Player::move()
 {
@@ -1288,9 +1289,10 @@ i32 Player::move()
         {
             if (inner.flags & PLAYER_FLAG_SCALED)
             {
-                f32 scale = (player_scale - 1.0f) * 2.0f;
-                vm->scale_2.y = scale + 1.0f;
-                vm->scale_2.x = scale + 1.0f;
+                const f32 scale_x = (player_scale - 1.0f) * 2.0f + 1.0f;
+                const f32 scale_y = (player_scale - 1.0f) * 2.0f + 1.0f;
+                vm->scale_2.x = scale_x;
+                vm->scale_2.y = scale_y;
             }
             else
             {
@@ -1323,21 +1325,20 @@ i32 Player::move()
     {
         anm_file->copy_vm_and_run(&vm, PLAYER_SCRIPT_TURN_LEFT);
     }
-    i32 right_script;
     if (horizontal.value > 0 && attempted_velocity.x <= 0)
     {
-        right_script = PLAYER_SCRIPT_TURN_RIGHT;
-        goto run_right;
+        anm_file->copy_vm_and_run(&vm, PLAYER_SCRIPT_TURN_RIGHT);
     }
-    if (horizontal.value == 0 && attempted_velocity.x < 0)
+    else
     {
-        anm_file->copy_vm_and_run(&vm, PLAYER_SCRIPT_LEFT_TO_IDLE);
-    }
-    if (horizontal.value == 0 && attempted_velocity.x > 0)
-    {
-        right_script = PLAYER_SCRIPT_RIGHT_TO_IDLE;
-    run_right:
-        anm_file->copy_vm_and_run(&vm, right_script);
+        if (horizontal.value == 0 && attempted_velocity.x < 0)
+        {
+            anm_file->copy_vm_and_run(&vm, PLAYER_SCRIPT_LEFT_TO_IDLE);
+        }
+        if (horizontal.value == 0 && attempted_velocity.x > 0)
+        {
+            anm_file->copy_vm_and_run(&vm, PLAYER_SCRIPT_RIGHT_TO_IDLE);
+        }
     }
     const Int2 attempted = {horizontal.value, vertical.value};
     attempted_velocity = attempted;
