@@ -675,7 +675,7 @@ void StageInner::draw_vms(i32 layer)
     }
 }
 
-// TODO: kind 2's register and stack slot allocation differ (the original keeps 255.0f in memory, swaps the radius and radius squared spill slots and sums the squares into x's register).
+// TODO: kind 2 swaps the radius and radius squared spill slots.
 // Moves the distortion mesh: kind 1 waves the bottom of the screen while no
 // spell card is active, kind 2 bulges a disc around the center of the game
 // area whose radius shrinks towards distortion_min_radius.
@@ -743,7 +743,9 @@ void StageInner::step_fog()
             {
                 f32 radius_squared = radius * radius;
                 d = D3DXVECTOR3(point->x - 224.0f, point->y - 240.0f, point->z - radius_squared);
-                f32 t = radius_squared - (d.x * d.x + d.y * d.y);
+                // x squared has a local so that y squared is added into it.
+                f32 x_squared = d.x * d.x;
+                f32 t = radius_squared - (x_squared + d.y * d.y);
                 if (t >= 0.0f)
                 {
                     t /= radius_squared;
