@@ -3001,7 +3001,7 @@ i32 LaserLineInf::on_tick()
         again = 0;
         if (ex_flags & BULLET_EX_SPEEDUP)
         {
-            again = step_ex_speedup();
+            again += step_ex_speedup();
         }
         if (ex_flags & BULLET_EX_ACCEL)
         {
@@ -3062,9 +3062,7 @@ i32 LaserLineInf::on_tick()
     else
     {
         start_offset += length * g_game_speed;
-        // Snapshot the scaled tip before updating the position.
-        Float3 v = line_step_offset(tip_offset, g_game_speed);
-        D3DXVec3Add(&position, &position, &v);
+        position += line_step_offset(tip_offset, g_game_speed);
         if (inner.end_distance > 0.0f && hit_length + start_offset > inner.end_distance)
         {
             hit_length = inner.end_distance - start_offset;
