@@ -11,11 +11,11 @@ A full local audit of the current build gives, for 1215 annotated candidates:
 
 | Result | Owners |
 | --- | --- |
-| exact | 1118 |
-| incomplete | 67 |
+| exact | 1119 |
+| incomplete | 66 |
 | mismatch | 30 |
 
-Exact owners cover 322,614 of the 464,116 annotated bytes. The function
+Exact owners cover 322,915 of the 463,984 annotated bytes. The function
 inventory has 1912 entries, so many owners are not annotated at all. These are
 local measurements; the Factory accepted snapshot is inventory-only.
 
@@ -79,6 +79,10 @@ have them.
 | `... probe.py file.cpp symbol` | Small standalone `/GL` `/LTCG` probe |
 | `... permute.py [--rounds N] [addr...]` | Sweep semantics-preserving rewrites of the non-exact owners |
 | `... permhelp.py [rounds]` | The same sweep over inline helpers, scored per source file |
+| `... operands.py [--apply] [--rounds N]` | `permute.py` swapping the two operands of one `+` or `*` |
+| `... globalcopy.py`, `... ticks.py` | The same, dropping or adding a local copy of a global, and trying each `ZunTimer` tick spelling |
+| `python3 .../variants.py spec.py addr...` | Try hand-written source variants one at a time; `spec.py` sets `VARIANTS = {name: [(file, old, new)]}` |
+| `python3 .../prologue.py spec.py addr` | The same, also reporting whether the owner realigns its frame |
 
 In the summary lines `strict` counts matching instructions and `loose` also
 ignores registers and stack slots.
@@ -108,21 +112,25 @@ Counts are matching instructions out of the original's total.
 
 | Owner | Bytes | strict / loose / total | Notes |
 | --- | --- | --- | --- |
-| `EnemyData::ecl_run_over_300` `0x41dcb0` | 21408 | 4168 / 4423 / 4562 | Largest. Stack slot mapping is many to many; opcode 443 still needs its `volatile`. [Upper ECL](knowledge/ecl-boss-eh.md) |
-| `EclRunContext::ecl_run` `0x472030` | 7046 | 1546 / 1617 / 1807 | Switch layout and integer result tails. [Lower ECL](knowledge/remapped-owner-scopes.md), [stack inputs](knowledge/ecl-stack-inputs.md) |
+| `EnemyData::ecl_run_over_300` `0x41dcb0` | 21408 | 4163 / 4425 / 4562 | Largest. Stack slot mapping is many to many; opcode 443 still needs its `volatile`. [Upper ECL](knowledge/ecl-boss-eh.md) |
+| `EclRunContext::ecl_run` `0x472030` | 7046 | 1527 / 1617 / 1807 | Switch layout and integer result tails. [Lower ECL](knowledge/remapped-owner-scopes.md), [stack inputs](knowledge/ecl-stack-inputs.md) |
 | `Player::on_tick_body` `0x442560` | 4540 | 895 / 903 / 929 | Block order and registers |
-| `Gui::on_tick_body` `0x427cf0` | 4469 | 686 / 978 / 1031 | Ours does not keep the `enemies` local in `esi` across `get_boss`, which moves `this` |
+| `Gui::on_tick_body` `0x427cf0` | 4469 | 1020 / 1027 / 1031 | The marker loop sets up its two pointers in the other order; the dialogue timer tick swaps two xmm registers |
 | `TitleInf::do_title_screen` `0x44b5f0` | 3964 | 1059 / 1060 / 1102 | One return slot shifts the rest. [Title context](knowledge/title-menu-compiler-context.md) |
-| `StageInner::run_std` `0x40b3b0` | 3204 | 614 / 618 / 677 | Vector store scheduling, EH linkage |
+| `StageInner::run_std` `0x40b3b0` | 3204 | 615 / 619 / 677 | Vector store scheduling, EH linkage |
 | `Gui::on_draw_2_body` `0x428e70` | 3187 | 479 / 573 / 593 | Position temporaries and slot order; the original keeps 620.0f in a slot |
 | `ItemManager::on_tick_body` `0x42f4e0` | 3100 | 583 / 591 / 641 | Float add scheduling at the `pos += velocity` sites |
 | `WinMain` `0x459830` | 2919 | 694 / 704 / 725 | [Startup trials](knowledge/winmain-loop-inputs.md) |
 | `AnmManager::draw_3d` `0x467410` | 2280 | 360 / 554 / 603 | Frame alignment (below) |
-| `PlayerInner::repopulate_options` `0x4440e0` | 2244 | 266 / 385 / 518 | Original zeroes one local first and aligns; our frame is 0x38 against 0x30 |
+| `PlayerInner::repopulate_options` `0x4440e0` | 2244 | 282 / 391 / 518 | Ours keeps `g_AnmManager` in `esi` where the original keeps the player; frame 0x38 against 0x30 |
 | `EnemyData::step_logic` `0x41c330` | 2207 | 489 / 528 / 534 | `damage` and `&life` sit in the other registers |
 | `collision_test_rect_rect` `0x4049c0` | 2168 | 426 / 476 / 479 | Almost register-only now |
-| `AnmVm::update_special_vertices` `0x4632f0` | 2101 | 295 / 403 / 516 | `this` in `edi`, vertex cursor on the stack |
-| `cancel_as_bomb_rectangle` `0x433860`, `0x435880` | 1968, 1922 | 235 and 224 of 451 and 419 | Register allocation throughout |
+| `AnmVm::update_special_vertices` `0x4632f0` | 2101 | 290 / 403 / 516 | `this` in `edi`, vertex cursor on the stack |
+| `cancel_as_bomb_rectangle` `0x433860`, `0x435880` | 1968, 1922 | 233 and 221 of 451 and 419 | Register allocation throughout |
+| `ReplayManager::save` `0x448400` | 2061 | 559 / 563 / 570 | The original reads `user_offset`'s size back from `rpy_file->compressed_size`. Written that way ours caches `CloseHandle` in `edi` and grows 8 bytes, so it is not applied |
+| `Player::move` `0x441cf0` | 1676 | 353 / 356 / 362 | After `LEFT_TO_IDLE` the original jumps past the second idle test; ours reloads the direction and tests again |
+| `Bullet::on_tick` `0x411e70` | 1592 | 315 / 335 / 356 | The hit state's position update merges with the tail of state 5 in the original. No pair of spellings merges only those two |
+| `StageInner::step_fog` `0x40c4a0` | 2156 | 512 / 520 / 522 | One subtraction takes the hoisted `radius_squared` from memory, ours from `xmm6` |
 
 Sixteen owners are within four instructions, among them
 `draw_circle` `0x469640`, `setup_special_anms` `0x43d970`,
@@ -139,6 +147,10 @@ carry a `TODO` in the source describing what was tried.
   what LTCG knows about the callers' alignment and is unsolved.
 - **Switch loop tail.** `LaserLineInf::run_ex` and `ecl_run` place a shared
   loop tail after another case than we do.
+- **Cached globals.** Passing a global as an inline parameter (including
+  `this` of a member called on it) keeps it in a register; a helper that reads
+  the global at each use does not. Reading `g_EnemyManager` or `g_Player` at
+  the use instead of through a local can change a whole function's allocation.
 - **Register-only differences** (`loose` equals the total). Operand order
   inside one expression is usually canonicalized; look at statement order,
   local lifetimes and inline helper boundaries instead.
