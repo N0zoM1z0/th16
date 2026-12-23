@@ -1007,7 +1007,7 @@ CameraSky InterpCameraSky::step()
 {
     if (end_time > 0)
     {
-        time.tick_nested();
+        time.tick_nested_in_place();
         if (time.current >= end_time)
         {
             time.set(end_time);
