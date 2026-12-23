@@ -1321,7 +1321,9 @@ i32 Player::move()
         {
             AnmManager::interrupt_tree(inner.anm_id_focused_hitbox, 1);
         }
-        inner.anm_id_focused_hitbox.id = 0;
+        // Through a reference: the store then precedes the direction's load.
+        AnmId &hitbox_id = inner.anm_id_focused_hitbox;
+        hitbox_id.id = 0;
         speed_x = attempted_direction >= PLAYER_DIR_UP_LEFT ? inner.speeds_subpixel[PLAYER_SPEED_UNFOCUSED_DIAGONAL]
                                                             : inner.speeds_subpixel[PLAYER_SPEED_UNFOCUSED];
         speed_y = attempted_direction >= PLAYER_DIR_UP_LEFT ? inner.speeds_subpixel[PLAYER_SPEED_UNFOCUSED_DIAGONAL]
