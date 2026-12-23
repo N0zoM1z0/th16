@@ -361,8 +361,8 @@ static __forceinline D3DXVECTOR3 beam_world_pos(AnmVm *vm)
             f32 c = zun_cosf(vm->root_vm->rotation.z);
             f32 x = result.x;
             f32 y = result.y;
-            result.x = x * c - y * s;
             result.y = y * c + x * s;
+            result.x = x * c - y * s;
         }
         D3DXVECTOR3 parent_pos;
         vm->root_vm->world_pos(&parent_pos);

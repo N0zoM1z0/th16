@@ -1355,9 +1355,9 @@ static __forceinline i32 test_circle_rect_inline(f32 rect_x, f32 rect_y, f32 w, 
     angle = -angle;
     f32 s = zun_sinf(angle);
     f32 c = zun_cosf(angle);
+    f32 half_w = w * 0.5f;
     f32 x = circle_x * c - circle_y * s;
     f32 y = circle_x * s + circle_y * c;
-    f32 half_w = w * 0.5f;
     f32 abs_x = fabsf(x);
     if (half_w + radius >= abs_x && fabsf(y) <= h * 0.5f)
     {

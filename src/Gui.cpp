@@ -1859,8 +1859,8 @@ static __forceinline void place_boss_bar_vms(GuiBossBar *bar, EnemyInf *boss)
             marker->rotation.z = angle;
             f32 s = zun_sinf(angle);
             f32 c = zun_cosf(angle);
-            offset.x = c * 0.0f - s * 112.0f;
             offset.y = s * 0.0f + c * 112.0f;
+            offset.x = c * 0.0f - s * 112.0f;
             marker->entity_pos = offset += pos;
         }
         else
