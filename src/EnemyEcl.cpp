@@ -404,7 +404,8 @@ int EnemyData::ecl_run_over_300()
         i32 file_index = full->context.current_context->get_int_arg(0);
         i32 script = full->context.current_context->get_int_arg(1);
         AnmLoaded *file = g_EnemyManager->anim_statement_anms[file_index];
-        g_EffectManager->track(file->create_vm_front(script, -1, NULL));
+        AnmId id = file->create_vm_front(script, -1, NULL);
+        g_EffectManager->track(id);
         break;
     }
     // anmPlayPrewarm(file, script, frames): create the VM, then run it for some
@@ -2207,9 +2208,8 @@ int EnemyData::ecl_run_over_300()
     // hideBossEffect(): removes the boss effect.
     case ECL_OP_HIDE_BOSS_EFFECT:
     {
-        Spellcard *spellcard = g_Spellcard;
-        spellcard->flag_bits.boss_effect_hidden = 1;
-        delete_vm_and_clear(spellcard->boss_anm_id);
+        g_Spellcard->flag_bits.boss_effect_hidden = 1;
+        delete_vm_and_clear(g_Spellcard->boss_anm_id);
         break;
     }
     // spellTextAtBottom(on): the spell name at the bottom of the screen.

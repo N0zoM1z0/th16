@@ -246,6 +246,15 @@ int __fastcall anm_gather_effect_on_switch(AnmVm *vm, i32 n)
     return 0;
 }
 
+static __forceinline AnmId snapshot_child(AnmId id)
+{
+    if (id.id == 0)
+    {
+        return id;
+    }
+    return g_AnmManager->store_snapshot_of_vm(g_AnmManager->get_vm_with_id(id), NULL, 0);
+}
+
 // Copies the child VMs along with the VM: into snapshots (mode 0) or back
 // out of them (mode 1).
 // Both modes copy the corresponding entries of the source and destination arrays.
@@ -259,12 +268,7 @@ int __fastcall anm_gather_effect_on_copy(AnmVm *vm, const AnmVm *other, i32 mode
     {
         for (i32 i = 0; i < AnmGatherEffectData::CHILD_COUNT; i++)
         {
-            AnmId id = src->vm_ids[i];
-            if (id.id != 0)
-            {
-                id = g_AnmManager->store_snapshot_of_vm(g_AnmManager->get_vm_with_id(id), NULL, 0);
-            }
-            dst->vm_ids[i] = id;
+            dst->vm_ids[i] = snapshot_child(src->vm_ids[i]);
         }
     }
     else if (mode == ANM_COPY_FROM_SNAPSHOT)
