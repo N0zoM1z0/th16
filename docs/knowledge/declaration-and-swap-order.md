@@ -15,3 +15,11 @@ exact with the last two.
   380.
 - Two branches that both end in `return 1` should reach one shared `return`
   (`if`/`else`), or the return value is materialized before the branch.
+
+## Sweeping for these
+
+Swapping adjacent independent statements, flipping a comparison
+(`a < b` to `b > a`), rewriting `a += b` as `a = b + a` and inverting an
+`if`/`else` were tried across all non-exact owners on 2026-12-22 and 23. Swaps
+gave most of the gains, up to 28 instructions in `TextHelper::bleed_color`.
+The effect is local and unpredictable, so score each owner separately.

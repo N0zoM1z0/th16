@@ -2,8 +2,8 @@
 
 Start with [the current handoff](../NEXT_AGENT.md). These notes document compiler
 investigations, source trials and evidence used by the Oracle review profiles.
-Measurements belong to the checkpoint named in each note. The handoff links
-the live scoped comparison and distinguishes older broad reports from it.
+Measurements belong to the checkpoint named in each note; the handoff has the
+current ones.
 The shared Factory snapshot remains inventory-only, with no Oracle results.
 
 Retained compiler evidence and private inputs live under `.analysis/`.

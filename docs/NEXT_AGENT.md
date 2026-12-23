@@ -1,73 +1,147 @@
 # TH16 reconstruction handoff
 
-Start with [AGENTS.md](../AGENTS.md) and [local artifacts](ARTIFACTS.md). Run
-`git status --short --branch` and preserve incoming work. Use repository ID
-`th16` and provider `th16-ghidra`. The incremental build and game analyzer
-project are intact. Historical handoffs are in Git: `852c488:docs/NEXT_AGENT.md`
-for the r88–r120 notes and `1caca82:docs/NEXT_AGENT.md` for earlier work.
-Their reports describe the builds that produced them, not the current
-executable.
+Updated 2026-12-23. Start with [AGENTS.md](../AGENTS.md) and
+[local artifacts](ARTIFACTS.md), then run `git status --short --branch` and
+preserve incoming work. The goal is exact reconstruction of every annotated
+owner. Use repository ID `th16` and provider `th16-ghidra`.
 
-## Current baseline
+## State
 
-`ace6b7e` makes the ANM reload image input read-only without changing its
-100-byte owner. The five `final-*.json` reports under
-`.analysis/gpt-web-20261215-r120/` match the live build receipt: upper ECL,
-enemy damage, extra drops, ANM texture reload, and snapshot VM allocation.
-They cover one owner each. There is no current broad audit; r119's
-`final.json` is a historical comparison. The Factory accepted snapshot is
-inventory-only, so none of these local reports establishes acceptance.
+A full local audit of the current build gives, for 1215 annotated candidates:
 
-## Where to continue
-
-Extents below are candidate/target. Matched bytes and case diagnostics are
-not substitutes for a complete strict pass. Recheck older scopes when you
-return to them.
-
-| Target owner | Frontier and next source question |
+| Result | Owners |
 | --- | --- |
-| `EnemyData::ecl_run_over_300` `0x41dcb0` | 21404/21408 bytes, 20/174 primary case starts agree. Preserve the 702-byte remap and SDK MOVE_RESET addition. The memberwise Bezier trial restored the extent but worsened dispatch. Try a different lifetime around the 502 loop or 560 exit without undoing cases 416/417 and 427. [Upper ECL](knowledge/ecl-boss-eh.md) |
-| `EclRunContext::ecl_run` `0x472030` | 7046/7046 bytes, 39/67 primary starts agree, switch mapping incomplete. ADD and EQ should own their pushes; NOT joins EQ's SETE. Preserve the typed stack operations and POINT_ROTATE while recovering the integer tails. [Lower ECL](knowledge/remapped-owner-scopes.md), [stack inputs](knowledge/ecl-stack-inputs.md) |
-| `EnemyData::step_logic` `0x41c330` | 2195/2207 bytes. Recover the raw/selected/scaled damage register roles through the statistics branch. Moving `life_damage` or aliasing the recorded or bonus values did not help. [Boss damage](knowledge/camera-sky-and-boss-query-trials.md) |
-| `EnemyDrop::eject_extra_drops` `0x41d700` | 497/500 matched. Origin X and scaled X use different registers; reversing the addition does not fix their allocation. [Drop inputs](knowledge/enemy-drop-offsets.md) |
-| `AnmManager::reload_texture` `0x46c8b0` | 100/101 bytes. Preserve the post-`Release` reload; receiver and input allocation remain open. [ANM loader](knowledge/anm-loader-compiler-inputs.md) |
-| `AnmManager::allocate_snapshot_vm` `0x46f720` | 227/235 matched. Target copies EAX to ECX before publishing the discriminator. Scalar-local and `AnmId *` controls did not fix it. [Snapshot discriminator](knowledge/anm-snapshot-discriminator.md) |
-| `PauseMenu::take_snapshot` `0x43ef20` | 463/464 bytes. Frame, rectangles, and handle/source storage are recovered; inspect the texture-entry and source registers near `+0x144`. [Snapshot context](knowledge/pause-menu-compiler-context.md) |
-| `TitleInf::do_title_screen` `0x44b5f0` | 3963/3964 matched. Only the first-show banner's return slot at `+0xa8` differs. Naming an initial result broke the reviewed switch mapping. [Title context](knowledge/title-menu-compiler-context.md#share-only-the-recreation-return-slot) |
-| `StageInner::run_std` `0x40b3b0` | 3204/3204 bytes, unresolved EH linkage, and the second table's case starts are two bytes early. Keep the typed cursor and fractional clock input; inspect the timer and vector stores. [Stage linkage](knowledge/ending-initialize-compiler-context.md) |
-| `Player::move` / `Player::on_tick_body` | 1228/1676 and 2980/4540 matched. Preserve the turn/idle shared tail and the recovered bullet geometry while recovering clock and box lifetimes. [Player geometry](knowledge/player-tick-geometry.md) |
-| `PosVel::step` `0x403110` | 696/700 matched. The target loads the polar offset X before velocity X. Do not trade away the complete `EnemyData::step_interpolators` caller over a leaf improvement. [Motion context](knowledge/bullet-compiler-context.md#common-motion-arithmetic-controls) |
+| exact | 1118 |
+| incomplete | 67 |
+| mismatch | 30 |
 
-Pick a substantial owner and an independent leaf rather than repeating
-neutral register trials. See the [roadmap](ROADMAP.md) for other leads.
-The historical handoff records additional guard owners, including the
-14,177-byte `AnmVm::run` and the exact ECL float getters and typed pops.
-Check the relevant guards when changing their shared inputs.
+Exact owners cover 322,614 of the 464,116 annotated bytes. The function
+inventory has 1912 entries, so many owners are not annotated at all. These are
+local measurements; the Factory accepted snapshot is inventory-only.
+
+## Working conventions
+
+- Commit coherent steps often, with a plain message: no prefix, no trailers,
+  no mention of the authoring tool. Push only when the user asks.
+- Take the large and difficult owners first, with their small related ones.
+- Build incrementally. Do not run a clean build for routine iterations.
+- Other reconstruction projects build on the same machine. Run one build at a
+  time and watch CPU and memory.
+- The user writes in Chinese; code, documents and commit messages are English.
 
 ## Build and compare
 
-Use natural C/C++ and build incrementally. Compare complete affected owners
-and known callers, including extents, relocations, switch mapping and EH
-where relevant. Rebuild after restoring a rejected source trial. Existing
-compiler-context workarounds are not a pattern to extend.
+One build takes about 50 s on an idle machine and several minutes on a loaded
+one. The audit takes about a minute and refuses to run if a source file, even
+a comment, changed after the last build.
 
 ```sh
 scripts/repo-python scripts/build.py
-scripts/repo-python scripts/audit-reference.py \
-    --address 0x43ef20 --address 0x43f0f0 --address 0x44a700 \
-    --json .analysis/pause-followup.json
+scripts/repo-python scripts/audit-reference.py        # .analysis/reference-audit.json
+cp .analysis/reference-audit.json .analysis/baseline-audit.json   # before changes
+python3 .analysis/diff-tools/cmp.py .analysis/baseline-audit.json \
+    .analysis/reference-audit.json                    # GAIN / LOST per owner
 ```
 
-For a broader comparison, replay the retained address list against the
-current candidate. This covers the historical handoff scope, not a
-whole-project cold build or an acceptance submission.
+Run the full audit and `cmp.py` before each commit; nothing may be LOST.
 
-```sh
-scripts/repo-python scripts/audit-reference.py \
-    $(cat .analysis/handoff-ready-20261214/addresses.txt) \
-    --json .analysis/handoff-followup.json
-```
+If each compile takes about 300 s while using no CPU, this prefix's Wine
+server is stuck (seen once, on 2026-12-23). Stop the build, run
+`./scripts/shared_runtime.py wineserver -- -k` and build again.
 
-Record useful positive and negative results in the relevant knowledge page
-and make coherent local commits. Keep private evidence out of Git and push
-only when requested.
+## Known check failures
+
+`scripts/run-tests.py` passes 19 of 30 files. The failing ones are
+`test-doc-links`, `test-eh-allocation`, `test-eh-array-constructor`,
+`test-eh-member-constructor`, `test-eh-single-state`, `test-eh-terminate`,
+`test-runtime-fmod`, `test-stage-time-identities`, `test-static-identities`,
+`test-switch-ownership` and `test-vtable-identities`. The last two were checked
+to fail the same way on the sources of commit `e342680`; the others were not
+compared. `test-doc-links` fails because `AGENTS.md` names a Factory file by
+absolute path.
+
+`scripts/check-frontier.py` reports four regressions: `0x41d700`, `0x42bcf0`
+(original extent changed), `0x441cf0` and `0x44b5f0`. All four are also
+reported on the sources of `e342680`. `config/frontiers.toml` was last updated
+on 2026-12-13, and `--update` refuses while they remain.
+
+## Local diff tools
+
+These live in the ignored `.analysis/diff-tools/`, so a fresh clone does not
+have them.
+
+| Command | Use |
+| --- | --- |
+| `scripts/repo-python .analysis/diff-tools/td.py 0x40b3b0 [-c N] [-l] [--orig\|--cand]` | Symbol-normalized instruction diff of one owner; `-l` ignores registers and stack slots |
+| `... td.py --rank .analysis/reference-audit.json` | Unmatched instruction count of every non-exact owner |
+| `.analysis/diff-tools/try.sh 0x403ec0 0x404600` | Build, then one summary line per owner |
+| `... slots.py 0x41dcb0` | Map original stack slots to candidate slots |
+| `... probe.py file.cpp symbol` | Small standalone `/GL` `/LTCG` probe |
+| `... permute.py [--rounds N] [addr...]` | Sweep semantics-preserving rewrites of the non-exact owners |
+| `... permhelp.py [rounds]` | The same sweep over inline helpers, scored per source file |
+
+In the summary lines `strict` counts matching instructions and `loose` also
+ignores registers and stack slots.
+
+The sweeps rewrite files under `src/` while they run and restore them after
+each round. Do not edit or commit meanwhile, and run `git checkout -- src`
+if one is stopped. They only print candidates. Read every suggested swap
+before applying it: the independence check misses calls through function
+pointers and aliasing between a whole object and its members. Apply, then
+rebuild and audit.
+
+## What has worked
+
+- [Declaration, swap and write order](knowledge/declaration-and-swap-order.md):
+  took `collision_segment_intersection` to exact.
+- [Component order and null returns](knowledge/vector-component-order.md):
+  took `LaserInfiniteInf::on_tick` to exact.
+- [Unused arguments and tail merges](knowledge/unused-arguments-and-tail-merges.md).
+- Statement-order sweeps gained a few instructions at a time in many owners.
+  Both sweeps have run once over the current source, except that about a third
+  of the helper rounds were lost to a script bug (compiler warnings were read
+  as errors, since fixed). Rerunning `permhelp.py` is cheap and not yet done.
+
+## Open owners
+
+Counts are matching instructions out of the original's total.
+
+| Owner | Bytes | strict / loose / total | Notes |
+| --- | --- | --- | --- |
+| `EnemyData::ecl_run_over_300` `0x41dcb0` | 21408 | 4168 / 4423 / 4562 | Largest. Stack slot mapping is many to many; opcode 443 still needs its `volatile`. [Upper ECL](knowledge/ecl-boss-eh.md) |
+| `EclRunContext::ecl_run` `0x472030` | 7046 | 1546 / 1617 / 1807 | Switch layout and integer result tails. [Lower ECL](knowledge/remapped-owner-scopes.md), [stack inputs](knowledge/ecl-stack-inputs.md) |
+| `Player::on_tick_body` `0x442560` | 4540 | 895 / 903 / 929 | Block order and registers |
+| `Gui::on_tick_body` `0x427cf0` | 4469 | 686 / 978 / 1031 | Ours does not keep the `enemies` local in `esi` across `get_boss`, which moves `this` |
+| `TitleInf::do_title_screen` `0x44b5f0` | 3964 | 1059 / 1060 / 1102 | One return slot shifts the rest. [Title context](knowledge/title-menu-compiler-context.md) |
+| `StageInner::run_std` `0x40b3b0` | 3204 | 614 / 618 / 677 | Vector store scheduling, EH linkage |
+| `Gui::on_draw_2_body` `0x428e70` | 3187 | 479 / 573 / 593 | Position temporaries and slot order; the original keeps 620.0f in a slot |
+| `ItemManager::on_tick_body` `0x42f4e0` | 3100 | 583 / 591 / 641 | Float add scheduling at the `pos += velocity` sites |
+| `WinMain` `0x459830` | 2919 | 694 / 704 / 725 | [Startup trials](knowledge/winmain-loop-inputs.md) |
+| `AnmManager::draw_3d` `0x467410` | 2280 | 360 / 554 / 603 | Frame alignment (below) |
+| `PlayerInner::repopulate_options` `0x4440e0` | 2244 | 266 / 385 / 518 | Original zeroes one local first and aligns; our frame is 0x38 against 0x30 |
+| `EnemyData::step_logic` `0x41c330` | 2207 | 489 / 528 / 534 | `damage` and `&life` sit in the other registers |
+| `collision_test_rect_rect` `0x4049c0` | 2168 | 426 / 476 / 479 | Almost register-only now |
+| `AnmVm::update_special_vertices` `0x4632f0` | 2101 | 295 / 403 / 516 | `this` in `edi`, vertex cursor on the stack |
+| `cancel_as_bomb_rectangle` `0x433860`, `0x435880` | 1968, 1922 | 235 and 224 of 451 and 419 | Register allocation throughout |
+
+Sixteen owners are within four instructions, among them
+`draw_circle` `0x469640`, `setup_special_anms` `0x43d970`,
+`allocate_snapshot_vm` `0x46f720`, `cancel_in_rectangle` `0x431950` and
+`finish_stage_transition` `0x42dee0`. Most differ only in register choice and
+carry a `TODO` in the source describing what was tried.
+
+## Recurring blockers
+
+- **Frame alignment.** `TitleInf::on_tick`, `do_key_config`,
+  `do_practice_stage_select`, `on_tick_record`, `Gui::update_score`, `draw_3d`,
+  `draw_3d_vertex_strip` and `sht_on_tick_laser` choose `and esp, -8` or an
+  `ebx` frame where the original does not, or the reverse. It follows from
+  what LTCG knows about the callers' alignment and is unsolved.
+- **Switch loop tail.** `LaserLineInf::run_ex` and `ecl_run` place a shared
+  loop tail after another case than we do.
+- **Register-only differences** (`loose` equals the total). Operand order
+  inside one expression is usually canonicalized; look at statement order,
+  local lifetimes and inline helper boundaries instead.
+
+Read the knowledge page and the source `TODO` of an owner before repeating
+pointer, declaration-order or helper variants.

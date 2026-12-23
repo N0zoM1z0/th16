@@ -1,7 +1,8 @@
 # Reconstruction roadmap
 
-Updated 2026-12-14. The [handoff](NEXT_AGENT.md) identifies the current build,
-verified scope and active large-owner leads. The [knowledge index](knowledge/README.md)
+Subsystem leads were written on 2026-12-14; byte counts and remaining
+differences in this table may have moved since. The [handoff](NEXT_AGENT.md)
+has the current measurements and open owners. The [knowledge index](knowledge/README.md)
 links source controls and ownership evidence. Dated handoff files preserve
 older leads; their byte counts do not rank remaining effort.
 
@@ -21,12 +22,11 @@ controls before repeating pointer, declaration-order or helper variants.
 | Laser and player shots | Line EX continuation, movement/offscreen inputs, cancellation and piercing load overlap | [Line tick](knowledge/line-tick-inputs.md), [EX trace](knowledge/line-run-ex-compiler-trace.md), [piercing](knowledge/table-entry-scopes.md#compiler-input-lifetimes) |
 | Menus, pause and ending | First-show `0x65` return slot; screenshot source/entry schedule after recovered stack reuse; ending storage | [Title context](knowledge/title-menu-compiler-context.md), [pause context](knowledge/pause-menu-compiler-context.md), [ending context](knowledge/ending-initialize-compiler-context.md) |
 | GUI | Notice dispatch and score/gauge frame context; dialogue is locally exact | [Dialogue closure](knowledge/dialogue-position-array-exact.md#closed-scale-the-existing-xy-view-in-place), [GUI context](knowledge/gui-compiler-context.md) |
-| Large ECL dispatch | Recover upper 21404/21408 switch layout after vector reset and lower 7042/7046 integer result tails; preserve EH and recovered arithmetic and laser paths | [Upper ECL](knowledge/ecl-boss-eh.md), [lower ECL](knowledge/remapped-owner-scopes.md#2026-12-12--lower-ecl-result-tails) |
+| Large ECL dispatch | Recover the upper switch layout after the vector reset and the lower integer result tails; preserve EH and recovered arithmetic and laser paths | [Upper ECL](knowledge/ecl-boss-eh.md), [lower ECL](knowledge/remapped-owner-scopes.md#2026-12-12--lower-ecl-result-tails) |
 | Startup and audio | WinMain loop/status and import lifetimes; sound queue induction and copy addressing | [Startup trials](knowledge/winmain-loop-inputs.md), [sound queue](knowledge/audio-scalar-and-sound-data.md) |
 | Status and snapshots | Lock-import register availability and coupled read/pointer stack homes | [Status inputs](knowledge/status-and-replay-lock-inputs.md), [snapshot inputs](knowledge/anm-snapshot-read-inputs.md) |
 | Runtime and inventory | Remaining original owners outside the candidate set, source-origin review and whole-image validation | [Reference evaluation](REFERENCE_IMPORT.md), [math identities](knowledge/math-runtime-identities.md) |
 
-The [handoff](NEXT_AGENT.md) lists the current 574-owner scope and verified local guards.
 Choose a substantial owner and an independent leaf, not only near-exact functions.
 The published chart and `config/reference-functions.csv` are snapshots, not
 a current-tree or Factory acceptance ledger.
@@ -59,6 +59,6 @@ its traces are interpreted. Restore archived inputs using
 inputs regenerated. A prefix trace only explains its captured prefix.
 
 Use the shared [workflow named in AGENTS.md](../AGENTS.md). Keep concise
-findings and coherent local commits with the user's prefix. Push only on
+findings and coherent local commits with plain messages. Push only on
 request. Reserve clean builds and broad replay for meaningful milestones or
 demonstrated dependency problems; routine iterations use affected scopes.

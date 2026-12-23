@@ -13,15 +13,14 @@ here are local to this worktree; a fresh clone does not contain them.
 | `.tools/`, `.venv/`, `ghidra-project/` | Game-owned Wine prefix, tool selections, Python environment and game analyzer project |
 | `_reference/johnthreekay-th16/` | Unmodified pinned reference |
 | `.analysis/factory-native-ghidra/`, `.analysis/factory-runtime/`, `.analysis/ghidra/` | Factory/Ghidra working state |
-| `.analysis/gpt-web-20261215-r120/` | Five focused reports matching the live build receipt at cleanup, plus `final-ecl-boss-cases.txt` |
-| `.analysis/gpt-web-20261214-r119/final.json` | Broader historical comparison, not a report for the live executable |
-| `.analysis/handoff-ready-20261214/addresses.txt` | Reusable handoff scope; the old `current-audit.json` and its receipt are historical and archived |
+| `.analysis/reference-audit.json` | Full audit written by `audit-reference.py`; regenerate after any source change |
+| `.analysis/diff-tools/` | Local diff and rewrite-sweep scripts; see [NEXT_AGENT.md](NEXT_AGENT.md#local-diff-tools) |
+| `.analysis/gpt-web-20261215-r120/`, `.analysis/gpt-web-20261214-r119/final.json` | Old reports cited by knowledge notes; they do not describe the live executable |
+| `.analysis/handoff-ready-20261214/addresses.txt` | An older focused scope; a full audit is now about as quick |
 
-Diagnostic scripts remain at their original paths, including
-`.analysis/gpt-web-20261214-r48/owner-score.py` and
-`.analysis/gpt-web-20261214-r65/{case-report,lower-cases}.py`. Use report and
-candidate image from the same build. See [NEXT_AGENT.md](NEXT_AGENT.md) for
-when to use the focused reports or run a new comparison.
+The older diagnostic scripts under `.analysis/gpt-web-20261214-r48/` and
+`-r65/` remain where the knowledge notes cite them. Use a report and a
+candidate image from the same build.
 
 ## Cold storage
 
@@ -55,7 +54,9 @@ the needed control if the raw payload is unavailable.
 
 ## Cleanup policy
 
-Keep the live incremental graph intact. `build/toolchain-smoke/` is disposable:
+Keep the live incremental graph intact. Linker and compiler leftovers under
+`.tools/wine/drive_c/users/*/Temp/` from interrupted builds are disposable when
+no build is running. `build/toolchain-smoke/` is disposable:
 `scripts/repo-python scripts/verify-toolchain.py --execute` regenerates it.
 Retain a few input-matched reports and the diagnostics that guide the next
 source change, not every trial image, log, or repeated source snapshot. Record
