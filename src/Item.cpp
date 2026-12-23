@@ -180,7 +180,7 @@ i32 ItemManager::on_tick_body()
             Float3 displacement = item->velocity * g_game_speed;
             D3DXVec3Add(&item->position, &displacement, &item->position);
             item->velocity.y += g_game_speed * 0.03f;
-            if (item->velocity.y >= 0.0f)
+            if (0.0f <= item->velocity.y)
             {
                 item->speed_towards_player = player->sht_file->grazebox_radius;
                 if (item->item_type != ITEM_SEASON)

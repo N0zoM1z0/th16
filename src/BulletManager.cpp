@@ -1943,7 +1943,7 @@ HARNESS_CALLED i32 Bullet::on_tick()
         }
         break;
     case BULLET_STATE_HIT:
-        pos += velocity * g_game_speed * 0.5f;
+        pos = velocity * g_game_speed * 0.5f + pos;
         break;
     case BULLET_STATE_5:
         if (state_time.current < 3)

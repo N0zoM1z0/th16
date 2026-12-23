@@ -1779,8 +1779,8 @@ i32 LaserInfiniteInf::cancel_as_bomb_circle(Float3 *center, f32 radius, i32 mode
                 LaserLineInner params;
                 params.start_pos = pos;
                 params.speed = 8.0f;
-                params.bullet_type = inner.type;
                 params.target_length = params.initial_length = (f32)run * 16.0f;
+                params.bullet_type = inner.type;
                 params.bullet_color = inner.color;
                 params.ang_aim = angle;
                 params.width = width;
