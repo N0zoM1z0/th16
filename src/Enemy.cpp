@@ -1283,32 +1283,7 @@ void EnemyManager::kill_all_no_set_death()
             enemy->enemy.flags_low |= ENEMY_FLAG_DELETE;
         }
     }
-    ZunTimer &timer = mgr->inner.time_in_stage;
-    f32 *speed = timer.speed();
-    i32 frame = timer.current;
-    timer.previous = frame;
-    f32 fraction;
-    if (speed != NULL)
-    {
-        const f32 multiplier = *speed;
-        if (multiplier > 0.99f && multiplier < 1.01f)
-        {
-            ++frame;
-            fraction = timer.current_f + 1.0f;
-        }
-        else
-        {
-            fraction = multiplier + timer.current_f;
-            frame = static_cast<i32>(fraction);
-        }
-    }
-    else
-    {
-        ++frame;
-        fraction = timer.current_f + 1.0f;
-    }
-    timer.current = frame;
-    timer.current_f = fraction;
+    mgr->inner.time_in_stage.tick_goto();
 }
 
 // FUNCTION: TH16 0x424f00
