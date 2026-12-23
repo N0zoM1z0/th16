@@ -428,7 +428,8 @@ HARNESS_CALLED i32 __stdcall collision_line_rect(Float2 *near_point, Float2 *far
 }
 
 // The first point-array test is inlined; the second keeps its original call.
-// The complete owner still differs in rotation and edge-intersection dataflow.
+// TODO: what is left is register choice in the rotation loops, two stack slots
+// of the half sizes and the pairing of the last cross products.
 // FUNCTION: TH16 0x4049c0
 HARNESS_CALLED i32 __stdcall collision_test_rect_rect(f32 x1, f32 y1, f32 w1, f32 h1, f32 angle1, f32 x2, f32 y2,
                                                       f32 w2, f32 h2, f32 angle2)

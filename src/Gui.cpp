@@ -329,8 +329,8 @@ extern const i32 g_msg_player_face_scripts[4] = {26, 16, 22, 35};
 // has ended. Holding shot or skip in a skippable script runs every
 // instruction at once, and MSG_TEXT_PAUSE waits for a key. Then keeps the
 // text next to the speech bubble.
-// TODO: without __declspec(safebuffers) (see Gui.h) ours gets a /GS cookie
-// from the Float3 copies of MSG_TEXT_ADD and the bubble code.
+// Declared __declspec(safebuffers) (see Gui.h): without it the Float3 copies
+// of MSG_TEXT_ADD and the bubble code add a /GS cookie.
 // FUNCTION: TH16 0x42a1d0
 HARNESS_CALLED i32 GuiMsgVm::run()
 {
@@ -1387,8 +1387,6 @@ static inline AnmVmRunFunc anm_vm_run_func()
 // Fills the season gauge bar towards the next level and shows the level
 // (interrupt 7 + level), switching the gauge's look (interrupt 2 or 3) when
 // the first level is reached or lost.
-// TODO: the original keeps g_AnmManager and then the level in ebx (ours reloads
-// it and spills the level), and pads its frame for known alignment (push ecx).
 // FUNCTION: TH16 0x42c600
 void Gui::update_season_gauge()
 {

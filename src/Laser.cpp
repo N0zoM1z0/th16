@@ -1047,7 +1047,6 @@ i32 LaserLineInf::step_ex_bounce()
 }
 
 // The same et_ex step for straight lasers.
-// Effective match: as in LaserCurveInf::step_ex_angle, only the ints[2] increment is scheduled differently.
 // FUNCTION: TH16 0x432c20
 i32 LaserLineInf::step_ex_angle()
 {

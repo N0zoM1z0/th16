@@ -526,8 +526,6 @@ int __fastcall ecl_ext_damage_stored(EnemyData *enemy, int damage)
 // The third damage hook: the damage the player deals to the hurtboxes
 // around the VM in anm_ids[1] (a rotated bar and a circle below it), on top
 // of the damage the enemy took itself.
-// TODO: the original loads vm->rotation.z into xmm3 after pushing enemy_id; ours before the size.x store
-// (separate size.x/size.y stores and get_vm_or_clear do not change it).
 // FUNCTION: TH16 0x425410
 int __fastcall ecl_ext_damage_anm_hurtbox(EnemyData *enemy, int damage)
 {
