@@ -1527,13 +1527,12 @@ void PlayerInner::repopulate_options()
             delete_option_vm(option->anm_id);
             option->anm_id.id = 0;
             option->index = i;
-            const Float2 *positions = player->sht_file->option_pos;
-            option->scaled_preferred_pos_rel_to_player[0].x = (i32)(positions[layout[level - 1] + i].x * 128.0f);
-            option->scaled_preferred_pos_rel_to_player[0].y = (i32)(positions[layout[level - 1] + i].y * 128.0f);
-            option->scaled_preferred_pos_rel_to_player[1].x =
-                (i32)(positions[layout[level - 1] + i + SHT_OPTION_POS_COUNT].x * 128.0f);
-            option->scaled_preferred_pos_rel_to_player[1].y =
-                (i32)(positions[layout[level - 1] + i + SHT_OPTION_POS_COUNT].y * 128.0f);
+            const Float2 &unfocused = player->sht_file->option_pos[layout[level - 1] + i];
+            option->scaled_preferred_pos_rel_to_player[0].x = (i32)(unfocused.x * 128.0f);
+            option->scaled_preferred_pos_rel_to_player[0].y = (i32)(unfocused.y * 128.0f);
+            const Float2 &focused = player->sht_file->option_pos[layout[level - 1] + i + SHT_OPTION_POS_COUNT];
+            option->scaled_preferred_pos_rel_to_player[1].x = (i32)(focused.x * 128.0f);
+            option->scaled_preferred_pos_rel_to_player[1].y = (i32)(focused.y * 128.0f);
             Int2 preferred;
             if (player->inner.is_focused)
             {
@@ -1578,13 +1577,12 @@ void PlayerInner::repopulate_options()
             delete_option_vm(option->anm_id);
             option->anm_id.id = 0;
             option->index = i;
-            const Float2 *positions = player->sht_file_subseason->option_pos;
-            option->scaled_preferred_pos_rel_to_player[0].x = (i32)(positions[layout[season_level - 1] + i].x * 128.0f);
-            option->scaled_preferred_pos_rel_to_player[0].y = (i32)(positions[layout[season_level - 1] + i].y * 128.0f);
-            option->scaled_preferred_pos_rel_to_player[1].x =
-                (i32)(positions[layout[season_level - 1] + i + SHT_OPTION_POS_COUNT].x * 128.0f);
-            option->scaled_preferred_pos_rel_to_player[1].y =
-                (i32)(positions[layout[season_level - 1] + i + SHT_OPTION_POS_COUNT].y * 128.0f);
+            const Float2 &unfocused = player->sht_file_subseason->option_pos[layout[season_level - 1] + i];
+            option->scaled_preferred_pos_rel_to_player[0].x = (i32)(unfocused.x * 128.0f);
+            option->scaled_preferred_pos_rel_to_player[0].y = (i32)(unfocused.y * 128.0f);
+            const Float2 &focused = player->sht_file_subseason->option_pos[layout[season_level - 1] + i + SHT_OPTION_POS_COUNT];
+            option->scaled_preferred_pos_rel_to_player[1].x = (i32)(focused.x * 128.0f);
+            option->scaled_preferred_pos_rel_to_player[1].y = (i32)(focused.y * 128.0f);
             Int2 preferred;
             if (player->inner.is_focused)
             {
