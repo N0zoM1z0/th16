@@ -1331,6 +1331,20 @@ void Gui::show_chapter_result_vm()
     }
 }
 
+// find_child_id_of reading g_AnmManager at each lookup, as on_tick_body has
+// it: a manager passed in stays in a register for both.
+static inline AnmId find_child_id_now(AnmId &id, i32 script)
+{
+    AnmVm *child = NULL;
+    if (get_vm_or_clear(id) != NULL)
+    {
+        child = get_vm_or_clear(id)->search_children(script, 0);
+    }
+    AnmId result;
+    result.id = child != NULL ? child->id.id : 0;
+    return result;
+}
+
 // The id of the first descendant of the VM running the script (0 if there
 // is none, forgetting the id if the VM is gone). The original loads
 // g_AnmManager once, since LTCG knows get_vm_with_id leaves it alone; this
@@ -1849,7 +1863,8 @@ static __forceinline void place_boss_bar_vms(GuiBossBar *bar, EnemyInf *boss)
     for (i32 j = 0; j < 4; j++)
     {
         AnmVm *marker = get_vm_or_clear(bar->ids[3 + j]);
-        if (bar->life_markers[j].position != 0.0f && !(bar->life_markers[j].position >= bar->shown))
+        f32 *position = &bar->life_markers[j].position;
+        if (*position != 0.0f && !(*position >= bar->shown))
         {
             marker->show_tree_inline();
             f32 angle = normalize_angle(-ZUN_PI - bar->life_markers[j].position * ZUN_2PI);
@@ -1872,7 +1887,11 @@ static __forceinline void place_boss_bar_vms(GuiBossBar *bar, EnemyInf *boss)
 // out of the player's way, the boss timer, life bars and stars, the
 // dialogue, the enemy marker below the game area and the subseason
 // gauge's glow.
-// TODO: written for behaviour; register allocation and block order are not matched yet.
+// g_EnemyManager and g_Player are read where they are used: a local copy of
+// either takes a register the original gives to the other, which moves this
+// and reorders the boss bar loop's blocks.
+// TODO: the marker loop sets up its two pointers in the other order, and the
+// dialogue's timer tick swaps two xmm registers.
 // FUNCTION: TH16 0x427cf0
 i32 Gui::on_tick_body()
 {
@@ -1936,8 +1955,7 @@ i32 Gui::on_tick_body()
     // The boss timer: moves away while the player is near it (at the top,
     // or at the bottom with Spellcard flag 0x100), and ticks in its last
     // seconds.
-    EnemyManager *enemies = g_EnemyManager;
-    if (enemies != NULL && boss_timer_seconds >= 0 && enemies->get_boss(0) != NULL && !enemies->inner.life_bar_hidden &&
+    if (g_EnemyManager != NULL && boss_timer_seconds >= 0 && g_EnemyManager->get_boss(0) != NULL && !g_EnemyManager->inner.life_bar_hidden &&
         msg == NULL && !(g_GameThread->flags_word & GAME_THREAD_MUSIC_RESTART))
     {
         boss_timer_tens_vm->show_tree();
@@ -2021,8 +2039,7 @@ i32 Gui::on_tick_body()
     // while the player is close. No bar while the boss has 100000 life or
     // more, any of enemy flags 0x31 or an invulnerability timer, or while
     // dialogue runs.
-    enemies = g_EnemyManager;
-    if (enemies != NULL && !enemies->inner.life_bar_hidden)
+    if (g_EnemyManager != NULL && !g_EnemyManager->inner.life_bar_hidden)
     {
         for (i32 i = 0; i < 2; i++)
         {
@@ -2033,8 +2050,10 @@ i32 Gui::on_tick_body()
                     boss->enemy.set_invuln.current <= 0 && msg == NULL)
                 {
                     GuiBossBar *bar = &boss_bars[i];
-                    bar->life = boss->enemy.life.current;
-                    f32 fill = (f32)boss->enemy.life.current / (f32)boss->enemy.life.maximum;
+                    EnemyLife &life = boss->enemy.life;
+                    f32 current = (f32)life.current;
+                    bar->life = life.current;
+                    f32 fill = current / (f32)life.maximum;
                     bar->fill = fill;
                     if (fill > bar->shown)
                     {
@@ -2057,9 +2076,9 @@ i32 Gui::on_tick_body()
                     }
                     show_boss_marker();
                     place_boss_bar_vms(bar, boss);
-                    Player *near_player = g_Player;
                     if (bar->faded != 0)
                     {
+                        Player *near_player = g_Player;
                         EnemyInf *b = g_EnemyManager->get_boss(i);
                         f32 dy = b->enemy.final_pos.pos.y - near_player->inner.pos.y;
                         f32 dx = b->enemy.final_pos.pos.x - near_player->inner.pos.x;
@@ -2074,6 +2093,7 @@ i32 Gui::on_tick_body()
                     }
                     else
                     {
+                        Player *near_player = g_Player;
                         EnemyInf *b = g_EnemyManager->get_boss(i);
                         f32 dy = b->enemy.final_pos.pos.y - near_player->inner.pos.y;
                         f32 dx = b->enemy.final_pos.pos.x - near_player->inner.pos.x;
@@ -2110,20 +2130,19 @@ i32 Gui::on_tick_body()
     }
 
     // The boss's remaining spell card stars.
-    AnmId *stars = boss_star_ids;
     for (u32 i = 0; i < 10; i++)
     {
         if ((i32)i < boss_star_count)
         {
-            if (stars[i].id == 0)
+            if (boss_star_ids[i].id == 0)
             {
-                stars[i] = create_effect_via_pointer(front_anm, i + FRONT_ANM_BOSS_STARS, -1, NULL);
+                boss_star_ids[i] = create_effect_via_pointer(front_anm, i + FRONT_ANM_BOSS_STARS, -1, NULL);
             }
         }
-        else if (stars[i].id != 0)
+        else if (boss_star_ids[i].id != 0)
         {
-            AnmManager::interrupt_tree(stars[i], 1);
-            stars[i].id = 0;
+            AnmManager::interrupt_tree(boss_star_ids[i], 1);
+            boss_star_ids[i].id = 0;
         }
     }
 
@@ -2253,8 +2272,7 @@ i32 Gui::on_tick_body()
     {
         if (release_ready == 0)
         {
-            AnmManager::interrupt_tree_and_run(find_child_id_of(g_AnmManager, season_gauge_id, FRONT_ANM_SEASON_GAUGE_RELEASE),
-                                               2);
+            AnmManager::interrupt_tree_and_run(find_child_id_now(season_gauge_id, FRONT_ANM_SEASON_GAUGE_RELEASE), 2);
         }
         release_ready = 1;
     }
@@ -2262,8 +2280,7 @@ i32 Gui::on_tick_body()
     {
         if (release_ready == 1)
         {
-            AnmManager::interrupt_tree_and_run(find_child_id_of(g_AnmManager, season_gauge_id, FRONT_ANM_SEASON_GAUGE_RELEASE),
-                                               3);
+            AnmManager::interrupt_tree_and_run(find_child_id_now(season_gauge_id, FRONT_ANM_SEASON_GAUGE_RELEASE), 3);
         }
         release_ready = 0;
     }
