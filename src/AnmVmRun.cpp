@@ -305,8 +305,8 @@ void AnmVm::update_special_vertices()
                 vertex->position.xyz += pos;
                 vertex++;
                 vertex->position.rhw = 1.0f;
-                vertex->diffuse = color_inner;
                 vertex->uv.x = uv_quad_of_sprite[1].x + uv_scroll_pos.x;
+                vertex->diffuse = color_inner;
                 vertex->uv.y = uv_scroll_pos.y + v;
                 anm_sincosmul(&vertex->position.xyz, angle, inner);
                 vertex->position.xyz.z = 0.0f;
@@ -319,8 +319,8 @@ void AnmVm::update_special_vertices()
         }
         RenderVertex144 *first = static_cast<RenderVertex144 *>(extra_data);
         vertex[0] = first[0];
-        vertex[0].uv.y = uv_scroll_pos.y + v;
         first = static_cast<RenderVertex144 *>(extra_data);
+        vertex[0].uv.y = uv_scroll_pos.y + v;
         vertex[1] = first[1];
         vertex[1].uv.y = uv_scroll_pos.y + v;
         break;

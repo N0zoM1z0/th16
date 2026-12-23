@@ -123,8 +123,8 @@ int __fastcall anm_gather_effect_on_tick(AnmVm *vm)
     data->start_center += offset;
     gather_sincosmul(&offset, vm->float_vars_4_to_6.z + vm->rotation.z, 150.0f);
     offset.z = 0.0f;
-    data->mid_center += offset;
     i32 frame = data->timer.current;
+    data->mid_center += offset;
     if (frame != data->timer.previous)
     {
         i32 n = frame;

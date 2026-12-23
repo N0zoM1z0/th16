@@ -278,12 +278,12 @@ int PopupManager::on_draw()
                     goto next;
                 }
                 {
-                    AnmVm *v = &vm;
                     AnmManager *anm = g_AnmManager;
+                    AnmVm *v = &vm;
                     v->set_sprite_uvs(sprite);
                     vm.color_1.a = alpha;
-                    v->flags_lo |= ANM_VM_SCALE_CHANGED;
                     v->sprite_size.x = anm->loaded_anms[v->anm_loaded_index]->sprites[v->sprite_id].sprite_width;
+                    v->flags_lo |= ANM_VM_SCALE_CHANGED;
                     AnmVm::write_sprite_corners__without_rot(
                         v, &g_sprite_temp_buffer[0].position.xyz, &g_sprite_temp_buffer[1].position.xyz,
                         &g_sprite_temp_buffer[2].position.xyz, &g_sprite_temp_buffer[3].position.xyz);

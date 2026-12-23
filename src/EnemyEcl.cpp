@@ -539,8 +539,8 @@ int EnemyData::ecl_run_over_300()
         i32 n = full->context.current_context->get_int_arg(1);
         AnmId &id = anm_ids[slot];
         g_AnmManager->delete_vm(id);
-        id.id = 0;
         AnmLoaded *anm = g_EnemyManager->anim_statement_anms[selected_anm_index];
+        id.id = 0;
         i32 layer = anm_layers + 7;
         if (n >= 0)
         {

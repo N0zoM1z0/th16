@@ -656,8 +656,8 @@ i32 __fastcall sht_on_hit_laser(PlayerBullet *bullet, Float3 *enemy_pos, Float2 
             f32 angle = atan2f(hit.y - bullet->pos.pos.y, hit.x - bullet->pos.pos.x);
             if ((f32)fabs(angle_sub_unwrapped(angle, bullet->pos.angle.value)) < ZUN_PI / 2)
             {
-                f32 dx = hit.x - start->x;
                 f32 dy = hit.y - start->y;
+                f32 dx = hit.x - start->x;
                 bullet->laser_length = sqrtf(dx * dx + dy * dy) + 8.0f;
             }
             else

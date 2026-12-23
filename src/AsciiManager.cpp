@@ -303,8 +303,8 @@ void AsciiInf::draw_string(AsciiStr *str)
     glyph_vm.pos = str->pos;
     f32 scale_y = str->scale.y;
     const f32 &scale_x = str->scale.x;
-    vm->flags_lo |= ANM_VM_SCALE_CHANGED;
     vm->scale.x = scale_x;
+    vm->flags_lo |= ANM_VM_SCALE_CHANGED;
     vm->scale.y = scale_y;
     f32 advance;
     f32 line_height;
@@ -344,8 +344,8 @@ void AsciiInf::draw_string(AsciiStr *str)
         {
             glyph_vm.flags_hi &= ~ANM_VM_FILTER_POINT;
         }
-        line_height = 14.0f;
         advance = character_spacing_for_font_0 * str->scale.x;
+        line_height = 14.0f;
         break;
     }
     const char *p;
@@ -535,8 +535,8 @@ void AsciiInf::draw_string(AsciiStr *str)
             }
             f32 sprite_height = anm->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id].sprite_height;
             const f32 &sprite_width = anm->loaded_anms[vm->anm_loaded_index]->sprites[vm->sprite_id].sprite_width;
-            vm->flags_lo |= ANM_VM_SCALE_CHANGED;
             vm->sprite_size.x = sprite_width;
+            vm->flags_lo |= ANM_VM_SCALE_CHANGED;
             vm->sprite_size.y = sprite_height;
             if (str->draw_shadows)
             {

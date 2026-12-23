@@ -410,8 +410,8 @@ i32 __stdcall AnmManager::write_billboard_corners(AnmVm *vm)
         x1 = x3 = width * 0.5f;
         break;
     case ANM_ANCHOR_START:
-        x0 = x2 = 0.0f;
         x1 = x3 = width;
+        x0 = x2 = 0.0f;
         break;
     case ANM_ANCHOR_END:
         x0 = x2 = -width;

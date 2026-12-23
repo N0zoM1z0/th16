@@ -1320,8 +1320,8 @@ i32 LaserLineInf::cancel_as_bomb_circle(Float3 *center, f32 radius, i32 mode, i3
                         j++;
                         continue;
                     }
-                    i32 start = j;
                     run = 0;
+                    i32 start = j;
                     do
                     {
                         if (hit[j])
@@ -1507,8 +1507,8 @@ i32 LaserLineInf::sum_rect_damage(Float3 *pos, Float3 *size, f32 rect_angle, i32
     Float3 local_step;
     laser_sincosmul(&local_step, wrap_angle(angle + rect_angle), 8.0f);
     f32 half_w = size->x * 0.5f;
-    local_step.z = 0.0f;
     f32 half_h = size->y * 0.5f;
+    local_step.z = 0.0f;
     Float2 local_pos(local_step.x + rx, local_step.y + ry);
     local_step.x += local_step.x;
     local_step.y += local_step.y;
@@ -1517,8 +1517,8 @@ i32 LaserLineInf::sum_rect_damage(Float3 *pos, Float3 *size, f32 rect_angle, i32
     f32 world_y = position.y + step.y;
     f32 world_x = position.x + step.x;
     step.y += step.y;
-    step.x += step.x;
     step.z = 0.0f;
+    step.x += step.x;
     u8 hit[0x100];
     i32 sample_index = 0;
     for (; dist + 8.0f <= hit_length; dist += 16.0f, sample_index++)
@@ -1540,8 +1540,8 @@ i32 LaserLineInf::sum_rect_damage(Float3 *pos, Float3 *size, f32 rect_angle, i32
             damage = rect_damage_for_width(damage, width);
             g_LaserManager->rect_damage_sum += damage;
         }
-        world_y += step.y;
         world_x += step.x;
+        world_y += step.y;
         local_pos.x += local_step.x;
         local_pos.y += local_step.y;
     }
@@ -1606,8 +1606,8 @@ i32 LaserInfiniteInf::sum_rect_damage(Float3 *pos, Float3 *size, f32 rect_angle,
         }
         local_pos.x += local_step.x;
         world_x += step.x;
-        local_pos.y += local_step.y;
         world_y += step.y;
+        local_pos.y += local_step.y;
     }
     return count;
 }
@@ -1780,8 +1780,8 @@ i32 LaserInfiniteInf::cancel_as_bomb_circle(Float3 *center, f32 radius, i32 mode
                 params.start_pos = pos;
                 params.speed = 8.0f;
                 params.bullet_type = inner.type;
-                params.bullet_color = inner.color;
                 params.target_length = params.initial_length = (f32)run * 16.0f;
+                params.bullet_color = inner.color;
                 params.ang_aim = angle;
                 params.width = width;
                 params.end_distance = inner.target_length - start_f * 16.0f;
@@ -2013,8 +2013,8 @@ i32 LaserLineInf::cancel_as_bomb_rectangle(Float3 *center, Float3 *size, f32 rec
     laser_sincosmul(&local_step, local_angle, 8.0f);
     local_y += local_step.y;
     local_step.z = 0.0f;
-    local_step.y += local_step.y;
     f32 half_w = *(volatile f32 *)&size->x * 0.5f;
+    local_step.y += local_step.y;
     f32 half_h = *(volatile f32 *)&size->y * 0.5f;
     local_x += local_step.x;
     local_step.x += local_step.x;
@@ -2176,8 +2176,8 @@ i32 LaserInfiniteInf::cancel_as_bomb_rectangle(Float3 *center, Float3 *size, f32
     laser_sincosmul(&local_step, local_angle, 8.0f);
     local_y += local_step.y;
     local_step.z = 0.0f;
-    local_step.y += local_step.y;
     f32 half_w = size->x * 0.5f;
+    local_step.y += local_step.y;
     f32 half_h = size->y * 0.5f;
     local_x += local_step.x;
     local_step.x += local_step.x;
@@ -2185,8 +2185,8 @@ i32 LaserInfiniteInf::cancel_as_bomb_rectangle(Float3 *center, Float3 *size, f32
     laser_sincosmul(&step, angle, 8.0f);
     step.z = 0.0f;
     Float3 pos = position + step;
-    pos.z = 0.0f;
     step.x += step.x;
+    pos.z = 0.0f;
     step.y += step.y;
     step.z += step.z;
     i32 i;
@@ -2214,8 +2214,8 @@ i32 LaserInfiniteInf::cancel_as_bomb_rectangle(Float3 *center, Float3 *size, f32
             }
         }
         pos += step;
-        local_x += local_step.x;
         local_y += local_step.y;
+        local_x += local_step.x;
         dist += 16.0f;
     }
     if (count != 0)

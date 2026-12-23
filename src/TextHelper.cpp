@@ -268,8 +268,8 @@ HARNESS_CALLED bool TextHelper::bleed_color(i32 rows)
                 {
                     continue;
                 }
-                b = 0;
                 g = 0;
+                b = 0;
                 r = 0;
                 n = 0;
                 if (x > 0)
