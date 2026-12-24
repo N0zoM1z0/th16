@@ -1489,8 +1489,10 @@ static __forceinline void delete_option_vm(AnmId id)
 // g_Player is read at each use (the original reloads it from the global after
 // borrowing its register), and the creation loops index the option array,
 // leaving the cursor for the active flag.
-// TODO: the original walks a second derived pointer at rel_to_player[1] and
-// branches to pick the offset; ours derives one pointer and picks with setne.
+// The focus test is written out with the sum in both arms; a conditional
+// reference compiles to setne arithmetic, and the original branches.
+// TODO: the original's arms only choose a pointer (held twice, in eax and on
+// the stack) and share the additions; its frame is 0x30 against our 0x38.
 // FUNCTION: TH16 0x4440e0
 void PlayerInner::repopulate_options()
 {
@@ -1537,11 +1539,17 @@ void PlayerInner::repopulate_options()
             const Float2 &focused = g_Player->sht_file->option_pos[layout[level - 1] + i + SHT_OPTION_POS_COUNT];
             main_options[i].scaled_preferred_pos_rel_to_player[1].x = (i32)(focused.x * 128.0f);
             main_options[i].scaled_preferred_pos_rel_to_player[1].y = (i32)(focused.y * 128.0f);
-            const Int2 &offset = g_Player->inner.is_focused ? main_options[i].scaled_preferred_pos_rel_to_player[1]
-                                                          : main_options[i].scaled_preferred_pos_rel_to_player[0];
             Int2 preferred;
-            preferred.x = g_Player->inner.pos_subpixel.x + offset.x;
-            preferred.y = g_Player->inner.pos_subpixel.y + offset.y;
+            if (g_Player->inner.is_focused)
+            {
+                preferred.x = g_Player->inner.pos_subpixel.x + main_options[i].scaled_preferred_pos_rel_to_player[1].x;
+                preferred.y = g_Player->inner.pos_subpixel.y + main_options[i].scaled_preferred_pos_rel_to_player[1].y;
+            }
+            else
+            {
+                preferred.x = g_Player->inner.pos_subpixel.x + main_options[i].scaled_preferred_pos_rel_to_player[0].x;
+                preferred.y = g_Player->inner.pos_subpixel.y + main_options[i].scaled_preferred_pos_rel_to_player[0].y;
+            }
             main_options[i].scaled_preferred_pos = preferred;
             main_options[i].scaled_cur_pos = preferred;
             Float3 pos(0.0f, 0.0f, 0.0f);
@@ -1580,11 +1588,17 @@ void PlayerInner::repopulate_options()
             const Float2 &focused = g_Player->sht_file_subseason->option_pos[layout[season_level - 1] + i + SHT_OPTION_POS_COUNT];
             subseason_options[i].scaled_preferred_pos_rel_to_player[1].x = (i32)(focused.x * 128.0f);
             subseason_options[i].scaled_preferred_pos_rel_to_player[1].y = (i32)(focused.y * 128.0f);
-            const Int2 &offset = g_Player->inner.is_focused ? subseason_options[i].scaled_preferred_pos_rel_to_player[1]
-                                                          : subseason_options[i].scaled_preferred_pos_rel_to_player[0];
             Int2 preferred;
-            preferred.x = g_Player->inner.pos_subpixel.x + offset.x;
-            preferred.y = g_Player->inner.pos_subpixel.y + offset.y;
+            if (g_Player->inner.is_focused)
+            {
+                preferred.x = g_Player->inner.pos_subpixel.x + subseason_options[i].scaled_preferred_pos_rel_to_player[1].x;
+                preferred.y = g_Player->inner.pos_subpixel.y + subseason_options[i].scaled_preferred_pos_rel_to_player[1].y;
+            }
+            else
+            {
+                preferred.x = g_Player->inner.pos_subpixel.x + subseason_options[i].scaled_preferred_pos_rel_to_player[0].x;
+                preferred.y = g_Player->inner.pos_subpixel.y + subseason_options[i].scaled_preferred_pos_rel_to_player[0].y;
+            }
             subseason_options[i].scaled_preferred_pos = preferred;
             subseason_options[i].scaled_cur_pos = preferred;
             Float3 pos(0.0f, 0.0f, 0.0f);
