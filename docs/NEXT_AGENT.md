@@ -11,11 +11,11 @@ A full local audit of the current build gives, for 1215 annotated candidates:
 
 | Result | Owners |
 | --- | --- |
-| exact | 1120 |
-| incomplete | 64 |
+| exact | 1122 |
+| incomplete | 62 |
 | mismatch | 31 |
 
-Exact owners cover 324,147 of the 464,116 annotated bytes. The function
+Exact owners cover 330,159 of the 464,116 annotated bytes. The function
 inventory has 1912 entries, so many owners are not annotated at all. These are
 local measurements; the Factory accepted snapshot is inventory-only.
 
@@ -114,6 +114,24 @@ rebuild and audit.
   and four `GuiMsgVm::run` calls, with one stand-in in
   `TitleInf::set_substate`, gave the menu states their `ebp` frames and made
   `do_practice_stage_select` exact.
+- Cursors in a loop. Indexed loops normalize to one induction-variable order
+  whatever the source order; explicit pointer cursors keep the written order.
+  This took `Gui::on_tick_body` to exact with a `tick_nested` timer spelling.
+- A `ZunTimer` tick spelling can change `xmm` allocation at other tick sites of
+  the same function, not only its own.
+- Realigned frames. `DECOMP_DEAD_DOUBLE_2` restored the frame of
+  `sht_on_tick_laser`. The same stand-in in `BombMarisaAInf::cancel_bullets`
+  made its callee `cancel_rectangle_as_bomb` pad its frame and lose exactness,
+  so check callees after adding one.
+- A conditional expression passed to `wrap_angle` hoists `-pi` out of the wrap
+  loops; an `if`/`else` into a local does not.
+- A member that never uses `this` can be `static __stdcall` in the original
+  (`SoundManager::stop_sound`): the caller does not load `ecx`.
+- Local copies of `g_Player`. Where the original reloads a global after
+  borrowing its register, read the global at each use
+  (`repopulate_options`).
+- Searching loops. An inline helper that indexes the array and returns, plus a
+  counting-up update loop, brought `BombReimuAInf::on_tick` to 294 of 298.
 - `permute.py`, `permhelp.py` and `operands.py` have each run over the current
   source. Their last rounds found no further gain that survived an audit.
 
@@ -159,24 +177,28 @@ Counts are matching instructions out of the original's total.
 | `EnemyData::ecl_run_over_300` `0x41dcb0` | 21408 | 4173 / 4429 / 4562 | Largest. Stack slot mapping is many to many; opcode 443 still needs its `volatile`. [Upper ECL](knowledge/ecl-boss-eh.md) |
 | `EclRunContext::ecl_run` `0x472030` | 7046 | 1527 / 1617 / 1807 | Switch layout and integer result tails. [Lower ECL](knowledge/remapped-owner-scopes.md), [stack inputs](knowledge/ecl-stack-inputs.md) |
 | `Player::on_tick_body` `0x442560` | 4540 | 895 / 903 / 929 | Block order and registers |
-| `Gui::on_tick_body` `0x427cf0` | 4469 | 1020 / 1027 / 1031 | The marker loop sets up its two pointers in the other order; the dialogue timer tick swaps two xmm registers |
 | `TitleInf::do_title_screen` `0x44b5f0` | 3964 | 1059 / 1060 / 1102 | 3963 of 3964 bytes match: one return slot differs. [Title context](knowledge/title-menu-compiler-context.md) |
 | `StageInner::run_std` `0x40b3b0` | 3204 | 615 / 619 / 677 | Vector store scheduling, EH linkage |
 | `Gui::on_draw_2_body` `0x428e70` | 3187 | 479 / 573 / 593 | Position temporaries and slot order; the original keeps 620.0f in a slot |
 | `ItemManager::on_tick_body` `0x42f4e0` | 3100 | 583 / 591 / 641 | Float add scheduling at the `pos += velocity` sites |
 | `WinMain` `0x459830` | 2919 | 694 / 704 / 725 | [Startup trials](knowledge/winmain-loop-inputs.md) |
 | `AnmManager::draw_3d` `0x467410` | 2280 | 360 / 554 / 603 | Frame alignment (below) |
-| `PlayerInner::repopulate_options` `0x4440e0` | 2244 | 282 / 391 / 518 | Ours keeps `g_AnmManager` in `esi` where the original keeps the player; frame 0x38 against 0x30 |
+| `PlayerInner::repopulate_options` `0x4440e0` | 2244 | 311 / 408 / 518 | The original walks a second derived pointer at `rel_to_player[1]` and branches to pick the offset; its frame is 0x10 smaller |
 | `EnemyData::step_logic` `0x41c330` | 2207 | 489 / 528 / 534 | `damage` and `&life` sit in the other registers |
 | `collision_test_rect_rect` `0x4049c0` | 2168 | 426 / 476 / 479 | Almost register-only now |
-| `AnmVm::update_special_vertices` `0x4632f0` | 2101 | 290 / 403 / 516 | `this` in `edi`, vertex cursor on the stack |
+| `AnmVm::update_special_vertices` `0x4632f0` | 2101 | 290 / 403 / 516 | `this` in `edi`, `color_outer` in `esi`, vertex cursor in `ecx`. Color, loop and wrap spellings do not move it |
 | `cancel_as_bomb_rectangle` `0x433860`, `0x435880` | 1968, 1922 | 233 and 221 of 451 and 419 | Register allocation throughout |
-| `ReplayManager::save` `0x448400` | 2061 | 559 / 563 / 570 | The original reads `user_offset`'s size back from `rpy_file->compressed_size`. Written that way ours caches `CloseHandle` in `edi` and grows 8 bytes, so it is not applied |
+| `ReplayManager::save` `0x448400` | 2061 | 559 / 563 / 570 | The original reads `user_offset`'s size back from `rpy_file->compressed_size`. Written that way ours takes one more stack slot and keeps `CloseHandle` in `edi`, so it is not applied. Reusing `size` does not help |
 | `Player::move` `0x441cf0` | 1676 | 353 / 356 / 362 | After `LEFT_TO_IDLE` the original jumps past the second idle test; ours reloads the direction and tests again |
 | `Bullet::on_tick` `0x411e70` | 1592 | 315 / 335 / 356 | The hit state's position update merges with the tail of state 5 in the original. No pair of spellings merges only those two |
-| `StageInner::step_fog` `0x40c4a0` | 2156 | 512 / 520 / 522 | One subtraction takes the hoisted `radius_squared` from memory, ours from `xmm6` |
+| `StageInner::step_fog` `0x40c4a0` | 2156 | 512 / 520 / 522 | The `radius` and `radius_squared` spill slots are swapped; declaration positions do not change them |
+| `TitleInf::do_character_select` `0x4502c0` | 2096 | 554 / 554 / 565 (the rest of the total is the jump table) | One difference: the script VM check writes a zero the original does not. Without that store ours builds `&anm_ids[script]` and allocates differently; see below |
+| `SoundManager::update_sound_thread` `0x45e330` | 1428 | 366 / 367 / 379 | The queue loop's exit test uses the pan row pointer, the original's the count pointer |
+| `TitleInf::do_replay_save` `0x453c10` | 1432 | 376 / 377 / 389 | A folded `last_replay_name` offset and one `[cursor + this]` |
+| `BombReimuAInf::on_tick` `0x410de0` | 1145 | 294 / 298 / 298 | Only the frame-200 check reads the timer into `eax` instead of `edx` |
+| `Stage::on_draw_03` `0x409f90` | 1144 | 271 / 271 / 274 | The original pops `operator new`'s argument together with `memset`'s |
+| `LaserLineInf::on_tick` `0x432f40` | 1473 | 339 / 356 / 356 | `xmm3` and `xmm4` swapped in the off-screen test |
 
-`do_character_select` `0x4502c0` (489 / 507 / 565),
 `draw_string` `0x408650` (426 / 445 / 464), `anm_gather_effect_on_tick`
 `0x405700` (412 / 437 / 460) and `render_sprite_2d` `0x465280`
 (346 / 408 / 420) are also large; each has a `TODO` in the source.
@@ -192,9 +214,9 @@ carry a `TODO` in the source describing what was tried.
 
 ## Recurring blockers
 
-- **Frame alignment.** Six open owners choose a different frame form.
-  `cancel_bullets` `0x40fe80`, `Gui::update_score`, `sht_on_tick_laser` and
-  `on_tick_record` should realign and do not; `draw_3d` and
+- **Frame alignment.** Five open owners choose a different frame form.
+  `cancel_bullets` `0x40fe80`, `Gui::update_score` and `on_tick_record`
+  should realign and do not; `draw_3d` and
   `draw_3d_vertex_strip` realign through `ebx` and should not. It follows from
   what LTCG knows about the callers' alignment.
 - **Switch loop tail.** `LaserLineInf::run_ex` and `ecl_run` place a shared
@@ -212,6 +234,16 @@ carry a `TODO` in the source describing what was tried.
 - **Register-only differences** (`loose` equals the total). Operand order
   inside one expression is usually canonicalized; look at statement order,
   local lifetimes and inline helper boundaries instead.
+
+## Character select, tried without the zero store
+
+Matching the original needs `script` to stay in `edi`. Checking the script VM
+with `get_vm_or_clear` does that, at the cost of one store. These leave the
+store out and all give the other allocation (510 of 565): a non-clearing
+reference or index helper, a by-value copy (allocates differently again),
+`interrupt_and_clear` and `create_effect` members, a second or differently
+spelled zero store, `create_effect_via_pointer`, and clearing inside the badge
+helpers only.
 
 Read the knowledge page and the source `TODO` of an owner before repeating
 pointer, declaration-order or helper variants.

@@ -54,7 +54,7 @@ above is composited from the game's own textures for identification only.
 The chart is a published local audit snapshot of the annotated candidates,
 not a current-tree or whole-game result. The shared Factory snapshot is
 inventory-only; historical pilot receipts remain separate. A local audit on
-2026-12-24 found 1120 of 1215 annotated candidates exact.
+2026-12-24 found 1122 of 1215 annotated candidates exact.
 
 For current counts, open owners and comparison commands, see the
 [handoff](docs/NEXT_AGENT.md). The [roadmap](docs/ROADMAP.md) covers
