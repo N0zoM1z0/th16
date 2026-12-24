@@ -145,8 +145,10 @@ rebuild and audit.
   preferred position in `Player::update_options`.
 - Adding in two steps. `x = a * b; x += c * d;` keeps the sum in the first
   product's register, unlike `x = a * b + c * d`. It gained in `rotate_point`
-  and in the `local_y` of the line laser's bomb rectangle. A sweep of the other
-  sums of products (2026-12-24) found nothing else worth keeping.
+  and in the `local_y` of the line laser's bomb rectangle. A partial sweep of
+  the other sums of products (2026-12-24, one site per function, the first
+  three to four of twelve rounds) found mostly losses; sites deeper in the
+  large functions are untried.
 - `permute.py`, `permhelp.py` and `operands.py` have each run over the current
   source. Their last rounds found no further gain that survived an audit.
 
