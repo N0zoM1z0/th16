@@ -521,14 +521,25 @@ static inline OrbUpdateFunc orb_update_func()
 // Starts the orbs at frame 0, steps them, and bursts those whose damage
 // source has dealt 300 damage. All burst at frame 200; the bomb ends once
 // their VMs are gone.
-// The orb search jumps out with a goto, so the loop's normal exit is the
-// end of the bomb without a second test of the counter.
-// The orb update loop is a do/while counting down: it gives the original's
-// `sub esi, 1` loop test. Reading the damage source index into a local
-// before the radial_speed store loads it first, like the original. It calls
-// update through orb_update_func (see there).
-// TODO: register allocation differs (orbs is read from its stack slot in
-// the original, the timer goes to edx, the loop counters swap stack slots).
+static __forceinline bool any_orb_alive(BombReimuAOrbs *orbs)
+{
+    for (i32 i = 0; i < 8; i++)
+    {
+        if (get_vm_or_clear(orbs->orbs[i].anm_id) != NULL)
+        {
+            return true;
+        }
+    }
+    return false;
+}
+
+// The orb search is an inline helper indexing the array, so the loop's normal
+// exit is the end of the bomb without a second test of the counter. Reading
+// the damage source index into a local before the radial_speed store loads it
+// first, like the original. It calls update through orb_update_func (see
+// there).
+// TODO: the original reads the timer into edx for the frame 200 check, ours
+// into eax.
 // FUNCTION: TH16 0x410de0
 i32 BombReimuAInf::on_tick()
 {
@@ -541,16 +552,8 @@ i32 BombReimuAInf::on_tick()
     {
         vm->entity_pos = player->inner.pos;
     }
-    if (timer.current >= 120)
+    if (timer.current >= 120 && !any_orb_alive(orbs))
     {
-        BombReimuAOrb *orb = orbs->orbs;
-        for (i32 i = 0; i < 8; i++, orb++)
-        {
-            if (get_vm_or_clear(orb->anm_id) != NULL)
-            {
-                goto orb_alive;
-            }
-        }
         AnmManager::interrupt_tree(anm_id_secondary, 1);
         if (reimu_orbs != NULL)
         {
@@ -559,7 +562,6 @@ i32 BombReimuAInf::on_tick()
         }
         return -1;
     }
-orb_alive:
     if (timer.current == 200)
     {
         orbs->finish_all();
@@ -584,8 +586,7 @@ orb_alive:
         }
     }
     BombReimuAOrb *orb = orbs->orbs;
-    i32 i = 8;
-    do
+    for (i32 i = 0; i < 8; i++, orb++)
     {
         if (orb->active)
         {
@@ -601,8 +602,7 @@ orb_alive:
                 g_Player->get_damage_source(orb->damage_source)->pos.pos = orb->motion.pos;
             }
         }
-        orb++;
-    } while (--i != 0);
+    }
     cancel_bullets();
     return 0;
 }
