@@ -1486,8 +1486,11 @@ static __forceinline void delete_option_vm(AnmId id)
 
 // Declared __declspec(safebuffers) (Player.h): without it ours gets a /GS
 // cookie for the zero position passed to create_vm_inline.
-// TODO: the original zeroes one local before the loops and aligns its
-// frame.
+// g_Player is read at each use (the original reloads it from the global after
+// borrowing its register), and the creation loops index the option array,
+// leaving the cursor for the active flag.
+// TODO: the original walks a second derived pointer at rel_to_player[1] and
+// branches to pick the offset; ours derives one pointer and picks with setne.
 // FUNCTION: TH16 0x4440e0
 void PlayerInner::repopulate_options()
 {
@@ -1518,42 +1521,34 @@ void PlayerInner::repopulate_options()
             option[i].anm_id_full_power.id = 0;
         }
     }
-    Player *player = g_Player;
-    if (player->inner.num_main_options != level)
+    if (g_Player->inner.num_main_options != level)
     {
         i32 i;
         for (i = 0; i < level; i++, option++)
         {
-            option->scaled_cur_pos.x = player->inner.pos_subpixel.x;
-            option->scaled_cur_pos.y = player->inner.pos_subpixel.y;
-            delete_option_vm(option->anm_id);
-            option->anm_id.id = 0;
-            option->index = i;
-            const Float2 &unfocused = player->sht_file->option_pos[layout[level - 1] + i];
-            option->scaled_preferred_pos_rel_to_player[0].x = (i32)(unfocused.x * 128.0f);
-            option->scaled_preferred_pos_rel_to_player[0].y = (i32)(unfocused.y * 128.0f);
-            const Float2 &focused = player->sht_file->option_pos[layout[level - 1] + i + SHT_OPTION_POS_COUNT];
-            option->scaled_preferred_pos_rel_to_player[1].x = (i32)(focused.x * 128.0f);
-            option->scaled_preferred_pos_rel_to_player[1].y = (i32)(focused.y * 128.0f);
+            main_options[i].scaled_cur_pos.x = g_Player->inner.pos_subpixel.x;
+            main_options[i].scaled_cur_pos.y = g_Player->inner.pos_subpixel.y;
+            delete_option_vm(main_options[i].anm_id);
+            main_options[i].anm_id.id = 0;
+            main_options[i].index = i;
+            const Float2 &unfocused = g_Player->sht_file->option_pos[layout[level - 1] + i];
+            main_options[i].scaled_preferred_pos_rel_to_player[0].x = (i32)(unfocused.x * 128.0f);
+            main_options[i].scaled_preferred_pos_rel_to_player[0].y = (i32)(unfocused.y * 128.0f);
+            const Float2 &focused = g_Player->sht_file->option_pos[layout[level - 1] + i + SHT_OPTION_POS_COUNT];
+            main_options[i].scaled_preferred_pos_rel_to_player[1].x = (i32)(focused.x * 128.0f);
+            main_options[i].scaled_preferred_pos_rel_to_player[1].y = (i32)(focused.y * 128.0f);
+            const Int2 &offset = g_Player->inner.is_focused ? main_options[i].scaled_preferred_pos_rel_to_player[1]
+                                                          : main_options[i].scaled_preferred_pos_rel_to_player[0];
             Int2 preferred;
-            if (player->inner.is_focused)
-            {
-                preferred.x = player->inner.pos_subpixel.x + option->scaled_preferred_pos_rel_to_player[1].x;
-                preferred.y = player->inner.pos_subpixel.y + option->scaled_preferred_pos_rel_to_player[1].y;
-            }
-            else
-            {
-                preferred.x = player->inner.pos_subpixel.x + option->scaled_preferred_pos_rel_to_player[0].x;
-                preferred.y = player->inner.pos_subpixel.y + option->scaled_preferred_pos_rel_to_player[0].y;
-            }
-            option->scaled_preferred_pos = preferred;
-            option->scaled_cur_pos = preferred;
+            preferred.x = g_Player->inner.pos_subpixel.x + offset.x;
+            preferred.y = g_Player->inner.pos_subpixel.y + offset.y;
+            main_options[i].scaled_preferred_pos = preferred;
+            main_options[i].scaled_cur_pos = preferred;
             Float3 pos(0.0f, 0.0f, 0.0f);
-            option->anm_id = player->anm_file->create_vm_inline(g_main_option_scripts[g_Globals.character], &pos,
+            main_options[i].anm_id = g_Player->anm_file->create_vm_inline(g_main_option_scripts[g_Globals.character], &pos,
                                                                    0.0f, 0xe);
-            get_vm_or_clear(option->anm_id)->entity_pos.y = -32.0f;
+            get_vm_or_clear(main_options[i].anm_id)->entity_pos.y = -32.0f;
             option->active = 2;
-            player = g_Player;
         }
         for (; static_cast<u32>(i) < 4; i++, option++)
         {
@@ -1574,36 +1569,29 @@ void PlayerInner::repopulate_options()
         option = subseason_options;
         for (i = 0; i < season_level; i++, option++)
         {
-            option->scaled_cur_pos.x = player->inner.pos_subpixel.x;
-            option->scaled_cur_pos.y = player->inner.pos_subpixel.y;
-            delete_option_vm(option->anm_id);
-            option->anm_id.id = 0;
-            option->index = i;
-            const Float2 &unfocused = player->sht_file_subseason->option_pos[layout[season_level - 1] + i];
-            option->scaled_preferred_pos_rel_to_player[0].x = (i32)(unfocused.x * 128.0f);
-            option->scaled_preferred_pos_rel_to_player[0].y = (i32)(unfocused.y * 128.0f);
-            const Float2 &focused = player->sht_file_subseason->option_pos[layout[season_level - 1] + i + SHT_OPTION_POS_COUNT];
-            option->scaled_preferred_pos_rel_to_player[1].x = (i32)(focused.x * 128.0f);
-            option->scaled_preferred_pos_rel_to_player[1].y = (i32)(focused.y * 128.0f);
+            subseason_options[i].scaled_cur_pos.x = g_Player->inner.pos_subpixel.x;
+            subseason_options[i].scaled_cur_pos.y = g_Player->inner.pos_subpixel.y;
+            delete_option_vm(subseason_options[i].anm_id);
+            subseason_options[i].anm_id.id = 0;
+            subseason_options[i].index = i;
+            const Float2 &unfocused = g_Player->sht_file_subseason->option_pos[layout[season_level - 1] + i];
+            subseason_options[i].scaled_preferred_pos_rel_to_player[0].x = (i32)(unfocused.x * 128.0f);
+            subseason_options[i].scaled_preferred_pos_rel_to_player[0].y = (i32)(unfocused.y * 128.0f);
+            const Float2 &focused = g_Player->sht_file_subseason->option_pos[layout[season_level - 1] + i + SHT_OPTION_POS_COUNT];
+            subseason_options[i].scaled_preferred_pos_rel_to_player[1].x = (i32)(focused.x * 128.0f);
+            subseason_options[i].scaled_preferred_pos_rel_to_player[1].y = (i32)(focused.y * 128.0f);
+            const Int2 &offset = g_Player->inner.is_focused ? subseason_options[i].scaled_preferred_pos_rel_to_player[1]
+                                                          : subseason_options[i].scaled_preferred_pos_rel_to_player[0];
             Int2 preferred;
-            if (player->inner.is_focused)
-            {
-                preferred.x = player->inner.pos_subpixel.x + option->scaled_preferred_pos_rel_to_player[1].x;
-                preferred.y = player->inner.pos_subpixel.y + option->scaled_preferred_pos_rel_to_player[1].y;
-            }
-            else
-            {
-                preferred.x = player->inner.pos_subpixel.x + option->scaled_preferred_pos_rel_to_player[0].x;
-                preferred.y = player->inner.pos_subpixel.y + option->scaled_preferred_pos_rel_to_player[0].y;
-            }
-            option->scaled_preferred_pos = preferred;
-            option->scaled_cur_pos = preferred;
+            preferred.x = g_Player->inner.pos_subpixel.x + offset.x;
+            preferred.y = g_Player->inner.pos_subpixel.y + offset.y;
+            subseason_options[i].scaled_preferred_pos = preferred;
+            subseason_options[i].scaled_cur_pos = preferred;
             Float3 pos(0.0f, 0.0f, 0.0f);
-            option->anm_id = g_Player->subseason_anm_file->create_vm_inline(
+            subseason_options[i].anm_id = g_Player->subseason_anm_file->create_vm_inline(
                 g_season_option_scripts[g_Globals.subseason], &pos, 0.0f, 0xe);
-            get_vm_or_clear(option->anm_id)->entity_pos.y = -32.0f;
+            get_vm_or_clear(subseason_options[i].anm_id)->entity_pos.y = -32.0f;
             option->active = 2;
-            player = g_Player;
         }
         for (; static_cast<u32>(i) < 8; i++, option++)
         {
