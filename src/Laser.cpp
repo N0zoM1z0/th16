@@ -1989,7 +1989,8 @@ i32 LaserLineInf::cancel_as_bomb_rectangle(Float3 *center, Float3 *size, f32 rec
     f32 dx_s = dx * s;
     f32 dy_s = dy * s;
     f32 local_x = dx * c - dy_s;
-    f32 local_y = dy * c + dx_s;
+    f32 local_y = dy * c;
+    local_y += dx_s;
     i32 n = 0;
     f32 local_angle = angle - rect_angle;
     while (local_angle > ZUN_PI)
