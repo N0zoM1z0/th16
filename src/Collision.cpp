@@ -63,7 +63,9 @@ static inline void rotate_point(f32 &x, f32 &y, f32 angle)
     f32 s = sinf(angle);
     f32 c = cosf(angle);
     f32 tx = x * c - y * s;
-    f32 ty = y * c + x * s;
+    // Added in two steps: the sum stays in the y product's register.
+    f32 ty = y * c;
+    ty += x * s;
     y = ty;
     x = tx;
 }

@@ -186,7 +186,7 @@ Counts are matching instructions out of the original's total.
 | `AnmManager::draw_3d` `0x467410` | 2280 | 360 / 554 / 603 | Frame alignment (below) |
 | `PlayerInner::repopulate_options` `0x4440e0` | 2244 | 317 / 418 / 518 | The original's focus arms only choose a pointer (held in `eax` and on the stack) and share the additions; accessor, ternary and pointer forms do not give that. Frame 0x30 against 0x38 |
 | `EnemyData::step_logic` `0x41c330` | 2207 | 489 / 528 / 534 | `damage` and `&life` sit in the other registers |
-| `collision_test_rect_rect` `0x4049c0` | 2168 | 426 / 476 / 479 | Almost register-only. A `Float2` result in `rotate_point` gives 434 but costs `collision_line_rect` 5, so it is not applied |
+| `collision_test_rect_rect` `0x4049c0` | 2168 | 450 / 476 / 479 | The half-size slots of the first rectangle are swapped, and `xmm4`/`xmm5` trade places in the edge loop. Declaring `dx` before `dy` in `segments_cross` gives 453 but loses `0x403ec0` |
 | `AnmVm::update_special_vertices` `0x4632f0` | 2101 | 290 / 403 / 516 | `this` in `edi`, `color_outer` in `esi`, vertex cursor in `ecx`. Color, loop and wrap spellings do not move it |
 | `cancel_as_bomb_rectangle` `0x433860`, `0x435880` | 1968, 1922 | 231 and 287 of 451 and 419 | Register allocation throughout |
 | `ReplayManager::save` `0x448400` | 2061 | 559 / 563 / 570 | The original reads `user_offset`'s size back from `rpy_file->compressed_size`. Written that way ours takes one more stack slot and keeps `CloseHandle` in `edi`, so it is not applied. Reusing `size` does not help |
