@@ -783,7 +783,7 @@ HARNESS_CALLED i32 ReplayManager::save(const char *path, const char *name, i32 u
     RpyHeader *header = replay->rpy_file;
     header->size = offset;
     replay->rpy_file->compressed_size = compressed_size;
-    replay->rpy_file->user_offset = compressed_size + sizeof(RpyHeader);
+    header->user_offset = header->compressed_size + sizeof(RpyHeader);
     _chdir(g_GameWindow.save_dir);
     file_create(full_path);
     write_to_file(replay->rpy_file, sizeof(RpyHeader));

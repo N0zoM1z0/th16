@@ -195,7 +195,7 @@ Counts are matching instructions out of the original's total.
 | `collision_test_rect_rect` `0x4049c0` | 2168 | 450 / 476 / 479 | The half-size slots of the first rectangle are swapped, and `xmm4`/`xmm5` trade places in the edge loop. Declaring `dx` before `dy` in `segments_cross` gives 453 but loses `0x403ec0` |
 | `AnmVm::update_special_vertices` `0x4632f0` | 2101 | 290 / 403 / 516 | `this` in `edi`, `color_outer` in `esi`, vertex cursor in `ecx`. Color, loop and wrap spellings do not move it |
 | `cancel_as_bomb_rectangle` `0x433860`, `0x435880` | 1968, 1922 | 231 and 287 of 451 and 419 | Register allocation throughout |
-| `ReplayManager::save` `0x448400` | 2061 | 559 / 563 / 570 | The original reads `user_offset`'s size back from `rpy_file->compressed_size`. Written that way ours takes one more stack slot and keeps `CloseHandle` in `edi`, so it is not applied. Reusing `size` does not help |
+| `ReplayManager::save` `0x448400` | 2061 | 560 / 564 / 570 | The original reads `compressed_size` back through a fresh `replay->rpy_file`; reading it through `header` (applied) matches one more. Through `replay->rpy_file` ours takes one more stack slot and keeps `CloseHandle` in `edi` |
 | `Player::move` `0x441cf0` | 1676 | 353 / 356 / 362 | After `LEFT_TO_IDLE` the original jumps past the second idle test; ours reloads the direction and tests again |
 | `Bullet::on_tick` `0x411e70` | 1592 | 312 / 331 / 356 | The hit state now merges with state 5 entirely; the original keeps the hit state's own x multiply before joining |
 | `StageInner::step_fog` `0x40c4a0` | 2156 | 512 / 520 / 522 | The `radius` and `radius_squared` spill slots are swapped; declaration positions do not change them |
@@ -205,7 +205,7 @@ Counts are matching instructions out of the original's total.
 | `BombReimuAInf::on_tick` `0x410de0` | 1145 | 294 / 298 / 298 | Only the frame-200 check reads the timer into `eax` instead of `edx` |
 | `Stage::on_draw_03` `0x409f90` | 1144 | 271 / 271 / 274 | The original pops `operator new`'s argument together with `memset`'s |
 | `InterpCameraSky::step` `0x40cd10` | 1623 | 395 / 405 / 408 | Ours places the finished block after the `end_time == 0` test |
-| `Player::compute_damage_to_enemy` `0x445a30` | 774 | 112 / 186 / 216 | The original keeps `enemy_id` in `esi` and rereads `size`; ours the reverse. A hit-test helper, a local id, an indexed loop and an `if` form of the total do not change that |
+| `Player::compute_damage_to_enemy` `0x445a30` | 774 | 112 / 186 / 216 | The original keeps `enemy_id` in `esi` and rereads `size`; ours the reverse. A hit-test helper, a local id, an indexed loop and an `if` form of the total do not change that. It also shares one `collision_test_circle_rect` call between two arms; a ternary or an arm-local result shares it too but scores 110 / 174, with or without those other forms |
 | `LaserCurveInf::sum_rect_damage` `0x439d60` | 1410 | 266 / 316 / 341 | The original scales the boss sprite height before the width; declaration order alone does not move it |
 | `GameThread::finish_stage_transition` `0x42dee0` | 623 | 165 / 166 / 166 | One SIB byte: base and index of the `bgm_unlocked` store. Index type, pointer, reference and declaration placements do not move it |
 | `LaserLineInf::on_tick` `0x432f40` | 1473 | 339 / 356 / 356 | `xmm3` and `xmm4` swapped in the off-screen test |
