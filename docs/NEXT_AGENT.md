@@ -143,6 +143,10 @@ rebuild and audit.
 - Writing work out in both arms instead of selecting a value and sharing it:
   the option focus offset in `repopulate_options`, and the copy of the
   preferred position in `Player::update_options`.
+- Adding in two steps. `x = a * b; x += c * d;` keeps the sum in the first
+  product's register, unlike `x = a * b + c * d`. It gained in `rotate_point`
+  and in the `local_y` of the line laser's bomb rectangle. A sweep of the other
+  sums of products (2026-12-24) found nothing else worth keeping.
 - `permute.py`, `permhelp.py` and `operands.py` have each run over the current
   source. Their last rounds found no further gain that survived an audit.
 
