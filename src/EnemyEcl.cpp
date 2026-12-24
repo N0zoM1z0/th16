@@ -201,18 +201,21 @@ static __forceinline void copy_ex_and_get_shot_origin(
     EnemyData *enemy, i32 i, D3DXVECTOR3 *out, BulletEx *ex)
 {
     memcpy(ex, enemy->bullet_props[i].ex, sizeof(enemy->bullet_props[i].ex));
+    // Both arms fill one local that is stored once after them, as in the
+    // original.
+    Float3 pos;
     if (enemy->bullet_mgr_origins[i].enabled > 0.9f)
     {
-        // Summed then flattened, as etOn does; the original also shares the
-        // x,y store between the two arms, which ours does not.
-        Float3 origin(enemy->bullet_mgr_origins[i].xy.x, enemy->bullet_mgr_origins[i].xy.y, 0.0f);
-        *out = origin + enemy->bullet_mgr_offsets[i];
-        out->z = 0.0f;
+        // Summed then flattened, as etOn does.
+        pos = Float3(enemy->bullet_mgr_origins[i].xy.x, enemy->bullet_mgr_origins[i].xy.y, 0.0f) +
+              enemy->bullet_mgr_offsets[i];
+        pos.z = 0.0f;
     }
     else
     {
-        *out = enemy->bullet_mgr_offsets[i] + enemy->final_pos.pos;
+        pos = enemy->bullet_mgr_offsets[i] + enemy->final_pos.pos;
     }
+    *out = pos;
 }
 
 // Construct a returned handle in the caller's slot without allocating.
