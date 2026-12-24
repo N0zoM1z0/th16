@@ -209,7 +209,9 @@ static_assert(offsetof(PopupManager, strings) == 0x614, "PopupManager::strings")
 
 // The score strings rise digit by digit and fade near the player; the
 // release bonus strings (13 and up) go through the ASCII manager.
-// TODO: same operations; register allocation and the order of the sprite setup stores differ.
+// TODO: same operations; s and g_Player sit in the other registers, and in the
+// digit loop the original keeps 0x3c - j * 2 in edi across the draw and
+// spills g_AnmManager, where ours does the reverse.
 // FUNCTION: TH16 0x44a000
 int PopupManager::on_draw()
 {
@@ -220,15 +222,11 @@ int PopupManager::on_draw()
     }
     for (i32 i = 0; i < 13; i++, s++)
     {
-        f32 spacing = 8.0f;
         if (!s->active)
         {
             continue;
         }
-        if (s->time.current < 8)
-        {
-            spacing /= s->time.current_f;
-        }
+        f32 spacing = s->time.current < 8 ? 8.0f / s->time.current_f : 8.0f;
         vm.entity_pos.x = s->pos.x - s->num_digits * spacing * 0.5f;
         vm.entity_pos.y = s->pos.y;
         vm.color_1.d3d = s->color;
