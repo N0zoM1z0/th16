@@ -695,7 +695,7 @@ HARNESS_CALLED void SoundManager::play_sound_at_position(i32 id, f32 x)
 }
 
 // FUNCTION: TH16 0x45e2a0
-void SoundManager::stop_sound(i32 id)
+void __stdcall SoundManager::stop_sound(i32 id)
 {
     if (id < 0)
     {

@@ -522,18 +522,29 @@ static __forceinline i32 option_laser_index(ShtShooter *shooter, i32 shooter_ref
 // the values ahead of the or like the original.
 // Declared __declspec(safebuffers) (above): without it ours gets a /GS
 // cookie (offset goes to the asm sincosmul) the original does not have.
-// TODO: ours loads pi before 2pi, hoists -pi out of the angle wrap loops
-// and pads a loop head with a nop.
+// The stand-in restores the original's realigned frame, and the target
+// angle goes through its own local: a conditional expression hoists -pi out
+// of the wrap loops.
 // FUNCTION: TH16 0x446260
 i32 __fastcall sht_on_tick_laser(PlayerBullet *bullet)
 {
+    DECOMP_DEAD_DOUBLE_2
     ShtShooter *shooter = g_Player->get_shooter(bullet->shooter_ref);
     Int2 *option = option_pos(g_Player, (i8)shooter->option - 1);
     Float3 pos(option->x / 128.0f, option->y / 128.0f, 0.0f);
     bullet->pos.pos = pos;
     ZunAngle current = bullet->pos.angle;
     ZunAngle target;
-    target.value = wrap_angle(g_Player->inner.is_focused ? -ZUN_PI / 2 : shooter->angle);
+    f32 wanted;
+    if (g_Player->inner.is_focused)
+    {
+        wanted = -ZUN_PI / 2;
+    }
+    else
+    {
+        wanted = shooter->angle;
+    }
+    target.value = wrap_angle(wanted);
     if ((f32)fabs(angle_sub(current, target).value) < 0.001f)
     {
         bullet->pos.angle.value = wrap_angle(angle_add(current, angle_mul(angle_sub(target, current), 0.1f)).value);

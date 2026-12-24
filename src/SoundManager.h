@@ -601,7 +601,7 @@ struct SoundManager
     i32 reset();
     // Stops one sound, or every sound when id is negative (remembering
     // which were playing).
-    void stop_sound(i32 id);
+    static void __stdcall stop_sound(i32 id);
     // Points the BGM stream at another track. Reaches the manager through
     // g_SoundManager; LTCG dropped this.
     HARNESS_CALLED i32 select_bgm(const char *path);
