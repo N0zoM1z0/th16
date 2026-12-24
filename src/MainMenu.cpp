@@ -58,10 +58,13 @@ void TitleInf::set_state(i32 state)
     time_in_state.reset();
 }
 
-// Moves to another step of the current screen.
+// Moves to another step of the current screen. The dead double (decomp.h) is
+// seen by LTCG's stack-alignment pass, so the menu states that call this
+// realign their frames as in the original.
 // FUNCTION: TH16 0x44a5e0
 HARNESS_CALLED void TitleInf::set_substate(i32 substate)
 {
+    DECOMP_DEAD_DOUBLE_1;
     this->substate = substate;
     time_in_state.reset();
 }
@@ -287,7 +290,7 @@ i32 TitleInf::do_options()
     case 0:
         menu.num_choices = OPTIONS_ITEM_COUNT;
         menu.set_cursor(0);
-        anm_ids[1] = title_anm->create_effect(1, -1, NULL);
+        anm_ids[1] = create_effect_via_pointer(title_anm, 1, -1, NULL);
         update_options_sprites();
         set_substate(1);
     case 1:
@@ -566,7 +569,7 @@ i32 TitleInf::do_key_config()
     case 0:
         menu.num_choices = KEY_CONFIG_COUNT;
         menu.set_cursor(0);
-        anm_ids[2] = title_anm->create_effect(2, -1, NULL);
+        anm_ids[2] = create_effect_via_pointer(title_anm, 2, -1, NULL);
         set_substate(1);
         key_config[KEY_CONFIG_SHOT] = g_pad_mapping[PAD_SHOT];
         key_config[KEY_CONFIG_BOMB] = g_pad_mapping[PAD_BOMB];
@@ -1106,7 +1109,7 @@ i32 TitleInf::on_tick()
         else if (g_title_return_point == TITLE_RETURN_SPELL_PRACTICE)
         {
             ScreenEffect::create(SCREEN_EFFECT_HOLD, 30, 0, 0, 0, 0x54);
-            anm_ids[0x61] = title_anm->create_effect(0x61, -1, NULL);
+            anm_ids[0x61] = create_effect_via_pointer(title_anm, 0x61, -1, NULL);
             AnmManager::interrupt_tree_and_run(anm_ids[0x61], 3);
             set_state(TITLE_STATE_SPELL_PRACTICE_STAGE_SELECT);
             g_title_return_point = TITLE_RETURN_MAIN;
@@ -1116,7 +1119,7 @@ i32 TitleInf::on_tick()
         else if (g_title_return_point == TITLE_RETURN_PRACTICE)
         {
             ScreenEffect::create(SCREEN_EFFECT_HOLD, 30, 0, 0, 0, 0x54);
-            anm_ids[0x61] = title_anm->create_effect(0x61, -1, NULL);
+            anm_ids[0x61] = create_effect_via_pointer(title_anm, 0x61, -1, NULL);
             AnmManager::interrupt_tree_and_run(anm_ids[0x61], 3);
             set_state(TITLE_STATE_DIFFICULTY_SELECT);
             on_draw_func->flags |= UPDATE_FUNC_ACTIVE;

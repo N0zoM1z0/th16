@@ -493,7 +493,7 @@ HARNESS_CALLED i32 GuiMsgVm::run()
             if (instr()->args.i[0] == 0)
             {
                 AnmLoaded *anm = g_Player->anm_file;
-                player_face = anm->create_effect(g_msg_player_face_scripts[g_Globals.character], -1, NULL);
+                player_face = create_effect_via_pointer(anm, g_msg_player_face_scripts[g_Globals.character], -1, NULL);
             }
             else
             {
@@ -504,14 +504,14 @@ HARNESS_CALLED i32 GuiMsgVm::run()
         {
             i32 i = instr()->args.i[0];
             AnmLoaded *anm = g_EnemyManager->anim_statement_anms[g_stage_data->bosses[i].face_anm_slot];
-            enemy_faces[i] = anm->create_effect(g_stage_data->bosses[i].face_script, -1, NULL);
+            enemy_faces[i] = create_effect_via_pointer(anm, g_stage_data->bosses[i].face_script, -1, NULL);
             unk_1c0 = 0;
             break;
         }
         case MSG_BOSS_SHOW_SECOND:
         {
             AnmLoaded *anm = g_EnemyManager->anim_statement_anms[g_stage_data->bosses[1].face_anm_slot];
-            enemy_faces[1] = anm->create_effect(g_stage_data->bosses[1].face_script, -1, NULL);
+            enemy_faces[1] = create_effect_via_pointer(anm, g_stage_data->bosses[1].face_script, -1, NULL);
             unk_1c0 = 0;
             break;
         }
@@ -714,7 +714,7 @@ HARNESS_CALLED i32 GuiMsgVm::run()
         {
             i32 i = instr()->args.i[0];
             AnmLoaded *anm = g_EnemyManager->anim_statement_anms[g_stage_data->bosses[i].intro_anm_slot];
-            intro = anm->create_effect(g_stage_data->bosses[i].intro_script, -1, NULL);
+            intro = create_effect_via_pointer(anm, g_stage_data->bosses[i].intro_script, -1, NULL);
             g_Gui->show_boss_marker();
             break;
         }
