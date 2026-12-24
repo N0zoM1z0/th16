@@ -25,6 +25,10 @@ pointer-placement controls compare `load_from` alone. The next useful step
 is to follow the callback-field pointer and callback output together through
 stack packing, keeping their separate target homes and the timer frame.
 
+On 2026-12-24, a separate extra-data pointer instead of advancing `src` gives
+637 bytes; advancing `src` as `vm + 1`, or writing `*size = *size + read`,
+reproduces the 647-byte result; a local copy of `size` loses one instruction.
+
 Further controls on 2026-12-02 separate initialization from cursor lifetime.
 Initializing `read` at entry instead of immediately before the callback retains
 650 bytes but matches only 136: the zero moves to entry, `read` occupies
