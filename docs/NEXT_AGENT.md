@@ -132,6 +132,13 @@ rebuild and audit.
   (`repopulate_options`).
 - Searching loops. An inline helper that indexes the array and returns, plus a
   counting-up update loop, brought `BombReimuAInf::on_tick` to 294 of 298.
+- Declaring a vector before assigning a sum (`Float3 pos; pos = a + b;`)
+  allocates differently from initializing it, and a local
+  `AnmLoaded *anm` in each creation branch helped too (laser rectangle
+  cancels). A sweep of 49 other declaration sites found nothing else.
+- Writing work out in both arms instead of selecting a value and sharing it:
+  the option focus offset in `repopulate_options`, and the copy of the
+  preferred position in `Player::update_options`.
 - `permute.py`, `permhelp.py` and `operands.py` have each run over the current
   source. Their last rounds found no further gain that survived an audit.
 
@@ -154,16 +161,14 @@ a time; so far none changed the exact count.
 
 ## Closer in the reference
 
-The reference also marks 92 of our 95 non-exact owners `TODO`, but its build
+The reference also marks most of our non-exact owners `TODO`, but its build
 is closer on a few. Reading its source for these is the
 cheapest lead. Counts are strict / loose against the original's total,
 measured with `refcmp.py` on 2026-12-24.
 
 | Owner | Ours | Reference | Total |
 | --- | --- | --- | --- |
-| `LaserInfiniteInf::cancel_as_bomb_rectangle` `0x435880` | 221 / 349 | 275 / 361 | 419 |
 | `AnmVm::write_sprite_corners__with_z_rot` `0x4660b0` | 118 / 164 | 148 / 171 | 190 |
-| `sht_on_tick_laser` `0x446260` | 409 / 425 | 426 / 426 | 431 |
 
 `0x447fd0`, `0x403110`, `0x431a70`, `0x459830` and `0x46c8b0` are closer by a
 few instructions.
@@ -174,20 +179,20 @@ Counts are matching instructions out of the original's total.
 
 | Owner | Bytes | strict / loose / total | Notes |
 | --- | --- | --- | --- |
-| `EnemyData::ecl_run_over_300` `0x41dcb0` | 21408 | 4173 / 4429 / 4562 | Largest. Stack slot mapping is many to many; opcode 443 still needs its `volatile`. [Upper ECL](knowledge/ecl-boss-eh.md) |
+| `EnemyData::ecl_run_over_300` `0x41dcb0` | 21408 | 4173 / 4438 / 4562 | Largest. Frame size matches (0x478); stack slot mapping is many to many; opcode 443 still needs its `volatile`. [Upper ECL](knowledge/ecl-boss-eh.md) |
 | `EclRunContext::ecl_run` `0x472030` | 7046 | 1527 / 1617 / 1807 | Switch layout and integer result tails. [Lower ECL](knowledge/remapped-owner-scopes.md), [stack inputs](knowledge/ecl-stack-inputs.md) |
 | `Player::on_tick_body` `0x442560` | 4540 | 895 / 903 / 929 | Block order and registers |
 | `TitleInf::do_title_screen` `0x44b5f0` | 3964 | 1059 / 1060 / 1102 | 3963 of 3964 bytes match: one return slot differs. [Title context](knowledge/title-menu-compiler-context.md) |
 | `StageInner::run_std` `0x40b3b0` | 3204 | 615 / 619 / 677 | Vector store scheduling, EH linkage |
 | `Gui::on_draw_2_body` `0x428e70` | 3187 | 479 / 573 / 593 | Position temporaries and slot order; the original keeps 620.0f in a slot |
-| `ItemManager::on_tick_body` `0x42f4e0` | 3100 | 583 / 591 / 641 | Float add scheduling at the `pos += velocity` sites |
+| `ItemManager::on_tick_body` `0x42f4e0` | 3100 | 588 / 594 / 641 | Where constants are reloaded. The other `pos += velocity` sites do not move with their spelling |
 | `WinMain` `0x459830` | 2919 | 694 / 704 / 725 | [Startup trials](knowledge/winmain-loop-inputs.md) |
 | `AnmManager::draw_3d` `0x467410` | 2280 | 360 / 554 / 603 | Frame alignment (below) |
-| `PlayerInner::repopulate_options` `0x4440e0` | 2244 | 311 / 408 / 518 | The original walks a second derived pointer at `rel_to_player[1]` and branches to pick the offset; its frame is 0x10 smaller |
+| `PlayerInner::repopulate_options` `0x4440e0` | 2244 | 317 / 418 / 518 | The original's focus arms only choose a pointer (held in `eax` and on the stack) and share the additions; accessor, ternary and pointer forms do not give that. Frame 0x30 against 0x38 |
 | `EnemyData::step_logic` `0x41c330` | 2207 | 489 / 528 / 534 | `damage` and `&life` sit in the other registers |
-| `collision_test_rect_rect` `0x4049c0` | 2168 | 426 / 476 / 479 | Almost register-only now |
+| `collision_test_rect_rect` `0x4049c0` | 2168 | 426 / 476 / 479 | Almost register-only. A `Float2` result in `rotate_point` gives 434 but costs `collision_line_rect` 5, so it is not applied |
 | `AnmVm::update_special_vertices` `0x4632f0` | 2101 | 290 / 403 / 516 | `this` in `edi`, `color_outer` in `esi`, vertex cursor in `ecx`. Color, loop and wrap spellings do not move it |
-| `cancel_as_bomb_rectangle` `0x433860`, `0x435880` | 1968, 1922 | 233 and 221 of 451 and 419 | Register allocation throughout |
+| `cancel_as_bomb_rectangle` `0x433860`, `0x435880` | 1968, 1922 | 231 and 287 of 451 and 419 | Register allocation throughout |
 | `ReplayManager::save` `0x448400` | 2061 | 559 / 563 / 570 | The original reads `user_offset`'s size back from `rpy_file->compressed_size`. Written that way ours takes one more stack slot and keeps `CloseHandle` in `edi`, so it is not applied. Reusing `size` does not help |
 | `Player::move` `0x441cf0` | 1676 | 353 / 356 / 362 | After `LEFT_TO_IDLE` the original jumps past the second idle test; ours reloads the direction and tests again |
 | `Bullet::on_tick` `0x411e70` | 1592 | 315 / 335 / 356 | The hit state's position update merges with the tail of state 5 in the original. No pair of spellings merges only those two |
@@ -216,7 +221,8 @@ carry a `TODO` in the source describing what was tried.
 
 - **Frame alignment.** Five open owners choose a different frame form.
   `cancel_bullets` `0x40fe80`, `Gui::update_score` and `on_tick_record`
-  should realign and do not; `draw_3d` and
+  should realign and do not (a dead double in `update_score` gives the
+  `and esp` form, not the original's `ebx` form); `draw_3d` and
   `draw_3d_vertex_strip` realign through `ebx` and should not. It follows from
   what LTCG knows about the callers' alignment.
 - **Switch loop tail.** `LaserLineInf::run_ex` and `ecl_run` place a shared
@@ -225,8 +231,9 @@ carry a `TODO` in the source describing what was tried.
   beam's helper included) share one original shape: `offset.y` is loaded
   before the branch, each branch writes `start_pos.z` itself, and the join
   writes `x` and `y` with `unpcklps`/`movq`. Ours writes `xy` first and merges
-  the `z` copy. Direct member or `Float2` writes, a ternary, a shared helper
-  and by-value returns do not reproduce it, in probes or in the full build.
+  the `z` copy. Summing into the origin and then clearing `z` (applied)
+  brings the first arm closer but not the join. Direct member or `Float2`
+  writes, a ternary, a shared helper and by-value returns do not reproduce it, in probes or in the full build.
 - **Cached globals.** Passing a global as an inline parameter (including
   `this` of a member called on it) keeps it in a register; a helper that reads
   the global at each use does not. Reading `g_EnemyManager` or `g_Player` at
