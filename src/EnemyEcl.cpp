@@ -201,22 +201,15 @@ static __forceinline void copy_ex_and_get_shot_origin(
     EnemyData *enemy, i32 i, D3DXVECTOR3 *out, BulletEx *ex)
 {
     memcpy(ex, enemy->bullet_props[i].ex, sizeof(enemy->bullet_props[i].ex));
-    f32 x = enemy->bullet_mgr_offsets[i].x;
-    f32 y = enemy->bullet_mgr_offsets[i].y;
-    if (*(volatile f32 *)&enemy->bullet_mgr_origins[i].enabled > 0.9f)
+    if (enemy->bullet_mgr_origins[i].enabled > 0.9f)
     {
-        out->z = 0.0f;
-        x += enemy->bullet_mgr_origins[i].xy.x;
-        y += enemy->bullet_mgr_origins[i].xy.y;
+        *out = Float3(enemy->bullet_mgr_origins[i].xy.x + enemy->bullet_mgr_offsets[i].x,
+                      enemy->bullet_mgr_origins[i].xy.y + enemy->bullet_mgr_offsets[i].y, 0.0f);
     }
     else
     {
-        out->z = enemy->bullet_mgr_offsets[i].z + enemy->final_pos.pos.z;
-        x += enemy->final_pos.pos.x;
-        y += enemy->final_pos.pos.y;
+        *out = enemy->bullet_mgr_offsets[i] + enemy->final_pos.pos;
     }
-    out->x = x;
-    out->y = y;
 }
 
 // Construct a returned handle in the caller's slot without allocating.
@@ -2227,19 +2220,7 @@ int EnemyData::ecl_run_over_300()
         LaserLineInner &params = scratch.finite_slots.finite.line;
         i32 slot = get_int_arg(0);
         const EnemyBulletShooter &shooter = bullet_props[slot];
-        f32 origin_enabled = bullet_mgr_origins[slot].enabled;
-        memcpy(params.ex, shooter.ex, sizeof(params.ex));
-        Float3 position;
-        if (origin_enabled > 0.9f)
-        {
-            position = Float3(bullet_mgr_origins[slot].xy.x + bullet_mgr_offsets[slot].x,
-                              bullet_mgr_offsets[slot].y + bullet_mgr_origins[slot].xy.y, 0.0f);
-        }
-        else
-        {
-            position = bullet_mgr_offsets[slot] + final_pos.pos;
-        }
-        params.start_pos = position;
+        copy_ex_and_get_shot_origin(this, slot, &params.start_pos, params.ex);
         i32 bullet_type = shooter.type;
         f32 ang_aim = shooter.ang_aim;
         params.bullet_type = bullet_type;
@@ -2270,20 +2251,7 @@ int EnemyData::ecl_run_over_300()
         LaserInfiniteInner &params = scratch.infinite;
         i32 slot = get_int_arg(0);
         const EnemyBulletShooter &shooter = bullet_props[slot];
-        const BulletOrigin &origin = bullet_mgr_origins[slot];
-        const Float3 &offset = bullet_mgr_offsets[slot];
-        f32 origin_enabled = origin.enabled;
-        memcpy(params.ex, shooter.ex, sizeof(params.ex));
-        Float3 position;
-        if (origin_enabled > 0.9f)
-        {
-            position = Float3(origin.xy.x + offset.x, offset.y + origin.xy.y, 0.0f);
-        }
-        else
-        {
-            position = offset + final_pos.pos;
-        }
-        params.start_pos = position;
+        copy_ex_and_get_shot_origin(this, slot, &params.start_pos, params.ex);
         i32 type = shooter.type;
         f32 ang_aim = shooter.ang_aim;
         params.type = type;
@@ -2339,20 +2307,7 @@ int EnemyData::ecl_run_over_300()
         LaserCurveInner &params = scratch.finite_slots.finite.curve;
         i32 slot = get_int_arg(0);
         const EnemyBulletShooter &shooter = bullet_props[slot];
-        f32 origin_enabled = bullet_mgr_origins[slot].enabled;
-        memcpy(params.ex, shooter.ex, sizeof(params.ex));
-        const Float3 &offset = bullet_mgr_offsets[slot];
-        Float3 position;
-        if (origin_enabled > 0.9f)
-        {
-            position = Float3(bullet_mgr_origins[slot].xy.x + offset.x,
-                              offset.y + bullet_mgr_origins[slot].xy.y, 0.0f);
-        }
-        else
-        {
-            position = offset + final_pos.pos;
-        }
-        params.start_pos = position;
+        copy_ex_and_get_shot_origin(this, slot, &params.start_pos, params.ex);
         i32 type = shooter.type;
         f32 ang_aim = shooter.ang_aim;
         params.type = type;
