@@ -1344,7 +1344,11 @@ static inline void spell_page_unseen(AnmVm *vm, const char *hundreds, const char
 // once seen and the chosen character's captures.
 // The text goes through the inline spell_page_* nodes above so that the
 // frame is not realigned.
-// TODO: ours builds the spell pointer (the original keeps the character's base in a stack slot and indexes it with id * 0x9c per access) and looks up the ones digit before the call (the original keeps id % 10 and indexes at the push).
+// The ones digit is kept as a number and looked up at the call, as in the
+// original.
+// TODO: ours builds the spell pointer; the original computes
+// g_Scorefile + character * 0x5318 before get_vm_with_id, keeps it on the
+// stack and indexes it with id * 0x9c per access.
 // FUNCTION: TH16 0x452c30
 i32 TitleInf::draw_spell_card_page()
 {
@@ -1393,23 +1397,23 @@ i32 TitleInf::draw_spell_card_page()
             }
             name[len] = '\0';
             i32 number = id + 1;
-            const char *ones = digits[number % ten];
+            const i32 ones = number % ten;
             const char *tens =
                 number / ten % ten == 0 && number / 100 == 0 ? "\x81\x40" : digits[number / ten % ten];
             const char *hundreds = number / 100 != 0 ? digits[number / 100] : "\x81\x40";
             ScorefileSpell *spell = &g_Scorefile->characters[menu.next_selection].spells[id];
-            spell_page_seen(get_vm_or_clear(*row_id), spell->captures[0] != 0 ? 0xffff80 : 0xefefef, hundreds, tens, ones,
+            spell_page_seen(get_vm_or_clear(*row_id), spell->captures[0] != 0 ? 0xffff80 : 0xefefef, hundreds, tens, digits[ones],
                             name, spell->captures[0], spell->attempts[0]);
         }
         else
         {
             i32 number = id + 1;
-            const char *ones = digits[number % ten];
+            const i32 ones = number % ten;
             const char *tens =
                 number / ten % ten == 0 && number / 100 == 0 ? "\x81\x40" : digits[number / ten % ten];
             const char *hundreds = number / 100 != 0 ? digits[number / 100] : "\x81\x40";
             ScorefileSpell *spell = &g_Scorefile->characters[menu.next_selection].spells[id];
-            spell_page_unseen(get_vm_or_clear(*row_id), hundreds, tens, ones, spell->captures[0], spell->attempts[0]);
+            spell_page_unseen(get_vm_or_clear(*row_id), hundreds, tens, digits[ones], spell->captures[0], spell->attempts[0]);
         }
         id++;
     }
