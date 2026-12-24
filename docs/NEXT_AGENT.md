@@ -175,7 +175,7 @@ Counts are matching instructions out of the original's total.
 
 | Owner | Bytes | strict / loose / total | Notes |
 | --- | --- | --- | --- |
-| `EnemyData::ecl_run_over_300` `0x41dcb0` | 21408 | 4173 / 4438 / 4562 | Largest. Frame size matches (0x478); stack slot mapping is many to many; opcode 443 still needs its `volatile`. [Upper ECL](knowledge/ecl-boss-eh.md) |
+| `EnemyData::ecl_run_over_300` `0x41dcb0` | 21408 | 4166 / 4444 / 4562 | Largest. Frame size matches (0x478); stack slot mapping is many to many; opcode 443 still needs its `volatile`. [Upper ECL](knowledge/ecl-boss-eh.md) |
 | `EclRunContext::ecl_run` `0x472030` | 7046 | 1527 / 1617 / 1807 | Switch layout and integer result tails; the float-interpolation loop's cursor sits on the offset field in the original (indexed and by-value forms do not move it). [Lower ECL](knowledge/remapped-owner-scopes.md), [stack inputs](knowledge/ecl-stack-inputs.md) |
 | `Player::on_tick_body` `0x442560` | 4540 | 895 / 903 / 929 | Block order and registers |
 | `TitleInf::do_title_screen` `0x44b5f0` | 3964 | 1059 / 1060 / 1102 | 3963 of 3964 bytes match: one return slot differs. Swept twice; [Title context](knowledge/title-menu-compiler-context.md) lists what was tried |
@@ -200,6 +200,8 @@ Counts are matching instructions out of the original's total.
 | `Stage::on_draw_03` `0x409f90` | 1144 | 271 / 271 / 274 | The original pops `operator new`'s argument together with `memset`'s |
 | `InterpCameraSky::step` `0x40cd10` | 1623 | 395 / 405 / 408 | Ours places the finished block after the `end_time == 0` test |
 | `Player::compute_damage_to_enemy` `0x445a30` | 774 | 112 / 186 / 216 | The original keeps `enemy_id` in `esi` and rereads `size`; ours the reverse. A hit-test helper, a local id, an indexed loop and an `if` form of the total do not change that |
+| `LaserCurveInf::sum_rect_damage` `0x439d60` | 1410 | 266 / 316 / 341 | The original scales the boss sprite height before the width; declaration order alone does not move it |
+| `GameThread::finish_stage_transition` `0x42dee0` | 623 | 165 / 166 / 166 | One SIB byte: base and index of the `bgm_unlocked` store. Index type, pointer, reference and declaration placements do not move it |
 | `LaserLineInf::on_tick` `0x432f40` | 1473 | 339 / 356 / 356 | `xmm3` and `xmm4` swapped in the off-screen test |
 
 `draw_string` `0x408650` (426 / 445 / 464), `anm_gather_effect_on_tick`
