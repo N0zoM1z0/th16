@@ -203,8 +203,11 @@ static __forceinline void copy_ex_and_get_shot_origin(
     memcpy(ex, enemy->bullet_props[i].ex, sizeof(enemy->bullet_props[i].ex));
     if (enemy->bullet_mgr_origins[i].enabled > 0.9f)
     {
-        *out = Float3(enemy->bullet_mgr_origins[i].xy.x + enemy->bullet_mgr_offsets[i].x,
-                      enemy->bullet_mgr_origins[i].xy.y + enemy->bullet_mgr_offsets[i].y, 0.0f);
+        // Summed then flattened, as etOn does; the original also shares the
+        // x,y store between the two arms, which ours does not.
+        Float3 origin(enemy->bullet_mgr_origins[i].xy.x, enemy->bullet_mgr_origins[i].xy.y, 0.0f);
+        *out = origin + enemy->bullet_mgr_offsets[i];
+        out->z = 0.0f;
     }
     else
     {
