@@ -280,7 +280,11 @@ i32 ItemManager::on_tick_body()
         {
             goto autocollect;
         }
-        item->position += item->velocity * g_game_speed * inner.slowdown;
+        {
+            // In a block: the gotos to autocollect jump past it.
+            Float3 step = item->velocity * g_game_speed * inner.slowdown;
+            item->position += step;
+        }
         item->velocity.y += g_game_speed * 0.03f * inner.slowdown;
         if (item->time.current >= 32)
         {
