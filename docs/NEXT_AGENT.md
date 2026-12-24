@@ -147,6 +147,12 @@ carry a `TODO` in the source describing what was tried.
   what LTCG knows about the callers' alignment and is unsolved.
 - **Switch loop tail.** `LaserLineInf::run_ex` and `ecl_run` place a shared
   loop tail after another case than we do.
+- **Laser origin writes in `ecl_run_over_300`.** All four laser cases (the
+  beam's helper included) share one original shape: `offset.y` is loaded
+  before the branch, each branch writes `start_pos.z` itself, and the join
+  writes `x` and `y` with `unpcklps`/`movq`. Ours writes `xy` first and merges
+  the `z` copy. Direct member or `Float2` writes, a ternary, a shared helper
+  and by-value returns do not reproduce it, in probes or in the full build.
 - **Cached globals.** Passing a global as an inline parameter (including
   `this` of a member called on it) keeps it in a register; a helper that reads
   the global at each use does not. Reading `g_EnemyManager` or `g_Player` at
