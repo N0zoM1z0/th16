@@ -112,8 +112,9 @@ static __forceinline void place_option_sprites(PlayerOption *option)
 
 // With the stage over, the options instead head for the player and vanish
 // after 30 frames.
-// TODO: the original walks the options with a pointer to another field and
-// keeps one more stack slot.
+// TODO: the original walks the options with a pointer to another field
+// (option + 0x60, ours + 0x58) and reads rel_to_player[focused].y through a
+// byte offset it computes with lea.
 // FUNCTION: TH16 0x442380
 HARNESS_CALLED i32 Player::update_options(PlayerOption *options, i32 count)
 {
@@ -127,10 +128,10 @@ HARNESS_CALLED i32 Player::update_options(PlayerOption *options, i32 count)
         if (!(inner.flags & PLAYER_FLAG_STAGE_ENDED))
         {
             i32 focused = inner.is_focused != 0;
-            option->scaled_preferred_pos.x =
-                option->scaled_preferred_pos_rel_to_player[focused].x + inner.pos_subpixel.x;
-            option->scaled_preferred_pos.y =
-                inner.pos_subpixel.y + option->scaled_preferred_pos_rel_to_player[focused].y;
+            Int2 preferred;
+            preferred.x = inner.pos_subpixel.x + option->scaled_preferred_pos_rel_to_player[focused].x;
+            preferred.y = inner.pos_subpixel.y + option->scaled_preferred_pos_rel_to_player[focused].y;
+            option->scaled_preferred_pos = preferred;
             if (option->on_update != NULL)
             {
                 option->on_update(&inner.main_options[i]);
@@ -158,18 +159,21 @@ HARNESS_CALLED i32 Player::update_options(PlayerOption *options, i32 count)
                          option->scaled_preferred_pos.y - option->scaled_cur_pos.y};
             i32 dx = step.x * inner.percent_moved_by_options / 100;
             i32 dy = step.y * inner.percent_moved_by_options / 100;
-            if (dx != 0 || dy != 0)
+            if (dx == 0 && dy == 0)
+            {
+                option->scaled_cur_pos = option->scaled_preferred_pos;
+            }
+            else
             {
                 option->scaled_cur_pos.x += dx;
                 option->scaled_cur_pos.y += dy;
-                goto place;
             }
         }
         else
         {
             option->should_instajump = 0;
+            option->scaled_cur_pos = option->scaled_preferred_pos;
         }
-        option->scaled_cur_pos = option->scaled_preferred_pos;
     place:
         place_option_sprites(option);
     }
