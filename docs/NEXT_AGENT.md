@@ -43,7 +43,10 @@ python3 .analysis/diff-tools/cmp.py .analysis/baseline-audit.json \
     .analysis/reference-audit.json                    # GAIN / LOST per owner
 ```
 
-Run the full audit and `cmp.py` before each commit; nothing may be LOST.
+For iterations, `.analysis/diff-tools/focus.py` compares the build with the
+last accepted one and replays only the owners whose code changed; `--accept`
+merges the result into the baseline. It does not see data-only changes, so run
+the full audit and `cmp.py` at the end of a batch; nothing may be LOST.
 `cmp.py` compares whatever report is on disk, so confirm that the build and
 the audit succeeded first.
 
@@ -78,6 +81,7 @@ have them.
 | `scripts/repo-python .analysis/diff-tools/td.py 0x40b3b0 [-c N] [-l] [--orig\|--cand]` | Symbol-normalized instruction diff of one owner; `-l` ignores registers and stack slots |
 | `... td.py --rank .analysis/reference-audit.json` | Unmatched instruction count of every non-exact owner |
 | `.analysis/diff-tools/try.sh 0x403ec0 0x404600` | Build, then one summary line per owner |
+| `... focus.py [--save\|--accept]` | Replay only the owners that changed since the saved build |
 | `... slots.py 0x41dcb0` | Map original stack slots to candidate slots |
 | `... probe.py file.cpp symbol` | Small standalone `/GL` `/LTCG` probe |
 | `... permute.py [--rounds N] [addr...]` | Sweep semantics-preserving rewrites of the non-exact owners |
@@ -172,11 +176,11 @@ Counts are matching instructions out of the original's total.
 | Owner | Bytes | strict / loose / total | Notes |
 | --- | --- | --- | --- |
 | `EnemyData::ecl_run_over_300` `0x41dcb0` | 21408 | 4173 / 4438 / 4562 | Largest. Frame size matches (0x478); stack slot mapping is many to many; opcode 443 still needs its `volatile`. [Upper ECL](knowledge/ecl-boss-eh.md) |
-| `EclRunContext::ecl_run` `0x472030` | 7046 | 1527 / 1617 / 1807 | Switch layout and integer result tails. [Lower ECL](knowledge/remapped-owner-scopes.md), [stack inputs](knowledge/ecl-stack-inputs.md) |
+| `EclRunContext::ecl_run` `0x472030` | 7046 | 1527 / 1617 / 1807 | Switch layout and integer result tails; the float-interpolation loop's cursor sits on the offset field in the original (indexed and by-value forms do not move it). [Lower ECL](knowledge/remapped-owner-scopes.md), [stack inputs](knowledge/ecl-stack-inputs.md) |
 | `Player::on_tick_body` `0x442560` | 4540 | 895 / 903 / 929 | Block order and registers |
-| `TitleInf::do_title_screen` `0x44b5f0` | 3964 | 1059 / 1060 / 1102 | 3963 of 3964 bytes match: one return slot differs. [Title context](knowledge/title-menu-compiler-context.md) |
+| `TitleInf::do_title_screen` `0x44b5f0` | 3964 | 1059 / 1060 / 1102 | 3963 of 3964 bytes match: one return slot differs. Swept twice; [Title context](knowledge/title-menu-compiler-context.md) lists what was tried |
 | `StageInner::run_std` `0x40b3b0` | 3204 | 615 / 619 / 677 | Vector store scheduling, EH linkage |
-| `Gui::on_draw_2_body` `0x428e70` | 3187 | 479 / 573 / 593 | Position temporaries and slot order; the original keeps 620.0f in a slot |
+| `Gui::on_draw_2_body` `0x428e70` | 3187 | 476 / 575 / 593 | Slot order; the original keeps 620.0f in a slot. The last `season_level()` loop compares the threshold pointer with its end in the original, a counter in ours |
 | `ItemManager::on_tick_body` `0x42f4e0` | 3100 | 588 / 594 / 641 | Where constants are reloaded. The other `pos += velocity` sites do not move with their spelling |
 | `WinMain` `0x459830` | 2919 | 694 / 704 / 725 | [Startup trials](knowledge/winmain-loop-inputs.md) |
 | `AnmManager::draw_3d` `0x467410` | 2280 | 360 / 554 / 603 | Frame alignment (below) |
@@ -187,13 +191,15 @@ Counts are matching instructions out of the original's total.
 | `cancel_as_bomb_rectangle` `0x433860`, `0x435880` | 1968, 1922 | 231 and 287 of 451 and 419 | Register allocation throughout |
 | `ReplayManager::save` `0x448400` | 2061 | 559 / 563 / 570 | The original reads `user_offset`'s size back from `rpy_file->compressed_size`. Written that way ours takes one more stack slot and keeps `CloseHandle` in `edi`, so it is not applied. Reusing `size` does not help |
 | `Player::move` `0x441cf0` | 1676 | 353 / 356 / 362 | After `LEFT_TO_IDLE` the original jumps past the second idle test; ours reloads the direction and tests again |
-| `Bullet::on_tick` `0x411e70` | 1592 | 315 / 335 / 356 | The hit state's position update merges with the tail of state 5 in the original. No pair of spellings merges only those two |
+| `Bullet::on_tick` `0x411e70` | 1592 | 312 / 331 / 356 | The hit state now merges with state 5 entirely; the original keeps the hit state's own x multiply before joining |
 | `StageInner::step_fog` `0x40c4a0` | 2156 | 512 / 520 / 522 | The `radius` and `radius_squared` spill slots are swapped; declaration positions do not change them |
 | `TitleInf::do_character_select` `0x4502c0` | 2096 | 554 / 554 / 565 (the rest of the total is the jump table) | One difference: the script VM check writes a zero the original does not. Without that store ours builds `&anm_ids[script]` and allocates differently; see below |
 | `SoundManager::update_sound_thread` `0x45e330` | 1428 | 366 / 367 / 379 | The queue loop's exit test uses the pan row pointer, the original's the count pointer |
 | `TitleInf::do_replay_save` `0x453c10` | 1432 | 376 / 377 / 389 | A folded `last_replay_name` offset and one `[cursor + this]` |
 | `BombReimuAInf::on_tick` `0x410de0` | 1145 | 294 / 298 / 298 | Only the frame-200 check reads the timer into `eax` instead of `edx` |
 | `Stage::on_draw_03` `0x409f90` | 1144 | 271 / 271 / 274 | The original pops `operator new`'s argument together with `memset`'s |
+| `InterpCameraSky::step` `0x40cd10` | 1623 | 395 / 405 / 408 | Ours places the finished block after the `end_time == 0` test |
+| `Player::compute_damage_to_enemy` `0x445a30` | 774 | 112 / 186 / 216 | The original keeps `enemy_id` in `esi` and rereads `size`; ours the reverse. A hit-test helper, a local id, an indexed loop and an `if` form of the total do not change that |
 | `LaserLineInf::on_tick` `0x432f40` | 1473 | 339 / 356 / 356 | `xmm3` and `xmm4` swapped in the off-screen test |
 
 `draw_string` `0x408650` (426 / 445 / 464), `anm_gather_effect_on_tick`
