@@ -162,16 +162,8 @@ a time; so far none changed the exact count.
 ## Closer in the reference
 
 The reference also marks most of our non-exact owners `TODO`, but its build
-is closer on a few. Reading its source for these is the
-cheapest lead. Counts are strict / loose against the original's total,
-measured with `refcmp.py` on 2026-12-24.
-
-| Owner | Ours | Reference | Total |
-| --- | --- | --- | --- |
-| `AnmVm::write_sprite_corners__with_z_rot` `0x4660b0` | 118 / 164 | 148 / 171 | 190 |
-
-`0x447fd0`, `0x403110`, `0x431a70`, `0x459830` and `0x46c8b0` are closer by a
-few instructions.
+is closer by a few instructions on `0x447fd0`, `0x403110`, `0x431a70`,
+`0x459830` and `0x46c8b0`. `refcmp.py` lists them.
 
 ## Open owners
 
