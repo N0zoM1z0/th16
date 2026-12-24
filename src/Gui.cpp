@@ -1860,14 +1860,17 @@ static __forceinline void place_boss_bar_vms(GuiBossBar *bar, EnemyInf *boss)
     vm->entity_pos = pos;
     Float3 offset;
     offset.z = 0.0f;
-    for (i32 j = 0; j < 4; j++)
+    // Two cursors: indexing both arrays sets the pointers up in the other
+    // order.
+    AnmId *id = &bar->ids[3];
+    GuiBossLifeMarker *life_marker = bar->life_markers;
+    for (i32 j = 0; j < 4; j++, id++, life_marker++)
     {
-        AnmVm *marker = get_vm_or_clear(bar->ids[3 + j]);
-        f32 *position = &bar->life_markers[j].position;
-        if (*position != 0.0f && !(*position >= bar->shown))
+        AnmVm *marker = get_vm_or_clear(*id);
+        if (life_marker->position != 0.0f && !(life_marker->position >= bar->shown))
         {
             marker->show_tree_inline();
-            f32 angle = normalize_angle(-ZUN_PI - bar->life_markers[j].position * ZUN_2PI);
+            f32 angle = normalize_angle(-ZUN_PI - life_marker->position * ZUN_2PI);
             marker->flags_lo |= ANM_VM_ROTATION_CHANGED;
             marker->rotation.z = angle;
             f32 s = zun_sinf(angle);
@@ -1890,8 +1893,6 @@ static __forceinline void place_boss_bar_vms(GuiBossBar *bar, EnemyInf *boss)
 // g_EnemyManager and g_Player are read where they are used: a local copy of
 // either takes a register the original gives to the other, which moves this
 // and reorders the boss bar loop's blocks.
-// TODO: the marker loop sets up its two pointers in the other order, and the
-// dialogue's timer tick swaps two xmm registers.
 // FUNCTION: TH16 0x427cf0
 i32 Gui::on_tick_body()
 {
@@ -2284,7 +2285,7 @@ i32 Gui::on_tick_body()
         }
         release_ready = 0;
     }
-    time_in_stage.tick();
+    time_in_stage.tick_nested();
     return UPDATE_FUNC_CONTINUE;
 }
 
