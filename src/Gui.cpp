@@ -2318,7 +2318,10 @@ static inline CreateNumberFunc create_number_func()
 // card's capture time and record, the score, hiscore, next extend, bomb
 // fragments, power, point item value and graze, the boss timer's
 // hundredths and the season level.
-// TODO: the original's stack slots and text-setting store order differ.
+// The hiscore position is written field by field, as the original stores it.
+// TODO: stack slots and text-setting store order differ, and the inlined
+// season_level() at the end counts its loop where the original compares the
+// threshold pointer with its end.
 // FUNCTION: TH16 0x428e70
 i32 Gui::on_draw_2_body()
 {
@@ -2457,7 +2460,9 @@ i32 Gui::on_draw_2_body()
     // Hiscore and score.
     ascii->color.d3d = 0xff808080;
     ascii->font_id = ASCII_FONT_LARGE;
-    pos = Float3(620.0f, 42.0f, 0.0f);
+    pos.x = 620.0f;
+    pos.y = 42.0f;
+    pos.z = 0.0f;
     ascii->color.a = life_counter_vms[0]->color_1.a;
     ascii->align_h = ASCII_ALIGN_END;
     ascii->align_v = ASCII_ALIGN_START;
