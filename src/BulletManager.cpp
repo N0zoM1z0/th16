@@ -1816,9 +1816,10 @@ static __forceinline void move_full_step(Bullet *b)
 // Returns -1 once the bullet is released. The release is written out at
 // each place (the original keeps the first copy inline at the top).
 // HARNESS_CALLED preserves the candidate direct-call optimization context.
-// TODO: the half-step moves are still scheduled differently per case (the
-// original's spawning case computes all three components before storing, its
-// active case stores each in turn).
+// The hit case moves like case 5, whose tail the original jumps into.
+// TODO: ours merges the hit case with case 5 entirely, where the original
+// keeps its x multiply (speed * velocity.x there, velocity.x * speed in the
+// hit case); the active case's full step is also scheduled differently.
 // FUNCTION: TH16 0x411e70
 HARNESS_CALLED i32 Bullet::on_tick()
 {
@@ -1943,7 +1944,7 @@ HARNESS_CALLED i32 Bullet::on_tick()
         }
         break;
     case BULLET_STATE_HIT:
-        pos = velocity * g_game_speed * 0.5f + pos;
+        pos += velocity * g_game_speed * 0.5f;
         break;
     case BULLET_STATE_5:
         if (state_time.current < 3)
