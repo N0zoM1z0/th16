@@ -231,6 +231,11 @@ carry a `TODO` in the source describing what was tried.
   `and esp` form, not the original's `ebx` form); `draw_3d` and
   `draw_3d_vertex_strip` realign through `ebx` and should not. It follows from
   what LTCG knows about the callers' alignment.
+  A prologue scan (2026-12-24) finds only these five owners with a different
+  realignment form. `draw_3d` and `draw_3d_vertex_strip` have the original's
+  call references (only from `draw_vm`), and keep the `ebx` form with their
+  helpers, rotations and world copy removed, with a dead double in `draw_vm`,
+  and without forced keep-alive on any of the three.
 - **Switch loop tail.** `LaserLineInf::run_ex` and `ecl_run` place a shared
   loop tail after another case than we do.
 - **Laser origin writes in `ecl_run_over_300`.** All four laser cases (the
