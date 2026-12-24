@@ -454,7 +454,7 @@ HARNESS_CALLED i32 AnmManager::setup_entry(AnmLoaded *anm, i32 index, i32 first_
     return 1;
 }
 
-// TODO: the inlined timer resets address [vms + offset] where ours uses [offset + vms] (reccmp: 100%*).
+// TODO: the inlined timer resets address [vms + offset] where ours uses [offset + vms].
 // FUNCTION: TH16 0x46d1c0
 AnmLoaded *__stdcall AnmManager::load_next_entry(AnmLoaded *anm)
 {

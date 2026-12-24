@@ -244,16 +244,16 @@ struct AnmLoaded
 
 // AnmLoaded::create_effect as a member function pointer. A call through it
 // compiles to the original's direct call, but is not an edge in LTCG's call
-// graph.
+// graph, so create_effect's wish for an 8-aligned stack (decomp.h) does not
+// reach the caller. A direct call passes it on: the caller then realigns,
+// through ebx where the original has a plain or no realignment. Use this
+// wrapper unless the original caller shows that it inherited the alignment.
 typedef AnmId (AnmLoaded::*AnmLoadedCreateEffectFunc)(i32 script, i32 layer, AnmVm **out);
 static inline AnmLoadedCreateEffectFunc anm_create_effect_func()
 {
     return &AnmLoaded::create_effect;
 }
 
-// Compiler-context wrapper for create_effect's member-pointer call form.
-// The original direct-call partition and alignment requirements remain under
-// review; this wrapper does not establish them by itself.
 static __forceinline AnmId create_effect_via_pointer(AnmLoaded *anm, i32 script, i32 layer, AnmVm **out)
 {
     return (anm->*anm_create_effect_func())(script, layer, out);

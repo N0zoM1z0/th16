@@ -40,9 +40,10 @@ headers, signatures or `HARNESS_CALLED` declarations. Keep the complete ECL
 owner, synthetic EH siblings and reviewed switch tables in their affected
 scope.
 
-Existing dead-double placeholders and `volatile` operand-order casts are
-legacy dependencies. Do not spread them or remove them as cosmetic cleanup.
-A natural replacement must preserve the related complete owners. Source
+Dead-double placeholders and `volatile` operand-order casts are compiler
+context, not game code. Add or move one only when a full audit shows which
+owners it gains and that none is lost, and do not remove them as cosmetic
+cleanup. A natural replacement must preserve the related complete owners. Source
 moves and bulk formatting also deserve an input/consumer review.
 
 ## Evidence and iteration

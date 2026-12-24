@@ -15,6 +15,7 @@ here are local to this worktree; a fresh clone does not contain them.
 | `.analysis/factory-native-ghidra/`, `.analysis/factory-runtime/`, `.analysis/ghidra/` | Factory/Ghidra working state |
 | `.analysis/reference-audit.json` | Full audit written by `audit-reference.py`; regenerate after any source change |
 | `.analysis/diff-tools/` | Local diff and rewrite-sweep scripts; see [NEXT_AGENT.md](NEXT_AGENT.md#local-diff-tools) |
+| `.analysis/baseline-audit.json` | Audit of the last commit, the comparison base for `cmp.py` |
 | `.analysis/gpt-web-20261215-r120/`, `.analysis/gpt-web-20261214-r119/final.json` | Old reports cited by knowledge notes; they do not describe the live executable |
 | `.analysis/handoff-ready-20261214/addresses.txt` | An older focused scope; a full audit is now about as quick |
 
@@ -58,6 +59,7 @@ Keep the live incremental graph intact. Linker and compiler leftovers under
 `.tools/wine/drive_c/users/*/Temp/` from interrupted builds are disposable when
 no build is running. `build/toolchain-smoke/` is disposable:
 `scripts/repo-python scripts/verify-toolchain.py --execute` regenerates it.
+`.analysis/refbuild/` is disposable: `diff-tools/refbuild.sh` regenerates it.
 Retain a few input-matched reports and the diagnostics that guide the next
 source change, not every trial image, log, or repeated source snapshot. Record
 useful failed approaches in the relevant knowledge page. Before unlinking

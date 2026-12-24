@@ -1,6 +1,6 @@
 # TH16 reconstruction handoff
 
-Updated 2026-12-23. Start with [AGENTS.md](../AGENTS.md) and
+Updated 2026-12-24. Start with [AGENTS.md](../AGENTS.md) and
 [local artifacts](ARTIFACTS.md), then run `git status --short --branch` and
 preserve incoming work. The goal is exact reconstruction of every annotated
 owner. Use repository ID `th16` and provider `th16-ghidra`.
@@ -11,11 +11,11 @@ A full local audit of the current build gives, for 1215 annotated candidates:
 
 | Result | Owners |
 | --- | --- |
-| exact | 1119 |
-| incomplete | 66 |
-| mismatch | 30 |
+| exact | 1120 |
+| incomplete | 64 |
+| mismatch | 31 |
 
-Exact owners cover 322,915 of the 463,984 annotated bytes. The function
+Exact owners cover 324,147 of the 464,116 annotated bytes. The function
 inventory has 1912 entries, so many owners are not annotated at all. These are
 local measurements; the Factory accepted snapshot is inventory-only.
 
@@ -44,6 +44,8 @@ python3 .analysis/diff-tools/cmp.py .analysis/baseline-audit.json \
 ```
 
 Run the full audit and `cmp.py` before each commit; nothing may be LOST.
+`cmp.py` compares whatever report is on disk, so confirm that the build and
+the audit succeeded first.
 
 If each compile takes about 300 s while using no CPU, this prefix's Wine
 server is stuck (seen once, on 2026-12-23). Stop the build, run
@@ -61,7 +63,8 @@ compared. `test-doc-links` fails because `AGENTS.md` names a Factory file by
 absolute path.
 
 `scripts/check-frontier.py` reports four regressions: `0x41d700`, `0x42bcf0`
-(original extent changed), `0x441cf0` and `0x44b5f0`. All four are also
+(original extent changed), `0x441cf0` and `0x44b5f0`. Both results above were
+reproduced on 2026-12-24. All four are also
 reported on the sources of `e342680`. `config/frontiers.toml` was last updated
 on 2026-12-13, and `--update` refuses while they remain.
 
@@ -83,6 +86,10 @@ have them.
 | `... globalcopy.py`, `... ticks.py` | The same, dropping or adding a local copy of a global, and trying each `ZunTimer` tick spelling |
 | `python3 .../variants.py spec.py addr...` | Try hand-written source variants one at a time; `spec.py` sets `VARIANTS = {name: [(file, old, new)]}` |
 | `python3 .../prologue.py spec.py addr` | The same, also reporting whether the owner realigns its frame |
+| `... standins.py [site...]` | Remove one alignment stand-in at a time, then build, audit and compare |
+| `... portdead.py [name...]` | Add one of the reference's stand-ins at a time, then build, audit and compare |
+| `.analysis/diff-tools/refbuild.sh` | Build the reference's sources with this toolchain in `.analysis/refbuild` |
+| `... refcmp.py [addr] [-l]` | List the owners where that build is closer than ours, or diff one of them |
 
 In the summary lines `strict` counts matching instructions and `loose` also
 ignores registers and stack slots.
@@ -101,10 +108,47 @@ rebuild and audit.
 - [Component order and null returns](knowledge/vector-component-order.md):
   took `LaserInfiniteInf::on_tick` to exact.
 - [Unused arguments and tail merges](knowledge/unused-arguments-and-tail-merges.md).
-- Statement-order sweeps gained a few instructions at a time in many owners.
-  Both sweeps have run once over the current source, except that about a third
-  of the helper rounds were lost to a script bug (compiler warnings were read
-  as errors, since fixed). Rerunning `permhelp.py` is cheap and not yet done.
+- Call form of `create_effect`. A direct call passes the callee's wish for an
+  aligned stack to the caller; `create_effect_via_pointer`
+  ([AnmManager.h](../src/AnmManager.h)) does not. Switching the menu states
+  and four `GuiMsgVm::run` calls, with one stand-in in
+  `TitleInf::set_substate`, gave the menu states their `ebp` frames and made
+  `do_practice_stage_select` exact.
+- `permute.py`, `permhelp.py` and `operands.py` have each run over the current
+  source. Their last rounds found no further gain that survived an audit.
+
+## Alignment stand-ins
+
+[decomp.h](../src/decomp.h) provides dead doubles that stand in for deleted
+floating-point work; LTCG's stack alignment pass still weighs it. They are
+needed: 13 of them were removed one at a time (before `set_substate` got its
+own) and each removal lost 1 to 15 exact owners.
+
+The pinned reference has about twice as many. `portdead.py` ports them one at
+a time; so far none changed the exact count.
+
+| Reference stand-in | Effect here |
+| --- | --- |
+| `out_of_line_interrupt`, `create_vm`, `setup_stage_hud`, `infinite_initialize` | None |
+| `cancel_in_radius` | `0x431a70` grows from 109 to the original 119 bytes, not exact |
+| `line_on_tick` | Makes `LaserLineInf::on_tick` worse |
+| `line_initialize`, `stage_on_tick`, `sht_on_tick_laser`, `step_logic`, `infinite_on_tick`, `masked_effect`, `angle_multiply`, `bullets_on_tick` | Not measured |
+
+## Closer in the reference
+
+The reference also marks 92 of our 95 non-exact owners `TODO`, but its build
+is closer on a few. Reading its source for these is the
+cheapest lead. Counts are strict / loose against the original's total,
+measured with `refcmp.py` on 2026-12-24.
+
+| Owner | Ours | Reference | Total |
+| --- | --- | --- | --- |
+| `LaserInfiniteInf::cancel_as_bomb_rectangle` `0x435880` | 221 / 349 | 275 / 361 | 419 |
+| `AnmVm::write_sprite_corners__with_z_rot` `0x4660b0` | 118 / 164 | 148 / 171 | 190 |
+| `sht_on_tick_laser` `0x446260` | 409 / 425 | 426 / 426 | 431 |
+
+`0x447fd0`, `0x403110`, `0x431a70`, `0x459830` and `0x46c8b0` are closer by a
+few instructions.
 
 ## Open owners
 
@@ -112,11 +156,11 @@ Counts are matching instructions out of the original's total.
 
 | Owner | Bytes | strict / loose / total | Notes |
 | --- | --- | --- | --- |
-| `EnemyData::ecl_run_over_300` `0x41dcb0` | 21408 | 4163 / 4425 / 4562 | Largest. Stack slot mapping is many to many; opcode 443 still needs its `volatile`. [Upper ECL](knowledge/ecl-boss-eh.md) |
+| `EnemyData::ecl_run_over_300` `0x41dcb0` | 21408 | 4173 / 4429 / 4562 | Largest. Stack slot mapping is many to many; opcode 443 still needs its `volatile`. [Upper ECL](knowledge/ecl-boss-eh.md) |
 | `EclRunContext::ecl_run` `0x472030` | 7046 | 1527 / 1617 / 1807 | Switch layout and integer result tails. [Lower ECL](knowledge/remapped-owner-scopes.md), [stack inputs](knowledge/ecl-stack-inputs.md) |
 | `Player::on_tick_body` `0x442560` | 4540 | 895 / 903 / 929 | Block order and registers |
 | `Gui::on_tick_body` `0x427cf0` | 4469 | 1020 / 1027 / 1031 | The marker loop sets up its two pointers in the other order; the dialogue timer tick swaps two xmm registers |
-| `TitleInf::do_title_screen` `0x44b5f0` | 3964 | 1059 / 1060 / 1102 | One return slot shifts the rest. [Title context](knowledge/title-menu-compiler-context.md) |
+| `TitleInf::do_title_screen` `0x44b5f0` | 3964 | 1059 / 1060 / 1102 | 3963 of 3964 bytes match: one return slot differs. [Title context](knowledge/title-menu-compiler-context.md) |
 | `StageInner::run_std` `0x40b3b0` | 3204 | 615 / 619 / 677 | Vector store scheduling, EH linkage |
 | `Gui::on_draw_2_body` `0x428e70` | 3187 | 479 / 573 / 593 | Position temporaries and slot order; the original keeps 620.0f in a slot |
 | `ItemManager::on_tick_body` `0x42f4e0` | 3100 | 583 / 591 / 641 | Float add scheduling at the `pos += velocity` sites |
@@ -132,7 +176,15 @@ Counts are matching instructions out of the original's total.
 | `Bullet::on_tick` `0x411e70` | 1592 | 315 / 335 / 356 | The hit state's position update merges with the tail of state 5 in the original. No pair of spellings merges only those two |
 | `StageInner::step_fog` `0x40c4a0` | 2156 | 512 / 520 / 522 | One subtraction takes the hoisted `radius_squared` from memory, ours from `xmm6` |
 
-Sixteen owners are within four instructions, among them
+`do_character_select` `0x4502c0` (489 / 507 / 565),
+`draw_string` `0x408650` (426 / 445 / 464), `anm_gather_effect_on_tick`
+`0x405700` (412 / 437 / 460) and `render_sprite_2d` `0x465280`
+(346 / 408 / 420) are also large; each has a `TODO` in the source.
+
+`TitleInf::do_key_config` `0x44e930` matches 810 of 812 bytes: the original
+loads the pressed word as a byte in the up and down tests.
+
+Fifteen owners are within four instructions, among them
 `draw_circle` `0x469640`, `setup_special_anms` `0x43d970`,
 `allocate_snapshot_vm` `0x46f720`, `cancel_in_rectangle` `0x431950` and
 `finish_stage_transition` `0x42dee0`. Most differ only in register choice and
@@ -140,11 +192,11 @@ carry a `TODO` in the source describing what was tried.
 
 ## Recurring blockers
 
-- **Frame alignment.** `TitleInf::on_tick`, `do_key_config`,
-  `do_practice_stage_select`, `on_tick_record`, `Gui::update_score`, `draw_3d`,
-  `draw_3d_vertex_strip` and `sht_on_tick_laser` choose `and esp, -8` or an
-  `ebx` frame where the original does not, or the reverse. It follows from
-  what LTCG knows about the callers' alignment and is unsolved.
+- **Frame alignment.** Six open owners choose a different frame form.
+  `cancel_bullets` `0x40fe80`, `Gui::update_score`, `sht_on_tick_laser` and
+  `on_tick_record` should realign and do not; `draw_3d` and
+  `draw_3d_vertex_strip` realign through `ebx` and should not. It follows from
+  what LTCG knows about the callers' alignment.
 - **Switch loop tail.** `LaserLineInf::run_ex` and `ecl_run` place a shared
   loop tail after another case than we do.
 - **Laser origin writes in `ecl_run_over_300`.** All four laser cases (the
