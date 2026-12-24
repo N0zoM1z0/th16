@@ -968,16 +968,20 @@ static __declspec(safebuffers) __forceinline void sky_step_other(InterpCameraSky
 {
     f32 x = interp_common_methods(s->method, s->time.current_f, (f32)s->end_time);
     CameraSky delta;
-    delta.begin_distance = s->goal.begin_distance - s->initial.begin_distance;
-    delta.end_distance = s->goal.end_distance - s->initial.end_distance;
+    // Through references: the loop then walks goal as an offset from initial,
+    // as the original does.
+    const CameraSky &a = s->goal;
+    const CameraSky &b = s->initial;
+    delta.begin_distance = a.begin_distance - b.begin_distance;
+    delta.end_distance = a.end_distance - b.end_distance;
     for (i32 i = 0; i < 4; i++)
     {
-        delta.color_channel(i) = s->goal.color_components[i] - s->initial.color_components[i];
+        delta.color_channel(i) = a.color_components[i] - b.color_components[i];
     }
-    delta.color_components[0] = s->goal.color_components[0] - s->initial.color_components[0];
-    delta.color_components[1] = s->goal.color_components[1] - s->initial.color_components[1];
-    delta.color_components[2] = s->goal.color_components[2] - s->initial.color_components[2];
-    delta.color_components[3] = s->goal.color_components[3] - s->initial.color_components[3];
+    delta.color_components[0] = a.color_components[0] - b.color_components[0];
+    delta.color_components[1] = a.color_components[1] - b.color_components[1];
+    delta.color_components[2] = a.color_components[2] - b.color_components[2];
+    delta.color_components[3] = a.color_components[3] - b.color_components[3];
     CameraSky scaled;
     scaled.begin_distance = delta.begin_distance * x;
     scaled.end_distance = delta.end_distance * x;
@@ -998,10 +1002,9 @@ static __declspec(safebuffers) __forceinline void sky_step_other(InterpCameraSky
 
 // The finished interpolation's return is shared by the two checks of
 // end_time (goto): written out twice, it stayed two copies.
-// TODO: the original reloads the return pointer at each return; ours keeps it
-// in ebx. Method 8 still differs in color multiply operand order. The general
-// easing path now uses scalar products, but its difference loop setup and
-// several scalar register choices still differ.
+// TODO: ours places the finished block after the end_time == 0 test and
+// jumps over it; method 8 differs in a color multiply's operand order, and a
+// few scalar register choices differ on the easing path.
 // FUNCTION: TH16 0x40cd10
 CameraSky InterpCameraSky::step()
 {
