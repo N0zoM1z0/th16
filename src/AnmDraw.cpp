@@ -298,7 +298,9 @@ void __stdcall AnmVm::write_sprite_corners__without_rot(AnmVm *vm_param, Float3 
 // original does not; as arrays they keep the original's /GS cookie and frame.
 // The VM is read through a local copy of the pointer (see
 // write_sprite_corners__without_rot).
-// TODO: 74%; the original copies each table row with one movups (ours: four scalar copies), and the x and y offsets (and scale_x/scale_y) trade registers and stack slots.
+// TODO: the original copies each table row with one movups (ours: four
+// scalar copies; aggregate and intrinsic copies realign the frame or move
+// further away), and scale_x/scale_y trade registers.
 // FUNCTION: TH16 0x4660b0
 void __stdcall AnmVm::write_sprite_corners__with_z_rot(AnmVm *vm_param, Float3 *a, Float3 *b, Float3 *c, Float3 *d)
 {
@@ -311,8 +313,13 @@ void __stdcall AnmVm::write_sprite_corners__with_z_rot(AnmVm *vm_param, Float3 *
     AnmAnchorCorners *yt = &g_anchor_corners_y[(vm->flags_lo >> ANM_VM_ANCHOR_Y_SHIFT) & 3];
     f32 xs[4];
     f32 ys[4];
-    memcpy(xs, xt->corner, sizeof(xs));
-    memcpy(ys, yt->corner, sizeof(ys));
+    // Element by element: with memcpy ours never copies the rows and reads
+    // the tables directly.
+    for (i32 j = 0; j < 4; j++)
+    {
+        xs[j] = xt->corner[j];
+        ys[j] = yt->corner[j];
+    }
     i32 i;
     for (i = 0; i < 4; i++)
     {
