@@ -506,9 +506,35 @@ static __forceinline void hide_tree_inline(AnmId id)
     }
 }
 
+// get_vm_or_clear and find_child_id_inline for anm_ids[index].
+static __forceinline AnmVm *get_vm_or_clear_at(TitleInf *menu, i32 index)
+{
+    AnmVm *vm = g_AnmManager->get_vm_with_id(menu->anm_ids[index]);
+    if (vm == NULL)
+    {
+        menu->anm_ids[index].id = 0;
+    }
+    return vm;
+}
+
+static __forceinline AnmId find_child_id_at(TitleInf *menu, i32 index, i32 script)
+{
+    AnmVm *child = NULL;
+    if (get_vm_or_clear_at(menu, index) != NULL)
+    {
+        child = get_vm_or_clear_at(menu, index)->search_children(script, 0);
+    }
+    AnmId id;
+    id.id = child != NULL ? child->id.id : 0;
+    return id;
+}
+
 // Picking the character. Extra only offers the characters that cleared the
 // main game; characters marked as cleared on this difficulty get a badge.
-// TODO: the original keeps script in edi for the clear badges (ours keeps g_AnmManager there) and has the run(3) call twice, the copies cross-jumped; written twice, ours keeps &anm_ids[script] in a register for the whole state.
+// The badge lookups go by index and run(3) is written in both branches: the
+// compiler then keeps script in edi, as the original does.
+// TODO: the script VM check writes the zero before interrupting; the original
+// reloads the id instead, but without that store ours allocates differently.
 // FUNCTION: TH16 0x4502c0
 i32 TitleInf::do_character_select()
 {
@@ -543,32 +569,36 @@ i32 TitleInf::do_character_select()
         {
             anm_ids[0x69] = create_effect_via_pointer(title_anm, 0x69, -1, NULL);
         }
-        if (g_AnmManager->get_vm_with_id(anm_ids[script]) == NULL)
+        if (get_vm_or_clear(anm_ids[script]) == NULL)
         {
             AnmManager::interrupt_tree(anm_ids[script], 1);
             anm_ids[script].id = 0;
             // A direct call, unlike the calls around it: it gives the
             // original's registers here (for matching).
             anm_ids[script] = title_anm->create_effect(script, -1, NULL);
+            AnmManager::interrupt_tree_and_run(anm_ids[script], 3);
         }
-        AnmManager::interrupt_tree_and_run(anm_ids[script], 3);
+        else
+        {
+            AnmManager::interrupt_tree_and_run(anm_ids[script], 3);
+        }
         AnmManager::interrupt_tree(anm_ids[script], (i16)(menu.next_selection + 7));
         set_substate(1);
         if (g_Scorefile->characters[0].clears[g_Globals.difficulty] == 0)
         {
-            hide_tree_inline(find_child_id_inline(anm_ids[script], 0x9a));
+            hide_tree_inline(find_child_id_at(this, script, 0x9a));
         }
         if (g_Scorefile->characters[1].clears[g_Globals.difficulty] == 0)
         {
-            hide_tree_inline(find_child_id_inline(anm_ids[script], 0x9b));
+            hide_tree_inline(find_child_id_at(this, script, 0x9b));
         }
         if (g_Scorefile->characters[2].clears[g_Globals.difficulty] == 0)
         {
-            hide_tree_inline(find_child_id_inline(anm_ids[script], 0x9c));
+            hide_tree_inline(find_child_id_at(this, script, 0x9c));
         }
         if (g_Scorefile->characters[3].clears[g_Globals.difficulty] == 0)
         {
-            hide_tree_inline(find_child_id_inline(anm_ids[script], 0x9d));
+            hide_tree_inline(find_child_id_at(this, script, 0x9d));
         }
         if (g_title_return_point == TITLE_RETURN_PRACTICE)
         {
