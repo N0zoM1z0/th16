@@ -2020,8 +2020,10 @@ i32 LaserLineInf::cancel_as_bomb_rectangle(Float3 *center, Float3 *size, f32 rec
     Float3 step;
     laser_sincosmul(&step, angle, 8.0f);
     step.z = 0.0f;
-    Float3 first = position + step;
-    Float3 pos(first.x, first.y, 0.0f);
+    // Declared before the sum, as in the infinite laser below.
+    Float3 pos;
+    pos = position + step;
+    pos.z = 0.0f;
     step.x += step.x;
     step.y += step.y;
     step.z += step.z;
@@ -2034,18 +2036,21 @@ i32 LaserLineInf::cancel_as_bomb_rectangle(Float3 *center, Float3 *size, f32 rec
             gen_items_from_cancel(&pos, mode);
             if (bullet_type <= 0x11 || bullet_type == 0x22 || bullet_type == 0x26)
             {
-                AnmId id = g_BulletManager->bullet_anm->create_vm(inner.bullet_color * 2 + 0xd1, &pos, 0.0f, -1, 0);
+                AnmLoaded *anm = g_BulletManager->bullet_anm;
+                AnmId id = anm->create_vm(inner.bullet_color * 2 + 0xd1, &pos, 0.0f, -1, 0);
                 g_EffectManager->track_inline(id);
             }
             else if (bullet_type <= 0x1e)
             {
+                AnmLoaded *anm = g_BulletManager->bullet_anm;
                 g_EffectManager->track(
-                    g_BulletManager->bullet_anm->create_vm(inner.bullet_color * 2 + 0x101, &pos, 0.0f, -1, 0));
+                    anm->create_vm(inner.bullet_color * 2 + 0x101, &pos, 0.0f, -1, 0));
             }
             else if (bullet_type <= 0x21)
             {
+                AnmLoaded *anm = g_BulletManager->bullet_anm;
                 g_EffectManager->track(
-                    g_BulletManager->bullet_anm->create_vm(inner.bullet_color * 2 + 0x119, &pos, 0.0f, -1, 0));
+                    anm->create_vm(inner.bullet_color * 2 + 0x119, &pos, 0.0f, -1, 0));
             }
         }
         pos += step;
@@ -2072,13 +2077,16 @@ i32 LaserLineInf::cancel_as_bomb_rectangle(Float3 *center, Float3 *size, f32 rec
         {
             position += step * (f32)j;
             hit_length -= (f32)j * 16.0f;
-            if (!(hit_length > 24.0f))
+            if (hit_length > 24.0f)
+            {
+                inner.target_length = hit_length;
+                start_offset = (f32)j * 16.0f;
+            }
+            else
             {
                 pending_delete = 1;
-                return count;
+                goto done;
             }
-            inner.target_length = hit_length;
-            start_offset = (f32)j * 16.0f;
         }
         i32 run = 0;
         if (j < i)
@@ -2128,6 +2136,7 @@ i32 LaserLineInf::cancel_as_bomb_rectangle(Float3 *center, Float3 *size, f32 rec
             }
         }
     }
+done:
     return count;
 }
 
@@ -2183,9 +2192,12 @@ i32 LaserInfiniteInf::cancel_as_bomb_rectangle(Float3 *center, Float3 *size, f32
     Float3 step;
     laser_sincosmul(&step, angle, 8.0f);
     step.z = 0.0f;
-    Float3 pos = position + step;
-    step.x += step.x;
+    // Declared before the sum: initialized from it, pos takes a different
+    // allocation from here to the end.
+    Float3 pos;
+    pos = position + step;
     pos.z = 0.0f;
+    step.x += step.x;
     step.y += step.y;
     step.z += step.z;
     i32 i;
@@ -2198,18 +2210,21 @@ i32 LaserInfiniteInf::cancel_as_bomb_rectangle(Float3 *center, Float3 *size, f32
             gen_items_from_cancel(&pos, mode);
             if (bullet_type <= 0x11 || bullet_type == 0x22 || bullet_type == 0x26)
             {
-                AnmId id = g_BulletManager->bullet_anm->create_vm(inner.color * 2 + 0xd1, &pos, 0.0f, -1, 0);
+                AnmLoaded *anm = g_BulletManager->bullet_anm;
+                AnmId id = anm->create_vm(inner.color * 2 + 0xd1, &pos, 0.0f, -1, 0);
                 g_EffectManager->track_inline(id);
             }
             else if (bullet_type <= 0x1f || bullet_type == 0x1b)
             {
+                AnmLoaded *anm = g_BulletManager->bullet_anm;
                 g_EffectManager->track(
-                    g_BulletManager->bullet_anm->create_vm(inner.color * 2 + 0x101, &pos, 0.0f, -1, 0));
+                    anm->create_vm(inner.color * 2 + 0x101, &pos, 0.0f, -1, 0));
             }
             else if (bullet_type <= 0x21)
             {
+                AnmLoaded *anm = g_BulletManager->bullet_anm;
                 g_EffectManager->track(
-                    g_BulletManager->bullet_anm->create_vm(inner.color * 2 + 0x119, &pos, 0.0f, -1, 0));
+                    anm->create_vm(inner.color * 2 + 0x119, &pos, 0.0f, -1, 0));
             }
         }
         pos += step;
