@@ -1322,7 +1322,7 @@ i32 StageInner::run_std()
         ins = std_instruction_at(stage->script, cur_instr_offset);
     } while (ins->time <= time_in_stage.current);
 ticked:
-    time_in_stage.tick();
+    time_in_stage.tick_mixed();
 stopped:
     if (camera_facing_i.end_time != 0)
     {
