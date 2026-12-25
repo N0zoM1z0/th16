@@ -149,6 +149,19 @@ rebuild and audit.
   the other sums of products (2026-12-24, one site per function, the first
   three to four of twelve rounds) found mostly losses; sites deeper in the
   large functions are untried.
+- Dropping the forced keep-alive of one function (`HARNESS_CALLED`, or
+  `NATURAL_LINK` with `DECOMP_NOINLINE`) once its callers hold it. It changes
+  what LTCG knows about that callee, and so the code of callers that do not
+  look related: `get_total_rotation` moved `draw_3d` from 360 to 406 strict,
+  and `InterpFloat3::reset_timer` moved `run_std` from 615 to 624. To find
+  such an entry, relink without a whole group of `/INCLUDE`s, score every
+  owner, then bisect the group for each owner that gained (about nine links).
+  On 2026-12-25 this covered the included functions that have direct call
+  references; what remained after the two above was +1 or +2. Forcing all
+  `HARNESS_CALLED` functions back loses many exact owners.
+- Object link order changes a few decisions (`Bullet::run_ex` among them) but
+  gained nothing tried: reversed order, and the order of the original's
+  addresses. `/CGTHREADS` changes nothing.
 - `permute.py`, `permhelp.py` and `operands.py` have each run over the current
   source. Their last rounds found no further gain that survived an audit.
 
@@ -185,11 +198,11 @@ Counts are matching instructions out of the original's total.
 | `EclRunContext::ecl_run` `0x472030` | 7046 | 1527 / 1617 / 1807 | Switch layout and integer result tails; the float-interpolation loop's cursor sits on the offset field in the original (indexed and by-value forms do not move it). [Lower ECL](knowledge/remapped-owner-scopes.md), [stack inputs](knowledge/ecl-stack-inputs.md) |
 | `Player::on_tick_body` `0x442560` | 4540 | 895 / 903 / 929 | Block order and registers |
 | `TitleInf::do_title_screen` `0x44b5f0` | 3964 | 1059 / 1060 / 1102 | 3963 of 3964 bytes match: one return slot differs. Swept twice; [Title context](knowledge/title-menu-compiler-context.md) lists what was tried |
-| `StageInner::run_std` `0x40b3b0` | 3204 | 615 / 619 / 677 | Vector store scheduling, EH linkage |
+| `StageInner::run_std` `0x40b3b0` | 3204 | 625 / 626 / 677 | EH linkage, and the last tick: the original loads `current_f` then adds the speed and stores once after both branches. Two-step, local-base, local-step and hoisted-load spellings do not give it |
 | `Gui::on_draw_2_body` `0x428e70` | 3187 | 476 / 575 / 593 | Slot order; the original keeps 620.0f in a slot. The last `season_level()` loop compares the threshold pointer with its end in the original, a counter in ours |
 | `ItemManager::on_tick_body` `0x42f4e0` | 3100 | 588 / 594 / 641 | Where constants are reloaded. The other `pos += velocity` sites do not move with their spelling |
 | `WinMain` `0x459830` | 2919 | 694 / 704 / 725 | [Startup trials](knowledge/winmain-loop-inputs.md) |
-| `AnmManager::draw_3d` `0x467410` | 2280 | 360 / 554 / 603 | Frame alignment (below) |
+| `AnmManager::draw_3d` `0x467410` | 2280 | 406 / 555 / 603 | Frame alignment (below) |
 | `PlayerInner::repopulate_options` `0x4440e0` | 2244 | 317 / 418 / 518 | The original's focus arms only choose a pointer (held in `eax` and on the stack) and share the additions; accessor, ternary and pointer forms do not give that. Frame 0x30 against 0x38 |
 | `EnemyData::step_logic` `0x41c330` | 2207 | 489 / 528 / 534 | `damage` and `&life` sit in the other registers |
 | `collision_test_rect_rect` `0x4049c0` | 2168 | 450 / 476 / 479 | The half-size slots of the first rectangle are swapped, and `xmm4`/`xmm5` trade places in the edge loop. Declaring `dx` before `dy` in `segments_cross` gives 453 but loses `0x403ec0` |
