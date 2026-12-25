@@ -1526,7 +1526,7 @@ finish:
 }
 
 // FUNCTION: TH16 0x464dd0
-Float3 *AnmVm::get_total_rotation()
+HARNESS_CALLED Float3 *AnmVm::get_total_rotation()
 {
     total_rotation = rotation;
     if (root_vm != NULL && !(flags_hi & ANM_VM_NO_PARENT_POS))
