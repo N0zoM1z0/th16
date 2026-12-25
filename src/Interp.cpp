@@ -212,8 +212,8 @@ DECOMP_NOINLINE void InterpFloat2::reset_timer()
     time = 0;
 }
 
-// FUNCTION: TH16 0x406200
-void InterpFloat3::reset_timer()
+// FUNCTION: TH16 0x406200 NATURAL_LINK
+DECOMP_NOINLINE void InterpFloat3::reset_timer()
 {
     time = 0;
 }
